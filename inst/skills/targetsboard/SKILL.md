@@ -1,0 +1,159 @@
+---
+name: targetsboard
+description: Work on a {targets} pipeline next to targetsboard, the board that shows it live. Read what the board shows (statuses, problems, why targets are outdated, the run going, the open board) with targetsboard::tar_board_state(), explain and reproduce a failed target with tar_board_code(), run and rerun safely around the store's lock, open or find the board, and share it as one HTML page. Use this whenever the user mentions targetsboard, tar_board(), "the board", or, in a folder with a _targets.R, asks why a target failed or is outdated, what will rerun, to debug, reproduce or look at a target, or to run or stop the pipeline, even if they don't name the package.
+---
+
+# Working next to targetsboard
+
+The board (`targetsboard::tar_board()`) is where the user *sees* their
+pipeline: the graph, each target's status, its value, its problems. You work
+in R next to it. You don't need the page: the board's own helpers give you
+what it shows, from any R process, and the board follows whatever you do to
+the pipeline on its own (it watches the script and the store).
+
+Run R from the pipeline's folder (`Rscript -e '...'`): the script, the store
+and the paths inside the pipeline are relative to it.
+
+## Check the version first
+
+```sh
+Rscript -e 'cat(format(packageVersion("targetsboard")))'
+```
+
+`tar_board_state()` and `tar_board_code()` came after 0.3.0. With an older
+version, use targets' own functions (`tar_meta()`, `tar_outdated()`,
+`tar_sitrep()`) and suggest updating targetsboard.
+
+## 1. Read the state: start here
+
+```sh
+Rscript -e 'print(targetsboard::tar_board_state())'
+```
+
+It prints a summary, and the object holds:
+
+- `board`: the board open on this store (`url`, `pid`), or `NULL`;
+- `run`: the run going (`pid`, `r_session`), or `NULL`;
+- `targets`: `name`, `type`, `status` (built, outdated, errored, ...);
+- `problems`: `name`, `error`, `warnings`, without colour codes;
+- `outdated`: for each outdated target, the board's sentences saying why
+  ("Its command changed.", "Upstream, `a` is outdated.");
+- `errors`: anything it couldn't read, such as a script that fails to load.
+
+Quote its sentences to the user rather than guessing: they are what the
+board's tooltips say, so you and the board agree. It reads the script in a
+separate process, as `tar_manifest()` does, so it takes a few seconds and
+runs nothing in the pipeline.
+
+**Projects.** If the folder has a `_targets.yaml` with several projects, the
+board may show any of them: pass `project = "name"` (or set `TAR_PROJECT`),
+and say which one you read.
+
+## 2. Find or open the board
+
+- **One is open** (`state$board` isn't `NULL`): give the user its URL. Don't
+  start a second board on the same store: two boards poll the same files and
+  the user won't know which one is current.
+- **None is open:** the best place for it is the user's own R console, where
+  it lives as long as their session, and can open definitions in their
+  editor. Suggest:
+
+  ```r
+  targetsboard::tar_board()
+  ```
+
+  If you must start it yourself, keep its R process alive: `tar_board()`
+  returns a background process tied to the R that started it, so a plain
+  `Rscript -e 'targetsboard::tar_board()'` opens a board that closes the
+  moment the command ends. Run this as a long-lived background command
+  instead, then read the URL from `tar_board_state()$board`:
+
+  ```sh
+  Rscript -e 'app <- targetsboard::tar_board(); while (app$is_alive()) Sys.sleep(1)'
+  ```
+
+## 3. Explain a failure
+
+1. Read `state$problems` for the error and warnings.
+2. Get the code that reproduces it, as the board gives it to copy:
+
+   ```sh
+   Rscript -e 'cat(targetsboard::tar_board_code("model", "reproduce"))'
+   ```
+
+   It loads the target's inputs from the store (or its workspace, for a
+   target that errored with one), sets its seed, and runs its command. Run it
+   to see the error for yourself, and read the target's function in `R/`.
+3. A **branch** is reproduced only from its workspace. If it has none, the
+   error says how to keep one (`tar_option_set(workspaces = ...)`) on the
+   next run.
+4. Propose the fix as a diff, and say what will rerun (section 4) before
+   anything runs.
+
+For a step-by-step look inside, the user needs a debugger, which your
+`Rscript` can't drive: give them `tar_board_code(name, "debug_run")` to paste
+into their console. It builds only that target and what it needs, and tells
+the board the run ended even if they leave the debugger with `Q`.
+
+## 4. Say what will rerun
+
+After an edit, read the state again: `state$outdated` names every target
+that will rerun and why, the way the board marks them. Do this *before*
+running, so the user knows what a run costs. "Rewrite the cleaning step"
+should leave the steps before it cached; if it doesn't, say why.
+
+## 5. Run safely
+
+Check `state$run` first.
+
+- **A run is going:** don't start `tar_make()` on the same store (targets
+  refuses it, and the board is already showing that run), and don't
+  invalidate, destroy or edit the store. Wait, or ask.
+- **`r_session = TRUE`:** an R session holds the store's lock, usually a
+  console `tar_make(callr_function = NULL)` or a debug run left with `Q`. It
+  blocks every run until that session ends. Tell the user. The fix is
+  `targetsboard::mark_run_ended()` in that session, or
+  `targets::tar_unblock_process()` with their OK, never silently: it might be
+  a real run.
+- **To run:** `Rscript -e 'targets::tar_make()'` (in its own process, as by
+  default), or ask the user to press Run on the board. The board picks the
+  run up by itself.
+- **Done means built:** a run that ends isn't proof. Read the state again:
+  `problems` should be empty for what you touched. `tar_validate()` passing
+  is not enough.
+
+## 6. Look at a value
+
+`targets::tar_read(name)` in an `Rscript`, then `str()`, `head()` or
+`summary()`. Don't add a target just to look at something: the board's Value
+pane and `tar_read()` are for that.
+
+Ask before reading a value when:
+
+- it's **large** or in the **cloud** (time, egress cost, credentials);
+- its store runs **custom code** to read it (`tar_format()`,
+  `tar_repository_cas()`): targets asks the user to trust the store first.
+  Never set `TAR_ASK` for them.
+
+## 7. Share the board
+
+```sh
+Rscript -e 'targetsboard::tar_board_export("board.html")'
+```
+
+One HTML page with the graph and the targets' values, which opens in any
+browser with no R. `names =` picks the targets; large values are left out.
+
+## Ask first, always
+
+`tar_destroy()`, `tar_invalidate(everything())`, `tar_unblock_process()`,
+deleting files in the store, setting `TAR_ASK`, reading cloud values,
+starting a long or costly run. And none of these while a run is going.
+
+## More
+
+`references/targets-gotchas.md` has the targets behaviours that trip up
+work like this: the lock's details, metadata that lags during a run,
+`tar_quarto()` reading its sources at load time, options carried over
+between script reads, colour codes in messages, Windows consoles. Read it
+when something behaves unexpectedly, or before writing pipeline code.
