@@ -170,6 +170,12 @@ the board. Install it from this repository:
 /plugin install targetsboard --marketplace Athospd/targetsboard
 ```
 
+Or from a shell:
+
+```
+claude plugin install targetsboard --marketplace Athospd/targetsboard
+```
+
 Or, on Claude Code before 2.1.275:
 
 ```

@@ -49,7 +49,9 @@ colour codes: `cli::ansi_strip()` before showing them outside a terminal.
   `repository_cas`) run R code on `tar_read()`, and targets asks the user to
   trust the store, in an interactive session with `utils::menu()`. Scope any
   exemption to one approved read:
-  `withr::with_envvar(c(TAR_ASK = "false"), targets::tar_read(x))`.
+  `withr::with_envvar(c(TAR_ASK = "false"), targets::tar_read(x))`, or
+  without withr (targets doesn't install it):
+  `local({ Sys.setenv(TAR_ASK = "false"); on.exit(Sys.unsetenv("TAR_ASK")); targets::tar_read(x) })`.
 - A DBI connection can't be a target: saved and read back, it's dead. Write
   a `db_connect()` function in `R/` that each query target calls, and close
   it with `on.exit()`.

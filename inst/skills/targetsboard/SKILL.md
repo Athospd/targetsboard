@@ -85,9 +85,12 @@ and say which one you read.
    It loads the target's inputs from the store (or its workspace, for a
    target that errored with one), sets its seed, and runs its command. Run it
    to see the error for yourself, and read the target's function in `R/`.
-3. A **branch** is reproduced only from its workspace. If it has none, the
-   error says how to keep one (`tar_option_set(workspaces = ...)`) on the
-   next run.
+3. A **branch** gets reproduce code only from its workspace. Without one,
+   build it yourself from its slice: read the input as that branch got it
+   (`targets::tar_read(x, branches = i)` for a pattern upstream, or the
+   `i`-th element or row of a stem, as `map()` cuts it), `targets::tar_source()`
+   for the functions, then run the command on it. Also say how to keep a
+   workspace next time (`tar_option_set(workspaces = ...)`).
 4. Propose the fix as a diff, and say what will rerun (section 4) before
    anything runs.
 
