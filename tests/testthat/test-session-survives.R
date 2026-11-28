@@ -33,15 +33,14 @@ test_that("the board's session survives bad values in every input that carries d
       backend_of(server)$stop_poller()
       session$setInputs(`board-graph-flow_focused_node` = "c", `board-graph-flow_double_clicked_node` = "c")
       for (value in bad_values) {
-        # Shiny reports an observer's error as a warning, and closes the session.
+        # Shiny reports an observer's error as a warning, and closes the
+        # session. Any other warning is a bad value read as if it were good.
         withCallingHandlers(tryCatch({
           do.call(session$setInputs, stats::setNames(list(value), id))
           session$elapse(100)
         }, error = function(e) errors <<- c(errors, conditionMessage(e))), warning = function(w) {
-          if (startsWith(conditionMessage(w), "Error in")) {
-            errors <<- c(errors, conditionMessage(w))
-            invokeRestart("muffleWarning")
-          }
+          errors <<- c(errors, conditionMessage(w))
+          invokeRestart("muffleWarning")
         })
         if (session$isClosed() || length(errors)) {
           failures <<- c(failures, sprintf("%s = %s: %s", id, deparse1(value), paste(unique(errors), collapse = "; ")))
@@ -50,5 +49,5 @@ test_that("the board's session survives bad values in every input that carries d
       }
     })
   }
-  expect(length(failures) == 0, paste(c("Inputs whose bad values end the session:", failures), collapse = "\n"))
+  expect(length(failures) == 0, paste(c("Inputs whose bad values end the session, or warn:", failures), collapse = "\n"))
 })

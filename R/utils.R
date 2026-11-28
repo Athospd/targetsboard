@@ -27,6 +27,11 @@ NULL
 input_name <- function(x) if (rlang::is_string(x) && nzchar(x)) x
 # A list (an action, a click's details), or NULL.
 input_list <- function(x) if (is.list(x) && length(x)) x
+# One whole number (a branch, a tab), or NULL.
+input_index <- function(x) {
+  i <- suppressWarnings(as.integer(x))
+  if (length(i) == 1 && !is.na(i)) i
+}
 
 # A named list, a JSON object even when empty: `{}`, where an empty plain
 # list would be `[]`.

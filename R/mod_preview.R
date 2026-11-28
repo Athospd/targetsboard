@@ -104,7 +104,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       branch(if (identical(asked$pattern, focused())) as.integer(asked$position) else 1L)
       asked <<- NULL
     }, priority = 10, ignoreNULL = FALSE)
-    shiny::observeEvent(input$branch, branch(as.integer(input$branch)))
+    shiny::observeEvent(input$branch, branch(shiny::req(input_index(input$branch))))
 
     # A store whose custom R code the author trusted, this session (#237).
     trusted <- shiny::reactiveVal(character())
@@ -451,8 +451,8 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       output[[file_output_id(i)]] <- shiny::renderUI(file_section_view(path, target))
     }
     shiny::observeEvent(input$file_open, {
-      i <- suppressWarnings(as.integer(input$file_open))
-      if (length(i) == 1 && !is.na(i)) render_file_section(i)
+      i <- input_index(input$file_open)
+      if (!is.null(i)) render_file_section(i)
     })
 
     # A list-column cell's value, opened from the Rows tab, in a dialog
