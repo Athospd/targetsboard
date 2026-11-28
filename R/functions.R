@@ -21,7 +21,7 @@ function_definitions <- function(script, functions = TRUE) {
     }
   }))
   is_definition <- function(x) {
-    is.call(x) && is.name(x[[1]]) && as.character(x[[1]]) %in% c("<-", "=", "<<-") &&
+    call_name(x) %in% c("<-", "=", "<<-") &&
       is.name(x[[2]]) && identical(is.call(x[[3]]) && identical(x[[3]][[1]], as.name("function")), functions)
   }
   rows <- lapply(unique(c(files, script)), function(file) {

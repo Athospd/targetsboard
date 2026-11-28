@@ -323,16 +323,7 @@ sourced_paths <- function(script) {
     }
     character()
   }
-  visit <- function(x) {
-    if (!is.call(x)) return(invisible())
-    fn <- x[[1]]
-    name <- if (is.name(fn)) {
-      as.character(fn)
-    } else if (is.call(fn) && length(fn) == 3 && is.name(fn[[1]]) && as.character(fn[[1]]) %in% c("::", ":::")) {
-      as.character(fn[[3]])
-    } else {
-      ""
-    }
+  visit <- function(x, name) {
     # Its arguments without the empty ones, as drop_empty() (#283): this
     # runs in the background process, which can't call it.
     given <- function(args) {
@@ -357,9 +348,9 @@ sourced_paths <- function(script) {
       }
       found <<- c(found, if (is.null(arg) && name == "tar_source") "R" else if (!is.null(arg)) literal(arg))
     }
-    for (part in as.list(x)[-1]) if (!missing(part)) visit(part)
   }
-  for (expr in exprs) visit(expr)
+  walk_calls(exprs, visit)
   unique(c("R", found))
 }
-environment(sourced_paths) <- baseenv()
+# Base R, and walk_calls(): it runs in the poller.
+environment(sourced_paths) <- list2env(list(walk_calls = walk_calls), parent = baseenv())
