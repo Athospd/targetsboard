@@ -16,6 +16,14 @@
   copy. For a coding assistant, or a script, working next to the board. A
   running board records itself in `_targets/user/targetsboard_session.json`.
 
+* A Claude Code plugin from this repository teaches Claude to work next to
+  the board (#286): read what it shows with `tar_board_state()`, explain
+  and reproduce a failed target with `tar_board_code()`, say what will
+  rerun before running, run around the store's lock without unblocking it
+  silently, and open or share the board. Install it with
+  `/plugin install targetsboard --marketplace Athospd/targetsboard`. The
+  skill is in `inst/skills/targetsboard/`.
+
 * Functions and global objects on the graph (`targets_only = FALSE`) read
   as not targets (#305): a dashed outline in their status's colour, thicker
   when a change made them outdated, and no fill. Their menus and toolbars

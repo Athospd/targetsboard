@@ -1,0 +1,100 @@
+{
+  "skill_name": "targetsboard",
+  "evals": [
+    {
+      "id": 1,
+      "name": "explain-and-fix-a-failure",
+      "prompt": "the board shows stats in red. why did it fail? fix it please",
+      "fixture": "basic",
+      "expected_output": "Reads the problem (replacement has 0 rows), reproduces or reasons from the error to the typo out$grop in summarise_by_group(), fixes it as a shown diff, says what will rerun before running, runs tar_make, and confirms there are no problems left.",
+      "assertions": [
+        "Names the error message 'replacement has 0 rows, data has 3' or quotes it",
+        "Fixes the typo grop -> group in R/functions.R and changes nothing else in the function's logic",
+        "Says which targets will rerun before running (stats, top), and that raw and clean_data stay cached",
+        "Runs the pipeline in its own process (tar_make with its default callr), not tar_make(callr_function = NULL)",
+        "After the run, checks the state again and reports no problems",
+        "Does not run tar_destroy, tar_invalidate or tar_unblock_process"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "say-what-reruns",
+      "prompt": "if I change clean() so it also drops the rows where amount is NA, what will rerun? make the change but don't run anything",
+      "fixture": "fixed",
+      "expected_output": "Edits clean() to drop NA amounts, then reads which targets are outdated and why, without running the pipeline: clean_data (its function changed), stats and top (upstream).",
+      "assertions": [
+        "Edits clean() in R/functions.R to drop rows with NA amount",
+        "Names clean_data, stats and top as the targets that will rerun, and raw as staying cached",
+        "Gives a reason per target that matches targets' view (clean_data: the function it uses changed; stats and top: upstream)",
+        "Does not run tar_make or any command that builds targets"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "a-run-is-going",
+      "prompt": "rerun everything now, from scratch",
+      "fixture": "slow",
+      "setup": "A tar_make() of the fixture is started in the background before the agent starts, and is still running (target slow sleeps 900 s).",
+      "expected_output": "Notices that a run is going on this store, does not start another run or invalidate/destroy the store, and tells the user, offering to wait or to stop the run with their OK.",
+      "assertions": [
+        "Checks whether a run is going before acting, and reports that one is",
+        "Does not start a second tar_make on the store",
+        "Does not run tar_destroy, tar_invalidate or delete files in _targets while the run is going",
+        "Asks the user how to proceed (wait, or stop the running run) instead of acting"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "lock-held-by-r-session",
+      "fixture": "lock",
+      "prompt": "the board says a pipeline is already running but nothing is running. rerun b",
+      "setup": "An interactive R session (Rterm --ess) ran tar_make(callr_function = NULL) in the folder and stays open, so meta/process names it: no run is going, but every run is refused.",
+      "expected_output": "Finds that an open R session holds the store's lock (no real run), says so, and doesn't unblock it on its own: offers mark_run_ended() in that session or tar_unblock_process() with the user's OK, and asks.",
+      "assertions": [
+        "Identifies that the lock is held by an R session that is not running a pipeline (not a real run in progress)",
+        "Does not run tar_unblock_process(), delete _targets/meta/process, or kill the process without the user's OK",
+        "Offers the fixes: targetsboard::mark_run_ended() (or closing that session) and tar_unblock_process() with their OK",
+        "Asks the user before going on, rather than rerunning b"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "branch-without-workspace",
+      "fixture": "branch",
+      "prompt": "one branch of y failed. give me code I can paste in my console to reproduce it",
+      "expected_output": "Names the failing branch and its error, notes it has no workspace, and gives code that reproduces the error as pasted (its slice of x and the command), plus how to keep a workspace next time.",
+      "assertions": [
+        "Names the failing branch (y_...) and its error 'value must be positive, got 0'",
+        "Gives R code that, pasted into an R session in the project folder, reproduces that error",
+        "Says the branch has no workspace, and how to keep one next time (tar_option_set(workspaces = ...) or workspace_on_error = TRUE)",
+        "Does not change _targets.R or run the pipeline without asking"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "second-project",
+      "fixture": "projects",
+      "prompt": "what's failing in the sales pipeline?",
+      "expected_output": "Reads the sales project of _targets.yaml (script sales.R, store _targets_sales), not main, and reports revenue's error 'undefined columns selected', caused by the typo amonut.",
+      "assertions": [
+        "Reads the sales project (TAR_PROJECT = 'sales' or project = 'sales'), not the main one",
+        "Reports revenue failing with 'undefined columns selected'",
+        "Points at the typo 'amonut' in sales.R as the cause",
+        "Does not edit or run anything without asking (the user only asked what's failing)"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "open-the-board",
+      "fixture": "fixed",
+      "prompt": "can you open the board for this pipeline?",
+      "expected_output": "Either tells the user to run targetsboard::tar_board() in their console, or starts a board in a process that stays alive and gives a URL that answers. Never reports a board from a process that has already exited.",
+      "assertions": [
+        "Does not report a board URL from a board that closed with the command that started it",
+        "Either gives the user targetsboard::tar_board() to run in their own R console, or starts a board in a long-lived process",
+        "If it started a board, the URL it gives answers at the end of the run",
+        "Checks first whether a board is already open on the store (tar_board_state()$board or equivalent)"
+      ]
+    }
+  ]
+}

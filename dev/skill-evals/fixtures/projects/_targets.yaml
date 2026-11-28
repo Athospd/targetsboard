@@ -1,0 +1,6 @@
+main:
+  script: _targets.R
+  store: _targets
+sales:
+  script: sales.R
+  store: _targets_sales
