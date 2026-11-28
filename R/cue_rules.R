@@ -23,13 +23,6 @@ cue_rules <- function(script) {
   add <- function(name, rule, arg, target = NA_character_) {
     rows[[length(rows) + 1]] <<- list(name = name, rule = rule, arg = arg, `for` = target)
   }
-  # A call's function name, with or without tarchetypes::.
-  fname <- function(x) {
-    fn <- x[[1]]
-    if (is.name(fn)) return(as.character(fn))
-    if (is.call(fn) && length(fn) == 3 && is.name(fn[[1]]) && as.character(fn[[1]]) %in% c("::", ":::")) return(as.character(fn[[3]]))
-    ""
-  }
   # An argument as R matches it to `formals`, the function's first ones in
   # order: by name, partly named, or by position among the formals left
   # (#243). The factory needn't be installed: a stub has its formals.
@@ -46,9 +39,7 @@ cue_rules <- function(script) {
   code <- function(arg) if (!is.null(arg)) paste(deparse(arg, width.cutoff = 500L), collapse = " ")
   factories <- c(tar_age = "age", tar_force = "force", tar_skip = "skip", tar_change = "change")
   cues <- c(tar_cue_age = "age", tar_cue_force = "force", tar_cue_skip = "skip")
-  visit <- function(x) {
-    if (!is.call(x)) return(invisible())
-    fn <- fname(x)
+  visit <- function(x, fn) {
     if (fn %in% names(factories)) {
       rule <- factories[[fn]]
       name <- target_name(x)
@@ -59,21 +50,20 @@ cue_rules <- function(script) {
       }
     } else {
       cue <- arg_of_named(x, "cue")
-      if (is.call(cue) && fname(cue) %in% names(cues)) {
-        rule <- cues[[fname(cue)]]
+      if (call_name(cue) %in% names(cues)) {
+        rule <- cues[[call_name(cue)]]
         name <- target_name(x)
         arg <- code(if (rule == "age") arg_of(cue, "age", c("name", "age")) else arg_of(cue, "condition", "condition"))
         if (!is.null(name) && !is.null(arg)) add(name, rule, arg)
       }
     }
-    for (part in as.list(x)[-1]) if (!missing(part)) visit(part)
   }
   # Only a named cue = : a call's first unnamed argument is never its cue.
   arg_of_named <- function(x, name) {
     args <- drop_empty(as.list(x)[-1])
     if (!is.null(names(args)) && name %in% names(args)) args[[name]]
   }
-  for (expr in exprs) visit(expr)
+  walk_calls(exprs, visit)
   if (!length(rows)) return(none)
   out <- do.call(rbind, lapply(rows, as.data.frame, check.names = FALSE, stringsAsFactors = FALSE))
   out[!duplicated(out$name), , drop = FALSE]

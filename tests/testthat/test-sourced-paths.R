@@ -17,8 +17,9 @@ test_that("sourced_paths() reads the script's literal tar_source() and source() 
     sourced_paths(script),
     c("R", "functions", "helpers", "utils.R", "more.R", "lib", "inside.R")
   )
-  # Base R only: it runs in the poller.
-  expect_identical(environment(sourced_paths), baseenv())
+  # Base R only: it runs in the poller, a process without this package.
+  # It comes in as an argument, as poller_step() gets it.
+  expect_equal(callr::r(function(f, script) f(script), list(sourced_paths, script)), sourced_paths(script))
 })
 
 test_that("sourced_paths() gives R/ alone for a script without them, or broken", {

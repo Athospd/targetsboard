@@ -16,26 +16,17 @@ run_maker <- function(script) {
   exprs <- tryCatch(parse(script, keep.source = FALSE), error = function(e) NULL, warning = function(w) NULL)
   found <- NULL
   workers <- NULL
-  walk <- function(x) {
-    if (!is.call(x)) return()
-    head <- x[[1]]
-    if (identical(head, as.name("function"))) return() # a function's body isn't the script's
-    name <- if (is.name(head)) {
-      as.character(head)
-    } else if (is.call(head) && is.name(head[[1]]) && as.character(head[[1]]) %in% c("::", ":::")) {
-      as.character(head[[3]])
-    }
-    if (identical(name, "plan") && is.null(found)) {
+  # A function's body isn't the script's.
+  walk_calls(exprs, skip_functions = TRUE, function(x, name) {
+    if (name == "plan" && is.null(found)) {
       found <<- "tar_make_future"
       w <- drop_empty(as.list(x)[-1])$workers
       if (is.numeric(w) && length(w) == 1 && !is.na(w)) workers <<- as.integer(w)
     }
-    if (identical(name, "options") && "clustermq.scheduler" %in% names(x) && is.null(found)) {
+    if (name == "options" && "clustermq.scheduler" %in% names(x) && is.null(found)) {
       found <<- "tar_make_clustermq"
     }
-    for (arg in as.list(x)[-1]) if (!missing(arg)) walk(arg) # x[, 1] has an empty one (#253)
-  }
-  for (e in exprs) walk(e)
+  })
   if (is.null(found)) return(list(fun = "tar_make", workers = NULL))
   option <- getOption("targetsboard.workers")
   if (!is.null(option)) workers <- as.integer(option)
