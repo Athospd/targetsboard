@@ -9,6 +9,13 @@
   script, in the store's user folder: the board starts, and a script loads,
   as it was left. `tar_board(targets_only = )` overrides it at the start.
 
+* `tar_board_state()` reads what the board shows, from any R process: each
+  target's status, its problems, why outdated targets are outdated, the run
+  going, and the board open on the store (#286). `tar_board_code()` gives a
+  target's read, reproduce and debug-run code, as the board gives it to
+  copy. For a coding assistant, or a script, working next to the board. A
+  running board records itself in `_targets/user/targetsboard_session.json`.
+
 * Functions and global objects on the graph (`targets_only = FALSE`) read
   as not targets (#305): a dashed outline in their status's colour, thicker
   when a change made them outdated, and no fill. Their menus and toolbars
