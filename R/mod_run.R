@@ -231,7 +231,7 @@ run_server <- function(id, backend, board, running, action, log = function(code)
       log(invalidate_code(names))
       backend$request_refresh()
       shiny::showNotification(
-        paste0("Invalidated ", length(names), if (length(names) == 1) " target." else " targets."),
+        paste0("Invalidated ", count_label(length(names), "target"), "."),
         type = "message"
       )
     })
@@ -275,7 +275,7 @@ run_server <- function(id, backend, board, running, action, log = function(code)
 #' @param skipped How many asked for have no record to invalidate (#252).
 invalidate_modal <- function(names, ns = identity, skipped = 0) {
   shown <- utils::head(names, 50)
-  count <- if (length(names) == 1) "1 target" else paste(length(names), "targets")
+  count <- count_label(length(names), "target")
   shiny::modalDialog(
     title = shiny::tagList(shiny::icon("eraser"), paste0("Invalidate ", count, "?")),
     shiny::p(

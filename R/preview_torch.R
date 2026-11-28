@@ -13,7 +13,6 @@ shape_label <- function(shape) {
   paste(format(as.integer(shape), big.mark = ","), collapse = paste0(" ", intToUtf8(215L), " "))
 }
 
-count_label <- function(n, what) paste(format(n, big.mark = ",", scientific = FALSE), if (n == 1) what else paste0(what, "s"))
 
 #' A tensor's view: its shape, dtype, device and first values
 #' @noRd
