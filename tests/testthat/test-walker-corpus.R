@@ -34,7 +34,7 @@ awkward <- c(
   "tar_option_set()", "tar_option_set(cue = )", "future::plan()", "plan(workers = )", "options()",
   "options(clustermq.scheduler = )", "source()", "source(file = )", "tar_source(files = c())",
   "tar_source(c('a', NA))", "source(1)", "tar_tangle()", "tar_age(name, 1, age = )",
-  paste0(strrep("f(", 50), "1", strrep(")", 50)), # deep nesting
+  paste0(strrep("f(", 30), "1", strrep(")", 30)), # deep nesting, within the parser's limit of about 50
   "x <- y <- z <- 1", "x$a$b$c <- 1", "names(x) <- 'a'", "x[[1]][[2]] <- f"
 )
 
