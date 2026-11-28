@@ -61,3 +61,8 @@ watch_changes <- function(read, ms = 1000, session = shiny::getDefaultReactiveDo
 drop_empty <- function(args) {
   args[vapply(seq_along(args), function(i) !identical(args[[i]], quote(expr = )), logical(1))]
 }
+
+# "1 target", "1,234 targets": a count and its noun, singular for 1 (#259).
+count_label <- function(n, what, plural = paste0(what, "s")) {
+  paste(format(n, big.mark = ",", scientific = FALSE), if (n == 1) what else plural)
+}

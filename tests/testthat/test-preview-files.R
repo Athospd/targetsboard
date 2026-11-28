@@ -46,7 +46,7 @@ test_that("each type of file has its view", {
   expect_no_match(log, "line 201", fixed = TRUE)
   expect_match(view("chart.png"), '<img class="tb-preview-image" src="', fixed = TRUE)
   expect_match(view("report.html"), '<iframe class="tb-preview-document" src="report_', fixed = TRUE)
-  expect_match(view("folder"), "A folder of 1 files.", fixed = TRUE)
+  expect_match(view("folder"), "A folder of 1 file.", fixed = TRUE)
   expect_null(tar_board_preview(board_file(path("data.bin")), target)) # facts only
 
   # The section adds the file's path, size and time; a lost file says so.

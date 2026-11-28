@@ -97,7 +97,7 @@ export_server <- function(id, board, selected, running, tar_meta, script, start 
       )
       shiny::tagList(
         shiny::tags$p(paste0(
-          sprintf("%d target%s, about %s of values", est$n, if (est$n == 1) "" else "s", format_bytes(est$bytes)),
+          sprintf("%s, about %s of values", count_label(est$n, "target"), format_bytes(est$bytes)),
           if (length(left_out)) paste0("; not included: ", and_list(left_out)), "."
         )),
         if (isTRUE(running())) shiny::tags$p(class = "text-warning", "A run is going: the page shows the store as it is now."),

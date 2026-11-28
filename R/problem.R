@@ -289,9 +289,7 @@ traceback_ui <- function(segments) {
       } else {
         shiny::tags$details(
           class = "tb-traceback-packages",
-          shiny::tags$summary(sprintf(
-            "%d call%s in packages", length(segment$calls), if (length(segment$calls) == 1) "" else "s"
-          )),
+          shiny::tags$summary(paste(count_label(length(segment$calls), "call"), "in packages")),
           lines
         )
       }

@@ -36,5 +36,5 @@ run_maker <- function(script) {
 # "tar_make_future(), 2 workers", or NULL for tar_make().
 run_maker_label <- function(maker) {
   if (is.null(maker) || identical(maker$fun, "tar_make")) return(NULL)
-  paste0(maker$fun, "(), ", maker$workers, if (maker$workers == 1) " worker" else " workers")
+  paste0(maker$fun, "(), ", count_label(maker$workers, "worker"))
 }

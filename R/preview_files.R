@@ -56,7 +56,7 @@ files_sections <- function(view, ns = identity) {
     ))
   }
   shiny::tagList(
-    shiny::tags$p(class = "tb-table-caption", sprintf("%s files.", format(length(paths), big.mark = ","))),
+    shiny::tags$p(class = "tb-table-caption", paste0(count_label(length(paths), "file"), ".")),
     file_section_list(paths, labels, ns, which = seq_along(paths), first_open = TRUE)
   )
 }
@@ -177,9 +177,7 @@ table_file_shape <- function(path) {
   if (last != as.raw(10)) lines <- lines + 1 # no line break at the end
   rows <- max(lines - 1, 0)
   sprintf(
-    "%s %s x %s %s",
-    format(rows, big.mark = ","), if (rows == 1) "row" else "rows",
-    format(columns, big.mark = ","), if (columns == 1) "column" else "columns"
+    "%s x %s", count_label(rows, "row"), count_label(columns, "column")
   )
 }
 
@@ -416,7 +414,7 @@ tar_board_preview.tar_board_file <- function(x, target, ...) {
   ext <- tolower(tools::file_ext(path))
   if (dir.exists(path)) {
     files <- list.files(path, recursive = TRUE)
-    count <- sprintf("A folder of %s files", format(length(files), big.mark = ","))
+    count <- paste("A folder of", count_label(length(files), "file"))
     # A rendered website or book (tar_quarto() on a project returns its
     # output folder): its front page, with its links.
     index <- file.path(path, "index.html")
