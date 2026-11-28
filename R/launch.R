@@ -198,6 +198,8 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
   if (!is.null(editor)) editor_bridge(editor, opener, alive = bg_process$is_alive)
   url <- board_url(host, port)
   attr(bg_process, "url") <- url
+  # Where tar_board_state() finds it, from any R process (#286).
+  with_project(project, write_board_session(bg_process, url, script, project, targets::tar_config_get("store")))
 
   if (browse) {
     wait_for_board(bg_process, host, port, log_file, verbose)

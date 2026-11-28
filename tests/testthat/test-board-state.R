@@ -1,0 +1,115 @@
+test_that("the state names each target's status, its problems and why it's outdated", {
+  skip_on_cran()
+  local_pipeline(make = TRUE)
+  writeLines(c(
+    "library(targets)",
+    "list(tar_target(a, 2), tar_target(b, a + 1), tar_target(c, b * 2), tar_target(d, stop('no data')), tar_target(w, {warning('odd'); 1}))"
+  ), "_targets.R")
+  targets::tar_make(reporter = "silent", callr_arguments = list(stderr = NULL)) |> try(silent = TRUE) |> suppressWarnings()
+  writeLines(c(
+    "library(targets)",
+    "list(tar_target(a, 3), tar_target(b, a + 1), tar_target(c, b * 2), tar_target(d, stop('no data')), tar_target(w, {warning('odd'); 1}))"
+  ), "_targets.R")
+
+  state <- tar_board_state()
+  expect_s3_class(state, "tar_board_state")
+  expect_equal(state$project, "main")
+  expect_equal(state$store, "_targets")
+  expect_null(state$board)
+  expect_null(state$run)
+  expect_setequal(state$targets$name, c("a", "b", "c", "d", "w"))
+  expect_equal(state$targets$status[state$targets$name == "d"], "errored")
+  expect_setequal(state$problems$name, c("d", "w"))
+  expect_equal(state$problems$error[state$problems$name == "d"], "no data")
+  expect_match(state$problems$warnings[state$problems$name == "w"], "odd")
+  expect_match(state$outdated$a, "command", ignore.case = TRUE)
+  expect_match(state$outdated$c, "Upstream", fixed = TRUE)
+
+  printed <- cli::ansi_strip(paste(capture.output(print(state), type = "message"), collapse = "\n"))
+  expect_match(printed, "Board: none open on this store.", fixed = TRUE)
+  expect_match(printed, "`d`: no data", fixed = TRUE)
+  expect_match(printed, "Outdated:", fixed = TRUE)
+})
+
+test_that("the state follows a project of _targets.yaml", {
+  skip_on_cran()
+  local_projects()
+  projects <- listed_projects()
+  other <- setdiff(projects, "main")[1]
+  skip_if(is.na(other))
+  state <- tar_board_state(project = other)
+  expect_equal(state$project, other)
+  expect_equal(state$store, targets::tar_config_get("store", project = other))
+  expect_error(tar_board_state(project = "no_such_project"))
+})
+
+test_that("a running board is found from its session file, and a stale one isn't", {
+  skip_on_cran()
+  local_pipeline(make = TRUE)
+  # A live process stands in for the board.
+  process <- callr::r_bg(function() Sys.sleep(60))
+  withr::defer(process$kill())
+  write_board_session(process, "http://127.0.0.1:1234", "_targets.R", "main", "_targets")
+  board <- open_board()
+  expect_equal(board$url, "http://127.0.0.1:1234")
+  expect_equal(board$pid, process$get_pid())
+  expect_equal(tar_board_state()$board$url, "http://127.0.0.1:1234")
+
+  # The same pid, started at another time: not that board.
+  session <- jsonlite::read_json(board_session_path())
+  session$created <- "2000-01-01 00:00:00.000"
+  jsonlite::write_json(session, board_session_path(), auto_unbox = TRUE)
+  expect_null(open_board())
+
+  process$kill()
+  write_board_session(callr::r_bg(function() NULL), "http://x", "_targets.R", "main", "_targets") # dies at once
+  Sys.sleep(1)
+  expect_null(open_board())
+})
+
+test_that("tar_board() records its session in the store", {
+  skip_on_cran()
+  local_pipeline(make = TRUE)
+  app <- tar_board(browse = FALSE, verbose = FALSE)
+  withr::defer(app$kill())
+  board <- open_board()
+  expect_equal(board$url, attr(app, "url"))
+  expect_equal(board$pid, app$get_pid())
+})
+
+test_that("a target's code: read, reproduce with its inputs and seed, and debug run", {
+  skip_on_cran()
+  local_pipeline(make = TRUE)
+  expect_equal(tar_board_code("b", "read"), "targets::tar_read(b)")
+  code <- tar_board_code("b")
+  expect_match(code, "targets::tar_load(c(a))", fixed = TRUE)
+  expect_match(code, "set.seed(", fixed = TRUE)
+  expect_match(code, "a + 1", fixed = TRUE)
+  expect_true(!inherits(try(parse(text = code), silent = TRUE), "try-error"))
+  # It runs as pasted, from the pipeline's folder.
+  expect_equal(callr::r(function(code, dir) {
+    setwd(dir)
+    eval(parse(text = code), envir = globalenv())
+  }, args = list(code = code, dir = getwd())), 2)
+  debug <- tar_board_code("b", "debug_run")
+  expect_match(debug, "names = \"b\"", fixed = TRUE)
+  expect_match(debug, "targetsboard::mark_run_ended(", fixed = TRUE)
+  expect_error(tar_board_code("nope"), "no target")
+  expect_error(tar_board_code(c("a", "b")), "one target")
+})
+
+test_that("a branch reproduces from its workspace, or says how to keep one", {
+  skip_on_cran()
+  local_pipeline()
+  writeLines(c(
+    "library(targets)",
+    "list(tar_target(x, 1:2), tar_target(y, if (x == 2) stop('two') else x, pattern = map(x)))"
+  ), "_targets.R")
+  try(suppressWarnings(targets::tar_make(reporter = "silent", callr_arguments = list(stderr = NULL))), silent = TRUE)
+  meta <- targets::tar_meta(fields = c("parent", "error"))
+  failed <- meta$name[!is.na(meta$parent) & !is.na(meta$error)]
+  ok <- meta$name[!is.na(meta$parent) & is.na(meta$error)]
+  expect_match(tar_board_code(failed), sprintf("tar_workspace(%s)", failed), fixed = TRUE)
+  expect_error(tar_board_code(ok), "workspace")
+  expect_match(tar_board_code(ok, "debug_run"), "names = \"y\"", fixed = TRUE)
+})
