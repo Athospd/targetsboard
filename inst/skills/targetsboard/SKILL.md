@@ -14,15 +14,16 @@ the pipeline on its own (it watches the script and the store).
 Run R from the pipeline's folder (`Rscript -e '...'`): the script, the store
 and the paths inside the pipeline are relative to it.
 
-## Check the version first
+## Check the helpers are there
 
 ```sh
-Rscript -e 'cat(format(packageVersion("targetsboard")))'
+Rscript -e 'cat(exists("tar_board_state", asNamespace("targetsboard")))'
 ```
 
-`tar_board_state()` and `tar_board_code()` came after 0.3.0. With an older
-version, use targets' own functions (`tar_meta()`, `tar_outdated()`,
-`tar_sitrep()`) and suggest updating targetsboard.
+`FALSE` (or an error) means an older targetsboard, or none: use targets' own
+functions (`tar_meta()`, `tar_outdated()`, `tar_sitrep()`) and suggest
+installing the current one from GitHub. Ask the function, not the version
+number: a development build keeps the last release's number.
 
 ## 1. Read the state: start here
 
