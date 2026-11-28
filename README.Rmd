@@ -159,6 +159,30 @@ progress <- targets::tar_progress()
 update_targetsboard_status(session, "dag", setNames(progress$progress, progress$name))
 ```
 
+## With Claude Code
+
+A Claude Code plugin teaches Claude to work next to the board: read what it
+shows (`tar_board_state()`), explain and reproduce a failed target
+(`tar_board_code()`), run safely around the store's lock, and open or share
+the board. Install it from this repository:
+
+```
+/plugin install targetsboard --marketplace Athospd/targetsboard
+```
+
+Or from a shell:
+
+```
+claude plugin install targetsboard --marketplace Athospd/targetsboard
+```
+
+Or, on Claude Code before 2.1.275:
+
+```
+/plugin marketplace add Athospd/targetsboard
+/plugin install targetsboard@targetsboard
+```
+
 ## Development
 
 - The React front end lives in `srcjs/`. The built bundle in

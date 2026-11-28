@@ -1,0 +1,14 @@
+{
+  "name": "targetsboard",
+  "description": "Claude Code plugins for targetsboard, the board for {targets} pipelines.",
+  "owner": { "name": "Athos Damiani", "url": "https://github.com/Athospd" },
+  "plugins": [
+    {
+      "name": "targetsboard",
+      "source": "./inst/skills/targetsboard",
+      "description": "Work on a {targets} pipeline next to targetsboard: read what the board shows, explain and reproduce failed targets, run safely around the store's lock, open and share the board.",
+      "category": "data-science",
+      "tags": ["r", "targets", "pipelines"]
+    }
+  ]
+}
