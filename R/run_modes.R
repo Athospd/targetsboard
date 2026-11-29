@@ -93,5 +93,4 @@ write_run_wrapper <- function(script, keep_going = FALSE, stop_at_warnings = FAL
   path
 }
 
-# Whether any run mode is on.
 any_run_mode <- function(modes) isTRUE(modes$keep_going) || isTRUE(modes$stop_at_warnings)

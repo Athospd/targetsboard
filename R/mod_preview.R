@@ -278,7 +278,6 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     # Profile it (#141): what Reproduce gives, under profvis.
     profile_server("profile", shiny::reactive({
       debug <- debug_details()
-      # Not before its command is known: there'd be nothing to profile.
       if (is.null(debug) || is.null(debug$command) || (debug$branch && !debug$workspace)) return(NULL)
       dir <- normalizePath(getwd(), winslash = "/")
       list(
@@ -294,8 +293,6 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
                       store = store(), dir = normalizePath(getwd(), winslash = "/"))
     })
 
-    # A tarchetypes rerun rule (cue_rules()), whatever the status: a skipped
-    # target looks up to date, an aged one gives no hint of when it is due.
     # What its kind means, for kinds whose icon doesn't say enough (#157).
     output$kind <- shiny::renderUI({
       shiny::req(is_open(), focused())
@@ -310,6 +307,8 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     focused_built <- shiny::reactiveVal(list(own = NA, latest = NA))
     shiny::observe(focused_built(build_times(tar_meta(), focused())), priority = 1)
 
+    # A tarchetypes rerun rule (cue_rules()), whatever the status: a skipped
+    # target looks up to date, an aged one gives no hint of when it is due.
     output$rule <- shiny::renderUI({
       shiny::req(is_open(), focused())
       rule <- target_rule(rules(), focused())
@@ -579,7 +578,6 @@ tab_memory <- function() {
   )
 }
 
-# A nav_panel()'s title.
 nav_title <- function(panel) as.character(panel$attribs$`data-value` %||% "")
 
 #' Command and Settings in a card of their own, for a target without a

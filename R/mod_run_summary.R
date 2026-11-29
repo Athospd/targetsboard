@@ -316,7 +316,6 @@ run_started <- function() {
   as.POSIXct(created, tz = "UTC")
 }
 
-# The graph's targets that aren't up to date.
 outdated_targets <- function(nodes) {
   targets <- board_targets(nodes)
   if (!"status" %in% names(nodes)) return(targets)

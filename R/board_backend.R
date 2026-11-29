@@ -80,7 +80,6 @@ board_backend <- function(script, targets_only = TRUE, project = active_project(
     shiny::onStop(stop_poller, session = NULL) # runs when the app stops
   }
 
-  # Ask the poller to recompute the graph now.
   request_refresh <- function() {
     path <- poller$refresh_path
     if (!is.null(path)) writeLines(format(Sys.time(), "%H:%M:%OS6"), path)
