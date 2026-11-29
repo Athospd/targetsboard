@@ -84,7 +84,9 @@
 #' - `targetsboard_settings.json`: whether each script was last drawn with
 #'   its functions and globals;
 #' - `targetsboard_session.json`: the running board's address and process,
-#'   for [tar_board_state()]. It stays after the board stops, read as closed.
+#'   for [tar_board_state()]. A board opened before the store exists
+#'   writes it once the first run makes the store. It stays after the board
+#'   stops, read as closed.
 #'
 #' Run, Stop and Invalidate change the store as `targets::tar_make()` and
 #' `targets::tar_invalidate()` do, and only when you click them.
@@ -172,8 +174,9 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
   }
   bg_process <- callr::r_bg(
     \(metadata, script, scripts, project, host, port, targets_only, dev, confirm_nodes, preview_bytes, theme, profile,
-      filters, editor) {
+      filters, editor, url) {
       options(
+        targetsboard.url = url,
         targetsboard.dev = dev, targetsboard.confirm_nodes = confirm_nodes,
         targetsboard.preview_bytes = preview_bytes, targetsboard.theme = theme,
         targetsboard.editor = editor, targetsboard.profile = profile
@@ -202,7 +205,8 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
       theme = getOption("targetsboard.theme"),
       profile = isTRUE(getOption("targetsboard.profile")),
       filters = filters,
-      editor = editor
+      editor = editor,
+      url = board_url(host, port)
     ),
     supervise = TRUE,
     poll_connection = TRUE,
@@ -213,7 +217,7 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
   url <- board_url(host, port)
   attr(bg_process, "url") <- url
   # Where tar_board_state() finds it, from any R process (#286).
-  with_project(project, write_board_session(bg_process, url, script, project, targets::tar_config_get("store")))
+  with_project(project, write_board_session(bg_process$get_pid(), url, script, project, targets::tar_config_get("store")))
 
   if (browse) {
     wait_for_board(bg_process, host, port, log_file, verbose)
@@ -371,6 +375,9 @@ tar_board_app <- function(script = targets::tar_config_get("script", project = p
     onStart = function() {
       old <- Sys.getenv("TAR_PROJECT", NA)
       set_active_project(project)
+      # Started by tar_board(): record the board once the store exists (#362).
+      url <- getOption("targetsboard.url")
+      if (!is.null(url)) record_board_later(url, script, project)
       shiny::onStop(function() {
         if (is.na(old)) Sys.unsetenv("TAR_PROJECT") else Sys.setenv(TAR_PROJECT = old)
       })

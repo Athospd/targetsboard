@@ -244,6 +244,10 @@
 
 ## Bug fixes
 
+* `tar_board_state()` finds a board opened before the project's first run:
+  the board records itself once the run makes the store. Until then it says
+  it can't tell, rather than that no board is open (#362).
+
 * Tables keep their faint row lines after the theme is switched more than
   once. A second switch emptied reactable's theme, and the lines went
   near-white, glaring in dark mode (#355).

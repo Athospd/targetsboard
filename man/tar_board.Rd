@@ -177,7 +177,9 @@ and the view, so the board opens as you left it;
 \item \code{targetsboard_settings.json}: whether each script was last drawn with
 its functions and globals;
 \item \code{targetsboard_session.json}: the running board's address and process,
-for \code{\link[=tar_board_state]{tar_board_state()}}. It stays after the board stops, read as closed.
+for \code{\link[=tar_board_state]{tar_board_state()}}. A board opened before the store exists
+writes it once the first run makes the store. It stays after the board
+stops, read as closed.
 }
 
 Run, Stop and Invalidate change the store as \code{targets::tar_make()} and

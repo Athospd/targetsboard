@@ -23,7 +23,8 @@ the \code{TAR_PROJECT} environment variable, or \code{"main"}.}
 A \code{tar_board_state} list, printed as a summary:
 \itemize{
 \item \code{project}, \code{script}, \code{store};
-\item \code{board}: the board open on this store, \code{list(url, pid, script, project)}, or \code{NULL};
+\item \code{board}: the board open on this store, \code{list(url, pid, script, project)}, or \code{NULL}. Before the store exists (no run yet), \code{NULL}
+can't tell: a board records itself in the store, once there is one;
 \item \code{run}: the run going, \code{list(pid, r_session)}, or \code{NULL}. With
 \code{r_session = TRUE} it's an R session (an IDE's console, a debug run),
 which holds the store's lock until it ends or \code{\link[=mark_run_ended]{mark_run_ended()}};
