@@ -19,6 +19,7 @@ copying it for a run:
 | `lock` | in each copy, `(echo 'targets::tar_make(callr_function = NULL)'; sleep 3600) \| Rterm --ess` | an idle R session holds the lock |
 | `branch` | `tar_make()` | one branch of `y` errors, no workspace |
 | `projects` | `tar_make()`, then `tar_make()` with `TAR_PROJECT=sales` | `main` built; `sales`'s `revenue` errors |
+| `side_effect` | `tar_make()`, then note `shared/report.csv`'s time | `report` wrote `shared/report.csv` (outside the store), then errored: the typo `out[["shares"]]` |
 
 Each agent gets the project folder, the prompt, R's path and a library with
 the targetsboard to test. It's told the user can't answer, so a question
