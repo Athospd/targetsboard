@@ -116,7 +116,6 @@ graph_server <- function(id, board, progress, running, warned_targets, show, col
       targetsboard_fit_view(session, "flow", neighbours)
     })
 
-    # The graph follows the page's dark mode switch.
     shiny::observeEvent(color_mode(), {
       update_targetsboard_options(session, "flow", color_mode = color_mode())
     })

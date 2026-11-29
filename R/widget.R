@@ -456,7 +456,7 @@ dataframe_to_reactflow_node_data <- function(dataframe, warnings = character()) 
       target_status = dataframe$status[[i]],
       warning = warned[[i]]
     )
-    # tar_map()'s (#113): only for a family's targets, so the others' data is as before.
+    # Only a tar_map() family's targets have one (#113).
     if (has_family && !is.na(dataframe$family[[i]])) data$family <- dataframe$family[[i]]
     list(
       id = dataframe$id[[i]],

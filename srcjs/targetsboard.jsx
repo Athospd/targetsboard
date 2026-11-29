@@ -281,7 +281,6 @@ function Flow({ configuration }) {
   const [menu, setMenu] = useState(null); // {node, nodes, x, y}
   const menuRef = useRef(menu);
   menuRef.current = menu;
-  // Select exactly these targets.
   const selectOnly = useCallback((ids) => {
     const chosen = new Set(ids);
     setNodes((nds) =>
@@ -678,12 +677,6 @@ function Flow({ configuration }) {
     [toolbarFocus, options.toolbar_actions, onMenuAction, unfold, onBranch, queued],
   );
 
-  // Highlighting is derived, never stored: the selected group, or else the
-  // focused target, with its direct inputs and outputs and the edges to them,
-  // as tar_visnetwork() does; the rest dims. The whole lineage is a menu
-  // action away (Select its lineage).
-  // Renders come on every drag frame and status tick (#206): what doesn't
-  // change keeps its object, so React Flow draws again only what did.
   // tar_map() families folded into one node each (#113): open by default.
   const [folded, setFolded] = useState(() => new Set());
   const toggleFamily = useCallback((family) => setFolded((current) => {
@@ -693,6 +686,12 @@ function Flow({ configuration }) {
   }), []);
   const view = useMemo(() => foldFamilies(nodes, edges, folded), [nodes, edges, folded]);
 
+  // Highlighting is derived, never stored: the selected group, or else the
+  // focused target, with its direct inputs and outputs and the edges to them,
+  // as tar_visnetwork() does; the rest dims. The whole lineage is a menu
+  // action away (Select its lineage).
+  // Renders come on every drag frame and status tick (#206): what doesn't
+  // change keeps its object, so React Flow draws again only what did.
   const markedKey = group ? selectedKey : focusId;
   const { markedIds, near } = useMemo(() => {
     const marked = group ?? (focusId ? [focusId] : null);
