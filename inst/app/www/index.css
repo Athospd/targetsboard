@@ -880,16 +880,20 @@ html .Reactable .rt-page-size-select {
   font-size: var(--tb-font-size-xs);
 }
 
+/* An empty state, not an alert (#342): Bootstrap's utilities do the rest
+   (no_script_ui()); here, only what they can't. */
 .tb-no-script {
-  position: absolute;
-  top: 1.5rem;
-  left: 50%;
-  transform: translateX(-50%);
   z-index: 5;
-  width: min(36rem, calc(100% - 2rem));
-  font-size: var(--tb-font-size-sm);
+  width: min(28rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  backdrop-filter: blur(2px);
+  animation: tb-no-script-in 0.3s ease-out;
 }
-.tb-no-script p:last-child { margin-bottom: 0; }
+@keyframes tb-no-script-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .tb-no-script { animation: none; }
+}
+.tb-no-script .tb-copy-code { max-width: 100%; }
 
 /* The Value pane's card is nested in the board's (preview_frame()), and both
    expand. bslib hides every Expand while any card is full screen: the pane's
