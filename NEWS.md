@@ -244,6 +244,10 @@
 
 ## Bug fixes
 
+* The Workers tab no longer errors ("arguments imply differing number of
+  rows") before a run has finished: its last-run columns show a dash until
+  then (#354).
+
 * targetsboard needs targets 1.11.1 or later, up from 1.9.0 (#336): on
   older versions, error messages, `error = "null"` stand-ins, the stop at
   warnings and target settings read differently. bslib 0.7.0, the oldest

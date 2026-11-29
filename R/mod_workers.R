@@ -83,7 +83,9 @@ workers_table <- function(progress, manifest, controllers, crew) {
   count <- function(state) vapply(rows, function(r) sum(where == r & progress$progress == state), integer(1))
   # An unnamed controller gets a new name each time the script loads: a lone
   # one takes the crew file's only row.
-  if (length(controllers) == 1 && !is.null(crew) && nrow(crew) == 1) crew$controller <- controllers
+  # No crew file until a run finishes (#354): no last-run totals yet.
+  if (is.null(crew)) crew <- data.frame(controller = character(), targets = integer(), seconds = numeric())
+  if (length(controllers) == 1 && nrow(crew) == 1) crew$controller <- controllers
   last <- match(rows, crew$controller)
   data.frame(
     controller = rows,
