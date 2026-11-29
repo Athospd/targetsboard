@@ -25,15 +25,6 @@ depends on and what depends on it directly stay highlighted, as in
 `tar_visnetwork()`, and its value is previewed. When the pipeline
 changes, targets already drawn keep their place.
 
-<figure>
-<img src="man/figures/README-board.png"
-alt="The board while tar_make() runs: model_a is running, model_b and report are outdated, clean raised a warning, and check errored: its problem, traceback and code to reproduce it are in the pane on the right" />
-<figcaption aria-hidden="true">The board while tar_make() runs: model_a
-is running, model_b and report are outdated, clean raised a warning, and
-check errored: its problem, traceback and code to reproduce it are in
-the pane on the right</figcaption>
-</figure>
-
 ![An error found, fixed and rebuilt on the board: the Problems tab lists
 it, the pane shows the error, its traceback and the code to reproduce
 it; the script is fixed, only that target is rebuilt, and nothing else
