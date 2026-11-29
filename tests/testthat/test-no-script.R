@@ -7,7 +7,7 @@ test_that("no_script_ui() is a quiet empty state: the path, use_targets() to cop
   expect_match(html, 'role="status"', fixed = TRUE)
   expect_no_match(html, "alert") # not an error box
   # The path breaks only after a slash, never mid-name.
-  expect_match(html, "<code><span>C:</span>/<wbr><span>project</span>/<wbr><span>_targets.R</span></code>", fixed = TRUE)
+  expect_match(html, '<span class="text-nowrap">C:</span>/<wbr><span class="text-nowrap">project</span>/<wbr><span class="text-nowrap">_targets.R</span>', fixed = TRUE)
   expect_match(html, 'data-copy="targets::use_targets()"', fixed = TRUE)
   expect_match(html, "href=\"https://books.ropensci.org/targets/walkthrough.html\"", fixed = TRUE)
   expect_match(html, "target=\"_blank\"", fixed = TRUE)

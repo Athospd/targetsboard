@@ -9,17 +9,27 @@ no_script_ui <- function(script) {
   # Breaks only after a slash, never inside a name, even at its hyphens: a
   # long path wraps between folders (#342).
   parts <- strsplit(htmltools::htmlEscape(script), "/", fixed = TRUE)[[1]]
-  path <- shiny::HTML(paste0("<span>", parts, "</span>", collapse = "/<wbr>"))
+  path <- shiny::HTML(paste0('<span class="text-nowrap">', parts, "</span>", collapse = "/<wbr>"))
+  # Bootstrap's own classes, so it follows the theme; index.css adds only
+  # what they can't: the blur, the fade, the width (#342).
   shiny::tags$div(
-    class = "tb-no-script", role = "status",
-    shiny::tags$div(class = "tb-no-script-icon", `aria-hidden` = "true", shiny::icon("diagram-project")),
-    shiny::tags$h2(class = "tb-no-script-title", "No pipeline here yet"),
-    shiny::tags$p(class = "tb-no-script-text", "The board draws it as soon as this file exists:"),
-    shiny::tags$p(class = "tb-no-script-path", shiny::tags$code(path)),
-    shiny::tags$p(class = "tb-no-script-text", "To start one, run this in the project's folder:"),
-    copy_code_button("targets::use_targets()"),
+    class = paste(
+      "tb-no-script position-absolute top-50 start-50 translate-middle",
+      "d-flex flex-column align-items-center text-center gap-2",
+      "bg-body bg-opacity-75 rounded-3 p-4 overflow-auto"
+    ),
+    role = "status",
+    shiny::tags$div(class = "fs-2 lh-1 text-body-secondary", `aria-hidden` = "true", shiny::icon("diagram-project")),
+    shiny::tags$h2(class = "fs-5 fw-semibold text-body-emphasis m-0", "No pipeline here yet"),
+    shiny::tags$p(class = "small text-body-secondary m-0", "The board draws it as soon as this file exists:"),
+    shiny::tags$p(class = "m-0", shiny::tags$code(class = "small font-monospace text-body-secondary text-break p-0 bg-transparent", path)),
+    shiny::tags$p(class = "small text-body-secondary m-0", "To start one, run this in the project's folder:"),
+    htmltools::tagAppendAttributes(
+      copy_code_button("targets::use_targets()"),
+      class = "bg-body-tertiary border-secondary-subtle text-body-emphasis"
+    ),
     shiny::tags$a(
-      class = "tb-no-script-link", href = "https://books.ropensci.org/targets/walkthrough.html",
+      class = "small text-body-secondary", href = "https://books.ropensci.org/targets/walkthrough.html",
       target = "_blank", rel = "noopener", "Read the targets walkthrough"
     )
   )
