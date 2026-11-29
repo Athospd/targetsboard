@@ -161,14 +161,20 @@ plain_meta <- function(meta) {
 #' another process is left as it is.
 #'
 #' @param store The targets data store.
+#' It changes nothing else: the store's lock is the file
+#' `<store>/meta/process`, and only this call, made by you or by the debug
+#' run code you ran, removes it.
+#'
 #' @return Nothing, invisibly.
 #' @examples
-#' \dontrun{
-#' local({
-#'   on.exit(targetsboard::mark_run_ended())
-#'   targets::tar_make(callr_function = NULL)
+#' # A run in this session, in a temporary folder.
+#' targets::tar_dir({
+#'   targets::tar_script(list(targets::tar_target(x, 1)), ask = FALSE)
+#'   local({
+#'     on.exit(mark_run_ended())
+#'     targets::tar_make(callr_function = NULL, reporter = "silent")
+#'   })
 #' })
-#' }
 #' @export
 mark_run_ended <- function(store = targets::tar_config_get("store")) {
   info <- tryCatch(targets::tar_process(store = store), error = function(e) NULL)

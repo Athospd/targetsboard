@@ -30,11 +30,19 @@
 #' @param callr_function How to read the values: `callr::r`, the default,
 #'   in a new R process, as [targets::tar_make()] does; `NULL` in this
 #'   session. The board must be installed for `callr::r`.
-#' @return `file`, invisibly.
+#' @return `file`, invisibly. It writes only `file`, and with
+#'   `self_contained = FALSE` the folder `<file>_files` beside it.
 #' @examples
-#' \dontrun{
-#' tar_board_export("board.html")
-#' tar_board_export("results.html", names = starts_with("summary_"))
+#' \donttest{
+#' # A small pipeline in a temporary folder, its page in another.
+#' targets::tar_dir({
+#'   targets::tar_script(
+#'     list(targets::tar_target(x, 1:10), targets::tar_target(y, sum(x))),
+#'     ask = FALSE
+#'   )
+#'   targets::tar_make(reporter = "silent")
+#'   tar_board_export(tempfile(fileext = ".html"))
+#' })
 #' }
 #' @export
 tar_board_export <- function(file = "board.html", names = NULL,

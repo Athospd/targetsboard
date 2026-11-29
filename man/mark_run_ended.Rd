@@ -7,7 +7,10 @@
 mark_run_ended(store = targets::tar_config_get("store"))
 }
 \arguments{
-\item{store}{The targets data store.}
+\item{store}{The targets data store.
+It changes nothing else: the store's lock is the file
+\verb{<store>/meta/process}, and only this call, made by you or by the debug
+run code you ran, removes it.}
 }
 \value{
 Nothing, invisibly.
@@ -24,10 +27,12 @@ records this session, it removes the lock
 another process is left as it is.
 }
 \examples{
-\dontrun{
-local({
-  on.exit(targetsboard::mark_run_ended())
-  targets::tar_make(callr_function = NULL)
+# A run in this session, in a temporary folder.
+targets::tar_dir({
+  targets::tar_script(list(targets::tar_target(x, 1)), ask = FALSE)
+  local({
+    on.exit(mark_run_ended())
+    targets::tar_make(callr_function = NULL, reporter = "silent")
+  })
 })
-}
 }
