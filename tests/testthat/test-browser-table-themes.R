@@ -1,6 +1,8 @@
 # The Problems and Metadata tables follow a theme picked live (#165): a live
 # switch (setCurrentTheme()) loaded reactable's stylesheet again, after the
-# board's, and its white .Reactable won.
+# board's, and its white .Reactable won. And the row lines keep the board's
+# faint colour (#355): moving reactable's emotion <style> to the end of the
+# head after a restyle emptied it, leaving reactable's near-white default.
 
 test_that("the Problems and Metadata tables follow a theme switched live, in both modes", {
   dir <- local_pipeline()
@@ -15,6 +17,12 @@ test_that("the Problems and Metadata tables follow a theme switched live, in bot
         const c = getComputedStyle(e).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') out.push(c); });
       return out.join(); })()", id))
   card_bg <- function(id) app$get_js(sprintf("getComputedStyle(document.getElementById('%s').closest('.card')).backgroundColor", id))
+  # A body row's line, and the theme's translucent border colour it should be.
+  row_line <- function(id) app$get_js(sprintf(
+    "(() => { const td = document.querySelector('#%s .rt-tr-group:nth-child(2) .rt-td');
+      const probe = document.createElement('div'); probe.style.borderColor = 'var(--bs-border-color-translucent)';
+      td.appendChild(probe); const want = getComputedStyle(probe).borderTopColor; probe.remove();
+      return [getComputedStyle(td).borderTopColor, want]; })()", id))
   for (theme in c("Darkly", "Gruvbox", "Tokyo Night")) {
     app$set_inputs(`theme-pick` = theme, wait_ = FALSE)
     app$wait_for_js(sprintf("document.getElementById('theme-pick').value === '%s'", theme))
@@ -27,6 +35,8 @@ test_that("the Problems and Metadata tables follow a theme switched live, in bot
         app$wait_for_js(sprintf("document.querySelector('#%s .rt-tbody') !== null", id), timeout = 20000)
         info <- paste(theme, mode, tab)
         expect_equal(painted(id), "", info = info) # the card shows through
+        line <- unlist(row_line(id))
+        expect_equal(line[[1]], line[[2]], info = info)
         if (mode == "dark") expect_false(card_bg(id) == "rgb(255, 255, 255)", info = info)
       }
     }

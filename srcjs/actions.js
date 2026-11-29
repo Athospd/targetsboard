@@ -235,7 +235,19 @@ function oursLast() {
   const sheets = [...document.head.querySelectorAll('link[rel="stylesheet"], style')];
   sheets
     .filter((el) => !(el.href && (el.href.includes('restyle=') || THEME_CSS.test(el.href))))
-    .forEach((el) => document.head.appendChild(el));
+    .forEach(moveLast);
+}
+
+// A moved <style> is parsed again from its text. Rules added by insertRule()
+// (reactable's emotion styles: its table theme) aren't in the text: put them
+// back, or the theme's row lines go reactable's near-white (#355).
+function moveLast(el) {
+  const rules = el.tagName === 'STYLE' && el.sheet ? [...el.sheet.cssRules].map((r) => r.cssText) : [];
+  document.head.appendChild(el);
+  const sheet = el.sheet;
+  if (!sheet || sheet.cssRules.length >= rules.length) return;
+  while (sheet.cssRules.length) sheet.deleteRule(0);
+  rules.forEach((r, i) => sheet.insertRule(r, i));
 }
 
 // Shiny removes a theme's old CSS once the new has loaded, but two picks

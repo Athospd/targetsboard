@@ -244,6 +244,9 @@
 
 ## Bug fixes
 
+* Tables keep their faint row lines after the theme is switched more than
+  once. A second switch emptied reactable's theme, and the lines went
+  near-white, glaring in dark mode (#355).
 * The Workers tab no longer errors ("arguments imply differing number of
   rows") before a run has finished: its last-run columns show a dash until
   then (#354).
