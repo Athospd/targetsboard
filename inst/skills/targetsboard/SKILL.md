@@ -55,6 +55,11 @@ and say which one you read.
 - **One is open** (`state$board` isn't `NULL`): give the user its URL. Don't
   start a second board on the same store: two boards poll the same files and
   the user won't know which one is current.
+- **Can't tell yet** (`state$board` is `NULL` and there's no store, as in a
+  new project before its first run): a board records itself in the store,
+  so one may well be open. Ask, or say you can't see it yet; don't tell the
+  user their board isn't attached, or to restart it. After the first run,
+  an open board shows up within a few seconds.
 - **None is open:** the best place for it is the user's own R console, where
   it lives as long as their session, and can open definitions in their
   editor. Suggest:

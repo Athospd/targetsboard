@@ -14,7 +14,8 @@
 #' @return A `tar_board_state` list, printed as a summary:
 #'   * `project`, `script`, `store`;
 #'   * `board`: the board open on this store, `list(url, pid, script,
-#'     project)`, or `NULL`;
+#'     project)`, or `NULL`. Before the store exists (no run yet), `NULL`
+#'     can't tell: a board records itself in the store, once there is one;
 #'   * `run`: the run going, `list(pid, r_session)`, or `NULL`. With
 #'     `r_session = TRUE` it's an R session (an IDE's console, a debug run),
 #'     which holds the store's lock until it ends or [mark_run_ended()];
@@ -117,7 +118,9 @@ tar_board_code <- function(name, what = c("reproduce", "debug_run", "read"),
 print.tar_board_state <- function(x, ...) {
   cli::cli_text("Project {.val {x$project}}, script {.path {x$script}}, store {.path {x$store}}")
   cli::cli_ul()
-  if (is.null(x$board)) cli::cli_li("Board: none open on this store.")
+  if (is.null(x$board) && !dir.exists(x$store)) {
+    cli::cli_li("Board: can't tell yet. A board records itself in the store, which the first run makes.")
+  } else if (is.null(x$board)) cli::cli_li("Board: none open on this store.")
   else cli::cli_li("Board: {.url {x$board$url}} (process {x$board$pid})")
   if (is.null(x$run)) cli::cli_li("Run: none going.")
   else if (isTRUE(x$run$r_session)) cli::cli_li("Run: an R session (process {x$run$pid}) holds the store's lock.")
@@ -165,13 +168,31 @@ board_session_path <- function(store = targets::tar_config_get("store")) {
   file.path(store, "user", "targetsboard_session.json")
 }
 
-write_board_session <- function(process, url, script, project, store) {
-  handle <- tryCatch(ps::ps_handle(process$get_pid()), error = function(e) NULL)
+write_board_session <- function(pid, url, script, project, store) {
+  handle <- tryCatch(ps::ps_handle(as.integer(pid)), error = function(e) NULL)
   if (is.null(handle)) return(invisible(FALSE))
   write_user_json(list(
     url = url, pid = ps::ps_pid(handle), created = format(ps::ps_create_time(handle), "%Y-%m-%d %H:%M:%OS3", tz = "UTC"),
     script = script, project = project
   ), board_session_path(store))
+}
+
+# A board opened before the store existed can't record itself then
+# (write_user_json() writes only in a store): its own process does it once
+# the first run makes the store, and again if the store is destroyed and
+# made anew. While another live board is recorded, it's left alone (#362).
+record_board_later <- function(url, script, project, every = 2) {
+  running <- TRUE
+  shiny::onStop(function() running <<- FALSE)
+  check <- function() {
+    if (!running) return(invisible())
+    store <- targets::tar_config_get("store")
+    if (dir.exists(store) && is.null(open_board(store))) {
+      write_board_session(Sys.getpid(), url, script, project, store)
+    }
+    later::later(check, every)
+  }
+  check()
 }
 
 open_board <- function(store = targets::tar_config_get("store")) {

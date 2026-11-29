@@ -49,7 +49,7 @@ test_that("a running board is found from its session file, and a stale one isn't
   # A live process stands in for the board.
   process <- callr::r_bg(function() Sys.sleep(60))
   withr::defer(process$kill())
-  write_board_session(process, "http://127.0.0.1:1234", "_targets.R", "main", "_targets")
+  write_board_session(process$get_pid(), "http://127.0.0.1:1234", "_targets.R", "main", "_targets")
   board <- open_board()
   expect_equal(board$url, "http://127.0.0.1:1234")
   expect_equal(board$pid, process$get_pid())
@@ -62,7 +62,7 @@ test_that("a running board is found from its session file, and a stale one isn't
   expect_null(open_board())
 
   process$kill()
-  write_board_session(callr::r_bg(function() NULL), "http://x", "_targets.R", "main", "_targets") # dies at once
+  write_board_session(callr::r_bg(function() NULL)$get_pid(), "http://x", "_targets.R", "main", "_targets") # dies at once
   Sys.sleep(1)
   expect_null(open_board())
 })
@@ -75,6 +75,25 @@ test_that("tar_board() records its session in the store", {
   board <- open_board()
   expect_equal(board$url, attr(app, "url"))
   expect_equal(board$pid, app$get_pid())
+})
+
+test_that("a board opened before the store exists records itself once it does (#362)", {
+  skip_on_cran()
+  local_pipeline() # no store yet
+  app <- tar_board(browse = FALSE, verbose = FALSE)
+  withr::defer(app$kill())
+  expect_null(open_board())
+  printed <- cli::ansi_strip(paste(capture.output(print(tar_board_state()), type = "message"), collapse = " "))
+  expect_match(printed, "can't tell yet", fixed = TRUE)
+  targets::tar_make(reporter = "silent")
+  found <- NULL
+  for (i in 1:40) {
+    found <- open_board()
+    if (!is.null(found)) break
+    Sys.sleep(0.5)
+  }
+  expect_equal(found$url, attr(app, "url"))
+  expect_equal(found$pid, app$get_pid())
 })
 
 test_that("a target's code: read, reproduce with its inputs and seed, and debug run", {
