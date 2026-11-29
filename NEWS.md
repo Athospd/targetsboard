@@ -244,6 +244,11 @@
 
 ## Bug fixes
 
+* A folder without a targets script shows a quiet empty state in the
+  middle of the canvas, not a grey alert box (#342): "No pipeline here
+  yet", the file the board waits for (wrapping between folders, never
+  inside a name), `targets::use_targets()` to copy, and the walkthrough.
+
 * CI runs the tests it skipped: tarchetypes, future and clustermq are in
   Suggests, the example-pipelines test reads the installed package's
   examples, and a test skipped for a package CI didn't install now fails

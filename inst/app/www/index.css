@@ -880,16 +880,69 @@ html .Reactable .rt-page-size-select {
   font-size: var(--tb-font-size-xs);
 }
 
+/* An empty state, not an alert (#342): centred, the dots showing through a
+   soft backing, in the theme's own colours. */
 .tb-no-script {
   position: absolute;
-  top: 1.5rem;
+  top: 50%;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   z-index: 5;
-  width: min(36rem, calc(100% - 2rem));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: min(28rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+  padding: 1.5rem;
+  border-radius: calc(2 * var(--bs-border-radius-lg));
+  background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+  backdrop-filter: blur(2px);
+  text-align: center;
   font-size: var(--tb-font-size-sm);
+  animation: tb-no-script-in 0.3s ease-out;
 }
-.tb-no-script p:last-child { margin-bottom: 0; }
+@keyframes tb-no-script-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .tb-no-script { animation: none; }
+}
+.tb-no-script p { margin: 0; }
+.tb-no-script-icon {
+  color: var(--bs-secondary-color);
+  font-size: 2rem;
+  line-height: 1;
+}
+.tb-no-script-title {
+  margin: 0;
+  color: var(--bs-emphasis-color);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.tb-no-script-text { color: var(--bs-secondary-color); }
+.tb-no-script-path code {
+  padding: 0;
+  background: none;
+  color: var(--bs-secondary-color);
+  font-size: var(--tb-font-size-xs);
+}
+.tb-no-script-path code span { white-space: nowrap; }
+/* The copy chip, neutral here: the Problems pane's is red. */
+.tb-no-script .tb-copy-code {
+  max-width: 100%;
+  margin-top: 0.25rem;
+  border-color: var(--bs-border-color);
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-emphasis-color);
+  font-size: var(--tb-font-size-xs);
+}
+.tb-no-script .tb-copy-code:hover { border-color: var(--bs-secondary-color); }
+.tb-no-script-link {
+  margin-top: 0.25rem;
+  color: var(--bs-secondary-color);
+  font-size: var(--tb-font-size-xs);
+}
+.tb-no-script-link:hover { color: var(--bs-link-color); }
 
 /* The Value pane's card is nested in the board's (preview_frame()), and both
    expand. bslib hides every Expand while any card is full screen: the pane's
