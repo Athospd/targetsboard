@@ -244,6 +244,10 @@
 
 ## Bug fixes
 
+* Tables keep their faint row lines after the theme is switched more than
+  once. A second switch emptied reactable's theme, and the lines went
+  near-white, glaring in dark mode (#355).
+
 * targetsboard needs targets 1.11.1 or later, up from 1.9.0 (#336): on
   older versions, error messages, `error = "null"` stand-ins, the stop at
   warnings and target settings read differently. bslib 0.7.0, the oldest
