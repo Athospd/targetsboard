@@ -31,7 +31,7 @@ inst/htmlwidgets/targetsboard.js, the board's widget, bundles:
     BSD 3-clause licence
 
 inst/app/www/highlight.js, the value preview's code highlighting, is
-highlight.js (Copyright (c) 2006, Ivan Sagalaev), BSD 3-clause licence: its
+highlight.js 11.11.1 (Copyright (c) 2006, Ivan Sagalaev), BSD 3-clause licence: its
 full text is in inst/app/www/highlight.js.LICENSE.
 
 inst/htmlwidgets/targetsboard.js.LICENSE.txt keeps the licence comments

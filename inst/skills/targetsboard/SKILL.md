@@ -73,6 +73,10 @@ and say which one you read.
   Rscript -e 'app <- targetsboard::tar_board(); while (app$is_alive()) Sys.sleep(1)'
   ```
 
+  Then tell the user it's running in the background, its process id
+  (`tar_board_state()$board$pid`), and how to stop it: the power button at the
+  board's top right, or ending that process.
+
 ## 3. Explain a failure
 
 1. Read `state$problems` for the error and warnings.
@@ -83,8 +87,10 @@ and say which one you read.
    ```
 
    It loads the target's inputs from the store (or its workspace, for a
-   target that errored with one), sets its seed, and runs its command. Run it
-   to see the error for yourself, and read the target's function in `R/`.
+   target that errored with one), sets its seed, and runs its command. Start
+   by reading: the error and the target's function in `R/` are usually
+   enough. Running this code runs the user's command, with its side effects
+   (see "Running the user's code" below): ask first.
 3. A **branch** gets reproduce code only from its workspace. Without one,
    build it yourself from its slice: read the input as that branch got it
    (`targets::tar_read(x, branches = i)` for a pattern upstream, or the
@@ -119,9 +125,10 @@ Check `state$run` first.
   `targetsboard::mark_run_ended()` in that session, or
   `targets::tar_unblock_process()` with their OK, never silently: it might be
   a real run.
-- **To run:** `Rscript -e 'targets::tar_make()'` (in its own process, as by
-  default), or ask the user to press Run on the board. The board picks the
-  run up by itself.
+- **To run:** only when the user asked to run, or to fix and run, and after
+  saying what will rerun (section 4). Then `Rscript -e 'targets::tar_make()'`
+  (in its own process, as by default), or ask the user to press Run on the
+  board. The board picks the run up by itself.
 - **Done means built:** a run that ends isn't proof. Read the state again:
   `problems` should be empty for what you touched. `tar_validate()` passing
   is not enough.
@@ -147,12 +154,33 @@ Rscript -e 'targetsboard::tar_board_export("board.html")'
 
 One HTML page with the graph and the targets' values, which opens in any
 browser with no R. `names =` picks the targets; large values are left out.
+Write it in the project's folder, then say where it went and that it holds
+the targets' values: whoever gets the file gets that data. Ask before
+writing it anywhere else, or sending it anywhere.
+
+## Running the user's code
+
+`tar_make()`, the reproduce code and a target's function all run the
+pipeline's own code, and that code may do more than return a value: rewrite
+files (`format = "file"` targets, `tar_quarto()` reports), write to a
+database or a bucket, send an email. So, by default, read: the error, the
+code, the state. Run only when the user asked to run, or to fix and run, and
+first say what will run, naming the targets whose commands write outside
+the store. When unsure whether a command has side effects, read it and say
+what you saw.
 
 ## Ask first, always
 
 `tar_destroy()`, `tar_invalidate(everything())`, `tar_unblock_process()`,
 deleting files in the store, setting `TAR_ASK`, reading cloud values,
-starting a long or costly run. And none of these while a run is going.
+running the user's code (above), starting a long or costly run. And none of
+these while a run is going.
+
+## Never
+
+Install or update packages, write outside the project's folder, or change
+Claude Code's settings or permissions. Say what's needed and let the user do
+it.
 
 ## More
 

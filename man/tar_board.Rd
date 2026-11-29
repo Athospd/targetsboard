@@ -166,6 +166,24 @@ To start the board with a theme, whatever the browser remembers, set
 \code{options(targetsboard.theme = )} to its name, e.g. \code{"Cosmo"}.
 }
 
+\section{Files it writes}{
+
+Outside your session's temporary folder, the board writes only in the
+store's \verb{user/} folder (\verb{_targets/user/}), which targets leaves to its
+users, and only once the store exists:
+\itemize{
+\item \code{targetsboard_layout.json}: where you left the targets on the graph,
+and the view, so the board opens as you left it;
+\item \code{targetsboard_settings.json}: whether each script was last drawn with
+its functions and globals;
+\item \code{targetsboard_session.json}: the running board's address and process,
+for \code{\link[=tar_board_state]{tar_board_state()}}. It stays after the board stops, read as closed.
+}
+
+Run, Stop and Invalidate change the store as \code{targets::tar_make()} and
+\code{targets::tar_invalidate()} do, and only when you click them.
+}
+
 \examples{
 if (interactive()) {
 app <- tar_board()                 # opens the board in your browser

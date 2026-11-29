@@ -75,6 +75,20 @@
 #' To start the board with a theme, whatever the browser remembers, set
 #' `options(targetsboard.theme = )` to its name, e.g. `"Cosmo"`.
 #'
+#' @section Files it writes:
+#' Outside your session's temporary folder, the board writes only in the
+#' store's `user/` folder (`_targets/user/`), which targets leaves to its
+#' users, and only once the store exists:
+#' - `targetsboard_layout.json`: where you left the targets on the graph,
+#'   and the view, so the board opens as you left it;
+#' - `targetsboard_settings.json`: whether each script was last drawn with
+#'   its functions and globals;
+#' - `targetsboard_session.json`: the running board's address and process,
+#'   for [tar_board_state()]. It stays after the board stops, read as closed.
+#'
+#' Run, Stop and Invalidate change the store as `targets::tar_make()` and
+#' `targets::tar_invalidate()` do, and only when you click them.
+#'
 #' @param script Path to the targets script. Defaults to the project's, as
 #'   `targets::tar_config_get("script", project = project)` gives it. A Quarto
 #'   or R Markdown document (`.qmd`, `.Rmd`) is a pipeline written as one:
