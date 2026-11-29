@@ -244,6 +244,11 @@
 
 ## Bug fixes
 
+* targetsboard needs targets 1.11.1 or later, up from 1.9.0 (#336): on
+  older versions, error messages, `error = "null"` stand-ins, the stop at
+  warnings and target settings read differently. bslib 0.7.0, the oldest
+  allowed, passes every test, the nested full-screen cards (#276)
+  included. A CI job now checks both minimums.
 * A folder without a targets script shows a quiet empty state in the
   middle of the canvas, not a grey alert box (#342): "No pipeline here
   yet", the file the board waits for (wrapping between folders, never

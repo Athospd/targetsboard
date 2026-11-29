@@ -12,7 +12,7 @@ jobs:
   R-CMD-check:
     runs-on: ${{ matrix.config.os }}
 
-    name: ${{ matrix.config.os }} (${{ matrix.config.r }})
+    name: ${{ matrix.config.os }} (${{ matrix.config.r }}${{ matrix.config.extra && ', minimums' || '' }})
 
     strategy:
       fail-fast: false
@@ -23,6 +23,8 @@ jobs:
           - {os: ubuntu-latest,  r: 'devel', http-user-agent: 'release'}
           - {os: ubuntu-latest,  r: 'release'}
           - {os: ubuntu-latest,  r: 'oldrel-1'}
+          # DESCRIPTION's lowest versions, which CRAN users may have (#336).
+          - {os: ubuntu-latest,  r: 'release', extra: ', bslib@0.7.0, targets@1.11.1'}
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
@@ -41,8 +43,21 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck
+          extra-packages: any::rcmdcheck${{ matrix.config.extra }}
           needs: check
+
+      # Else a dependency that needs newer ones could install them unseen.
+      - name: Check the minimums are the ones installed
+        if: matrix.config.extra
+        shell: Rscript {0}
+        run: |
+          imports <- read.dcf("DESCRIPTION", "Imports")[1, 1]
+          for (p in c("bslib", "targets")) {
+            minimum <- sub(".*>= *([0-9.]+).*", "\\1", regmatches(imports, regexpr(paste0(p, " *[(][^)]*[)]"), imports)))
+            got <- as.character(packageVersion(p))
+            cat(p, got, "- DESCRIPTION's minimum", minimum, "\n")
+            if (package_version(got) != package_version(unname(minimum))) stop(p, " ", got, " isn't DESCRIPTION's minimum, ", minimum, ".")
+          }
 
       - uses: r-lib/actions/check-r-package@v2
         with:
