@@ -6,19 +6,31 @@
 #' @param script Path to the script the board waits for.
 #' @noRd
 no_script_ui <- function(script) {
+  # Breaks only after a slash, never inside a name, even at its hyphens: a
+  # long path wraps between folders (#342).
+  parts <- strsplit(htmltools::htmlEscape(script), "/", fixed = TRUE)[[1]]
+  path <- shiny::HTML(paste0('<span class="text-nowrap">', parts, "</span>", collapse = "/<wbr>"))
+  # Bootstrap's own classes, so it follows the theme; index.css adds only
+  # what they can't: the blur, the fade, the width (#342).
   shiny::tags$div(
-    class = "tb-no-script alert alert-secondary", role = "status",
-    shiny::tags$p(
-      shiny::tags$strong("No targets pipeline file detected"), " at ",
-      shiny::tags$code(script, .noWS = "after"), ". The board draws the pipeline as soon as it exists."
+    class = paste(
+      "tb-no-script position-absolute top-50 start-50 translate-middle",
+      "d-flex flex-column align-items-center text-center gap-2",
+      "bg-body bg-opacity-75 rounded-3 p-4 overflow-auto"
     ),
-    shiny::tags$p(
-      "To start one, see the ",
-      shiny::tags$a(
-        href = "https://books.ropensci.org/targets/walkthrough.html", target = "_blank",
-        rel = "noopener", "targets manual's walkthrough", .noWS = "after"
-      ),
-      ", or run ", shiny::tags$code("targets::use_targets()", .noWS = "outside"), " in the project's folder."
+    role = "status",
+    shiny::tags$div(class = "fs-2 lh-1 text-body-secondary", `aria-hidden` = "true", shiny::icon("diagram-project")),
+    shiny::tags$h2(class = "fs-5 fw-semibold text-body-emphasis m-0", "No pipeline here yet"),
+    shiny::tags$p(class = "small text-body-secondary m-0", "The board draws it as soon as this file exists:"),
+    shiny::tags$p(class = "m-0", shiny::tags$code(class = "small font-monospace text-body-secondary text-break p-0 bg-transparent", path)),
+    shiny::tags$p(class = "small text-body-secondary m-0", "To start one, run this in the project's folder:"),
+    htmltools::tagAppendAttributes(
+      copy_code_button("targets::use_targets()"),
+      class = "bg-body-tertiary border-secondary-subtle text-body-emphasis"
+    ),
+    shiny::tags$a(
+      class = "small text-body-secondary", href = "https://books.ropensci.org/targets/walkthrough.html",
+      target = "_blank", rel = "noopener", "Read the targets walkthrough"
     )
   )
 }
