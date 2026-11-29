@@ -38,7 +38,8 @@ in a new R process, as \code{\link[targets:tar_make]{targets::tar_make()}} does;
 session. The board must be installed for \code{callr::r}.}
 }
 \value{
-\code{file}, invisibly.
+\code{file}, invisibly. It writes only \code{file}, and with
+\code{self_contained = FALSE} the folder \verb{<file>_files} beside it.
 }
 \description{
 Writes a snapshot of the pipeline that anyone can open in a browser, with
@@ -59,8 +60,15 @@ shows its files, each as the board does: images, PDFs, HTML reports,
 tables and text, in the page.
 }
 \examples{
-\dontrun{
-tar_board_export("board.html")
-tar_board_export("results.html", names = starts_with("summary_"))
+\donttest{
+# A small pipeline in a temporary folder, its page in another.
+targets::tar_dir({
+  targets::tar_script(
+    list(targets::tar_target(x, 1:10), targets::tar_target(y, sum(x))),
+    ask = FALSE
+  )
+  targets::tar_make(reporter = "silent")
+  tar_board_export(tempfile(fileext = ".html"))
+})
 }
 }
