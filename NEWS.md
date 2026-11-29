@@ -244,6 +244,12 @@
 
 ## Bug fixes
 
+* targetsboard needs targets 1.11.1 or later, up from 1.9.0 (#336): on
+  older versions, error messages, `error = "null"` stand-ins, the stop at
+  warnings and target settings read differently. bslib 0.7.0, the oldest
+  allowed, passes every test, the nested full-screen cards (#276)
+  included. A CI job now checks both minimums.
+
 * CI runs the tests it skipped: tarchetypes, future and clustermq are in
   Suggests, the example-pipelines test reads the installed package's
   examples, and a test skipped for a package CI didn't install now fails
