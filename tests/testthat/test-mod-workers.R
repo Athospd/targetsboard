@@ -38,6 +38,16 @@ test_that("the table counts each controller's targets now, and the last run's to
   expect_null(workers_table(progress, manifest, NULL, crew))
 })
 
+test_that("before any run finishes (no crew file), the last-run columns are empty (#354)", {
+  manifest <- data.frame(name = "x", deployment = "worker", resources = NA)
+  progress <- data.frame(name = "x", type = "stem", parent = "x", progress = "dispatched")
+  table <- workers_table(progress, manifest, "a", NULL)
+  expect_equal(table$controller, "a")
+  expect_equal(table$running, 1L)
+  expect_equal(table$targets, NA_integer_)
+  expect_equal(table$seconds, NA_real_)
+})
+
 test_that("the poller says which controllers the script sets", {
   skip_on_cran()
   skip_if_not_installed("crew")
