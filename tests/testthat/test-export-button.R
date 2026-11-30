@@ -20,6 +20,59 @@ test_that("the estimate sums the values that go in, branches by their pattern, a
   expect_equal(export_estimate(meta_fixture(), "model", 100)$over, 1L)
 })
 
+test_that("the size cap's left-out list: biggest first, branches and tar_map copies grouped, the cloud apart (#376)", {
+  meta <- rbind(meta_fixture(), data.frame(
+    name = c("fit_a", "fit_b", "fit_c", "mid"), type = "stem", parent = NA,
+    bytes = c(3e7, 1.5e7, 1e3, 9e6), repository = "local", stringsAsFactors = FALSE
+  ))
+  meta$bytes[meta$name == "sq_a"] <- 2e7
+  names <- c("data", "sq", "remote", "big", "fit_a", "fit_b", "fit_c", "mid")
+  family <- c(fit_a = "fit", fit_b = "fit", fit_c = "fit", data = NA)
+  left <- export_left_out(meta, names, max_bytes = 1e7, family = family)
+  # big 50 MB; fit: two copies over (30 + 15 MB), the biggest 30 MB; sq: 2 branches, 20.0004 MB.
+  expect_equal(left$rows$name, c("big", "fit", "sq"))
+  expect_equal(left$rows$bytes, c(5e7, 4.5e7, 2e7 + 400))
+  expect_equal(left$rows$need, c(5e7, 3e7, 2e7 + 400))
+  expect_equal(left$rows$n, c(0, 2, 2))
+  expect_equal(left$rows$copies, c(FALSE, TRUE, FALSE))
+  expect_equal(left$targets, 4L) # big, fit_a, fit_b and sq: the label counts these
+  expect_equal(left$next_kept, list(name = "mid", bytes = 9e6))
+  expect_equal(left$cloud, 1L)
+  expect_equal(export_limit_mb(c(142.3e6, 142e6, 50)), c(143, 142, 1))
+
+  # Past max_rows: the biggest, and the rest counted.
+  short <- export_left_out(meta, names, 1e7, family, max_rows = 2)
+  expect_equal(short$rows$name, c("big", "fit"))
+  expect_equal(short$more, 1L)
+  expect_equal(short$more_below, 3e7)
+  # Nothing over the cap: no rows.
+  expect_equal(nrow(export_left_out(meta, names, 1e9)$rows), 0L)
+  expect_equal(nrow(export_left_out(NULL, names, 1e7)$rows), 0L)
+})
+
+test_that("clicking a left-out row sets the cap just above it, and it leaves the list (#376)", {
+  board <- shiny::reactiveVal(list(x = list(nodes = data.frame(id = c("data", "model", "big"), type = "stem"))))
+  updated <- NULL
+  local_mocked_bindings(updateNumericInput = function(session, inputId, value, ...) updated <<- list(id = inputId, value = value),
+                        .package = "shiny")
+  shiny::testServer(export_server, args = list(
+    board = board, selected = shiny::reactive(NULL), running = shiny::reactive(FALSE),
+    tar_meta = shiny::reactive(meta_fixture()), script = shiny::reactive("_targets.R")
+  ), {
+    session$setInputs(open = 1, which = "board", max_mb = 10)
+    expect_equal(output$left_label, "1 value left out for size")
+    html <- paste(output$left_out$html)
+    expect_match(html, "big", fixed = TRUE)
+    expect_match(html, "data-mb=\"50\"", fixed = TRUE)
+    expect_match(html, "limit 10 MB", fixed = TRUE)
+    session$setInputs(raise = 50)
+    expect_equal(updated, list(id = "max_mb", value = 50))
+    session$setInputs(max_mb = updated$value)
+    expect_equal(output$left_n, "0")
+    expect_no_match(paste(output$left_out$html), "data-mb", fixed = TRUE)
+  })
+})
+
 test_that("the R code names the targets only when they aren't all, and the cap only when not the default", {
   expect_equal(export_code("x.html", c("a", "b"), 10e6, all = TRUE), 'targetsboard::tar_board_export("x.html")')
   expect_equal(

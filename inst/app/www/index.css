@@ -927,3 +927,24 @@ html .Reactable .rt-page-size-select {
 .tb-cell-null {
   color: var(--bs-secondary-color);
 }
+
+/* Export: what the size limit leaves out (#376). About 8 rows, scrolling inside. */
+.tb-export-left-list {
+  max-height: 15rem;
+  overflow-y: auto;
+}
+.tb-export-size {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tb-export-left-out {
+  max-width: 32rem;
+}
+.tb-export-limit {
+  font-size: 0.75rem;
+  border-top: 1px dashed var(--bs-border-color);
+}
+.tb-export-left-out > summary {
+  cursor: pointer;
+  width: fit-content;
+}
