@@ -36,6 +36,22 @@ checked against targets 1.12.
 - Keep each Quarto project in its own folder: a `.qmd` inside a website
   project renders as part of the site.
 
+## Projects (`_targets.yaml`)
+
+- Its `script` and `store` paths are relative to the working directory,
+  not to the file: run R from the folder that holds it.
+- With no `main` project and no `TAR_PROJECT`, or a misspelt
+  `TAR_PROJECT`, targets uses `_targets.R` and `_targets` without an error.
+  targetsboard's `project =` refuses an unknown name.
+- `TAR_PROJECT` in the folder's `.Renviron` sets the default project for
+  every R session started there, the board's included: say so when you
+  set it.
+- Don't move or rename a store while a board or a run uses it: close the
+  board first, move it (with the user's OK), then open the board on the
+  project again.
+- Git: a new store `_targets_<name>/` needs its own `.gitignore` line if
+  `_targets/` has one.
+
 ## Messages
 
 targets' messages, and the errors recorded in `tar_meta()`, can carry ANSI

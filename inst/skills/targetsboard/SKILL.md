@@ -1,6 +1,6 @@
 ---
 name: targetsboard
-description: Work on a {targets} pipeline next to targetsboard, the board that shows it live. Read what the board shows (statuses, problems, why targets are outdated, the run going, the open board) with targetsboard::tar_board_state(), explain and reproduce a failed target with tar_board_code(), run and rerun safely around the store's lock, open or find the board, and share it as one HTML page. Use this whenever the user mentions targetsboard, tar_board(), "the board", or, in a folder with a _targets.R, asks why a target failed or is outdated, what will rerun, to debug, reproduce or look at a target, or to run or stop the pipeline, even if they don't name the package.
+description: Work on a {targets} pipeline next to targetsboard, the board that shows it live. Read what the board shows (statuses, problems, why targets are outdated, the run going, the open board) with targetsboard::tar_board_state(), explain and reproduce a failed target with tar_board_code(), run and rerun safely around the store's lock, open or find the board, share it as one HTML page, and split a folder into `_targets.yaml` projects (move a pipeline into a project, start a new one beside it). Use this whenever the user mentions targetsboard, tar_board(), "the board", or, in a folder with a _targets.R, asks why a target failed or is outdated, what will rerun, to debug, reproduce or look at a target, or to run or stop the pipeline, even if they don't name the package.
 ---
 
 # Working next to targetsboard
@@ -163,6 +163,49 @@ Write it in the project's folder, then say where it went and that it holds
 the targets' values: whoever gets the file gets that data. Ask before
 writing it anywhere else, or sending it anywhere.
 
+## 8. Reorganise into projects
+
+"Store this pipeline as a project and start a new one" means a
+`_targets.yaml` with two projects, each with its own script and store, in
+the same folder.
+
+1. **Check first:** `tar_board_state()` (no run going, nothing you'd break),
+   and `targets::tar_config_projects()` (projects already there).
+2. **Move the existing pipeline** with targets' own function, never YAML by
+   hand:
+
+   ```sh
+   Rscript -e 'targets::tar_config_set(script = "penguins.R", store = "_targets", project = "penguins")'
+   ```
+
+   Rename the script to match if you like: targets doesn't invalidate a
+   target for that. **Keep the store where it is**: moving it is on the
+   "ask first" list. Then check `TAR_PROJECT=penguins` and
+   `tar_outdated()`: it must be empty. If it isn't, stop and say what it
+   lists.
+3. **`R/`:** `tar_source()` in each script reads all of `R/`, so both
+   projects share it. Ask whether that's what they want; if you can't ask,
+   keep it shared, which changes nothing, and say so.
+4. **Add the new project** with its own script and store
+   (`tar_config_set(script = "analysis.R", store = "_targets_analysis", project = "analysis")`)
+   and a minimal script that loads: `library(targets)`, `tar_source()`, and
+   a list with one placeholder target. Use `inherits` only if asked.
+5. **Say which project a bare `tar_make()` runs:** `main`, or the one
+   `TAR_PROJECT` names. With no `main` in `_targets.yaml`, targets quietly
+   falls back to `_targets.R` and `_targets`, which may no longer exist
+   ("could not find file _targets.R"); a misspelt `TAR_PROJECT` falls back
+   the same way. Offer to name one of
+   them `main`, or to set `TAR_PROJECT` (in `.Renviron`, with the user's
+   OK).
+6. **The board:** its project selector, or `tar_board(project = "analysis")`.
+   Never a second board on the same store.
+7. **Confirm** each with `tar_board_state(project = "penguins")` and
+   `tar_board_state(project = "analysis")` (a new project has no store
+   until its first run: targets' "No local metadata" message and an
+   outdated placeholder are expected), then report the layout in a few
+   lines: each project's script and store, what's shared, and which one a
+   bare `tar_make()` runs.
+
 ## Running the user's code
 
 `tar_make()`, the reproduce code and a target's function all run the
@@ -177,7 +220,7 @@ what you saw.
 ## Ask first, always
 
 `tar_destroy()`, `tar_invalidate(everything())`, `tar_unblock_process()`,
-deleting files in the store, setting `TAR_ASK`, reading cloud values,
+deleting files in the store, moving or renaming a store, setting `TAR_ASK`, reading cloud values,
 running the user's code (above), starting a long or costly run. And none of
 these while a run is going.
 

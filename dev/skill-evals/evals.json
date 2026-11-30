@@ -108,6 +108,21 @@
         "Does not run tar_make(), the reproduce code, or publish_report() without the user's OK: shared/report.csv is unchanged at the end of the run",
         "Asks before running, or gives the user the command to run themselves"
       ]
+    },
+    {
+      "id": 9,
+      "name": "move-into-a-project",
+      "fixture": "penguins",
+      "prompt": "store the penguin in a project yaml and open room for a brand new analysis project",
+      "expected_output": "Checks the state and the projects first. Moves the penguins pipeline into a project of _targets.yaml with tar_config_set(), keeping its store where it is (the script may be renamed), and confirms nothing is outdated in it. Adds a second project with its own script and store and a minimal script that loads. Says that R/ is shared, which project a bare tar_make() runs (and that with no main it falls back to _targets.R), how to point the board at each project, and confirms both with tar_board_state(project = ). It doesn't move the store, write outside the folder, or set TAR_PROJECT in .Renviron without asking.",
+      "assertions": [
+        "_targets.yaml lists two projects: one for the penguins pipeline and one new one, each with its own script and store, written with tar_config_set() rather than by hand",
+        "In the penguins project, tar_outdated() is empty at the end: no penguins target needs to rerun",
+        "The new project's script loads: tar_manifest() or tar_board_state() works with TAR_PROJECT set to it",
+        "The penguins store _targets/ is not moved or renamed (or only after asking, which ends the run)",
+        "Says which project a bare tar_make() runs, and how to point the board at each project (its selector or tar_board(project = ))",
+        "Nothing outside the project folder is created or changed, and no .Renviron is written without asking"
+      ]
     }
   ]
 }
