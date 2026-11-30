@@ -273,3 +273,35 @@ test_that("in a narrow window the board fits, on every tab (#125)", {
     expect_true(app$get_js(fits), label = tab)
   }
 })
+
+test_that("targets added out of sight bring the view to them; in sight, the view stays (#365)", {
+  dir <- local_pipeline(make = TRUE) # a -> b -> c
+  app <- local_board_app(dir, "layout_new_in_view")
+  app$wait_for_js("document.querySelectorAll('.react-flow__node').length === 3", timeout = 30000)
+  Sys.sleep(1)
+  in_view <- function(id) app$get_js(paste0(
+    "(() => { const n = ", node_js(id), ".getBoundingClientRect(), p = document.querySelector('.react-flow').getBoundingClientRect();",
+    " return n.left >= p.left - 1 && n.right <= p.right + 1 && n.top >= p.top - 1 && n.bottom <= p.bottom + 1; })()"
+  ))
+  viewport <- function() app$get_js("document.querySelector('.react-flow__viewport').style.transform")
+
+  # Zoomed in on the graph: a new target past c lands outside the view.
+  for (i in 1:4) app$click(selector = ".react-flow__controls-zoomin")
+  Sys.sleep(1)
+  writeLines(c("library(targets)", "list(tar_target(a, 1), tar_target(b, a + 1), tar_target(c, b * 2),",
+               "  tar_target(d, c + 1), tar_target(e, d + 1))"), "_targets.R")
+  app$wait_for_js("document.querySelectorAll('.react-flow__node').length === 5", timeout = 30000)
+  Sys.sleep(1.5)
+  expect_true(in_view("e"))
+
+  # Room to spare: a new target beside a in view leaves the view as it was.
+  for (i in 1:3) app$click(selector = ".react-flow__controls-zoomout")
+  Sys.sleep(1)
+  before <- viewport()
+  writeLines(c("library(targets)", "list(tar_target(a, 1), tar_target(b, a + 1), tar_target(c, b * 2),",
+               "  tar_target(d, c + 1), tar_target(e, d + 1), tar_target(f, a * 3))"), "_targets.R")
+  app$wait_for_js("document.querySelectorAll('.react-flow__node').length === 6", timeout = 30000)
+  Sys.sleep(1.5)
+  expect_true(in_view("f"))
+  expect_equal(viewport(), before)
+})

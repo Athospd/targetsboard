@@ -181,6 +181,47 @@ test_that("a failed run is reported with its error", {
   })
 })
 
+test_that("one run outcome at a time: the next run clears the last one (#364)", {
+  skip_on_cran()
+  local_pipeline()
+  writeLines(c("library(targets)", "list(tar_target(a, stop('boom')))"), "_targets.R")
+  args <- local_board_args()
+  backend <- args$backend
+
+  shown <- list()
+  local_mocked_bindings(
+    showNotification = function(ui, ..., id = NULL, type = "default") {
+      shown[[length(shown) + 1]] <<- list(id = id, text = paste(as.character(ui), collapse = " "))
+    },
+    removeNotification = function(id, ...) shown[[length(shown) + 1]] <<- list(id = id, text = NULL),
+    .package = "shiny"
+  )
+  # The notifications shown with this text, and whether `id` was removed.
+  with_text <- function(text) shown[vapply(shown, function(n) grepl(text, n$text %||% "", fixed = TRUE), logical(1))]
+  removed <- function(id) any(vapply(shown, function(n) is.null(n$text) && identical(n$id, id), logical(1)))
+
+  shiny::testServer(board_server, args = args, {
+    backend$stop_poller()
+    session$flushReact()
+    session$setInputs(`run-all` = 1)
+    session$elapse(600)
+    wait_for(function() !backend$runner$process$is_alive(), timeout = 60)
+    session$elapse(600)
+    failed <- with_text("Run failed")
+    expect_length(failed, 1)
+    expect_false(is.null(failed[[1]]$id))
+    # The fix, and a run that finishes: the failure goes.
+    writeLines(c("library(targets)", "list(tar_target(a, 1))"), "_targets.R")
+    session$setInputs(`run-all` = 2)
+    session$elapse(600)
+    expect_true(removed(failed[[1]]$id))
+    wait_for(function() !backend$runner$process$is_alive(), timeout = 60)
+    session$elapse(600)
+    finished <- with_text("Run finished.")
+    expect_identical(finished[[1]]$id, failed[[1]]$id)
+  })
+})
+
 test_that("invalidate_targets() makes targets outdated, leaving their files", {
   skip_on_cran()
   local_pipeline(make = TRUE)

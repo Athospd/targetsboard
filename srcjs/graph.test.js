@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  rNames, placeNewNodes, upstreamOf, downstreamOf, lineageOf, neighboursOf,
+  rNames, placeNewNodes, anyOutsideView, upstreamOf, downstreamOf, lineageOf, neighboursOf,
 } from './graph';
 
 // a -> b -> c -> d, and x -> c
@@ -67,5 +67,26 @@ describe('placeNewNodes', () => {
     const b = out.find((n) => n.id === 'b');
     expect(b.position.x).toBe(160);
     expect(b.position.y).toBeGreaterThanOrEqual(40);
+  });
+});
+
+describe('anyOutsideView', () => {
+  const node = (id, x, y) => ({ id, position: { x, y }, measured: { width: 100, height: 40 } });
+  const nodes = [node('a', 0, 0), node('b', 900, 0)];
+  const view = { x: 0, y: 0, zoom: 1 };
+
+  it('is true when a new target is past the pane, in part or whole', () => {
+    expect(anyOutsideView(nodes, new Set(['b']), view, 800, 600)).toBe(true);
+    expect(anyOutsideView(nodes, new Set(['b']), view, 950, 600)).toBe(true);
+  });
+
+  it('is false when the new targets are in view, or none is new', () => {
+    expect(anyOutsideView(nodes, new Set(['b']), view, 1000, 600)).toBe(false);
+    expect(anyOutsideView(nodes, new Set(), view, 800, 600)).toBe(false);
+  });
+
+  it('follows pan and zoom', () => {
+    expect(anyOutsideView(nodes, new Set(['b']), { x: -200, y: 0, zoom: 1 }, 800, 600)).toBe(false);
+    expect(anyOutsideView(nodes, new Set(['b']), { x: 0, y: 0, zoom: 0.5 }, 800, 600)).toBe(false);
   });
 });

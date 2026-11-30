@@ -248,6 +248,13 @@
   the board records itself once the run makes the store. Until then it says
   it can't tell, rather than that no board is open (#362).
 
+* A run's outcome is one notification at a time: the next run's replaces
+  it, and a new run, from the board or a console, clears it. A failed run's
+  notification used to stay after later runs succeeded (#364).
+
+* Targets added to the script that land out of sight bring the view to
+  them; in sight, the view stays as you left it (#365).
+
 * Tables keep their faint row lines after the theme is switched more than
   once. A second switch emptied reactable's theme, and the lines went
   near-white, glaring in dark mode (#355).

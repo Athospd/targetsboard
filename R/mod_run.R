@@ -145,11 +145,15 @@ run_server <- function(id, backend, board, running, action, log = function(code)
       if (!identical(done, failed) && !is.null(asked$run)) launch_run(asked$run$names)
     })
 
-    # Tell how the board's own run ended, once per session.
+    # Tell how the board's own run ended, once per session. One outcome at
+    # a time (#364): the next replaces it, and any run starting, the board's
+    # or one from a console, takes it away.
     notified <- NULL
+    outcome <- session$ns("run_outcome")
     shiny::observeEvent(running(), {
+      if (running()) return(shiny::removeNotification(outcome))
       process <- runner$process
-      if (running() || !inherits(process, "process") || identical(process, notified)) return()
+      if (!inherits(process, "process") || identical(process, notified)) return()
       notified <<- process
       error <- run_error(process)
       # The targets that errored in this run: a run that keeps going after
@@ -164,7 +168,7 @@ run_server <- function(id, backend, board, running, action, log = function(code)
       }
       locked_by <- session_lock(error)
       if (isTRUE(runner$stopped)) {
-        shiny::showNotification("Run stopped.", type = "warning")
+        shiny::showNotification("Run stopped.", type = "warning", id = outcome)
       } else if (!is.null(locked_by)) {
         # An R session holds targets' lock: a debug run left with Q (#279).
         offer_unblock(
@@ -177,11 +181,11 @@ run_server <- function(id, backend, board, running, action, log = function(code)
           details = shiny::tags$details(shiny::tags$summary("targets' message"), shiny::tags$code(error))
         )
       } else if (is.null(error) && length(errored) == 0) {
-        shiny::showNotification("Run finished.", type = "message")
+        shiny::showNotification("Run finished.", type = "message", id = outcome)
       } else if (is.null(error)) {
         shiny::showNotification(
           shiny::tagList(paste0("Run finished, with errors in ", describe_names(errored), "."), show_problem),
-          type = "warning", duration = NULL
+          type = "warning", duration = NULL, id = outcome
         )
       } else {
         shiny::showNotification(
@@ -189,7 +193,7 @@ run_server <- function(id, backend, board, running, action, log = function(code)
             paste0("Run failed", if (length(errored)) paste0(" in ", describe_names(errored)), ": "),
             shiny::tags$code(error), show_problem
           ),
-          type = "error", duration = NULL
+          type = "error", duration = NULL, id = outcome
         )
       }
     }, ignoreInit = TRUE)
