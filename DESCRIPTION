@@ -60,6 +60,7 @@ Suggests:
     ggplot2,
     later,
     parsermd,
+    paws.storage,
     pdftools,
     pillar,
     profvis,
