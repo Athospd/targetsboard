@@ -38,7 +38,7 @@ node <- function(id) sprintf(".react-flow__node[data-id='%s']", id)
 has <- function(sel) sprintf("document.querySelector(\"%s\") !== null", sel)
 # The preview has rendered: `what` is in it, and nothing is recalculating.
 preview_shows <- function(what, timeout = 15) {
-  until(sprintf("(() => { const p = document.getElementById('value_preview_sidebar'); return !!p && !p.querySelector('.recalculating') && %s; })()", what), timeout)
+  until(sprintf("(() => { const p = document.querySelector('.tb-preview-pane'); return !!p && ![...p.querySelectorAll('.recalculating')].some((e) => e.offsetParent) && %s; })()", what), timeout)
 }
 mouse <- function(type, x, y, button = "none", clickCount = 0, modifiers = 0) {
   s$Input$dispatchMouseEvent(type = type, x = x, y = y, button = button, buttons = buttons,
