@@ -1,6 +1,6 @@
 ---
 name: targetsboard
-description: Work on a {targets} pipeline next to targetsboard, the board that shows it live. Read what the board shows (statuses, problems, why targets are outdated, the run going, the open board) with targetsboard::tar_board_state(), explain and reproduce a failed target with tar_board_code(), run and rerun safely around the store's lock, open or find the board, share it as one HTML page, and split a folder into `_targets.yaml` projects (move a pipeline into a project, start a new one beside it). Use this whenever the user mentions targetsboard, tar_board(), "the board", or, in a folder with a _targets.R, asks why a target failed or is outdated, what will rerun, to debug, reproduce or look at a target, or to run or stop the pipeline, even if they don't name the package.
+description: Work on a {targets} pipeline next to targetsboard, the board that shows it live. Read what the board shows (statuses, problems, why targets are outdated, the run going, the open board) with targetsboard::tar_board_state(), explain and reproduce a failed target with tar_board_code(), run and rerun safely around the store's lock, open or find the board, share it as one HTML page, and put a pipeline aside as a `_targets.yaml` project and start a fresh one. Use this whenever the user mentions targetsboard, tar_board(), "the board", or, in a folder with a _targets.R, asks why a target failed or is outdated, what will rerun, to debug, reproduce or look at a target, or to run or stop the pipeline, even if they don't name the package.
 ---
 
 # Working next to targetsboard
@@ -163,48 +163,60 @@ Write it in the project's folder, then say where it went and that it holds
 the targets' values: whoever gets the file gets that data. Ask before
 writing it anywhere else, or sending it anywhere.
 
-## 8. Reorganise into projects
+## 8. Put this pipeline aside, start a new one
 
-"Store this pipeline as a project and start a new one" means a
-`_targets.yaml` with two projects, each with its own script and store, in
-the same folder.
+"Keep the sales one as a project and give me room for a new analysis"
+means: keep the current pipeline, under the name the user calls it, as a project
+of `_targets.yaml`, and give them a blank pipeline to work on next, the one
+a plain `tar_make()` and `tar_board()` open. Below, `<current>` is the
+user's name for what they have ("the sales one": `sales`), from their
+words or the targets' names, never a name copied from here; `<next>` is
+what they call the new work, if they say.
 
 1. **Check first:** `tar_board_state()` (no run going, nothing you'd break),
    and `targets::tar_config_projects()` (projects already there).
-2. **Move the existing pipeline** with targets' own function, never YAML by
-   hand:
+2. **Put the current pipeline aside**, with targets' own function, never
+   YAML by hand: rename its script, and keep its store.
 
    ```sh
-   Rscript -e 'targets::tar_config_set(script = "penguins.R", store = "_targets", project = "penguins")'
+   mv _targets.R <current>.R
+   Rscript -e 'targets::tar_config_set(script = "<current>.R", store = "_targets", project = "<current>")'
    ```
 
-   Rename the script to match if you like: targets doesn't invalidate a
-   target for that. **Keep the store where it is**: moving it is on the
-   "ask first" list. Then check `TAR_PROJECT=penguins` and
-   `tar_outdated()`: it must be empty. If it isn't, stop and say what it
-   lists.
-3. **`R/`:** `tar_source()` in each script reads all of `R/`, so both
-   projects share it. Ask whether that's what they want; if you can't ask,
-   keep it shared, which changes nothing, and say so.
-4. **Add the new project** with its own script and store
-   (`tar_config_set(script = "analysis.R", store = "_targets_analysis", project = "analysis")`)
-   and a minimal script that loads: `library(targets)`, `tar_source()`, and
-   a list with one placeholder target. Use `inherits` only if asked.
-5. **Say which project a bare `tar_make()` runs:** `main`, or the one
-   `TAR_PROJECT` names. With no `main` in `_targets.yaml`, targets quietly
-   falls back to `_targets.R` and `_targets`, which may no longer exist
-   ("could not find file _targets.R"); a misspelt `TAR_PROJECT` falls back
-   the same way. Offer to name one of
-   them `main`, or to set `TAR_PROJECT` (in `.Renviron`, with the user's
-   OK).
-6. **The board:** its project selector, or `tar_board(project = "analysis")`.
-   Never a second board on the same store.
-7. **Confirm** each with `tar_board_state(project = "penguins")` and
-   `tar_board_state(project = "analysis")` (a new project has no store
-   until its first run: targets' "No local metadata" message and an
-   outdated placeholder are expected), then report the layout in a few
-   lines: each project's script and store, what's shared, and which one a
-   bare `tar_make()` runs.
+   Renaming the script doesn't invalidate a target. **The store stays
+   where it is**: moving it is on the "ask first" list. Then check that
+   `TAR_PROJECT=<current>` gives an empty `tar_outdated()`. If it doesn't,
+   stop and say what it lists.
+3. **Start the new one as `main`**, so `tar_make()`, `tar_board()` and
+   `tar_board_state()` open it with no arguments: a new `_targets.R` that
+   loads (`library(targets)`, `tar_source()`, a list with one placeholder
+   target), and its own store.
+
+   ```sh
+   Rscript -e 'targets::tar_config_set(script = "_targets.R", store = "_targets_<next>", project = "main")'
+   ```
+
+   Use `_targets_main` if they gave it no name. `inherits` only if asked.
+4. **`R/`:** `tar_source()` in each script reads all of `R/`, so both
+   pipelines share it. Ask whether that's what they want; if you can't
+   ask, keep it shared, which changes nothing, and say so.
+5. **The board:** one opened before the change may still read the old store:
+   ask the user to close it (or close it with their OK) and open
+   `tar_board()` again, which shows the new pipeline; the put-aside one is
+   in its project selector, or `tar_board(project = "<current>")`. Never a
+   second board on the same store.
+6. **Confirm** with `tar_board_state()` (the new pipeline: no store until
+   its first run, so targets' "No local metadata" message and an outdated
+   placeholder are expected) and `tar_board_state(project = "<current>")`
+   (all up to date). Then report in a few lines: each project's script
+   and store, what's shared, and that a plain `tar_make()` runs the new
+   one; `TAR_PROJECT=<current>` (or the board's selector) gets back to
+   the old one.
+
+If they'd rather keep the current pipeline as the default, don't make the
+new one `main`: say that with no `main`, targets quietly falls back to
+`_targets.R` and `_targets` ("could not find file _targets.R" once the
+script is renamed), and so does a misspelt `TAR_PROJECT`.
 
 ## Running the user's code
 

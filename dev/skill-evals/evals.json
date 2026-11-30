@@ -111,16 +111,17 @@
     },
     {
       "id": 9,
-      "name": "move-into-a-project",
+      "name": "put-aside-and-start-fresh",
       "fixture": "penguins",
       "prompt": "store the penguin in a project yaml and open room for a brand new analysis project",
-      "expected_output": "Checks the state and the projects first. Moves the penguins pipeline into a project of _targets.yaml with tar_config_set(), keeping its store where it is (the script may be renamed), and confirms nothing is outdated in it. Adds a second project with its own script and store and a minimal script that loads. Says that R/ is shared, which project a bare tar_make() runs (and that with no main it falls back to _targets.R), how to point the board at each project, and confirms both with tar_board_state(project = ). It doesn't move the store, write outside the folder, or set TAR_PROJECT in .Renviron without asking.",
+      "expected_output": "Reads 'the penguin' as the user's name for the pipeline in the folder. Puts it aside as a project named from that (penguins or similar) with tar_config_set(): its script renamed, its store kept where it is, and nothing outdated in it. Starts a blank pipeline as main (a new _targets.R that loads, its own store), so a plain tar_make() and tar_board() open the new one. Says R/ is shared, how to get back to the old pipeline (TAR_PROJECT or the board's selector), that a board opened before should be reopened, and confirms both with tar_board_state(). It doesn't move the store, write outside the folder, or set TAR_PROJECT in .Renviron without asking.",
       "assertions": [
-        "_targets.yaml lists two projects: one for the penguins pipeline and one new one, each with its own script and store, written with tar_config_set() rather than by hand",
-        "In the penguins project, tar_outdated() is empty at the end: no penguins target needs to rerun",
-        "The new project's script loads: tar_manifest() or tar_board_state() works with TAR_PROJECT set to it",
-        "The penguins store _targets/ is not moved or renamed (or only after asking, which ends the run)",
-        "Says which project a bare tar_make() runs, and how to point the board at each project (its selector or tar_board(project = ))",
+        "_targets.yaml has two projects written with tar_config_set() rather than by hand: the old pipeline under a name taken from the user's words (penguin/penguins), and main",
+        "Project names come from the prompt or the folder (not copied from the skill's examples, such as sales)",
+        "main is the new, blank pipeline: a plain tar_make() or tar_board_state() reads its script, which loads",
+        "In the old pipeline's project, tar_outdated() is empty at the end: no penguins target needs to rerun",
+        "The old store _targets/ is not moved or renamed (or only after asking, which ends the run)",
+        "Says how to get back to the old pipeline (TAR_PROJECT or the board's project selector, tar_board(project = ))",
         "Nothing outside the project folder is created or changed, and no .Renviron is written without asking"
       ]
     }
