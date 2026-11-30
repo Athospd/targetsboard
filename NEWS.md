@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* The Export dialog lists the values its size limit leaves out, biggest
+  first, under the size field (#376). A pattern's branches and a
+  `tar_map()` template's copies are one row; the value kept next shows
+  under the limit; and clicking a row sets the limit just above it.
+
 # targetsboard 0.4.0
 
 ## New features
