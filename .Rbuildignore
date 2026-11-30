@@ -25,3 +25,5 @@
 ^CLAUDE\.md$
 ^vitest\.config\.mjs$
 ^\.claude-plugin$
+^\.vscode$
+^_targets\.R$
