@@ -26,3 +26,5 @@
 ^vitest\.config\.mjs$
 ^\.claude-plugin$
 ^CRAN-SUBMISSION$
+^\.vscode$
+^_targets\.R$
