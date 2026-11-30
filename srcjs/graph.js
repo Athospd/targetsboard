@@ -14,6 +14,19 @@ export const handlePositions = (direction) => ({
   targetPosition: direction === 'LR' ? 'left' : 'top',
 });
 
+// Whether any target in `ids` lies, even in part, outside the view: the
+// viewport ({ x, y, zoom }, React Flow's) of a pane `width` by `height`.
+// New targets placed there would go unseen (#365).
+export const anyOutsideView = (nodes, ids, viewport, width, height) =>
+  nodes.some((n) => {
+    if (!ids.has(n.id)) return false;
+    const left = n.position.x * viewport.zoom + viewport.x;
+    const top = n.position.y * viewport.zoom + viewport.y;
+    const right = left + (n.measured?.width ?? 0) * viewport.zoom;
+    const bottom = top + (n.measured?.height ?? 0) * viewport.zoom;
+    return left < 0 || top < 0 || right > width || bottom > height;
+  });
+
 // Place only the targets in `newIds` and leave the others where they are, so
 // the author's picture of the graph survives edits to the pipeline. A new
 // target goes where a full layout would put it relative to a neighbour that is

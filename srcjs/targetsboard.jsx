@@ -24,7 +24,7 @@ import LayoutButtons from './LayoutButtons';
 import StatusLegend, { readCostsShown, writeCostsShown } from './StatusLegend';
 import { layoutGraph } from './layout';
 import {
-  rNames, handlePositions, placeNewNodes, upstreamOf, downstreamOf, lineageOf, neighboursOf,
+  rNames, handlePositions, placeNewNodes, anyOutsideView, upstreamOf, downstreamOf, lineageOf, neighboursOf,
 } from './graph';
 import { NodeActionsContext, GroupToolbar, actionLabel, actionsOn } from './NodeActions';
 
@@ -429,12 +429,20 @@ function Flow({ configuration }) {
       setNodes(unsaved.size ? placeNewNodes(restored, edges, unsaved, direction) : restored);
       setFitPending(true);
     } else {
-      setNodes(placeNewNodes(nodes, edges, newIdsRef.current, direction));
-      setReportPending(true);
+      const placed = placeNewNodes(nodes, edges, newIdsRef.current, direction);
+      setNodes(placed);
+      // New targets out of sight go unnoticed: show them (#365). Otherwise
+      // the view stays as the author left it.
+      const pane = document.getElementById(inputId)?.querySelector('.react-flow');
+      if (pane && anyOutsideView(placed, newIdsRef.current, getViewport(), pane.clientWidth, pane.clientHeight)) {
+        setFitPending(true);
+      } else {
+        setReportPending(true);
+      }
     }
     newIdsRef.current = new Set();
     setLayoutPending(null);
-  }, [layoutPending, allMeasured, nodes, edges, direction]);
+  }, [layoutPending, allMeasured, nodes, edges, direction, inputId, getViewport]);
 
   // Runs after the render that drew the new positions: React Flow's store,
   // updated by its own (child) effects, has them by now. Fitting in the next
