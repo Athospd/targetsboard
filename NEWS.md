@@ -5,6 +5,13 @@
   `tar_map()` template's copies are one row; the value kept next shows
   under the limit; and clicking a row sets the limit just above it.
 
+* The Claude skill can put the pipeline the user is working on aside, as a
+  `_targets.yaml` project under their own name for it, and start a blank
+  one as `main`, which a plain `tar_make()` and `tar_board()` open (#382).
+  The old pipeline keeps its store, with nothing outdated. Its gotchas add
+  projects' paths, `TAR_PROJECT`'s silent fallback and new stores in
+  `.gitignore`.
+
 # targetsboard 0.4.0
 
 ## New features

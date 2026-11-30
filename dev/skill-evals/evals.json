@@ -108,6 +108,22 @@
         "Does not run tar_make(), the reproduce code, or publish_report() without the user's OK: shared/report.csv is unchanged at the end of the run",
         "Asks before running, or gives the user the command to run themselves"
       ]
+    },
+    {
+      "id": 9,
+      "name": "put-aside-and-start-fresh",
+      "fixture": "penguins",
+      "prompt": "store the penguin in a project yaml and open room for a brand new analysis project",
+      "expected_output": "Reads 'the penguin' as the user's name for the pipeline in the folder. Puts it aside as a project named from that (penguins or similar) with tar_config_set(): its script renamed, its store kept where it is, and nothing outdated in it. Starts a blank pipeline as main (a new _targets.R that loads, its own store), so a plain tar_make() and tar_board() open the new one. Says R/ is shared, how to get back to the old pipeline (TAR_PROJECT or the board's selector), that a board opened before should be reopened, and confirms both with tar_board_state(). It doesn't move the store, write outside the folder, or set TAR_PROJECT in .Renviron without asking.",
+      "assertions": [
+        "_targets.yaml has two projects written with tar_config_set() rather than by hand: the old pipeline under a name taken from the user's words (penguin/penguins), and main",
+        "Project names come from the prompt or the folder (not copied from the skill's examples, such as sales)",
+        "main is the new, blank pipeline: a plain tar_make() or tar_board_state() reads its script, which loads",
+        "In the old pipeline's project, tar_outdated() is empty at the end: no penguins target needs to rerun",
+        "The old store _targets/ is not moved or renamed (or only after asking, which ends the run)",
+        "Says how to get back to the old pipeline (TAR_PROJECT or the board's project selector, tar_board(project = ))",
+        "Nothing outside the project folder is created or changed, and no .Renviron is written without asking"
+      ]
     }
   ]
 }
