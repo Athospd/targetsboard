@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* In the preview gallery example, `report_html` writes `page.html`: it and
+  `report_qmd` both wrote `report.html`, so `report_qmd`'s Preview could
+  show the other page (#350). The gallery's test no longer fails when the
+  `cran_page` download does (#329).
+
 * The layout and the "Functions and globals" switch set before a project's
   first run are kept (#349). With no store to write to yet, they wait, and
   are saved once the run makes it.

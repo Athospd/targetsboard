@@ -37,11 +37,19 @@ test_that("every target of the preview gallery shows its views", {
   dir <- withr::local_tempdir()
   file.copy(script, file.path(dir, "_targets.R"))
   withr::local_dir(dir)
-  targets::tar_make(reporter = "silent")
+  targets::tar_make(names = !any_of("cran_page"), reporter = "silent")
+  # cran_page downloads from CRAN at every run: a slow or blocked connection
+  # leaves it unbuilt, which says nothing of the board (#329).
+  try(targets::tar_make(names = any_of("cran_page"), reporter = "silent"), silent = TRUE)
+  meta <- targets::tar_meta(fields = error)
+  done <- meta$name[is.na(meta$error)]
 
   names <- targets::tar_manifest(fields = "name")$name
   expect_equal(setdiff(names, names(gallery_expected)), character()) # a new target needs its tabs here
-  for (name in names) {
+  expect_equal(setdiff(names, c(done, "cran_page")), character()) # all but the download built
+  # Each file target its own files: report_qmd's page is Quarto's (#350).
+  expect_length(intersect(targets::tar_read_raw("report_html"), targets::tar_read_raw("report_qmd")), 0)
+  for (name in intersect(names, done)) {
     target <- preview_target(name, "_targets")
     built <- build_preview(targets::tar_read_raw(name), target)
     expect_equal(names(built$views), c(gallery_tabs[[gallery_expected[[name]]]], "Printed"), label = name)
@@ -53,4 +61,16 @@ test_that("every target of the preview gallery shows its views", {
       }
     }
   }
+})
+
+test_that("the gallery's HTML page and Quarto report write files of their own (#350)", {
+  skip_on_cran()
+  script <- system.file("examples", "pipelines", "targets_preview_gallery.R", package = "targetsboard")
+  manifest <- withr::with_dir(withr::local_tempdir(), {
+    file.copy(script, "_targets.R")
+    targets::tar_manifest(c(report_html, report_qmd), fields = "command")
+  })
+  html <- manifest$command[manifest$name == "report_html"]
+  expect_match(html, '"page.html"', fixed = TRUE)
+  expect_no_match(html, '"report.html"', fixed = TRUE)
 })
