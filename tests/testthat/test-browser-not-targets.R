@@ -39,8 +39,8 @@ test_that("a function is outlined, offers no Run, and shows outdated once change
     "window.__focusInModal = null;",
     "document.addEventListener('hide.bs.modal', e => { window.__focusInModal = e.target.contains(document.activeElement); });"
   ))
-  app$run_js("const b = document.querySelector('.modal-footer [data-bs-dismiss]'); b.focus(); b.click();")
-  app$wait_for_js("document.querySelector('.modal-dialog') === null")
+  app$run_js("document.querySelector('.modal-footer [data-bs-dismiss]').focus();")
+  dismiss_modal(app)
   expect_false(app$get_js("window.__focusInModal"))
 
   # Changed: it and its target are outdated.
