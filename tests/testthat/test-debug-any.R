@@ -72,12 +72,14 @@ test_that("the Value pane of any target can reproduce and debug it; one with a p
                "targets::tar_workspace(bad)", fixed = TRUE)
   expect_null(app$get_js("document.querySelector('.tb-debug .tb-profile')"))
 
-  # Collapsed, it stays so when its records change and the section is built again.
-  app$run_js("const d = document.querySelector('.tb-debug'); d.open = false; d.dataset.old = 'yes';")
+  # Collapsed, it stays so when the section is built again: here, by
+  # focusing another target and coming back.
+  app$run_js("document.querySelector('.tb-debug').open = false;")
   Sys.sleep(1) # the toggle reaches the server
-  withr::with_dir(dir, try(targets::tar_make(bad, reporter = "silent"), silent = TRUE))
-  app$wait_for_js("document.querySelector('.tb-debug') && document.querySelector('.tb-debug').dataset.old !== 'yes'",
-                  timeout = 90 * 1000) # the poller sees the run from outside
+  open_value("b")
+  app$wait_for_js("document.querySelector('.tb-debug')?.dataset.tbValue === '\"b\"'", timeout = 20000)
+  open_value("bad")
+  app$wait_for_js("document.querySelector('.tb-debug')?.dataset.tbValue === '\"bad\"'", timeout = 20000)
   expect_false(app$get_js("document.querySelector('.tb-debug').open"))
 })
 
