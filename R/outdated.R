@@ -175,8 +175,8 @@ reason_icons <- c(
 
 #' A target's reasons, for the value preview
 #'
-#' A card in the outdated status's colour, info, above the value's: a
-#' reason per row, with its kind's icon.
+#' A pane_card() in the outdated status's colour, info: a reason per row,
+#' with its kind's icon.
 #' @param reasons The target's sentences, from outdated_reasons().
 #' @param functions function_definitions(): the functions the reasons name
 #'   get their code, below them (reason_functions_ui()).
@@ -185,26 +185,45 @@ reason_icons <- c(
 reasons_ui <- function(reasons, functions = NULL) {
   if (!length(reasons)) return(NULL)
   kinds <- names(reasons) %||% rep("", length(reasons))
-  # Names in backticks become code, inline in the escaped sentence.
   row <- function(text, kind) {
-    html <- gsub("`([^`]*)`", "<code>\\1</code>", htmltools::htmlEscape(text))
     icon <- if (kind %in% names(reason_icons)) reason_icons[[kind]] else "circle-info"
     shiny::tags$li(
       class = "list-group-item tb-why-reason", `data-kind` = kind,
       shiny::tags$span(class = "tb-why-icon", shiny::icon(icon)),
-      shiny::tags$span(shiny::HTML(html))
+      shiny::tags$span(backticks_html(text))
     )
   }
-  bslib::card(
-    class = "tb-why border-info-subtle",
-    bslib::card_header(
-      class = "tb-why-title bg-info-subtle text-info-emphasis border-info-subtle",
-      shiny::icon("clock-rotate-left"), "Why it is outdated"
-    ),
-    bslib::card_body(
-      padding = 0,
-      shiny::tags$ul(class = "list-group list-group-flush", unname(Map(row, unname(reasons), kinds))),
-      reason_functions_ui(reasons, functions)
-    )
+  pane_card(
+    "Why it is outdated", "clock-rotate-left", class = "tb-why",
+    shiny::tags$ul(class = "list-group list-group-flush", unname(Map(row, unname(reasons), kinds))),
+    reason_functions_ui(reasons, functions)
   )
+}
+
+#' A card of the Value pane, above the value's: a header with its icon, a
+#' flush body
+#'
+#' @param title,icon The header's text and Font Awesome icon.
+#' @param ... The body.
+#' @param class Its own class, e.g. "tb-why".
+#' @param variant "info", the outdated status's colour, or "neutral".
+#' @return A tag.
+#' @noRd
+pane_card <- function(title, icon, ..., class = NULL, variant = c("info", "neutral")) {
+  variant <- match.arg(variant)
+  colours <- switch(variant,
+    info = c(card = "border-info-subtle", header = "bg-info-subtle text-info-emphasis border-info-subtle"),
+    neutral = c(card = "border-secondary-subtle", header = "bg-body-tertiary border-secondary-subtle")
+  )
+  bslib::card(
+    class = paste("tb-pane-card", class, colours[["card"]]), `data-variant` = variant,
+    bslib::card_header(class = paste("tb-pane-card-title", colours[["header"]]), shiny::icon(icon), title),
+    bslib::card_body(padding = 0, ...)
+  )
+}
+
+#' Backticks in escaped text become inline code, as in the reasons
+#' @noRd
+backticks_html <- function(text) {
+  shiny::HTML(gsub("`([^`]*)`", "<code>\\1</code>", htmltools::htmlEscape(text)))
 }
