@@ -41,6 +41,42 @@ test_that("definition_location() gives a tar_map() copy its template's line, and
   expect_null(definition_location("broken", file.path(dir, "bad.R")))
 })
 
+test_that("definition_location() finds globals, and what a sourced file outside R/ defines (#414)", {
+  dir <- withr::local_tempdir()
+  dir.create(file.path(dir, "R"))
+  dir.create(file.path(dir, "code"))
+  writeLines(c(
+    "library(targets)",
+    "source(\"code/helpers.R\")",
+    "threshold <- 5",
+    "f_in_script <- function(x) { local_x <- 1; x + local_x }",
+    "10 -> right_global",
+    "assign(\"assigned\", 3)",
+    "names(threshold) <- \"t\"",
+    "list(tar_target(a, { in_command <- f_in_r(threshold); in_command }), tar_target(b, g_sourced(a)))"
+  ), file.path(dir, "_targets.R"))
+  writeLines("f_in_r <- function(x) x * 2", file.path(dir, "R", "f.R"))
+  writeLines(c("# helpers", "g_sourced <- function(x) x - 1", "cfg = list(alpha = 0.05)"), file.path(dir, "code", "helpers.R"))
+  writeLines("r_global <- 1", file.path(dir, "R", "globals.R"))
+  script <- file.path(dir, "_targets.R")
+  where <- function(name) definition_location(name, script)
+  helpers <- normalizePath(file.path(dir, "code", "helpers.R"), winslash = "/")
+
+  expect_equal(where("threshold"), list(file = normalizePath(script, winslash = "/"), line = 3L))
+  expect_equal(where("right_global")$line, 5L)
+  expect_equal(where("assigned")$line, 6L)
+  expect_equal(where("r_global")$file, normalizePath(file.path(dir, "R", "globals.R"), winslash = "/"))
+  expect_equal(where("g_sourced"), list(file = helpers, line = 2L))
+  expect_equal(where("cfg"), list(file = helpers, line = 3L))
+  # Still found as before: a target, a function in the script and in R/.
+  expect_equal(where("a")$line, 8L)
+  expect_equal(where("f_in_script")$line, 4L)
+  expect_equal(where("f_in_r")$line, 1L)
+  # Inside a function or a command, an assignment isn't a global.
+  expect_null(where("local_x"))
+  expect_null(where("in_command"))
+})
+
 test_that("the editor bridge opens what the board asks, in the session that has the editor", {
   skip_if_not_installed("later")
   requests <- tempfile()
