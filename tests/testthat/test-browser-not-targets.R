@@ -25,6 +25,24 @@ test_that("a function is outlined, offers no Run, and shows outdated once change
   mouse_event(app, "a", "click")
   app$wait_for_js("document.querySelector(\".tb-node-toolbar button[data-action='run']\") !== null")
 
+  # A group of a target and a function: Run and Invalidate count the
+  # target only (#353), and its confirm says "this target".
+  send_widget_message(app, "targetsboard:command", list(id = "board-graph-flow", command = "select", nodes = c("a", "half")))
+  app$wait_for_js("document.querySelector('.tb-group-toolbar') !== null")
+  labels <- "Array.from(document.querySelectorAll('.tb-group-toolbar button')).map(b => b.innerText.trim())"
+  expect_equal(unlist(app$get_js(labels)), c("Run 1", "Invalidate 1"))
+  app$click(selector = ".tb-group-toolbar [data-action='invalidate']")
+  app$wait_for_js("document.querySelector('.modal-dialog') !== null")
+  expect_match(app$get_js("document.querySelector('.modal-dialog').innerText"), "build this target again", fixed = TRUE)
+  # Closing, the focus has left it before it hides: no aria-hidden warning.
+  app$run_js(paste(
+    "window.__focusInModal = null;",
+    "document.addEventListener('hide.bs.modal', e => { window.__focusInModal = e.target.contains(document.activeElement); });"
+  ))
+  app$run_js("const b = document.querySelector('.modal-footer [data-bs-dismiss]'); b.focus(); b.click();")
+  app$wait_for_js("document.querySelector('.modal-dialog') === null")
+  expect_false(app$get_js("window.__focusInModal"))
+
   # Changed: it and its target are outdated.
   writeLines(c("library(targets)", "half <- function(x) x / 2 + 0", "list(tar_target(a, half(1)))"), script)
   app$wait_for_js(paste0(node("half"), ".classList.contains('tb-status-outdated')"), timeout = 60000)

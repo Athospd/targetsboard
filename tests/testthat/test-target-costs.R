@@ -122,5 +122,5 @@ test_that("time left without records says there's no record of the last build (#
                   to_go = 1, left = list(seconds = 0, unknown = 2))
   expect_equal(run_summary_values(summary)$left, "Time left unknown: no record of its last build")
   summary$left <- list(seconds = 90, unknown = 1)
-  expect_equal(run_summary_values(summary)$left, "About 1m 30s+ left")
+  expect_equal(run_summary_values(summary)$left, "About 1:30+ left")
 })
