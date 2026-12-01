@@ -232,16 +232,16 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       focused_inputs(if (!is.null(name)) intersect(edges$from[edges$to == name], board_targets(board()$x$nodes)) else character())
     }, priority = 1)
 
-    # Reproduce and debug any target, not only one that failed: the Problems
-    # part gives the same code for those, so they don't get it twice. It
-    # follows its target, not the board: a redraw or a run starting would
-    # build it again, closed (#242). The debug run's block follows the run.
+    # Reproduce and debug any target. One that errored or warned gets it open
+    # (#387): its problem part keeps the messages, not the code. It follows
+    # its target, not the board: a redraw or a run starting would build it
+    # again (#242). The debug run's block follows the run.
     debug_target <- shiny::reactive({
       shiny::req(is_open(), focused_target())
       name <- focused_target()
       records_changed()
       # A global object or function (targets_only = FALSE) isn't a target (#243).
-      if (!debuggable(shiny::isolate(board())$x$nodes, name) || has_problem(focused_problem())) return(NULL)
+      if (!debuggable(shiny::isolate(board())$x$nodes, name)) return(NULL)
       target <- preview_target(name, store(), branch = branch())
       if (is.null(target)) return(NULL)
       # A pattern: the branch picked, if one is (not all of them, branch 0).
@@ -258,10 +258,18 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       meta <- shiny::isolate(tar_meta())
       row <- if (!is.null(meta)) meta[meta$name %in% debug$own, , drop = FALSE][1, , drop = FALSE]
       field <- function(f) if (!is.null(row) && f %in% names(row)) na_null(row[[f]])
+      problem <- focused_problem()
       c(debug, list(
+        problem = has_problem(problem), error = !is.null(problem$error),
         command = focused_command(), inputs = focused_inputs(), seed = field("seed"), seconds = field("seconds"),
         workspace = debug$own %in% tryCatch(targets::tar_workspaces(), error = function(e) character())
       ))
+    })
+    # Debug's open or closed, as the user left it, by target or branch: a
+    # rebuild keeps it, so one collapsed stays so (#242, #387).
+    debug_open <- list()
+    shiny::observeEvent(input$debug_toggle, {
+      debug_open[[input$debug_toggle$value]] <<- isTRUE(input$debug_toggle$open)
     })
     output$debug <- shiny::renderUI({
       debug <- debug_details()
@@ -272,13 +280,15 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
         branch = debug$branch, script = backend$poller$script,
         store = store(), dir = normalizePath(getwd(), winslash = "/"),
         run_block = shiny::uiOutput(session$ns("debug_run")),
-        profile_block = profile_ui(session$ns("profile"))
+        profile_block = profile_ui(session$ns("profile")),
+        open = debug_open[[debug$own]] %||% debug$problem, toggle_input = session$ns("debug_toggle")
       )
     })
-    # Profile it (#141): what Reproduce gives, under profvis.
+    # Profile it (#141): what Reproduce gives, under profvis. Not one that
+    # errored: its profile would stop at the error.
     profile_server("profile", shiny::reactive({
       debug <- debug_details()
-      if (is.null(debug) || is.null(debug$command) || (debug$branch && !debug$workspace)) return(NULL)
+      if (is.null(debug) || debug$error || is.null(debug$command) || (debug$branch && !debug$workspace)) return(NULL)
       dir <- normalizePath(getwd(), winslash = "/")
       list(
         name = debug$own, seconds = debug$seconds, dir = dir,
@@ -636,21 +646,26 @@ settings_ui <- function(row) {
   )
 }
 
-#' Reproduce and debug-run code for a target, in a section closed at first
+#' Reproduce and debug-run code for a target, in a section
 #'
-#' The Problems part's code (reproduce_code(), debug_run_block()), for a
-#' target that runs but may give a wrong value. A branch's inputs are slices
-#' of its upstream targets: only its workspace, when it has one, loads them,
-#' so without one it gets the debug run alone.
+#' reproduce_code() and debug_run_block(), for any target: one that errored
+#' or warned, or one that runs but may give a wrong value. A branch's inputs
+#' are slices of its upstream targets: only its workspace, when it has one,
+#' loads them, so without one it gets the debug run alone.
 #' @param name The target, or the branch.
 #' @param run The target the debug run builds: the branch's pattern.
+#' @param open Whether it starts open: closed, but for a problem (#387).
+#' @param toggle_input An input that gets `list(value = name, open)` when
+#'   the user opens or closes it (send_on_toggle()), to keep that through a
+#'   rebuild.
 #' @noRd
 debug_ui <- function(name, run = name, command = NULL, inputs = character(), seed = NULL,
                      workspace = FALSE, branch = FALSE, running = FALSE, script = NULL,
-                     store = NULL, dir = NULL, run_block = NULL, profile_block = NULL) {
+                     store = NULL, dir = NULL, run_block = NULL, profile_block = NULL,
+                     open = FALSE, toggle_input = NULL) {
   if (length(command) != 1 || is.na(command)) command <- NULL
-  shiny::tags$details(
-    class = "tb-command tb-debug",
+  details <- shiny::tags$details(
+    class = "tb-command tb-debug", open = if (isTRUE(open)) NA,
     shiny::tags$summary("Debug"),
     if (!branch || workspace) {
       code_block("Reproduce", "reproduce",
@@ -659,6 +674,7 @@ debug_ui <- function(name, run = name, command = NULL, inputs = character(), see
     run_block %||% debug_run_block(name, running, script, run = run, store = store, dir = dir),
     profile_block
   )
+  if (is.null(toggle_input)) details else send_on_toggle(details, toggle_input, name)
 }
 
 #' Whether the Value pane offers Reproduce and Debug run: for a target, not

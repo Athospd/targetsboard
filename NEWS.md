@@ -3,6 +3,13 @@
 * A target's description is a card in the Value pane, the shape of "Why it
   is outdated" in a neutral colour, with names in backticks as code (#386).
 
+* A target that errored or warned gets the Value pane's Debug section, open
+  (#387). Its problem part keeps the messages, the traceback and its
+  inputs, and leaves Reproduce and Debug run to the section, which loads
+  the workspace and seed as before. Closed, the section stays closed when
+  it's built again. An errored target has no Profile: it would stop at
+  the error.
+
 * The Export dialog lists the values its size limit leaves out, biggest
   first, under the size field (#376). A pattern's branches and a
   `tar_map()` template's copies are one row; the value kept next shows

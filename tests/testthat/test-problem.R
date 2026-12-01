@@ -112,25 +112,32 @@ test_that("a pattern whose run stopped at a branch's error still shows that bran
   expect_null(target_problem("absent"))
 })
 
-test_that("the pane shows the snippets to copy, but no debug run while running", {
+test_that("the pane shows the problem; its code to copy is in Debug, with no debug run while running (#387)", {
   problem <- list(
     name = "model", type = "stem", error = "boom", warnings = NULL, seed = 1L,
     workspace = TRUE, traceback = c("analyze(data)", "stats::lm(y ~ x)"),
     command = "analyze(data)", functions = "analyze", branches = list()
   )
   html <- as.character(problem_ui(problem, c("data", "params"), script = "_targets.R"))
-  expect_match(html, "<pre class=\"language-r\">targets::tar_workspace(model)", fixed = TRUE)
   expect_match(html, ">Error<", fixed = TRUE)
-  expect_match(html, "callr_function = NULL, use_crew = FALSE, as_job = FALSE", fixed = TRUE)
-  expect_match(html, "# Restart R first", fixed = TRUE)
   expect_match(html, 'data-target="params"', fixed = TRUE)
   expect_match(html, "1 call in packages", fixed = TRUE)
-  expect_equal(lengths(regmatches(html, gregexpr(">Copy<", html, fixed = TRUE))), 2)
-  # Copied by actions.js, which says so; its inputs' links show them.
-  expect_match(html, 'class="btn btn-sm btn-default tb-copy" data-copy="targets::tar_workspace(model)', fixed = TRUE)
+  expect_no_match(html, ">Copy<", fixed = TRUE)
+  expect_no_match(html, "tar_workspace|debug_run_script")
+  # Its inputs' links show them.
   expect_match(html, 'data-target="params" data-tb-input="target_link" data-tb-value="&quot;params&quot;"', fixed = TRUE)
 
-  html <- as.character(problem_ui(problem, running = TRUE))
+  # Debug's code, as the problem part gave it: its workspace and seed.
+  html <- as.character(debug_ui("model", command = problem$command, inputs = c("data", "params"), seed = problem$seed,
+                                workspace = problem$workspace, script = "_targets.R", open = TRUE))
+  expect_match(html, "<pre class=\"language-r\">targets::tar_workspace(model)", fixed = TRUE)
+  expect_match(html, "callr_function = NULL, use_crew = FALSE, as_job = FALSE", fixed = TRUE)
+  expect_match(html, "# Restart R first", fixed = TRUE)
+  expect_equal(lengths(regmatches(html, gregexpr(">Copy<", html, fixed = TRUE))), 2)
+  # Copied by actions.js, which says so.
+  expect_match(html, 'class="btn btn-sm btn-default tb-copy" data-copy="targets::tar_workspace(model)', fixed = TRUE)
+
+  html <- as.character(debug_ui("model", running = TRUE))
   expect_match(html, "Debug run: not while a run is going.", fixed = TRUE)
   expect_no_match(html, "debug_run_script", fixed = TRUE)
 
@@ -399,7 +406,9 @@ test_that("the preview's problem follows its target, not the graph's redraws (#1
     expect_equal(built, before)
     args$commands(c(model = "analyze(data) + 0")) # its own command changes
     session$flushReact()
-    expect_match(output$content$html, "analyze(data) + 0", fixed = TRUE)
+    # Its code to copy is in Debug, open (#387).
+    expect_match(output$debug$html, "analyze(data) + 0", fixed = TRUE)
+    expect_match(output$debug$html, "tb-debug\" open", fixed = TRUE)
     expect_equal(built, before + 1)
   })
 })
