@@ -17,3 +17,18 @@ send_on_click <- function(tag, input_id, value) {
     `data-tb-value` = as.character(jsonlite::toJSON(value, auto_unbox = TRUE))
   )
 }
+
+#' Make a <details> tell the server when it opens or closes
+#'
+#' `input[[input_id]]` gets `list(value, open)`, as an event.
+#' @param tag A <details>.
+#' @inheritParams send_on_click
+#' @return The tag.
+#' @noRd
+send_on_toggle <- function(tag, input_id, value) {
+  htmltools::tagAppendAttributes(
+    tag,
+    `data-tb-toggle` = input_id,
+    `data-tb-value` = as.character(jsonlite::toJSON(value, auto_unbox = TRUE))
+  )
+}

@@ -11,6 +11,14 @@ test_that("debug_ui() gives Reproduce and Debug run, closed at first", {
   expect_match(as.character(debug_ui("b", command = "f(a)", workspace = TRUE)), "targets::tar_workspace(b)", fixed = TRUE)
 })
 
+test_that("debug_ui() starts open when asked, and tells the server when it's toggled (#387)", {
+  expect_no_match(as.character(debug_ui("b")), "open", fixed = TRUE)
+  html <- as.character(debug_ui("b", open = TRUE, toggle_input = "x-debug_toggle"))
+  expect_match(html, "<details class=\"tb-command tb-debug\" open", fixed = TRUE)
+  expect_match(html, 'data-tb-toggle="x-debug_toggle" data-tb-value="&quot;b&quot;"', fixed = TRUE)
+  expect_no_match(html, "ontoggle|setInputValue")
+})
+
 test_that("debug_ui() gives a branch without a workspace its debug run alone, on its pattern", {
   html <- as.character(debug_ui("y_1a2b", run = "y", command = "f(x)", inputs = "x", branch = TRUE))
   expect_no_match(html, "Reproduce")
@@ -20,12 +28,13 @@ test_that("debug_ui() gives a branch without a workspace its debug run alone, on
   expect_match(as.character(debug_ui("b", running = TRUE)), "not while a run is going")
 })
 
-test_that("the Value pane of any target can reproduce and debug it; a failed one keeps its Problems part", {
+test_that("the Value pane of any target can reproduce and debug it; one with a problem gets it open (#387)", {
   dir <- local_pipeline()
   writeLines(c(
     "library(targets)",
     "tar_option_set(error = 'continue')", # b is built whatever runs first
-    "list(tar_target(a, 1), tar_target(b, a + 1), tar_target(bad, stop('boom')))"
+    "list(tar_target(a, 1), tar_target(b, a + 1), tar_target(bad, stop('boom')),",
+    "  tar_target(warned, {warning('careful'); a}))"
   ), file.path(dir, "_targets.R"))
   withr::with_dir(dir, try(targets::tar_make(reporter = "silent"), silent = TRUE))
   app <- local_board_app(dir, "debug-any")
@@ -46,9 +55,32 @@ test_that("the Value pane of any target can reproduce and debug it; a failed one
   expect_match(app$get_js("document.querySelector('.tb-debug .tb-code-debug_run .tb-copy').dataset.copy"),
                "names = \"b\"", fixed = TRUE)
 
+  # A warned target: its warnings, and Debug open, the code there alone.
+  open_value("warned")
+  app$wait_for_js("document.querySelector('.tb-problem-warnings') !== null", timeout = 20000)
+  app$wait_for_js("document.querySelector('.tb-debug')?.dataset.tbValue === '\"warned\"'", timeout = 20000)
+  expect_true(app$get_js("document.querySelector('.tb-debug').open"))
+  expect_null(app$get_js("document.querySelector('.tb-problem .tb-code')"))
+
+  # An errored one: the same, its Reproduce loading its workspace; no Profile.
   open_value("bad")
-  app$wait_for_js("document.querySelector('.tb-problem') !== null", timeout = 20000)
-  expect_null(app$get_js("document.querySelector('.tb-debug')"))
+  app$wait_for_js("document.querySelector('.tb-problem-error') !== null", timeout = 20000)
+  app$wait_for_js("document.querySelector('.tb-debug')?.dataset.tbValue === '\"bad\"'", timeout = 20000)
+  expect_true(app$get_js("document.querySelector('.tb-debug').open"))
+  expect_null(app$get_js("document.querySelector('.tb-problem .tb-code')"))
+  expect_match(app$get_js("document.querySelector('.tb-debug .tb-code-reproduce .tb-copy').dataset.copy"),
+               "targets::tar_workspace(bad)", fixed = TRUE)
+  expect_null(app$get_js("document.querySelector('.tb-debug .tb-profile')"))
+
+  # Collapsed, it stays so when the section is built again: here, by
+  # focusing another target and coming back.
+  app$run_js("document.querySelector('.tb-debug').open = false;")
+  Sys.sleep(1) # the toggle reaches the server
+  open_value("b")
+  app$wait_for_js("document.querySelector('.tb-debug')?.dataset.tbValue === '\"b\"'", timeout = 20000)
+  open_value("bad")
+  app$wait_for_js("document.querySelector('.tb-debug')?.dataset.tbValue === '\"bad\"'", timeout = 20000)
+  expect_false(app$get_js("document.querySelector('.tb-debug').open"))
 })
 
 test_that("Debug is offered for targets, not for the functions and objects shown with them (#243)", {

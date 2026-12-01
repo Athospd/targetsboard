@@ -227,16 +227,6 @@ problem_ui <- function(problem, inputs = character(), running = FALSE, script = 
         })
       )
     },
-    if (problem$type != "pattern") {
-      shiny::tagList(
-        code_block(
-          "Reproduce", "reproduce",
-          reproduce_code(problem$name, problem$command, problem$workspace, inputs, problem$seed,
-                         script = script, store = store, dir = dir)
-        ),
-        debug_run_block(problem$name, running, script, store = store, dir = dir)
-      )
-    },
     if (length(problem$branches)) {
       shiny::tags$div(
         class = "tb-problem-branches",

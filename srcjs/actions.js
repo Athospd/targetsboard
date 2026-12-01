@@ -11,6 +11,8 @@
 //   data-tb-input, data-tb-value and data-tb-output="id", on <details>:
 //     opened the first time, it gets a Shiny output `id`, bound, and sends
 //     the value, for the server to fill it.
+//   data-tb-toggle="id" data-tb-value="JSON", on <details>: each open or
+//     close sends {value, open} as input `id`, as an event.
 //   data-tb-more="n", on a button: shows the next n hidden <details> of the
 //     list just before it, and goes when none is left.
 //   data-tb-cell="JSON", on a list-column cell's button (#298): a click
@@ -95,6 +97,12 @@ document.addEventListener('change', (event) => {
 });
 
 // toggle doesn't bubble: heard on its way down instead.
+document.addEventListener('toggle', (event) => {
+  const el = event.target;
+  if (!el.matches?.('details[data-tb-toggle]')) return;
+  send(el.dataset.tbToggle, { value: JSON.parse(el.dataset.tbValue), open: el.open });
+}, true);
+
 document.addEventListener('toggle', (event) => {
   const details = event.target;
   if (!details.matches?.('details[data-tb-output]') || !details.open) return;

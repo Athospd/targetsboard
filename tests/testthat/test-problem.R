@@ -112,25 +112,32 @@ test_that("a pattern whose run stopped at a branch's error still shows that bran
   expect_null(target_problem("absent"))
 })
 
-test_that("the pane shows the snippets to copy, but no debug run while running", {
+test_that("the pane shows the problem; its code to copy is in Debug, with no debug run while running (#387)", {
   problem <- list(
     name = "model", type = "stem", error = "boom", warnings = NULL, seed = 1L,
     workspace = TRUE, traceback = c("analyze(data)", "stats::lm(y ~ x)"),
     command = "analyze(data)", functions = "analyze", branches = list()
   )
   html <- as.character(problem_ui(problem, c("data", "params"), script = "_targets.R"))
-  expect_match(html, "<pre class=\"language-r\">targets::tar_workspace(model)", fixed = TRUE)
   expect_match(html, ">Error<", fixed = TRUE)
-  expect_match(html, "callr_function = NULL, use_crew = FALSE, as_job = FALSE", fixed = TRUE)
-  expect_match(html, "# Restart R first", fixed = TRUE)
   expect_match(html, 'data-target="params"', fixed = TRUE)
   expect_match(html, "1 call in packages", fixed = TRUE)
-  expect_equal(lengths(regmatches(html, gregexpr(">Copy<", html, fixed = TRUE))), 2)
-  # Copied by actions.js, which says so; its inputs' links show them.
-  expect_match(html, 'class="btn btn-sm btn-default tb-copy" data-copy="targets::tar_workspace(model)', fixed = TRUE)
+  expect_no_match(html, ">Copy<", fixed = TRUE)
+  expect_no_match(html, "tar_workspace|debug_run_script")
+  # Its inputs' links show them.
   expect_match(html, 'data-target="params" data-tb-input="target_link" data-tb-value="&quot;params&quot;"', fixed = TRUE)
 
-  html <- as.character(problem_ui(problem, running = TRUE))
+  # Debug's code, as the problem part gave it: its workspace and seed.
+  html <- as.character(debug_ui("model", command = problem$command, inputs = c("data", "params"), seed = problem$seed,
+                                workspace = problem$workspace, script = "_targets.R", open = TRUE))
+  expect_match(html, "<pre class=\"language-r\">targets::tar_workspace(model)", fixed = TRUE)
+  expect_match(html, "callr_function = NULL, use_crew = FALSE, as_job = FALSE", fixed = TRUE)
+  expect_match(html, "# Restart R first", fixed = TRUE)
+  expect_equal(lengths(regmatches(html, gregexpr(">Copy<", html, fixed = TRUE))), 2)
+  # Copied by actions.js, which says so.
+  expect_match(html, 'class="btn btn-sm btn-default tb-copy" data-copy="targets::tar_workspace(model)', fixed = TRUE)
+
+  html <- as.character(debug_ui("model", running = TRUE))
   expect_match(html, "Debug run: not while a run is going.", fixed = TRUE)
   expect_no_match(html, "debug_run_script", fixed = TRUE)
 
@@ -225,25 +232,25 @@ test_that("the value preview leads with the problem; an errored target shows not
   server <- local_app_server()
   shiny::testServer(server, {
     backend_of(server)$stop_poller()
+    problem <- function() output[["board-preview-problem"]]$html
+    content <- function() output[["board-preview-content"]]$html
     session$setInputs(`board-graph-flow_focused_node` = "model", `board-graph-flow_double_clicked_node` = "model")
-    html <- output[["board-preview-content"]]$html
-    expect_match(html, 'class="tb-problem" data-target="model"', fixed = TRUE)
-    expect_match(html, 'data-target="data"', fixed = TRUE) # its input, linked
-    expect_no_match(html, "tb-preview-printed", fixed = TRUE)
+    expect_match(problem(), 'class="tb-problem" data-target="model"', fixed = TRUE)
+    expect_match(problem(), 'data-target="data"', fixed = TRUE) # its input, linked
+    expect_no_match(content(), "tb-preview-printed", fixed = TRUE)
 
     session$setInputs(`board-graph-flow_focused_node` = "warned")
-    html <- output[["board-preview-content"]]$html
-    expect_match(html, 'data-target="warned"', fixed = TRUE)
-    expect_match(html, "tb-preview-printed", fixed = TRUE) # and its value
+    expect_match(problem(), 'data-target="warned"', fixed = TRUE)
+    expect_match(content(), "tb-preview-printed", fixed = TRUE) # and its value
 
     # A pattern whose branch errored: its problem says why there is no value.
     session$setInputs(`board-graph-flow_focused_node` = "branch")
-    html <- output[["board-preview-content"]]$html
-    expect_match(html, 'data-target="branch"', fixed = TRUE)
-    expect_no_match(html, "No value stored", fixed = TRUE)
+    expect_match(problem(), 'data-target="branch"', fixed = TRUE)
+    expect_no_match(content(), "No value stored", fixed = TRUE)
 
     session$setInputs(`board-graph-flow_focused_node` = "data")
-    expect_no_match(output[["board-preview-content"]]$html, "tb-problem", fixed = TRUE)
+    expect_null(problem())
+    expect_no_match(content(), "tb-problem", fixed = TRUE)
   })
 })
 
@@ -389,17 +396,19 @@ test_that("the preview's problem follows its target, not the graph's redraws (#1
   )
   shiny::testServer(preview_server, args = args, {
     session$flushReact()
-    expect_match(output$content$html, "analyze(data)", fixed = TRUE)
+    expect_match(output$problem$html, "analyze(data)", fixed = TRUE)
     before <- built
     args$board(list(x = graph, redrawn = TRUE)) # the poller redraws
     args$running(TRUE) # a run starts
     args$commands(c(model = "analyze(data)", other = "1")) # another command changes
     session$flushReact()
-    output$content
+    output$problem
     expect_equal(built, before)
     args$commands(c(model = "analyze(data) + 0")) # its own command changes
     session$flushReact()
-    expect_match(output$content$html, "analyze(data) + 0", fixed = TRUE)
+    # Its code to copy is in Debug, open (#387).
+    expect_match(output$debug$html, "analyze(data) + 0", fixed = TRUE)
+    expect_match(output$debug$html, "tb-debug\" open", fixed = TRUE)
     expect_equal(built, before + 1)
   })
 })
