@@ -24,7 +24,8 @@ run_ui <- function(id) {
 #' @param tar_meta Reactive: the metadata the board polls, to invalidate
 #'   only targets with a record (#252); `NULL` leaves the names as asked.
 #' @return A list of reactives: `show_problem`, the target whose problem a
-#'   run's notification asks to show; `queued`, the targets waiting for the
+#'   run's notification asks to show; `stopped`, when Stop ended the last
+#'   run, or NULL (#348); `queued`, the targets waiting for the
 #'   run going to end (#106).
 #' @noRd
 run_server <- function(id, backend, board, running, action, log = function(code) NULL, tar_meta = NULL) {
@@ -94,13 +95,16 @@ run_server <- function(id, backend, board, running, action, log = function(code)
       maker(attr(runner$process, "maker"))
       log(run_code(names, modes, attr(runner$process, "maker"), backend$poller$script))
       runner$stopped <- FALSE
+      stopped_at(NULL)
     }
     shiny::observeEvent(input$all, launch_run())
 
     # Stops the run going, whoever started it.
+    stopped_at <- shiny::reactiveVal(NULL)
     shiny::observeEvent(input$stop, {
       if (backend$run_alive()) {
         runner$stopped <- TRUE
+        stopped_at(Sys.time())
         runner$process$kill_tree() # the board's own run: its whole tree
       } else {
         handle <- active_run()
@@ -117,6 +121,7 @@ run_server <- function(id, backend, board, running, action, log = function(code)
           offer_unblock(message)
           return()
         }
+        stopped_at(Sys.time())
         stop_run(handle)
       }
     })
@@ -268,7 +273,7 @@ run_server <- function(id, backend, board, running, action, log = function(code)
 
     list(
       show_problem = shiny::reactive(input$show_problem), scope = shiny::reactive(scope()),
-      maker = shiny::reactive(maker()), queued = queue$queued
+      maker = shiny::reactive(maker()), queued = queue$queued, stopped = shiny::reactive(stopped_at())
     )
   })
 }

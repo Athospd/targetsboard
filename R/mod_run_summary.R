@@ -23,14 +23,18 @@ run_summary_ui <- function(id) {
 #'   for the whole pipeline (run_server()). Only they and what they depend
 #'   on count as still to go (run_targets()).
 #' @param maker Reactive: run_maker() of the board's run, or NULL (#162).
+#' @param stopped Reactive: when the board stopped the last run, or NULL
+#'   (run_server(), #348).
 #' @return A reactive: run_summary(), or NULL before any run. It ticks every
 #'   second while a run goes.
 #' @noRd
 run_summary_server <- function(id, board, running, progress, tar_meta = shiny::reactive(NULL),
-                               scope = shiny::reactive(NULL), maker = shiny::reactive(NULL)) {
+                               scope = shiny::reactive(NULL), maker = shiny::reactive(NULL),
+                               stopped = shiny::reactive(NULL)) {
   stopifnot(
     shiny::is.reactive(board), shiny::is.reactive(running), shiny::is.reactive(progress),
-    shiny::is.reactive(tar_meta), shiny::is.reactive(scope), shiny::is.reactive(maker)
+    shiny::is.reactive(tar_meta), shiny::is.reactive(scope), shiny::is.reactive(maker),
+    shiny::is.reactive(stopped)
   )
   shiny::moduleServer(id, function(input, output, session) {
     # When the run's process started: tar_process(), read again when the
@@ -56,7 +60,8 @@ run_summary_server <- function(id, board, running, progress, tar_meta = shiny::r
       run_summary(
         this$progress, run_targets(board_targets(nodes), graph$edges, scope()),
         started = this$started, ended = current$mtime, running = is_running,
-        meta = tar_meta(), outdated = outdated_targets(nodes), how = run_maker_label(maker())
+        meta = tar_meta(), outdated = outdated_targets(nodes), how = run_maker_label(maker()),
+        stopped = stopped()
       )
     })
     # The block is drawn once per shape (run_summary_shape()): Running or
@@ -121,11 +126,18 @@ run_targets <- function(targets, edges, names = NULL) {
 #' @noRd
 run_summary <- function(progress, targets = character(), started = NA, ended = NA,
                         running = FALSE, now = Sys.time(), meta = NULL, outdated = character(),
-                        how = NULL) {
+                        how = NULL, stopped = NULL) {
   if (is.null(progress) || nrow(progress) == 0) {
     if (!running) return(NULL)
     # A run starting: nothing done yet, all to go.
     progress <- data.frame(name = character(), type = character(), parent = character(), progress = character())
+  }
+  # Stop kills the process, so targets never writes canceled: a run the
+  # board stopped, over, ends at the stop with what it left going canceled
+  # (#348). A stop before the progress's last write was an earlier run's.
+  if (!running && length(stopped) == 1 && !is.na(stopped) && (is.na(ended) || stopped >= ended)) {
+    progress$progress[progress$progress %in% c("dispatched", "started")] <- "canceled"
+    ended <- stopped
   }
   built <- progress[!progress$type %in% "pattern", , drop = FALSE]
   count <- function(status) sum(built$progress %in% status)

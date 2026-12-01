@@ -166,3 +166,43 @@ test_that("a run stopped by the user is stopped, its canceled targets grey, not 
   progress <- rbind(progress, data.frame(name = "c", type = "stem", parent = "c", progress = "canceled"))
   expect_equal(run_summary_shape(run_summary(progress, c("a", "b", "c"), started = now - 5, ended = now))$state, "errored")
 })
+
+test_that("a run the board stopped reads as stopped, up to the stop, though targets wrote no canceled (#348)", {
+  now <- as.POSIXct("2026-11-26 10:00:10")
+  # Stop kills the process: its last line is b's dispatch, never canceled.
+  progress <- data.frame(name = c("a", "b"), type = "stem", parent = c("a", "b"), progress = c("completed", "dispatched"))
+  summary <- run_summary(progress, c("a", "b", "c"), started = now - 6, ended = now - 5, stopped = now)
+  expect_equal(summary$canceled, 1L)
+  expect_equal(summary$running_targets, 0L)
+  expect_equal(summary$elapsed, 6)
+  expect_equal(run_summary_shape(summary)$state, "stopped")
+  # Not stopped: as before, the progress file's last write ends it.
+  done <- run_summary(progress, c("a", "b", "c"), started = now - 6, ended = now - 5)
+  expect_equal(done$canceled, 0L)
+  expect_equal(done$elapsed, 1)
+  # A stop older than the progress: another run since, which it doesn't touch.
+  later <- run_summary(progress, c("a", "b", "c"), started = now - 6, ended = now - 5, stopped = now - 60)
+  expect_equal(later$canceled, 0L)
+  # A run going isn't stopped yet.
+  going <- run_summary(progress, c("a", "b", "c"), started = now - 6, running = TRUE, now = now, stopped = now)
+  expect_equal(going$running_targets, 1L)
+})
+
+test_that("run_summary_server() reads the stop from the run module (#348)", {
+  now <- Sys.time()
+  args <- list(
+    board = shiny::reactiveVal(list(x = list(nodes = data.frame(id = c("a", "b"), type = "stem", status = "uptodate"),
+                                             edges = data.frame(from = character(), to = character())))),
+    running = shiny::reactiveVal(FALSE),
+    progress = shiny::reactiveVal(list(
+      mtime = now - 5,
+      data = data.frame(name = c("a", "b"), type = "stem", parent = c("a", "b"), progress = c("completed", "dispatched"))
+    )),
+    stopped = shiny::reactiveVal(now)
+  )
+  shiny::testServer(run_summary_server, args = args, {
+    session$flushReact()
+    expect_equal(session$returned()$canceled, 1L)
+    expect_match(output$summary$html, "tb-run-summary-stopped", fixed = TRUE)
+  })
+})

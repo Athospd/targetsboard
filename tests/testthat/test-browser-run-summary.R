@@ -71,3 +71,25 @@ test_that("the Control Panel counts a run as it goes, then keeps the last run", 
     if (x$t < 1.4) expect_equal(x$built, 0)
   }
 })
+
+test_that("a run stopped from the board reads as stopped, not as a green Last run (#348)", {
+  dir <- local_pipeline()
+  writeLines(c(
+    "library(targets)",
+    "list(tar_target(a, 1), tar_target(b, {Sys.sleep(60); a}), tar_target(c, b))"
+  ), file.path(dir, "_targets.R"))
+  app <- local_board_app(dir, "run_stopped")
+  app$wait_for_js("document.querySelectorAll('.react-flow__node').length === 3", timeout = 30000)
+  app$click(selector = "#board-run-all")
+  # b is going: a built, its line dispatched.
+  summary <- "document.querySelector('.tb-run-summary')"
+  app$wait_for_js(paste0(summary, "?.classList.contains('tb-run-summary-running') && /1[^0-9a-z]*built/.test(", summary, ".innerText)"),
+                  timeout = 60000)
+  Sys.sleep(1)
+  app$click(selector = "#board-run-stop")
+  app$wait_for_js(paste0(summary, " !== null && !", summary, ".classList.contains('tb-run-summary-running')"), timeout = 60000)
+  app$wait_for_js(paste0(summary, ".classList.contains('tb-run-summary-stopped')"), timeout = 10000)
+  text <- app$get_js(paste0(summary, ".innerText"))
+  expect_match(text, "1[[:space:]]*canceled")
+  expect_false(app$get_js(paste0(summary, ".classList.contains('tb-run-summary-done')")))
+})
