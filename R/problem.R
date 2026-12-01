@@ -327,8 +327,10 @@ copy_code_button <- function(code) {
 }
 
 # R code to copy into the console, shown in full: its title above, a copy
-# icon in its corner, as Quarto's code chunks (#358).
-code_block <- function(title, kind, code) {
+# icon in its corner, as Quarto's code chunks (#358). `open`, list(input,
+# name), puts an Open in editor icon beside it, for code written in a file
+# (#415).
+code_block <- function(title, kind, code, open = NULL) {
   shiny::tags$div(
     class = paste0("tb-code tb-code-", kind),
     shiny::tags$span(class = "text-muted tb-code-title", title),
@@ -336,9 +338,25 @@ code_block <- function(title, kind, code) {
       class = "position-relative tb-code-body",
       # Text alone in <pre>: a nested tag would indent the first line.
       shiny::tags$pre(class = "language-r", code),
+      if (!is.null(open)) open_editor_button(open$input, open$name),
       copy_icon_button(code, class = "position-absolute top-0 end-0 m-1")
     )
   )
+}
+
+#' A quiet icon that asks the server to open `name`'s definition (#415)
+#'
+#' Beside a code block's copy icon. It sends the name, never a path: the
+#' server finds the file (open_definition()).
+#' @param input_id The input it sends `name` to.
+#' @param name A target's, a function's or a global's name.
+#' @noRd
+open_editor_button <- function(input_id, name) {
+  send_on_click(shiny::tags$button(
+    type = "button", class = "btn btn-sm btn-link text-body-secondary tb-open position-absolute top-0 m-1",
+    `aria-label` = "Open in editor", title = "Open in editor",
+    shiny::icon("up-right-from-square")
+  ), input_id, name)
 }
 
 #' A quiet clipboard icon that copies `code`

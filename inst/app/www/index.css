@@ -361,6 +361,10 @@ body {
 /* A code block's copy icon, in its corner, as Quarto's (#358): faint until
    the block is hovered or the icon focused; always shown on touch. */
 .tb-code-body pre { padding-right: 2.25rem; }
+/* With an Open in editor icon beside the copy one (#415). */
+.tb-code-body:has(> .tb-open) pre { padding-right: 4.25rem; }
+.tb-code-body > .tb-open { right: 2rem; }
+.tb-code-body > .tb-open,
 .tb-code-body > .tb-copy,
 .tb-console-row > .tb-copy,
 .tb-console-copy-all {
@@ -368,11 +372,14 @@ body {
   --bs-btn-padding-x: 0.375rem;
   line-height: 1;
 }
+.tb-code-body > .tb-open,
 .tb-code-body > .tb-copy,
 .tb-console-row > .tb-copy {
   opacity: 0.45;
   transition: opacity 0.15s ease-in-out;
 }
+.tb-code-body:hover > .tb-open,
+.tb-code-body > .tb-open:focus-visible,
 .tb-code-body:hover > .tb-copy,
 .tb-code-body > .tb-copy:focus-visible,
 .tb-code-body > .tb-copy.tb-copied,
@@ -384,10 +391,12 @@ body {
   opacity: 1;
 }
 @media (hover: none) {
+  .tb-code-body > .tb-open,
   .tb-code-body > .tb-copy,
   .tb-console-row > .tb-copy { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .tb-code-body > .tb-open,
   .tb-code-body > .tb-copy,
   .tb-console-row > .tb-copy { transition: none; }
 }

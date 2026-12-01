@@ -39,6 +39,30 @@ definition_location <- function(name, script) {
   list(file = normalizePath(hit$file[1], winslash = "/"), line = hit$line[1])
 }
 
+#' Open a name's definition in the author's editor, and say so (#189, #415)
+#'
+#' What the node menu's and the Value pane's "Open in editor" do.
+#' @param name A target's, a function's or a global's name.
+#' @param script The loaded targets script.
+#' @param editor board_editor().
+#' @return Whether it opened, invisibly.
+#' @noRd
+open_definition <- function(name, script, editor = board_editor()) {
+  where <- if (!is.null(editor)) definition_location(name, script)
+  if (is.null(where)) {
+    # Not assigned by name in a file the board reads: from a package, or
+    # made by a loop or list2env() (#414).
+    shiny::showNotification(paste0(
+      "Couldn't tell where ", name, " is defined: it isn't assigned by name in the script, ",
+      "R/ or the files it sources."
+    ), type = "warning")
+    return(invisible(FALSE))
+  }
+  editor(where$file, where$line)
+  shiny::showNotification(paste0("Opened ", basename(where$file), ", line ", where$line, ", in your editor."), type = "message")
+  invisible(TRUE)
+}
+
 # The targets, functions and globals one file defines: name, kind, line.
 definitions_in <- function(file) {
   if (is_tangle_document(file)) {

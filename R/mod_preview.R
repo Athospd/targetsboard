@@ -161,7 +161,17 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     # not always what the author wrote.
     output$command <- shiny::renderUI({
       shiny::req(is_open(), focused())
-      command_ui(commands()[focused()])
+      name <- focused()
+      # Open in editor, when there's an editor and its tar_*() call is found.
+      found <- editor_here() && !is.null(definition_location(name, backend$poller$script))
+      command_ui(commands()[name], name, if (found) session$ns("open_editor"))
+    })
+    # The Value pane's Open in editor icons (#415): the client sends a name,
+    # the server finds its file.
+    editor_here <- function() !is.null(board_editor())
+    shiny::observeEvent(input$open_editor, {
+      name <- input$open_editor
+      if (is.character(name) && length(name) == 1) open_definition(name, backend$poller$script)
     })
 
     # Its memory, storage, deployment and the rest (target_settings()).
@@ -398,7 +408,8 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       name <- focused_target()
       if (is_function(name)) {
         all <- functions()
-        return(function_ui(all[all$name == name, , drop = FALSE], open = TRUE) %||%
+        return(function_ui(all[all$name == name, , drop = FALSE], open = TRUE,
+                           editor_input = if (editor_here()) session$ns("open_editor")) %||%
           shiny::p("This function's code wasn't found in the script or the files it sources."))
       }
       if (is_type(name, "object")) {
@@ -409,7 +420,8 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
           defs[defs$name == name, , drop = FALSE], name,
           users = graph$edges$to[graph$edges$from == name],
           hash = meta$data[meta$name == name],
-          value = globals()[[name]]
+          value = globals()[[name]],
+          editor_input = if (editor_here()) session$ns("open_editor")
         ))
       }
       # A target that errored has no value to show: its problem (output$problem)
@@ -635,13 +647,18 @@ target_tabs_card <- function(tabs_for = function(titles) NULL, ns = identity) {
 }
 
 #' A target's command, highlighted and copyable, for its Command tab
+#' @param command Its command.
+#' @param name The target's name.
+#' @param editor_input The input an Open in editor icon sends `name` to
+#'   (#415), or NULL for none.
 #' @noRd
-command_ui <- function(command) {
+command_ui <- function(command, name = NULL, editor_input = NULL) {
   command <- unname(command)
   if (length(command) != 1 || is.na(command) || !nzchar(command)) {
     return(shiny::p(class = "tb-preview-note", "Its command isn't known yet."))
   }
-  code_block("As it runs, from tar_manifest()", "command", command)
+  code_block("As it runs, from tar_manifest()", "command", command,
+             open = if (!is.null(editor_input)) list(input = editor_input, name = name))
 }
 
 #' A target's settings, for its Settings tab
