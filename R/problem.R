@@ -107,7 +107,7 @@ fold_traceback <- function(calls, functions = character()) {
     c(
       "^\\.handleSimpleError\\(", "^h\\(simple(Error|Warning|Condition)\\(",
       "^\\.signalSimpleWarning\\(", "^withRestarts\\(", "^withOneRestart\\(",
-      "^doWithOneRestart\\(", "^stop\\(simpleError\\(paste\\(\"Warning, stopped at by the board",
+      "^doWithOneRestart\\(", "^stop\\(simpleError\\(paste\\(\"Stopped at its warning",
       "^warning\\(\"", "^withCallingHandlers\\("
     ),
     collapse = "|"
@@ -260,12 +260,23 @@ problem_ui <- function(problem, inputs = character(), running = FALSE, script = 
 
 problem_details <- function(problem, functions) {
   shiny::tagList(
+    input_error_ui(problem$error),
     if (!is.null(problem$error)) shiny::tags$pre(class = "tb-problem-error", problem$error),
     # Whole: targets joins warnings with ". ", which a warning can contain too.
     if (!is.null(problem$warnings)) shiny::tags$p(class = "tb-problem-warnings", problem$warnings),
     if (length(problem$traceback)) traceback_ui(fold_traceback(problem$traceback, functions)),
     if (!is.null(problem$seed)) shiny::tags$div(class = "tb-problem-seed text-muted", paste("Seed:", problem$seed))
   )
+}
+
+#' Why a target errored when its input did: targets' message says it
+#' couldn't load the input, and why in R's words (#353)
+#' @noRd
+input_error_ui <- function(error) {
+  error <- error %||% ""
+  input <- regmatches(error, regexec("^could not load dependency (\\S+) of target", error))[[1]]
+  if (length(input) < 2) return(NULL)
+  shiny::tags$p(class = "tb-problem-cause", "Its input ", shiny::tags$code(input[2]), " errored, so it couldn't load it.")
 }
 
 traceback_ui <- function(segments) {

@@ -477,6 +477,25 @@ test_that("the power button turns the board off", {
   })
 })
 
+test_that("the power button asks first while the board's own run is going (#353)", {
+  stopped <- NULL
+  shown <- NULL
+  local_mocked_bindings(
+    stopApp = function(returnValue = NULL) stopped <<- returnValue,
+    showModal = function(ui, session = NULL) shown <<- as.character(ui),
+    .package = "shiny"
+  )
+  going <- TRUE
+  shiny::testServer(chrome_server, args = list(running = function() going), {
+    session$setInputs(turn_off = 1)
+    expect_null(stopped)
+    expect_match(shown, "Turn the board off during a run?", fixed = TRUE)
+    expect_match(shown, 'id="proxy1-turn_off_confirm"', fixed = TRUE)
+    session$setInputs(turn_off_confirm = 1)
+    expect_equal(stopped, "The board is turned off.")
+  })
+})
+
 test_that("the graph follows the page's dark mode switch", {
   skip_on_cran()
   local_pipeline()

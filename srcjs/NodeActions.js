@@ -14,20 +14,27 @@ export const NodeActionsContext = createContext({
   queued: new Set(),
 });
 
-// A group action's label, with `{n}` as the number of targets.
-export const groupLabel = (label, n) => label.replace(/\{n\}/g, String(n));
-
-// An action's label on targets: Run on targets all in the run queue takes
-// them out of it, and says so (#106).
-export const actionLabel = (action, ids, queued) => {
-  const label = ids.length > 1 ? groupLabel(action.label, ids.length) : action.label;
-  return action.id === 'run' && ids.length > 0 && ids.every((id) => queued?.has(id)) ? 'Unqueue' : label;
-};
+// A group action's label, with `{n}` as the number of targets: "1 target",
+// not "1 targets".
+export const groupLabel = (label, n) =>
+  (n === 1 ? label.replace(/\{n\} (\w+)s\b/g, '1 $1') : label).replace(/\{n\}/g, String(n));
 
 // Functions and globals (targets_only = FALSE) are drawn with the targets,
 // but aren't targets: no run counts, no Run or Invalidate (#305).
 export const isTarget = (node) => !['function', 'object'].includes(node?.data?.target_type);
 const TARGET_ACTIONS = ['run', 'invalidate'];
+
+// An action's label on nodes: Run and Invalidate count only the targets
+// among them, `targetIds` (#353). Run on targets all in the run queue takes
+// them out of it, and says so (#106).
+export const actionLabel = (action, ids, queued, targetIds = ids) => {
+  const counted = TARGET_ACTIONS.includes(action.id) ? targetIds : ids;
+  const label = ids.length > 1 ? groupLabel(action.label, counted.length) : action.label;
+  return action.id === 'run' && counted.length > 0 && counted.every((id) => queued?.has(id)) ? 'Unqueue' : label;
+};
+
+// The ids of the targets among `nodes`.
+export const targetIds = (nodes) => nodes.filter(isTarget).map((node) => node.id);
 // The actions a menu or a toolbar offers on `nodes`: Run and Invalidate
 // only when one of them is a target.
 export const actionsOn = (actions, nodes) =>
@@ -84,13 +91,13 @@ export const UnfoldedBranches = ({ id }) => {
 // Buttons over a selected group of targets, centred over all of them.
 // `node` is the one the action is reported on: the focused target, if in
 // the group.
-export const GroupToolbar = ({ ids, node, actions, onAction, queued }) => {
+export const GroupToolbar = ({ ids, targets, node, actions, onAction, queued }) => {
   if (!ids || !actions.length) return null;
   return (
     <NodeToolbar nodeId={ids} isVisible position={Position.Top} className="tb-node-toolbar tb-group-toolbar">
       {actions.map((action) => (
         <button key={action.id} data-action={action.id} onClick={() => onAction(action.id, node, ids)}>
-          {actionLabel(action, ids, queued)}
+          {actionLabel(action, ids, queued, targets)}
         </button>
       ))}
     </NodeToolbar>

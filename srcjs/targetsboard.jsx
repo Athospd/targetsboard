@@ -26,7 +26,7 @@ import { layoutGraph } from './layout';
 import {
   rNames, handlePositions, placeNewNodes, anyOutsideView, upstreamOf, downstreamOf, lineageOf, neighboursOf,
 } from './graph';
-import { NodeActionsContext, GroupToolbar, actionLabel, actionsOn } from './NodeActions';
+import { NodeActionsContext, GroupToolbar, actionLabel, actionsOn, targetIds } from './NodeActions';
 
 import BaseNode from './BaseNode';
 import FamilyBoxes, { foldFamilies } from './FamilyBoxes';
@@ -104,7 +104,7 @@ const sendEvent = (name, value) =>
 // (`menu.nodes`). `copy_name` and the selection actions are done here: the
 // server can't reach the clipboard, and selecting is the widget's own. Every
 // other action goes to Shiny as <id>_node_action.
-function NodeMenu({ menu, actions, onAction, onClose, queued }) {
+function NodeMenu({ menu, actions, onAction, onClose, queued, targets }) {
   // Opened where the click was, then moved back inside the widget if it
   // overflows: measured once drawn, before the browser paints it.
   const ref = useRef(null);
@@ -134,7 +134,7 @@ function NodeMenu({ menu, actions, onAction, onClose, queued }) {
           data-action={action.id}
           onClick={() => onAction(action.id, menu.node, menu.nodes)}
         >
-          {actionLabel(action, menu.nodes, queued)}
+          {actionLabel(action, menu.nodes, queued, targets)}
         </button>
       ))}
     </div>
@@ -802,6 +802,7 @@ function Flow({ configuration }) {
         <FamilyBoxes nodes={view.nodes} onToggle={toggleFamily} />
         <GroupToolbar
           ids={group}
+          targets={targetIds(byId(group))}
           node={group?.includes(focusId) ? focusId : group?.[0]}
           actions={actionsOn(options.toolbar_group_actions, byId(group))}
           onAction={onMenuAction}
@@ -810,7 +811,7 @@ function Flow({ configuration }) {
       </ReactFlow>
       </NodeActionsContext.Provider>
       {menu && menuActions.length > 0 && (
-        <NodeMenu key={`${menu.node}@${menu.x},${menu.y}`} menu={menu} actions={menuActions} onAction={onMenuAction} onClose={closeMenu} queued={queued} />
+        <NodeMenu key={`${menu.node}@${menu.x},${menu.y}`} menu={menu} actions={menuActions} onAction={onMenuAction} onClose={closeMenu} queued={queued} targets={targetIds(byId(menu.nodes))} />
       )}
     </div>
   );

@@ -284,8 +284,11 @@ invalidate_modal <- function(names, ns = identity, skipped = 0) {
     title = shiny::tagList(shiny::icon("eraser"), paste0("Invalidate ", count, "?")),
     shiny::p(
       class = "text-body-secondary",
-      "The next run will build these targets again, and what depends on them.",
-      "Until then, their values can no longer be read."
+      if (length(names) == 1) {
+        "The next run will build this target again, and what depends on it. Until then, its value can no longer be read."
+      } else {
+        "The next run will build these targets again, and what depends on them. Until then, their values can no longer be read."
+      }
     ),
     if (skipped > 0) {
       shiny::p(class = "text-body-secondary small", if (skipped == 1) {

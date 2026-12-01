@@ -281,7 +281,7 @@ run_summary_values <- function(summary) {
       if (left$seconds > 0) {
         paste0("About ", format_elapsed(left$seconds), if (left$unknown > 0) "+", " left")
       } else {
-        "Time left unknown: never built before"
+        "Time left unknown: no record of its last build"
       }
     }
   )

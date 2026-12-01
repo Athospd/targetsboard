@@ -1,7 +1,7 @@
 // Small pure helpers: families, action labels, target kinds.
 import { describe, expect, it } from 'vitest';
 import { familyOf, foldFamilies, familyBoxes } from './FamilyBoxes';
-import { groupLabel, actionLabel } from './NodeActions';
+import { groupLabel, actionLabel, targetIds } from './NodeActions';
 import { targetKind } from './TypeIcon';
 
 describe('families', () => {
@@ -60,6 +60,11 @@ describe('action labels', () => {
     expect(actionLabel(run, ['a', 'b'], new Set(['a', 'b']))).toBe('Unqueue');
     expect(actionLabel(run, ['a', 'b'], new Set(['a']))).toBe('Run 2 targets');
     expect(actionLabel({ id: 'invalidate', label: 'Invalidate' }, ['a'], new Set(['a']))).toBe('Invalidate');
+    // Run and Invalidate count only the targets among the nodes (#353).
+    expect(actionLabel({ id: 'run', label: 'Run {n}' }, ['a', 'b', 'f', 'g'], new Set(), ['a', 'b'])).toBe('Run 2');
+    expect(actionLabel(run, ['a', 'f'], new Set(), ['a'])).toBe('Run 1 target');
+    expect(actionLabel({ id: 'copy_name', label: 'Copy {n} names' }, ['a', 'f'], new Set(), ['a'])).toBe('Copy 2 names');
+    expect(targetIds([{ id: 'a', data: {} }, { id: 'f', data: { target_type: 'function' } }])).toEqual(['a']);
   });
 });
 

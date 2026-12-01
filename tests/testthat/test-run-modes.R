@@ -27,7 +27,7 @@ test_that("apply_run_modes() changes nested targets in place, leaving their hash
 
 test_that("a command stopped at warnings errors with the warning's message", {
   expr <- warnings_as_errors(expression({warning("2 rows dropped"); 1}))
-  expect_error(eval(expr[[1]]), "Warning, stopped at by the board: 2 rows dropped", fixed = TRUE)
+  expect_error(eval(expr[[1]]), "Stopped at its warning (Stop at warnings): 2 rows dropped", fixed = TRUE)
   expect_equal(eval(warnings_as_errors(expression(1 + 1))[[1]]), 2)
 })
 
@@ -86,7 +86,7 @@ test_that("a run that stops at warnings leaves a workspace and a traceback where
 
   finish(start_run("_targets.R", names = "warned", modes = list(stop_at_warnings = TRUE)))
   meta <- targets::tar_meta(names = "warned", fields = c("error", "warnings"))
-  expect_match(meta$error, "Warning, stopped at by the board: 2 rows dropped", fixed = TRUE)
+  expect_match(meta$error, "Stopped at its warning (Stop at warnings): 2 rows dropped", fixed = TRUE)
   expect_true("warned" %in% targets::tar_workspaces())
   expect_true(any(grepl("warning(\"2 rows dropped\")", targets::tar_traceback(warned), fixed = TRUE)))
 
