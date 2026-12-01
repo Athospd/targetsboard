@@ -4,6 +4,13 @@
   one never built, or invalidated. Its debug run builds it; its Reproduce
   takes its seed from its name, or says which inputs must be built first; a
   pattern with no branches yet gets its debug run (#277).
+* In the preview gallery example, `report_html` writes `page.html`: it and
+  `report_qmd` both wrote `report.html`, so `report_qmd`'s Preview could
+  show the other page (#350). The gallery's test no longer fails when the
+  `cran_page` download does (#329).
+* An exported page has no full-screen buttons on its graph and value cards,
+  whose tooltips logged errors without Shiny: opened from disk, its console
+  is clean (#351).
 
 * The layout and the "Functions and globals" switch set before a project's
   first run are kept (#349). With no store to write to yet, they wait, and
