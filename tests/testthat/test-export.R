@@ -112,6 +112,8 @@ test_that("tar_board_export() writes one page: the graph, the panels, and says w
   expect_no_match(html, "base64,[A-Za-z0-9+/=]+[[:space:]]+[A-Za-z0-9+/]")
   expect_lt(file.size("board.html"), 4e6)
   expect_false(dir.exists("board_files"))
+  # No full-screen buttons: their tooltips need Shiny, and the page has none (#351).
+  expect_no_match(html, 'class="bslib-full-screen-enter', fixed = TRUE)
 
   # names: only those, tidyselect as tar_make().
   tar_board_export("some.html", names = c(data, starts_with("sq")), callr_function = NULL)
