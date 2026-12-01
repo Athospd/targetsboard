@@ -19,7 +19,7 @@
 //     sends the JSON as the input that the closest data-tb-cell-input names:
 //     the Value pane's, or the cell dialog's, where a table has no ns.
 //   data-copy="text", on a button: copies the text. A .tb-copy-code button
-//     shows a check for a moment (index.css); another says "Copied".
+//     shows a check for a moment (index.css), and a tooltip "Copied!".
 //   data-tb-enter="id", on a text input: Enter clicks button `id`, as in a
 //     browser's address bar. The input's text goes first: Shiny sends a
 //     text input's value only after a pause in typing.
@@ -37,24 +37,23 @@ function send(id, value) {
   window.Shiny?.setInputValue?.(id, value, { priority: 'event' });
 }
 
-// Says how a copy went, for a moment.
+// Says how a copy went, for a moment: a check in the icon's place, and
+// Bootstrap's tooltip, "Copied!" or "Copy failed" (#358).
 function copied(button, ok) {
   clearTimeout(button._tbCopied);
-  if (button.classList.contains('tb-copy-code')) {
-    const state = ok ? 'tb-copied' : 'tb-copy-failed';
-    button.classList.remove('tb-copied', 'tb-copy-failed');
-    button.classList.add(state);
-    button.title = ok ? 'Copied' : 'Copy failed';
-    button._tbCopied = setTimeout(() => {
-      button.classList.remove(state);
-      button.title = button.dataset.copy;
-    }, FEEDBACK_MS);
-    return;
-  }
-  button.dataset.tbLabel ??= button.textContent;
-  button.textContent = ok ? 'Copied' : 'Copy failed';
+  const state = ok ? 'tb-copied' : 'tb-copy-failed';
+  const text = ok ? 'Copied!' : 'Copy failed';
+  button.classList.remove('tb-copied', 'tb-copy-failed');
+  button.classList.add(state);
+  button.dataset.tbCopyState = text;
+  const Tooltip = window.bootstrap?.Tooltip;
+  const tip = Tooltip && Tooltip.getOrCreateInstance(button, { title: text, trigger: 'manual', placement: 'left' });
+  tip?.setContent({ '.tooltip-inner': text });
+  tip?.show();
   button._tbCopied = setTimeout(() => {
-    button.textContent = button.dataset.tbLabel;
+    button.classList.remove(state);
+    delete button.dataset.tbCopyState;
+    tip?.hide();
   }, FEEDBACK_MS);
 }
 

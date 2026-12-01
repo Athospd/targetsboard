@@ -99,6 +99,8 @@ test_that("the preview's buttons and links work in the browser", {
   app$run_js("window.__copy_works = false;")
   app$click(selector = ".tb-preview-header .tb-copy-code")
   app$wait_for_js("document.querySelector('.tb-preview-header .tb-copy-code').classList.contains('tb-copy-failed')")
+  # The same tooltip as a code block's says so (#358).
+  app$wait_for_js("document.querySelector('.tooltip.show .tooltip-inner')?.textContent === 'Copy failed'")
   app$run_js("document.execCommand = window.__exec;")
   stub_clipboard(app)
 
@@ -132,18 +134,20 @@ test_that("the preview's buttons and links work in the browser", {
   app$wait_for_js("document.querySelector('.tb-debug[open] .tb-copy') !== null", timeout = preview_timeout)
   # Clicked through JS: the pane can re-render between app$click()'s lookup
   # and its click ("No node with given id found", main's CI 2026-11-26).
-  # "Copied" shows for a moment: recorded as it shows, since the pane can
-  # draw a fresh button, saying Copy, before a poll sees it (#296).
+  # The block's corner icon (#358): "Copied!" shows for a moment, in a
+  # tooltip, recorded as it shows, since the pane can draw a fresh button
+  # before a poll sees it (#296).
   app$run_js(paste(
     "window.__sawCopied = false;",
-    "new MutationObserver(() => { if (Array.from(document.querySelectorAll('.tb-debug .tb-copy'))",
-    "  .some(b => b.textContent === 'Copied')) window.__sawCopied = true; })",
+    "new MutationObserver(() => { if ([...document.querySelectorAll('.tooltip .tooltip-inner')]",
+    "  .some(t => t.textContent === 'Copied!')) window.__sawCopied = true; })",
     "  .observe(document.body, {subtree: true, childList: true, characterData: true});"
   ))
-  app$run_js("document.querySelector('.tb-debug .tb-copy').click()")
+  button <- "document.querySelector('.tb-debug .tb-copy[aria-label=\"Copy code\"]')"
+  app$run_js(paste0(button, ".click()"))
   app$wait_for_js("window.__copied !== null && window.__copied.includes('targets::tar_')")
   app$wait_for_js("window.__sawCopied === true")
-  app$wait_for_js("document.querySelector('.tb-debug .tb-copy').textContent === 'Copy'")
+  app$wait_for_js(paste0("!", button, ".classList.contains('tb-copied')"))
   app$run_js("document.querySelector('.tb-problem .tb-input-link[data-target=\"a\"]').click()")
   app$wait_for_js(paste0(node_js("a"), ".classList.contains('tb-focused')"))
 
