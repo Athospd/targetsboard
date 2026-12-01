@@ -338,7 +338,7 @@ code_block <- function(title, kind, code, open = NULL) {
       class = "position-relative tb-code-body",
       # Text alone in <pre>: a nested tag would indent the first line.
       shiny::tags$pre(class = "language-r", code),
-      if (!is.null(open)) open_editor_button(open$input, open$name),
+      if (!is.null(open)) open_editor_button(open$input, open$name, "position-absolute top-0 m-1"),
       copy_icon_button(code, class = "position-absolute top-0 end-0 m-1")
     )
   )
@@ -346,14 +346,15 @@ code_block <- function(title, kind, code, open = NULL) {
 
 #' A quiet icon that asks the server to open `name`'s definition (#415)
 #'
-#' Beside a code block's copy icon. It sends the name, never a path: the
-#' server finds the file (open_definition()).
+#' Beside a code block's copy icon, or a target's tar_read() chip. It sends
+#' the name, never a path: the server finds the file (open_definition()).
 #' @param input_id The input it sends `name` to.
 #' @param name A target's, a function's or a global's name.
+#' @param class More classes, e.g. to place it.
 #' @noRd
-open_editor_button <- function(input_id, name) {
+open_editor_button <- function(input_id, name, class = NULL) {
   send_on_click(shiny::tags$button(
-    type = "button", class = "btn btn-sm btn-link text-body-secondary tb-open position-absolute top-0 m-1",
+    type = "button", class = paste("btn btn-sm btn-link text-body-secondary tb-open", class),
     `aria-label` = "Open in editor", title = "Open in editor",
     shiny::icon("up-right-from-square")
   ), input_id, name)

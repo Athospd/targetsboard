@@ -327,6 +327,11 @@ body {
   font-size: var(--tb-font-size-xxs);
   line-height: 1.5;
 }
+/* The header's tar_read() chip, with Open in editor beside it (#415), as a
+   path and its Open button (.tb-path, #401). */
+.tb-preview-read { display: flex; align-items: center; gap: 0.25rem; min-width: 0; max-width: 60%; }
+.tb-preview-read .tb-copy-code { max-width: 100%; }
+.tb-preview-read .tb-open { flex: none; padding: 0 0.25rem; }
 .tb-copy-code:hover {
   border-color: var(--bs-danger);
 }

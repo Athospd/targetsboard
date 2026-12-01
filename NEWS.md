@@ -1,8 +1,9 @@
 # targetsboard (development version)
 
-* The Value pane opens code in your editor (#415): an icon beside the copy
-  icon of a target's Command, a function's code and a global's opens its
-  definition at its line, as the node menu's "Open in editor" does. It
+* The Value pane opens code in your editor (#415): an icon beside a
+  target's `tar_read()` chip, and beside the copy icon of a function's code
+  and a global's, opens its definition at its line, as the node menu's
+  "Open in editor" does. It
   shows only with an editor (RStudio, Positron or VS Code) and when the
   definition is found, and never in the exported page.
 

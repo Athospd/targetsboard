@@ -161,10 +161,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     # not always what the author wrote.
     output$command <- shiny::renderUI({
       shiny::req(is_open(), focused())
-      name <- focused()
-      # Open in editor, when there's an editor and its tar_*() call is found.
-      found <- editor_here() && !is.null(definition_location(name, backend$poller$script))
-      command_ui(commands()[name], name, if (found) session$ns("open_editor"))
+      command_ui(commands()[focused()])
     })
     # The Value pane's Open in editor icons (#415): the client sends a name,
     # the server finds its file.
@@ -490,8 +487,10 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       files <- Find(function(view) inherits(view, "tar_board_preview_files"), built$views)
       file_views(list(paths = files$paths, target = target))
       if (!is.null(files)) render_file_section(1)
+      # Open in editor beside the tar_read() chip, when its tar_*() call is found.
+      found <- editor_here() && !is.null(definition_location(target$name, backend$poller$script))
       shiny::tagList(preview_frame(target, built, session$ns(plot_ids), store(), ns = session$ns,
-                                                 tabs_for = tabs_for))
+                                   tabs_for = tabs_for, open_input = if (found) session$ns("open_editor")))
     })
 
     file_views <- shiny::reactiveVal(NULL)
@@ -647,18 +646,13 @@ target_tabs_card <- function(tabs_for = function(titles) NULL, ns = identity) {
 }
 
 #' A target's command, highlighted and copyable, for its Command tab
-#' @param command Its command.
-#' @param name The target's name.
-#' @param editor_input The input an Open in editor icon sends `name` to
-#'   (#415), or NULL for none.
 #' @noRd
-command_ui <- function(command, name = NULL, editor_input = NULL) {
+command_ui <- function(command) {
   command <- unname(command)
   if (length(command) != 1 || is.na(command) || !nzchar(command)) {
     return(shiny::p(class = "tb-preview-note", "Its command isn't known yet."))
   }
-  code_block("As it runs, from tar_manifest()", "command", command,
-             open = if (!is.null(editor_input)) list(input = editor_input, name = name))
+  code_block("As it runs, from tar_manifest()", "command", command)
 }
 
 #' A target's settings, for its Settings tab
