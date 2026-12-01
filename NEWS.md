@@ -4,9 +4,9 @@
   is outdated" in a neutral colour, with names in backticks as code (#386).
 
 * A target that errored or warned gets the Value pane's Debug section, open
-  (#387). Its problem part keeps the messages, the traceback and its
-  inputs, and leaves Reproduce and Debug run to the section, which loads
-  the workspace and seed as before. Closed, the section stays closed when
+  (#387), below its problem. The problem keeps the messages, the traceback
+  and its inputs, and leaves Reproduce and Debug run to the section, which
+  loads the workspace and seed as before. Closed, the section stays closed when
   it's built again. An errored target has no Profile: it would stop at
   the error.
 

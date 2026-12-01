@@ -232,25 +232,25 @@ test_that("the value preview leads with the problem; an errored target shows not
   server <- local_app_server()
   shiny::testServer(server, {
     backend_of(server)$stop_poller()
+    problem <- function() output[["board-preview-problem"]]$html
+    content <- function() output[["board-preview-content"]]$html
     session$setInputs(`board-graph-flow_focused_node` = "model", `board-graph-flow_double_clicked_node` = "model")
-    html <- output[["board-preview-content"]]$html
-    expect_match(html, 'class="tb-problem" data-target="model"', fixed = TRUE)
-    expect_match(html, 'data-target="data"', fixed = TRUE) # its input, linked
-    expect_no_match(html, "tb-preview-printed", fixed = TRUE)
+    expect_match(problem(), 'class="tb-problem" data-target="model"', fixed = TRUE)
+    expect_match(problem(), 'data-target="data"', fixed = TRUE) # its input, linked
+    expect_no_match(content(), "tb-preview-printed", fixed = TRUE)
 
     session$setInputs(`board-graph-flow_focused_node` = "warned")
-    html <- output[["board-preview-content"]]$html
-    expect_match(html, 'data-target="warned"', fixed = TRUE)
-    expect_match(html, "tb-preview-printed", fixed = TRUE) # and its value
+    expect_match(problem(), 'data-target="warned"', fixed = TRUE)
+    expect_match(content(), "tb-preview-printed", fixed = TRUE) # and its value
 
     # A pattern whose branch errored: its problem says why there is no value.
     session$setInputs(`board-graph-flow_focused_node` = "branch")
-    html <- output[["board-preview-content"]]$html
-    expect_match(html, 'data-target="branch"', fixed = TRUE)
-    expect_no_match(html, "No value stored", fixed = TRUE)
+    expect_match(problem(), 'data-target="branch"', fixed = TRUE)
+    expect_no_match(content(), "No value stored", fixed = TRUE)
 
     session$setInputs(`board-graph-flow_focused_node` = "data")
-    expect_no_match(output[["board-preview-content"]]$html, "tb-problem", fixed = TRUE)
+    expect_null(problem())
+    expect_no_match(content(), "tb-problem", fixed = TRUE)
   })
 })
 
@@ -396,13 +396,13 @@ test_that("the preview's problem follows its target, not the graph's redraws (#1
   )
   shiny::testServer(preview_server, args = args, {
     session$flushReact()
-    expect_match(output$content$html, "analyze(data)", fixed = TRUE)
+    expect_match(output$problem$html, "analyze(data)", fixed = TRUE)
     before <- built
     args$board(list(x = graph, redrawn = TRUE)) # the poller redraws
     args$running(TRUE) # a run starts
     args$commands(c(model = "analyze(data)", other = "1")) # another command changes
     session$flushReact()
-    output$content
+    output$problem
     expect_equal(built, before)
     args$commands(c(model = "analyze(data) + 0")) # its own command changes
     session$flushReact()

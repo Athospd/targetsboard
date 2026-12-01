@@ -19,6 +19,8 @@ preview_ui <- function(id) {
     shiny::uiOutput(ns("kind")),
     shiny::uiOutput(ns("why")),
     shiny::uiOutput(ns("branch_inputs")),
+    # A target's error or warnings, then Debug, open for them (#387).
+    shiny::uiOutput(ns("problem")),
     shiny::uiOutput(ns("debug")),
     # The same spinner card as Load's while a value is read and its preview
     # built, over the previous preview.
@@ -337,10 +339,25 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       skipped_ui(sentences, focused_built()$latest)
     })
 
+    # A target that errored or warned: its problem, above Debug and the value
+    # (#387). It follows its target and its records, as Debug does.
+    output$problem <- shiny::renderUI({
+      shiny::req(is_open(), focused_target())
+      name <- focused_target()
+      problem <- focused_problem()
+      if (!has_problem(problem)) return(NULL)
+      graph <- shiny::isolate(board())$x
+      inputs <- intersect(graph$edges$from[graph$edges$to == name], board_targets(graph$nodes))
+      problem_ui(
+        problem, inputs, running = running(), script = backend$poller$script,
+        store = store(), dir = normalizePath(getwd(), winslash = "/"), ns = session$ns
+      )
+    })
+
     # The pane hides an empty block (index.css), and Shiny doesn't render a
     # hidden output: these render anyway, or a block once empty stays so.
     # Each waits for the pane to be open (is_open()).
-    for (id in c("description", "rule", "kind", "why", "branch_inputs", "debug", "debug_run")) {
+    for (id in c("description", "rule", "kind", "why", "branch_inputs", "problem", "debug", "debug_run")) {
       shiny::outputOptions(output, id, suspendWhenHidden = FALSE)
     }
 
@@ -371,26 +388,17 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
           value = globals()[[name]]
         ))
       }
-      # A target that errored or warned shows its problem first; an errored
-      # one has no value to show.
+      # A target that errored has no value to show: its problem (output$problem)
+      # says why.
       problem <- focused_problem()
-      problem_part <- NULL
-      if (has_problem(problem)) {
-        graph <- shiny::isolate(board())$x
-        inputs <- intersect(graph$edges$from[graph$edges$to == name], board_targets(graph$nodes))
-        problem_part <- problem_ui(
-          problem, inputs, running = running(), script = backend$poller$script,
-          store = store(), dir = normalizePath(getwd(), winslash = "/"), ns = session$ns
-        )
-        if (!is.null(problem$error)) return(shiny::tagList(problem_part, target_tabs_card(tabs_for, session$ns)))
-      }
+      if (!is.null(problem$error)) return(target_tabs_card(tabs_for, session$ns))
       methods()
       records_changed()
       # The problem says why there is no value: a pattern whose branches
       # errored. Without one, say it plainly.
       no_value <- function() {
         shiny::tagList(
-          problem_part %||% shiny::p("No value stored for this target yet."),
+          if (!has_problem(problem)) shiny::p("No value stored for this target yet."),
           target_tabs_card(tabs_for, session$ns)
         )
       }
@@ -398,11 +406,11 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       if (is.null(target)) return(no_value())
       key <- preview_key(target)
       if (store_needs_trust(target$custom_code) && !is_trusted()) {
-        return(shiny::tagList(problem_part, trust_gate(target, store = store(), ns = session$ns),
+        return(shiny::tagList(trust_gate(target, store = store(), ns = session$ns),
                               target_tabs_card(tabs_for, session$ns)))
       }
       if ((preview_too_large(target) || preview_in_cloud(target)) && !key %in% read_anyway()) {
-        return(shiny::tagList(problem_part, preview_gate(target, store = store(), ns = session$ns),
+        return(shiny::tagList(preview_gate(target, store = store(), ns = session$ns),
                               target_tabs_card(tabs_for, session$ns)))
       }
       built <- previews$get(key)
@@ -415,7 +423,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
         })
         # A cloud value that doesn't download: why, a package or credentials (#131).
         if (identical(value, missing) && preview_in_cloud(target)) {
-          return(shiny::tagList(problem_part, shiny::tags$div(
+          return(shiny::tagList(shiny::tags$div(
             class = "tb-preview-download-error alert alert-warning",
             paste0("Couldn't download the value from ", target$repository, ": ", cli::ansi_strip(failed))
           ), target_tabs_card(tabs_for, session$ns)))
@@ -424,7 +432,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
           # A format whose package isn't installed here: say which (#228).
           needed <- missing_format_package(target$format)
           if (!is.null(needed)) {
-            return(shiny::tagList(problem_part, missing_package_card(target, needed, store(), session$ns),
+            return(shiny::tagList(missing_package_card(target, needed, store(), session$ns),
                                   target_tabs_card(tabs_for, session$ns)))
           }
           return(no_value())
@@ -446,7 +454,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       files <- Find(function(view) inherits(view, "tar_board_preview_files"), built$views)
       file_views(list(paths = files$paths, target = target))
       if (!is.null(files)) render_file_section(1)
-      shiny::tagList(problem_part, preview_frame(target, built, session$ns(plot_ids), store(), ns = session$ns,
+      shiny::tagList(preview_frame(target, built, session$ns(plot_ids), store(), ns = session$ns,
                                                  tabs_for = tabs_for))
     })
 
