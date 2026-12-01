@@ -322,18 +322,35 @@ copy_code_button <- function(code) {
   )
 }
 
-# R code to copy into the console, shown in full.
+# R code to copy into the console, shown in full: its title above, a copy
+# icon in its corner, as Quarto's code chunks (#358).
 code_block <- function(title, kind, code) {
   shiny::tags$div(
     class = paste0("tb-code tb-code-", kind),
+    shiny::tags$span(class = "text-muted tb-code-title", title),
     shiny::tags$div(
-      class = "d-flex justify-content-between align-items-center",
-      shiny::tags$span(class = "text-muted", title),
-      # Copied, it says so for a moment (srcjs/actions.js).
-      shiny::tags$button(type = "button", class = "btn btn-sm btn-default tb-copy", `data-copy` = code, "Copy")
-    ),
-    # Text alone in <pre>: a nested tag would indent the first line.
-    shiny::tags$pre(class = "language-r", code)
+      class = "position-relative tb-code-body",
+      # Text alone in <pre>: a nested tag would indent the first line.
+      shiny::tags$pre(class = "language-r", code),
+      copy_icon_button(code, class = "position-absolute top-0 end-0 m-1")
+    )
+  )
+}
+
+#' A quiet clipboard icon that copies `code`
+#'
+#' Copied, a check takes its place and a tooltip says "Copied!" for a moment
+#' (srcjs/actions.js), as Quarto's code chunks do (#358).
+#' @param code The text to copy.
+#' @param label Its accessible name.
+#' @param class More classes, e.g. to place it.
+#' @noRd
+copy_icon_button <- function(code, label = "Copy code", class = NULL) {
+  shiny::tags$button(
+    type = "button", class = paste("btn btn-sm btn-link text-body-secondary tb-copy", class),
+    `data-copy` = code, `aria-label` = label, title = label,
+    shiny::icon("clipboard", class = "tb-copy-icon"),
+    shiny::icon("check", class = "tb-copied-icon")
   )
 }
 

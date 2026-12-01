@@ -122,7 +122,7 @@ test_that("the pane shows the problem; its code to copy is in Debug, with no deb
   expect_match(html, ">Error<", fixed = TRUE)
   expect_match(html, 'data-target="params"', fixed = TRUE)
   expect_match(html, "1 call in packages", fixed = TRUE)
-  expect_no_match(html, ">Copy<", fixed = TRUE)
+  expect_no_match(html, "tb-copy", fixed = TRUE)
   expect_no_match(html, "tar_workspace|debug_run_script")
   # Its inputs' links show them.
   expect_match(html, 'data-target="params" data-tb-input="target_link" data-tb-value="&quot;params&quot;"', fixed = TRUE)
@@ -133,9 +133,9 @@ test_that("the pane shows the problem; its code to copy is in Debug, with no deb
   expect_match(html, "<pre class=\"language-r\">targets::tar_workspace(model)", fixed = TRUE)
   expect_match(html, "callr_function = NULL, use_crew = FALSE, as_job = FALSE", fixed = TRUE)
   expect_match(html, "# Restart R first", fixed = TRUE)
-  expect_equal(lengths(regmatches(html, gregexpr(">Copy<", html, fixed = TRUE))), 2)
-  # Copied by actions.js, which says so.
-  expect_match(html, 'class="btn btn-sm btn-default tb-copy" data-copy="targets::tar_workspace(model)', fixed = TRUE)
+  expect_equal(lengths(regmatches(html, gregexpr('aria-label="Copy code"', html, fixed = TRUE))), 2)
+  # Copied by actions.js, which says so (#358).
+  expect_match(html, 'class="btn btn-sm btn-link text-body-secondary tb-copy position-absolute top-0 end-0 m-1" data-copy="targets::tar_workspace(model)', fixed = TRUE)
 
   html <- as.character(debug_ui("model", running = TRUE))
   expect_match(html, "Debug run: not while a run is going.", fixed = TRUE)
@@ -432,4 +432,15 @@ test_that("a target whose input errored says so above targets' message (#353)", 
   expect_match(html, error, fixed = TRUE)
   expect_null(input_error_ui("object 'y' not found"))
   expect_null(input_error_ui(NULL))
+})
+
+test_that("a code block's copy button is a clipboard icon in its corner, as Quarto's (#358)", {
+  html <- as.character(code_block("Reproduce", "reproduce", "f(x)"))
+  expect_match(html, '<span class="text-muted tb-code-title">Reproduce</span>', fixed = TRUE)
+  expect_match(html, '<div class="position-relative tb-code-body">', fixed = TRUE)
+  expect_match(html, 'class="btn btn-sm btn-link text-body-secondary tb-copy position-absolute top-0 end-0 m-1" data-copy="f(x)" aria-label="Copy code"', fixed = TRUE)
+  expect_match(html, "fa-clipboard", fixed = TRUE)
+  expect_match(html, "fa-check", fixed = TRUE)
+  expect_no_match(html, ">Copy<", fixed = TRUE)
+  expect_match(as.character(copy_icon_button("a\nb", label = "Copy all")), 'aria-label="Copy all"', fixed = TRUE)
 })

@@ -19,6 +19,11 @@
   - Time left without records says "no record of its last build".
   - The power button asks first while the board's own run is going.
 
+* Code blocks copy as Quarto's code chunks do: a quiet clipboard icon in
+  the block's corner, a check and a "Copied!" tooltip once copied (#358).
+  The Console's Copy all is the same icon, and the inline chips (e.g.
+  `tar_read()`) give the same tooltip.
+
 * A target's description is a card in the Value pane, the shape of "Why it
   is outdated" in a neutral colour, with names in backticks as code (#386).
 

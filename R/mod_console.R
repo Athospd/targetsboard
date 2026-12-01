@@ -49,10 +49,7 @@ console_entries_ui <- function(entries) {
     shiny::tags$div(
       class = "d-flex justify-content-between align-items-center mb-2",
       shiny::tags$span(class = "text-muted", "This session's board actions, as R code"),
-      shiny::tags$button(
-        type = "button", class = "btn btn-sm btn-default tb-copy tb-console-copy-all",
-        `data-copy` = console_script(entries), "Copy all"
-      )
+      copy_icon_button(console_script(entries), label = "Copy all", class = "tb-console-copy-all")
     ),
     lapply(entries, function(entry) code_block(format(entry$time, "%H:%M:%S"), "console", entry$code))
   )
