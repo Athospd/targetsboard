@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* The Script tab opens its files in your editor (RStudio, Positron or VS
+  Code), with an icon next to each file there is: the script, the
+  metadata, the progress and `_targets.yaml` (#401). The browser sends the
+  row, and the board opens only a file the tab lists.
 * The Value pane's Debug section is there for a target with no record too:
   one never built, or invalidated. Its debug run builds it; its Reproduce
   takes its seed from its name, or says which inputs must be built first; a
