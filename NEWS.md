@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* A run stopped from the board reads as stopped in the Control Panel, its
+  time up to the stop, and the targets it left going count as canceled
+  (#348). Stop kills the run, so targets never wrote them canceled: the
+  summary read a green "Last run" ending at the last target's start.
+
 * When the script is gone after its pipeline was drawn, the board shows the
   "No pipeline here yet" notice alone, not over the last graph, and draws
   the pipeline again once the file is back (#385).

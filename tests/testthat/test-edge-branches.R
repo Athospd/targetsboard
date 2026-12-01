@@ -113,3 +113,28 @@ test_that("Stop kills a run the board didn't start, outside any R session", {
     expect_equal(killed, 1)
   })
 })
+
+test_that("Stop tells when the board stopped a run, for the run summary; a new run forgets it (#348)", {
+  skip_on_cran()
+  local_pipeline()
+  backend <- board_backend("_targets.R", targets_only = TRUE)
+  withr::defer(backend$stop_poller())
+  going <- TRUE # an outside run, until Stop ends it
+  local_mocked_bindings(
+    active_run = function() if (going) structure(list(), class = "fake_handle"),
+    interactive_r = function(handle) FALSE,
+    stop_run = function(handle) going <<- FALSE,
+    start_run = function(...) structure(list(), class = "fake_process")
+  )
+  shiny::testServer(run_server, args = list(
+    backend = backend, board = shiny::reactiveVal(NULL), running = shiny::reactiveVal(FALSE),
+    action = shiny::reactiveVal(NULL)
+  ), {
+    expect_null(session$returned$stopped())
+    before <- Sys.time()
+    session$setInputs(stop = 1)
+    expect_true(session$returned$stopped() >= before)
+    session$setInputs(all = 1)
+    expect_null(session$returned$stopped())
+  })
+})
