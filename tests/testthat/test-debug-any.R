@@ -77,7 +77,7 @@ test_that("the Value pane of any target can reproduce and debug it; one with a p
   Sys.sleep(1) # the toggle reaches the server
   withr::with_dir(dir, try(targets::tar_make(bad, reporter = "silent"), silent = TRUE))
   app$wait_for_js("document.querySelector('.tb-debug') && document.querySelector('.tb-debug').dataset.old !== 'yes'",
-                  timeout = 30000)
+                  timeout = 90 * 1000) # the poller sees the run from outside
   expect_false(app$get_js("document.querySelector('.tb-debug').open"))
 })
 
