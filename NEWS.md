@@ -1,5 +1,12 @@
 # targetsboard (development version)
 
+* The Value pane opens code in your editor (#415): an icon beside a
+  target's `tar_read()` chip, and beside the copy icon of a function's code
+  and a global's, opens its definition at its line, as the node menu's
+  "Open in editor" does. It
+  shows only with an editor (RStudio, Positron or VS Code) and when the
+  definition is found, and never in the exported page.
+
 * "Open in editor" finds globals and what a `source()`d file outside `R/`
   defines (#414). A global is any top-level assignment (`x <- 5`,
   `x = list()`, `5 -> x`, `assign("x", 5)`); assignments inside a function

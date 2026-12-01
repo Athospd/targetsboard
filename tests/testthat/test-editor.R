@@ -133,3 +133,62 @@ test_that("the bridge stops when it can't tell whether the board runs (#263)", {
   for (i in 1:4) later::run_now(0.6)
   expect_equal(ticks, 1)
 })
+
+test_that("code_block() puts an Open in editor icon beside the copy one only when asked (#415)", {
+  plain <- as.character(code_block("As written", "function", "f <- function() 1"))
+  expect_no_match(plain, "tb-open", fixed = TRUE)
+  expect_match(plain, "tb-copy", fixed = TRUE)
+  html <- as.character(code_block("As written", "function", "f <- function() 1", open = list(input = "x-open_editor", name = "f")))
+  expect_match(html, "aria-label=\"Open in editor\"", fixed = TRUE)
+  expect_match(html, "data-tb-input=\"x-open_editor\"", fixed = TRUE)
+  expect_match(html, "data-tb-value=\"&quot;f&quot;\"", fixed = TRUE)
+  expect_lt(regexpr("tb-open", html), regexpr("tb-copy", html)) # the open icon first
+})
+
+test_that("a target's tar_read() chip, a function's and a global's blocks get it; Command, Reproduce, Debug run and the export don't (#415)", {
+  header <- as.character(preview_header(list(name = "a"), open_input = "x-open_editor"))
+  expect_match(header, "data-tb-value=\"&quot;a&quot;\"", fixed = TRUE)
+  expect_lt(regexpr("tb-copy-code", header), regexpr("tb-open", header)) # beside the chip, after it
+  expect_no_match(as.character(preview_header(list(name = "a"))), "tb-open", fixed = TRUE)
+  expect_no_match(as.character(command_ui("f(x)")), "tb-open", fixed = TRUE)
+  fn <- data.frame(name = "f", file = "R/f.R", line = 1L, code = "f <- function() 1")
+  expect_match(as.character(function_ui(fn, editor_input = "x-open_editor")), "data-tb-value=\"&quot;f&quot;\"", fixed = TRUE)
+  expect_no_match(as.character(function_ui(fn)), "tb-open", fixed = TRUE)
+  def <- data.frame(name = "k", file = "_targets.R", line = 2L, code = "k <- 5")
+  expect_match(as.character(global_ui(def, "k", editor_input = "x-open_editor")), "data-tb-value=\"&quot;k&quot;\"", fixed = TRUE)
+  expect_no_match(as.character(global_ui(def, "k")), "tb-open", fixed = TRUE)
+  debug <- as.character(debug_ui("a", command = "f(x)", inputs = "x"))
+  expect_match(debug, "tb-code-reproduce", fixed = TRUE)
+  expect_no_match(debug, "tb-open", fixed = TRUE)
+  expect_no_match(as.character(export_panel("data", "_targets", max_bytes = 1e7, command = c(data = "make_data()"))), "tb-open", fixed = TRUE)
+})
+
+test_that("Open in editor, beside the Value pane's tar_read() chip: the board asks the bridge for the target's line (#415)", {
+  dir <- local_pipeline()
+  writeLines(c("library(targets)", "list(", "  tar_target(a, 1),", "  tar_target(b, a + 1)", ")"), file.path(dir, "_targets.R"))
+  targets::tar_make(reporter = "silent")
+  requests <- normalizePath(tempfile("editor_", fileext = ".rds"), winslash = "/", mustWork = FALSE)
+  app <- local_board_app(dir, "open-editor-value", sprintf(
+    "options(targetsboard.editor = '%s'); targetsboard::tar_board_app()", requests
+  ))
+  app$wait_for_js("document.querySelector(\".react-flow__node[data-id='b']\") !== null", timeout = 30000)
+  mouse_event(app, "b", "dblclick")
+  app$wait_for_js("document.querySelector('.tb-preview-read .tb-open') !== null", timeout = 30000)
+  expect_null(app$get_js("document.querySelector('.tb-code-reproduce .tb-open')"))
+  app$run_js("document.querySelector('.tb-preview-read .tb-open').click()")
+  for (i in 1:50) if (!file.exists(requests)) Sys.sleep(0.2)
+  request <- readRDS(requests)
+  expect_equal(basename(request$file), "_targets.R")
+  expect_equal(request$line, 4L)
+})
+
+test_that("without an editor, the Value pane has no Open in editor icon (#415)", {
+  dir <- local_pipeline()
+  writeLines(c("library(targets)", "list(", "  tar_target(a, 1),", "  tar_target(b, a + 1)", ")"), file.path(dir, "_targets.R"))
+  targets::tar_make(reporter = "silent")
+  app <- local_board_app(dir, "no-editor-value", "options(targetsboard.editor = NULL); targetsboard::tar_board_app()")
+  app$wait_for_js("document.querySelector(\".react-flow__node[data-id='b']\") !== null", timeout = 30000)
+  mouse_event(app, "b", "dblclick")
+  app$wait_for_js("document.querySelector('.tb-preview-read .tb-copy-code') !== null", timeout = 30000)
+  expect_null(app$get_js("document.querySelector('.tb-preview-read .tb-open')"))
+})

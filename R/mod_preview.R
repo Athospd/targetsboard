@@ -163,6 +163,13 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       shiny::req(is_open(), focused())
       command_ui(commands()[focused()])
     })
+    # The Value pane's Open in editor icons (#415): the client sends a name,
+    # the server finds its file.
+    editor_here <- function() !is.null(board_editor())
+    shiny::observeEvent(input$open_editor, {
+      name <- input$open_editor
+      if (is.character(name) && length(name) == 1) open_definition(name, backend$poller$script)
+    })
 
     # Its memory, storage, deployment and the rest (target_settings()).
     output$settings <- shiny::renderUI({
@@ -398,7 +405,8 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       name <- focused_target()
       if (is_function(name)) {
         all <- functions()
-        return(function_ui(all[all$name == name, , drop = FALSE], open = TRUE) %||%
+        return(function_ui(all[all$name == name, , drop = FALSE], open = TRUE,
+                           editor_input = if (editor_here()) session$ns("open_editor")) %||%
           shiny::p("This function's code wasn't found in the script or the files it sources."))
       }
       if (is_type(name, "object")) {
@@ -409,7 +417,8 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
           defs[defs$name == name, , drop = FALSE], name,
           users = graph$edges$to[graph$edges$from == name],
           hash = meta$data[meta$name == name],
-          value = globals()[[name]]
+          value = globals()[[name]],
+          editor_input = if (editor_here()) session$ns("open_editor")
         ))
       }
       # A target that errored has no value to show: its problem (output$problem)
@@ -478,8 +487,10 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       files <- Find(function(view) inherits(view, "tar_board_preview_files"), built$views)
       file_views(list(paths = files$paths, target = target))
       if (!is.null(files)) render_file_section(1)
+      # Open in editor beside the tar_read() chip, when its tar_*() call is found.
+      found <- editor_here() && !is.null(definition_location(target$name, backend$poller$script))
       shiny::tagList(preview_frame(target, built, session$ns(plot_ids), store(), ns = session$ns,
-                                                 tabs_for = tabs_for))
+                                   tabs_for = tabs_for, open_input = if (found) session$ns("open_editor")))
     })
 
     file_views <- shiny::reactiveVal(NULL)

@@ -281,7 +281,9 @@ read_code <- function(name, store = NULL, branches = NULL) {
   paste0("targets::tar_read(", paste(c(name, branches, store_arg(store)), collapse = ", "), ")")
 }
 
-preview_header <- function(target, facts = NULL, store = NULL, ns = identity) {
+# `open_input`: the input an Open in editor icon, beside the tar_read()
+# chip, sends the target's name to (#415), or NULL for none.
+preview_header <- function(target, facts = NULL, store = NULL, ns = identity, open_input = NULL) {
   built <- if (!is.null(target$time)) format(as.POSIXct(target$time), "%Y-%m-%d %H:%M")
   items <- c(
     facts$class, facts$shape, format_bytes(target$bytes),
@@ -295,7 +297,11 @@ preview_header <- function(target, facts = NULL, store = NULL, ns = identity) {
     shiny::tags$div(
       class = "d-flex justify-content-between align-items-start gap-2",
       shiny::tags$code(class = "tb-preview-name", target$name),
-      copy_code_button(code)
+      shiny::tags$div(
+        class = "tb-preview-read",
+        copy_code_button(code),
+        if (!is.null(open_input)) open_editor_button(open_input, target$name)
+      )
     ),
     shiny::tags$div(class = "tb-preview-facts", lapply(items, shiny::tags$span)),
     if (!is.null(target$pattern)) branch_picker(target$pattern, ns = ns)
@@ -384,17 +390,19 @@ view_panels <- function(views, plot_ids = character(), ns = identity) {
 #' @param ns The preview module's namespace, for the ids the frame writes.
 #' @param full_screen Its expand button: none on an exported page, where its
 #'   tooltip, without Shiny, errors (#351).
+#' @param open_input The input the header's Open in editor icon sends the
+#'   target's name to (#415), or NULL for none.
 #' @noRd
 preview_frame <- function(target, built, plot_ids = character(), store = NULL, ns = identity,
                           tabs_for = function(titles) NULL, own_tabs = target_tabs(ns),
-                          full_screen = TRUE) {
+                          full_screen = TRUE, open_input = NULL) {
   panels <- view_panels(built$views, plot_ids, ns)
   # A card inside the board's card, against the usual advice: it sits in its
   # own sidebar, not the board's body, and full_screen needs a card, to
   # read a large value on the whole page.
   bslib::card(
     class = "tb-preview", full_screen = full_screen,
-    preview_header(target, built$facts, store, ns),
+    preview_header(target, built$facts, store, ns, open_input),
     bslib::card_body(
       class = "tb-preview-body", padding = 0, gap = 0,
       `data-tb-cell-input` = ns("cell_open"), # a list-column cell's click (#298)

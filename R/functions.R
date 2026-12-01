@@ -54,8 +54,10 @@ function_definitions <- function(script, functions = TRUE) {
 #' @param hash Its hash in the metadata, or NULL.
 #' @param value Its value from the poller (poller_why()): `class`, `bytes`
 #'   and `printed`, or `error`; NULL until the poller has read the script.
+#' @param editor_input The input an Open in editor icon sends its name to
+#'   (#415), or NULL for none.
 #' @noRd
-global_ui <- function(def, name, users = character(), hash = NULL, value = NULL) {
+global_ui <- function(def, name, users = character(), hash = NULL, value = NULL, editor_input = NULL) {
   value_part <- if (!is.null(value$error)) {
     shiny::tags$p(class = "text-muted", paste0("Its value couldn't be printed: ", value$error))
   } else if (!is.null(value$printed)) {
@@ -85,7 +87,8 @@ global_ui <- function(def, name, users = character(), hash = NULL, value = NULL)
     shiny::tags$details(
       class = "tb-command tb-function tb-global", `data-global` = name, open = NA,
       shiny::tags$summary(shiny::tags$code(name), " ", shiny::tags$span(class = "tb-function-where", sprintf("%s:%d", def$file, def$line))),
-      code_block("As written", "global", def$code)
+      code_block("As written", "global", def$code,
+                 open = if (!is.null(editor_input)) list(input = editor_input, name = name))
     ),
     value_part,
     facts
@@ -96,14 +99,17 @@ global_ui <- function(def, name, users = character(), hash = NULL, value = NULL)
 #'
 #' @param fn Its row of function_definitions().
 #' @param open Whether the section starts open.
+#' @param editor_input The input an Open in editor icon sends its name to
+#'   (#415), or NULL for none.
 #' @noRd
-function_ui <- function(fn, open = FALSE) {
+function_ui <- function(fn, open = FALSE, editor_input = NULL) {
   if (is.null(fn) || nrow(fn) != 1) return(NULL)
   where <- sprintf("%s:%d", fn$file, fn$line)
   shiny::tags$details(
     class = "tb-command tb-function", `data-function` = fn$name, open = if (open) NA,
     shiny::tags$summary(shiny::tags$code(fn$name), " ", shiny::tags$span(class = "tb-function-where", where)),
-    code_block("As written", "function", fn$code)
+    code_block("As written", "function", fn$code,
+               open = if (!is.null(editor_input)) list(input = editor_input, name = fn$name))
   )
 }
 
