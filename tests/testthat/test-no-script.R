@@ -14,6 +14,24 @@ test_that("no_script_ui() is a quiet empty state: the path, use_targets() to cop
   expect_match(html, 'aria-hidden="true"', fixed = TRUE) # the icon
 })
 
+test_that("no_script_server() shows the notice while the script is gone, and drops it once it's back (#385)", {
+  dir <- withr::local_tempdir()
+  withr::local_dir(dir)
+  writeLines("list()", "_targets.R")
+  for (path in c("_targets.R", file.path(normalizePath(dir, winslash = "/"), "_targets.R"))) {
+    shiny::testServer(no_script_server, args = list(loaded_script = shiny::reactive(path)), {
+      session$flushReact()
+      expect_null(output$notice$html)
+      file.remove("_targets.R")
+      session$elapse(1100)
+      expect_match(output$notice$html, "No pipeline here yet", fixed = TRUE)
+      writeLines("list()", "_targets.R")
+      session$elapse(1100)
+      expect_null(output$notice$html)
+    })
+  }
+})
+
 test_that("the board tells of a missing script, and draws the pipeline once it's there", {
   dir <- withr::local_tempdir()
   app <- local_board_app(dir, "no-script")
@@ -30,4 +48,25 @@ test_that("the board tells of a missing script, and draws the pipeline once it's
   app$wait_for_js("document.querySelector(\".react-flow__node[data-id='a']\") !== null", timeout = 60000)
   app$wait_for_js("document.querySelector('.tb-no-script') === null", timeout = 10000)
   expect_true(TRUE)
+})
+
+test_that("a script gone after its pipeline was drawn clears the canvas until it's back (#385)", {
+  dir <- withr::local_tempdir()
+  script <- file.path(dir, "_targets.R")
+  writeLines(c("library(targets)", "list(tar_target(a, 1))"), script)
+  app <- local_board_app(dir, "no-script-gone")
+  node <- "document.querySelector(\".react-flow__node[data-id='a']\")"
+  visible <- "(el => !!el && el.checkVisibility({visibilityProperty: true}))"
+  app$wait_for_js(paste0(visible, "(", node, ")"), timeout = 60000)
+
+  file.remove(script)
+  app$wait_for_js("document.querySelector('.tb-no-script') !== null", timeout = 10000)
+  # Never a drawn graph under the notice.
+  expect_false(app$get_js(paste0(visible, "(", node, ")")))
+  expect_false(app$get_js(paste0(visible, "(document.querySelector('.react-flow'))")))
+
+  writeLines(c("library(targets)", "list(tar_target(a, 1), tar_target(b, a))"), script)
+  app$wait_for_js("document.querySelector('.tb-no-script') === null", timeout = 10000)
+  app$wait_for_js(paste0(visible, "(document.querySelector(\".react-flow__node[data-id='b']\"))"), timeout = 60000)
+  expect_true(app$get_js(paste0(visible, "(", node, ")")))
 })
