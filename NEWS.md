@@ -5,6 +5,11 @@
   (#348). Stop kills the run, so targets never wrote them canceled: the
   summary read a green "Last run" ending at the last target's start.
 
+* The Console tab lists one compact row per action, newest first: its date
+  and time, its code and a copy icon, with a hairline between rows (#399).
+  "Copy all" stays oldest first, a script to run, each call under its date
+  and time.
+
 * When the script is gone after its pipeline was drawn, the board shows the
   "No pipeline here yet" notice alone, not over the last graph, and draws
   the pipeline again once the file is back (#385).

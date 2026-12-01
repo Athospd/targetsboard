@@ -361,26 +361,57 @@ body {
    the block is hovered or the icon focused; always shown on touch. */
 .tb-code-body pre { padding-right: 2.25rem; }
 .tb-code-body > .tb-copy,
+.tb-console-row > .tb-copy,
 .tb-console-copy-all {
   --bs-btn-padding-y: 0.125rem;
   --bs-btn-padding-x: 0.375rem;
   line-height: 1;
 }
-.tb-code-body > .tb-copy {
+.tb-code-body > .tb-copy,
+.tb-console-row > .tb-copy {
   opacity: 0.45;
   transition: opacity 0.15s ease-in-out;
 }
 .tb-code-body:hover > .tb-copy,
 .tb-code-body > .tb-copy:focus-visible,
 .tb-code-body > .tb-copy.tb-copied,
-.tb-code-body > .tb-copy.tb-copy-failed {
+.tb-code-body > .tb-copy.tb-copy-failed,
+.tb-console-row:hover > .tb-copy,
+.tb-console-row > .tb-copy:focus-visible,
+.tb-console-row > .tb-copy.tb-copied,
+.tb-console-row > .tb-copy.tb-copy-failed {
   opacity: 1;
 }
 @media (hover: none) {
-  .tb-code-body > .tb-copy { opacity: 1; }
+  .tb-code-body > .tb-copy,
+  .tb-console-row > .tb-copy { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tb-code-body > .tb-copy { transition: none; }
+  .tb-code-body > .tb-copy,
+  .tb-console-row > .tb-copy { transition: none; }
+}
+/* The Console: one compact row per entry, newest first (#399). */
+.tb-console-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.375rem 0;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color-translucent);
+}
+.tb-console-row:last-child { border-bottom: 0; }
+.tb-console-time {
+  font-family: var(--bs-font-monospace);
+  font-size: var(--tb-font-size-sm);
+  white-space: nowrap;
+  padding-top: 0.125rem;
+}
+.tb-console-row pre {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  overflow-x: auto;
+  background: none;
 }
 .tb-preview-facts {
   display: flex;

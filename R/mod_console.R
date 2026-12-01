@@ -37,7 +37,8 @@ console_log <- function() {
   list(entries = shiny::reactive(entries()), add = add)
 }
 
-# Each entry, with its time and a Copy button; Copy all on top.
+# Each entry a row, newest first: its date and time, its code, a copy icon
+# (#399); Copy all on top.
 console_entries_ui <- function(entries) {
   if (!length(entries)) {
     return(shiny::tags$p(
@@ -51,15 +52,28 @@ console_entries_ui <- function(entries) {
       shiny::tags$span(class = "text-muted", "This session's board actions, as R code"),
       copy_icon_button(console_script(entries), label = "Copy all", class = "tb-console-copy-all")
     ),
-    lapply(entries, function(entry) code_block(format(entry$time, "%H:%M:%S"), "console", entry$code))
+    shiny::tags$div(class = "tb-console-rows", lapply(rev(entries), function(entry) {
+      shiny::tags$div(
+        class = "tb-console-row",
+        shiny::tags$time(
+          class = "tb-console-time text-body-secondary", datetime = format(entry$time, "%Y-%m-%dT%H:%M:%S"),
+          console_time(entry$time)
+        ),
+        shiny::tags$pre(class = "language-r", entry$code),
+        copy_icon_button(entry$code)
+      )
+    }))
   )
 }
 
-#' The session as a script: each call under its time
+# The date with the time, every entry: clear across midnight.
+console_time <- function(time) format(time, "%Y-%m-%d %H:%M:%S")
+
+#' The session as a script, oldest first: each call under its date and time
 #' @noRd
 console_script <- function(entries) {
   paste0(vapply(entries, function(entry) {
-    paste0("# ", format(entry$time, "%H:%M:%S"), "\n", entry$code, "\n")
+    paste0("# ", console_time(entry$time), "\n", entry$code, "\n")
   }, character(1)), collapse = "\n")
 }
 
