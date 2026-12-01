@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* The Value pane's Debug section is there for a target with no record too:
+  one never built, or invalidated. Its debug run builds it; its Reproduce
+  takes its seed from its name, or says which inputs must be built first; a
+  pattern with no branches yet gets its debug run (#277).
+
 * The layout and the "Functions and globals" switch set before a project's
   first run are kept (#349). With no store to write to yet, they wait, and
   are saved once the run makes it.
