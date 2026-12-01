@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* In the preview gallery example, `report_html` writes `page.html`: it and
+  `report_qmd` both wrote `report.html`, so `report_qmd`'s Preview could
+  show the other page (#350). The gallery's test no longer fails when the
+  `cran_page` download does (#329).
 * An exported page has no full-screen buttons on its graph and value cards,
   whose tooltips logged errors without Shiny: opened from disk, its console
   is clean (#351).

@@ -189,8 +189,9 @@ Filter(Negate(is.null), list(
     utils::write.table(long_frame, path, sep = "\t", row.names = FALSE, quote = FALSE)
     path
   }, format = "file"),
+  # page.html, not report.html: report_qmd renders that one (#350).
   tar_target(report_html, write_lines(
-    "report.html",
+    "page.html",
     sprintf("<html><body><h1>A report</h1><p>An HTML file, shown as a page. Mean mileage: %s.</p></body></html>", one_number)
   ), format = "file"),
   tar_target(notes_md, write_lines(
