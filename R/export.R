@@ -140,7 +140,7 @@ export_page <- function(graph, panels, store) {
     bslib::layout_columns(
       col_widths = c(7, 5), fill = TRUE,
       # No actions: nothing runs from the page.
-      bslib::card(full_screen = TRUE, targetsboard("export", graph$nodes, graph$edges, options = targetsboard_options(download_image = TRUE))),
+      bslib::card(targetsboard("export", graph$nodes, graph$edges, options = targetsboard_options(download_image = TRUE))),
       shiny::tags$div(
         class = "tb-export-panels overflow-auto",
         shiny::tags$p(class = "tb-export-none text-muted", "Click a target to see its value."),
@@ -253,7 +253,7 @@ export_value <- function(target, name, store, max_bytes, command = NULL, ns_suff
     class = "tb-preview-view",
     if (length(command) && !is.na(command)) code_block("Its command", "command", command) else note("Its command isn't known.")
   )))
-  panel(page_add(bs5_tabs(preview_frame(target, built, store = store, ns = ns, own_tabs = own_tabs))))
+  panel(page_add(bs5_tabs(preview_frame(target, built, store = store, ns = ns, own_tabs = own_tabs, full_screen = FALSE))))
 }
 
 # Tabs as Bootstrap 5 marks them: Shiny writes Bootstrap 3's, which its

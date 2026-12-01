@@ -382,15 +382,18 @@ view_panels <- function(views, plot_ids = character(), ns = identity) {
 #'
 #' @param plot_ids The output ids of the plot views, in the order they come.
 #' @param ns The preview module's namespace, for the ids the frame writes.
+#' @param full_screen Its expand button: none on an exported page, where its
+#'   tooltip, without Shiny, errors (#351).
 #' @noRd
 preview_frame <- function(target, built, plot_ids = character(), store = NULL, ns = identity,
-                          tabs_for = function(titles) NULL, own_tabs = target_tabs(ns)) {
+                          tabs_for = function(titles) NULL, own_tabs = target_tabs(ns),
+                          full_screen = TRUE) {
   panels <- view_panels(built$views, plot_ids, ns)
   # A card inside the board's card, against the usual advice: it sits in its
   # own sidebar, not the board's body, and full_screen needs a card, to
   # read a large value on the whole page.
   bslib::card(
-    class = "tb-preview", full_screen = TRUE,
+    class = "tb-preview", full_screen = full_screen,
     preview_header(target, built$facts, store, ns),
     bslib::card_body(
       class = "tb-preview-body", padding = 0, gap = 0,

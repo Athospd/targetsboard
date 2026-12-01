@@ -245,11 +245,17 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       # A global object or function (targets_only = FALSE) isn't a target (#243).
       if (!debuggable(shiny::isolate(board())$x$nodes, name)) return(NULL)
       target <- preview_target(name, store(), branch = branch())
-      if (is.null(target)) return(NULL)
+      # No record (never built, or invalidated): its debug run still builds
+      # it, and its Reproduce needs only its inputs built (#277).
+      if (is.null(target)) {
+        nodes <- shiny::isolate(board())$x$nodes
+        pattern <- "type" %in% names(nodes) && any(nodes$type[nodes$id %in% name] %in% "pattern")
+        return(list(name = name, own = name, branch = FALSE, recorded = FALSE, pattern = pattern))
+      }
       # A pattern: the branch picked, if one is (not all of them, branch 0).
       own <- target$pattern$branch_name %||% if (is.null(target$pattern)) name
       if (is.null(own)) return(NULL)
-      list(name = name, own = own, branch = !is.null(target$pattern))
+      list(name = name, own = own, branch = !is.null(target$pattern), recorded = TRUE, pattern = FALSE)
     })
     # What the Debug section's code needs: its seed and workspace too.
     debug_details <- shiny::reactive({
@@ -261,9 +267,15 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       row <- if (!is.null(meta)) meta[meta$name %in% debug$own, , drop = FALSE][1, , drop = FALSE]
       field <- function(f) if (!is.null(row) && f %in% names(row)) na_null(row[[f]])
       problem <- focused_problem()
+      inputs <- focused_inputs()
+      unbuilt <- setdiff(inputs, meta$name)
       c(debug, list(
         problem = has_problem(problem), error = !is.null(problem$error),
-        command = focused_command(), inputs = focused_inputs(), seed = field("seed"), seconds = field("seconds"),
+        command = focused_command(), inputs = inputs, seconds = field("seconds"),
+        # Unrecorded: the seed targets gives it, from its name and the
+        # pipeline's global seed, which tar_load_globals() sets.
+        seed = field("seed") %||% if (!debug$recorded) sprintf("targets::tar_seed_create(%s)", deparse(debug$own)),
+        note = unbuilt_note(debug$pattern, unbuilt),
         workspace = debug$own %in% tryCatch(targets::tar_workspaces(), error = function(e) character())
       ))
     })
@@ -278,7 +290,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       if (is.null(debug)) return(NULL)
       debug_ui(
         debug$own, run = debug$name, command = debug$command, inputs = debug$inputs,
-        seed = debug$seed, workspace = debug$workspace,
+        seed = debug$seed, workspace = debug$workspace, note = debug$note,
         branch = debug$branch, script = backend$poller$script,
         store = store(), dir = normalizePath(getwd(), winslash = "/"),
         run_block = shiny::uiOutput(session$ns("debug_run")),
@@ -290,7 +302,8 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     # errored: its profile would stop at the error.
     profile_server("profile", shiny::reactive({
       debug <- debug_details()
-      if (is.null(debug) || debug$error || is.null(debug$command) || (debug$branch && !debug$workspace)) return(NULL)
+      if (is.null(debug) || debug$error || is.null(debug$command) || !is.null(debug$note) ||
+          (debug$branch && !debug$workspace)) return(NULL)
       dir <- normalizePath(getwd(), winslash = "/")
       list(
         name = debug$own, seconds = debug$seconds, dir = dir,
@@ -663,19 +676,22 @@ settings_ui <- function(row) {
 #' @param name The target, or the branch.
 #' @param run The target the debug run builds: the branch's pattern.
 #' @param open Whether it starts open: closed, but for a problem (#387).
+#' @param note Why it has no Reproduce yet (unbuilt_note()), said in its place.
 #' @param toggle_input An input that gets `list(value = name, open)` when
 #'   the user opens or closes it (send_on_toggle()), to keep that through a
 #'   rebuild.
 #' @noRd
 debug_ui <- function(name, run = name, command = NULL, inputs = character(), seed = NULL,
-                     workspace = FALSE, branch = FALSE, running = FALSE, script = NULL,
+                     workspace = FALSE, branch = FALSE, note = NULL, running = FALSE, script = NULL,
                      store = NULL, dir = NULL, run_block = NULL, profile_block = NULL,
                      open = FALSE, toggle_input = NULL) {
   if (length(command) != 1 || is.na(command)) command <- NULL
   details <- shiny::tags$details(
     class = "tb-command tb-debug", open = if (isTRUE(open)) NA,
     shiny::tags$summary("Debug"),
-    if (!branch || workspace) {
+    if (!is.null(note)) {
+      shiny::tags$p(class = "tb-preview-note", note)
+    } else if (!branch || workspace) {
       code_block("Reproduce", "reproduce",
                  reproduce_code(name, command, workspace, inputs, seed, script = script, store = store, dir = dir))
     },
@@ -683,6 +699,18 @@ debug_ui <- function(name, run = name, command = NULL, inputs = character(), see
     profile_block
   )
   if (is.null(toggle_input)) details else send_on_toggle(details, toggle_input, name)
+}
+
+#' Why a target with no record has no Reproduce yet, or NULL when it can
+#' have one: a pattern's branches, and its inputs, must be built first (#277).
+#' @param unbuilt Its inputs with no record.
+#' @noRd
+unbuilt_note <- function(pattern, unbuilt) {
+  if (pattern) return("Its branches don't exist until it runs: Debug run builds the pattern.")
+  if (length(unbuilt)) {
+    sprintf("Reproduce loads its inputs, and %s %s built yet: Debug run builds them first.",
+            paste(unbuilt, collapse = ", "), if (length(unbuilt) == 1) "isn't" else "aren't")
+  }
 }
 
 #' Whether the Value pane offers Reproduce and Debug run: for a target, not
