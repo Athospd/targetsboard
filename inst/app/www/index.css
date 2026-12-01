@@ -412,6 +412,8 @@ body {
   min-width: 0;
   overflow-x: auto;
   background: none;
+  border: 0; /* Shiny's own pre style boxes it */
+  border-radius: 0;
 }
 .tb-preview-facts {
   display: flex;
