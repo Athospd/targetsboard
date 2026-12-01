@@ -126,23 +126,24 @@ test_that("the preview's buttons and links work in the browser", {
   expect_gt(app$get_js(paste0(header, ".querySelector('.rt-sort-left').getBoundingClientRect().width")), 0)
   expect_equal(unlist(app$get_js(where)), before, tolerance = 0.01)
 
-  # A problem: its code copied, and its input's link shows that target.
+  # A problem: its code copied from Debug (#387), and its input's link shows that target.
   open_preview(app, "bad")
   app$wait_for_js("document.querySelector('.tb-problem .tb-input-link') !== null", timeout = preview_timeout)
+  app$wait_for_js("document.querySelector('.tb-debug[open] .tb-copy') !== null", timeout = preview_timeout)
   # Clicked through JS: the pane can re-render between app$click()'s lookup
   # and its click ("No node with given id found", main's CI 2026-11-26).
   # "Copied" shows for a moment: recorded as it shows, since the pane can
   # draw a fresh button, saying Copy, before a poll sees it (#296).
   app$run_js(paste(
     "window.__sawCopied = false;",
-    "new MutationObserver(() => { if (Array.from(document.querySelectorAll('.tb-problem .tb-copy'))",
+    "new MutationObserver(() => { if (Array.from(document.querySelectorAll('.tb-debug .tb-copy'))",
     "  .some(b => b.textContent === 'Copied')) window.__sawCopied = true; })",
     "  .observe(document.body, {subtree: true, childList: true, characterData: true});"
   ))
-  app$run_js("document.querySelector('.tb-problem .tb-copy').click()")
+  app$run_js("document.querySelector('.tb-debug .tb-copy').click()")
   app$wait_for_js("window.__copied !== null && window.__copied.includes('targets::tar_')")
   app$wait_for_js("window.__sawCopied === true")
-  app$wait_for_js("document.querySelector('.tb-problem .tb-copy').textContent === 'Copy'")
+  app$wait_for_js("document.querySelector('.tb-debug .tb-copy').textContent === 'Copy'")
   app$run_js("document.querySelector('.tb-problem .tb-input-link[data-target=\"a\"]').click()")
   app$wait_for_js(paste0(node_js("a"), ".classList.contains('tb-focused')"))
 
