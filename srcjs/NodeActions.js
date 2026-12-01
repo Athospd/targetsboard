@@ -45,9 +45,11 @@ export const actionsOn = (actions, nodes) =>
 export const FocusedNodeToolbar = ({ id, pattern = false, target = true }) => {
   const { focusId, actions: all, onAction, unfold, queued } = useContext(NodeActionsContext);
   const actions = target ? all : actionsOn(all, []);
-  if (!actions.length) return null;
+  // Mounted on the focused target only: a NodeToolbar follows the viewport
+  // even hidden, so one per target re-rendered them all on each pan (#352).
+  if (!actions.length || focusId !== id) return null;
   return (
-    <NodeToolbar isVisible={focusId === id} position={Position.Top} className="tb-node-toolbar">
+    <NodeToolbar isVisible position={Position.Top} className="tb-node-toolbar">
       {actions.map((action) => (
         <button key={action.id} data-action={action.id} onClick={() => onAction(action.id, id, [id])}>
           {actionLabel(action, [id], queued)}

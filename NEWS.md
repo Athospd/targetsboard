@@ -1,5 +1,11 @@
 # targetsboard (development version)
 
+* Large pipelines pan smoothly (#352). Every target kept a hidden toolbar
+  that followed the view, so each frame of a pan re-rendered all of them:
+  at 2,003 targets, frames took up to 0.4 s. Only the focused target has its
+  toolbar now, and a pan's slowest frames are about 0.06-0.09 s. A focus
+  click and each move of a shift-drag got faster with it.
+
 * The Control Panel collapses to an icon rail instead of disappearing
   (#403). Run all, Stop and Invalidate all, the run modes, "Functions and
   globals" and Export stay one click away as icons, with their titles; a
