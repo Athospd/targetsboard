@@ -14,8 +14,11 @@
 #' @param id The module's id.
 #' @noRd
 board_sidebar_ui <- function(id) {
+  # Collapsed, an icon rail (#403): CSS orders its groups, the run's
+  # buttons, its modes, then the view and Export, between these lines.
   shiny::tagList(
     run_ui(shiny::NS(id, "run")),
+    rail_separator("modes"), rail_separator("view"),
     functions_switch(shiny::NS(shiny::NS(id, "script"), "functions")),
     export_ui(shiny::NS(id, "export")),
     run_summary_ui(shiny::NS(id, "run_summary")),

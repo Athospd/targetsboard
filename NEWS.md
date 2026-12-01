@@ -1,5 +1,12 @@
 # targetsboard (development version)
 
+* The Control Panel collapses to an icon rail instead of disappearing
+  (#403). Run all, Stop and Invalidate all, the run modes, "Functions and
+  globals" and Export stay one click away as icons, with their titles; a
+  switch shows pressed while on. The run's status dot sits at the foot and
+  opens the panel. The browser remembers it open or collapsed; a phone
+  keeps the overlay.
+
 * The Script tab opens its files in your editor (RStudio, Positron or VS
   Code), with an icon next to each file there is: the script, the
   metadata, the progress and `_targets.yaml` (#401). The browser sends the

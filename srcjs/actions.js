@@ -238,6 +238,38 @@ function storage(fn) {
   try { return fn(window.localStorage); } catch (e) { return null; }
 }
 
+// The Control Panel, open or collapsed to its icon rail (#403): the
+// browser remembers it, per viewer, from a tablet's width up (a phone
+// keeps bslib's overlay, closed at first). bslib's own toggle does the
+// collapsing; the rail's status dot clicks it to open the panel.
+const SIDEBAR_KEY = 'targetsboard.sidebar';
+const PANEL = '.bslib-page-sidebar > .bslib-sidebar-layout';
+const railWide = () => window.matchMedia('(min-width: 576px)').matches;
+
+document.addEventListener('click', (event) => {
+  const toggle = event.target.closest(`${PANEL} > .collapse-toggle`);
+  if (toggle) {
+    // bslib switches the class in its own click handler: read it after.
+    setTimeout(() => {
+      if (!railWide()) return;
+      const collapsed = toggle.parentElement.classList.contains('sidebar-collapsed');
+      storage((s) => s.setItem(SIDEBAR_KEY, collapsed ? 'collapsed' : 'open'));
+    });
+    return;
+  }
+  if (event.target.closest(`${PANEL}.sidebar-collapsed .tb-run-summary`)) {
+    document.querySelector(`${PANEL} > .collapse-toggle`)?.click();
+  }
+});
+
+function restoreSidebar() {
+  if (!railWide() || storage((s) => s.getItem(SIDEBAR_KEY)) !== 'collapsed') return;
+  const layout = document.querySelector(PANEL);
+  if (layout && !layout.classList.contains('sidebar-collapsed')) {
+    layout.querySelector(':scope > .collapse-toggle')?.click();
+  }
+}
+
 // A theme set while the page is open (session$setCurrentTheme()) appends
 // its CSS to <head>, after ours. Some of our rules win by coming after
 // Bootstrap's (index.css: the body's font, --bslib-spacer, the main area's
@@ -331,6 +363,7 @@ window.jQuery(document).on('shiny:connected', () => {
     if (name) storage((s) => s.setItem(THEME_KEY, name));
     if (mode) storage((s) => s.setItem(MODE_KEY, mode));
   });
+  restoreSidebar();
   window.Shiny.addCustomMessageHandler('tb-theme-saved', ({ input }) => {
     const theme = storage((s) => s.getItem(THEME_KEY));
     const mode = storage((s) => s.getItem(MODE_KEY));

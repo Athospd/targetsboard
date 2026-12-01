@@ -8,7 +8,7 @@
 #'
 #' @param id The module's id.
 #' @noRd
-run_queue_ui <- function(id) shiny::uiOutput(shiny::NS(id, "queue"))
+run_queue_ui <- function(id) shiny::uiOutput(shiny::NS(id, "queue"), class = "tb-run-queue-output")
 
 #' @rdname run_queue_ui
 #' @param request Reactive event: `list(names, n)`, targets to queue (`names`

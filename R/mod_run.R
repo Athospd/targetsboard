@@ -7,10 +7,13 @@
 run_ui <- function(id) {
   ns <- shiny::NS(id)
   shiny::tagList(
-    shiny::actionButton(ns("all"), "Run all", icon = shiny::icon("play")),
+    shiny::actionButton(ns("all"), "Run all", icon = shiny::icon("play"), class = "tb-rail-run",
+                        title = "Run all: build the outdated targets"),
     run_mode_switches(ns = ns),
-    shiny::actionButton(ns("stop"), "Stop", icon = shiny::icon("stop"), disabled = TRUE),
-    shiny::actionButton(ns("invalidate_all"), "Invalidate all", icon = shiny::icon("eraser"), disabled = TRUE)
+    shiny::actionButton(ns("stop"), "Stop", icon = shiny::icon("stop"), disabled = TRUE, class = "tb-rail-run",
+                        title = "Stop the run going"),
+    shiny::actionButton(ns("invalidate_all"), "Invalidate all", icon = shiny::icon("eraser"), disabled = TRUE,
+                        class = "tb-rail-run", title = "Invalidate all: every target runs again next time")
   )
 }
 

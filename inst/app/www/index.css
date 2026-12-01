@@ -1013,3 +1013,94 @@ html .Reactable .rt-page-size-select {
   cursor: pointer;
   width: fit-content;
 }
+
+/* The Control Panel collapsed: an icon rail, not gone (#403). bslib
+   collapses the page sidebar's column to 0, marks it hidden and hides its
+   children. From a tablet's width up, the rail keeps a slim column and the
+   same buttons and switches, their labels hidden but read by screen
+   readers; a phone keeps bslib's overlay. The rail orders the groups: the
+   run's buttons, its modes, then the view and Export, the run's status at
+   the foot. */
+.tb-rail-icon, .tb-rail-sep { display: none; }
+@media (min-width: 576px) {
+  .bslib-page-sidebar > .bslib-sidebar-layout { --tb-rail-width: 3.5rem; }
+  .bslib-page-sidebar > .bslib-sidebar-layout.sidebar-collapsed {
+    grid-template-columns: var(--tb-rail-width) minmax(0, 1fr);
+  }
+  /* Bootstrap hides [hidden] with !important: the rail shows it anyway. */
+  .bslib-page-sidebar > .bslib-sidebar-layout.sidebar-collapsed > .sidebar[hidden] { display: block !important; }
+  .bslib-page-sidebar > .bslib-sidebar-layout.sidebar-collapsed > .sidebar {
+    border-right: var(--bs-border-width) solid var(--bs-border-color-translucent);
+  }
+  .bslib-page-sidebar > .bslib-sidebar-layout.sidebar-collapsed:not(.transitioning) > .sidebar > .sidebar-content {
+    display: flex; flex-direction: column; align-items: center; gap: 0.375rem;
+    height: 100%; padding: 3.25rem 0 0.75rem; overflow: visible;
+  }
+  .bslib-page-sidebar > .bslib-sidebar-layout.sidebar-collapsed > .collapse-toggle {
+    left: calc((var(--tb-rail-width) - 2rem) / 2); right: auto;
+    color: var(--bs-body-color);
+  }
+  .sidebar-collapsed .sidebar-content > .sidebar-title,
+  .sidebar-collapsed .sidebar-content .tb-run-bar,
+  .sidebar-collapsed .sidebar-content .tb-run-counts,
+  .sidebar-collapsed .sidebar-content .tb-run-elapsed,
+  .sidebar-collapsed .sidebar-content .tb-run-left,
+  .sidebar-collapsed .sidebar-content .tb-run-queue-output { display: none; }
+  .sidebar-collapsed .sidebar-content .action-label,
+  .sidebar-collapsed .sidebar-content .tb-rail-label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .sidebar-collapsed .sidebar-content .tb-rail-icon { display: inline-block; }
+  .sidebar-collapsed .sidebar-content .tb-run-modes { display: contents; }
+  .sidebar-collapsed .sidebar-content .tb-rail-run { order: 1; }
+  .sidebar-collapsed .sidebar-content .tb-rail-sep-modes { order: 2; }
+  .sidebar-collapsed .sidebar-content .tb-run-modes > * { order: 3; }
+  .sidebar-collapsed .sidebar-content .tb-rail-sep-view { order: 4; }
+  .sidebar-collapsed .sidebar-content .tb-rail-view { order: 5; }
+  /* The summary's output is display: contents: its summary is the item. */
+  .sidebar-collapsed .sidebar-content .tb-run-summary { order: 6; margin-top: auto; }
+  .sidebar-collapsed .sidebar-content .tb-rail-sep {
+    display: block; width: 1.75rem; margin: 0.25rem 0; opacity: 1;
+    border: 0; border-top: var(--bs-border-width) solid var(--bs-border-color-translucent);
+  }
+  /* Buttons and switches alike: a square icon, no border, a soft hover. */
+  .sidebar-collapsed .sidebar-content .action-button,
+  .sidebar-collapsed .sidebar-content .form-check-label {
+    display: flex; align-items: center; justify-content: center;
+    width: 2.5rem; height: 2.5rem; padding: 0; margin: 0;
+    border: 0; border-radius: var(--bs-border-radius-lg);
+    background: none; color: var(--bs-body-color); cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+  }
+  .sidebar-collapsed .sidebar-content .action-button:hover:not(:disabled),
+  .sidebar-collapsed .sidebar-content .form-check-label:hover { background: var(--bs-secondary-bg); }
+  .sidebar-collapsed .sidebar-content .action-button:disabled { color: var(--bs-secondary-color); }
+  .sidebar-collapsed .sidebar-content .action-icon { margin: 0; }
+  .sidebar-collapsed .sidebar-content .shiny-input-container { width: auto; margin: 0; }
+  .sidebar-collapsed .sidebar-content .form-check { padding: 0; margin: 0; min-height: 0; }
+  /* A switch is its icon, pressed while on; its checkbox stays, unseen,
+     for the keyboard. */
+  .sidebar-collapsed .sidebar-content .form-check-input {
+    position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0;
+  }
+  .sidebar-collapsed .sidebar-content .form-check-input:checked + .form-check-label {
+    background: var(--bs-primary-bg-subtle); color: var(--bs-primary-text-emphasis);
+  }
+  .sidebar-collapsed .sidebar-content .form-check-input:disabled + .form-check-label { color: var(--bs-secondary-color); cursor: default; }
+  .sidebar-collapsed .sidebar-content .form-check-input:focus-visible + .form-check-label,
+  .sidebar-collapsed .sidebar-content .action-button:focus-visible {
+    outline: 0; box-shadow: 0 0 0 var(--bs-focus-ring-width) var(--bs-focus-ring-color);
+  }
+  /* The run's status: its dot alone, which opens the panel on the summary. */
+  .sidebar-collapsed .sidebar-content .tb-run-summary {
+    display: flex; align-items: center; justify-content: center; border: 0; padding: 0;
+    width: 2.5rem; height: 2.5rem; border-radius: var(--bs-border-radius-lg); cursor: pointer;
+  }
+  .sidebar-collapsed .sidebar-content .tb-run-summary:hover { background: var(--bs-secondary-bg); }
+  /* Its title's text unseen but read: the dot inside it stays. */
+  .sidebar-collapsed .sidebar-content .tb-run-summary-title { font-size: 0; margin: 0; gap: 0; }
+  .sidebar-collapsed .sidebar-content .tb-run-dot { width: 0.625rem; height: 0.625rem; margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bslib-sidebar-layout { --bslib-sidebar-transition-duration: 5ms; }
+}
