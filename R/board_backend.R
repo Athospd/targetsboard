@@ -69,8 +69,15 @@ board_backend <- function(script, targets_only = TRUE, project = active_project(
   # poller again, on the same script, unless `restart` is FALSE.
   set_targets_only <- function(value, restart = TRUE) {
     only(value)
-    write_functions_shown(poller$script %||% script, !value)
+    functions_unsaved <<- !isTRUE(write_functions_shown(poller$script %||% script, !value))
     if (restart && !is.null(poller$process)) start_poller(poller$script)
+  }
+  # Before the first run there is no store to write to: the switch waits,
+  # and is saved once a run makes the store (#349).
+  functions_unsaved <- FALSE
+  save_pending <- function() {
+    if (!functions_unsaved) return(invisible())
+    functions_unsaved <<- !isTRUE(write_functions_shown(poller$script %||% script, !shiny::isolate(only())))
   }
 
   # Started by the first session, and stopped with the app.
@@ -104,6 +111,7 @@ board_backend <- function(script, targets_only = TRUE, project = active_project(
     targets_only = only,
     switch_project = switch_project,
     set_targets_only = set_targets_only,
+    save_pending = save_pending,
     start_poller = start_poller,
     stop_poller = stop_poller,
     start_once = start_once,

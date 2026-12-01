@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* The layout and the "Functions and globals" switch set before a project's
+  first run are kept (#349). With no store to write to yet, they wait, and
+  are saved once the run makes it.
+
 * A run stopped from the board reads as stopped in the Control Panel, its
   time up to the stop, and the targets it left going count as canceled
   (#348). Stop kills the run, so targets never wrote them canceled: the

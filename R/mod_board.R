@@ -163,6 +163,8 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
     export_server("export", board, graph$selected, data$running, data$tar_meta, backend$loaded_script)
     # Under the run buttons: the run going, or the last one.
     run_summary_server("run_summary", board, data$running, data$progress, data$tar_meta, scope = run$scope, maker = run$maker, stopped = run$stopped)
+    # The switch set before the first run, saved once a run makes the store (#349).
+    shiny::observeEvent(data$progress(), backend$save_pending(), ignoreInit = TRUE)
 
     # A target picked in the Metadata table or a problem's links: on the
     # Board tab, focused; a problem picked, with its Problem in the preview.

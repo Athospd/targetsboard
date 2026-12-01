@@ -58,3 +58,21 @@ test_that("the backend remembers the switch for its script, and draws another sc
   expect_false(shiny::isolate(backend$targets_only()))
   expect_true(read_functions_shown("other.R"))
 })
+
+test_that("the switch set before the store exists is saved once a run makes it (#349)", {
+  skip_on_cran()
+  local_pipeline()
+  backend <- board_backend("_targets.R", targets_only = TRUE)
+  withr::defer(backend$stop_poller())
+  backend$set_targets_only(FALSE, restart = FALSE)
+  expect_false(file.exists(board_settings_path()))
+  backend$save_pending() # still no store: still pending
+  expect_false(file.exists(board_settings_path()))
+  dir.create("_targets")
+  backend$save_pending()
+  expect_true(read_functions_shown("_targets.R"))
+  # Saved: a later save leaves the file as the switch was last written.
+  write_functions_shown("_targets.R", FALSE)
+  backend$save_pending()
+  expect_false(read_functions_shown("_targets.R"))
+})

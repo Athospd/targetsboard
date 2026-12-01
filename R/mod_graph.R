@@ -122,7 +122,12 @@ graph_server <- function(id, board, progress, running, warned_targets, show, col
 
     # Keep where the author left the targets, for the next time the board
     # opens: in the store's user folder, `_targets/user/`.
-    shiny::observeEvent(input$flow_layout, if (is_board_layout(input$flow_layout)) write_board_layout(input$flow_layout))
+    # Before the first run there is no store to write to: the layout waits,
+    # and is saved once a run makes the store (#349).
+    layout_unsaved <- FALSE
+    save_layout <- function() layout_unsaved <<- !isTRUE(write_board_layout(input$flow_layout))
+    shiny::observeEvent(input$flow_layout, if (is_board_layout(input$flow_layout)) save_layout())
+    shiny::observeEvent(progress(), if (layout_unsaved) save_layout(), ignoreInit = TRUE)
 
     # One pattern unfolded at a time (#147): its toolbar's Branches button
     # unfolds it, and folds it again. Its branches follow the run.
