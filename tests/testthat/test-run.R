@@ -291,10 +291,12 @@ test_that("the board refuses to invalidate while a run is going", {
 test_that("the invalidation modal counts the targets, lists up to 50, and closes on Escape", {
   one <- as.character(invalidate_modal("a"))
   expect_match(one, "Invalidate 1 target?", fixed = TRUE)
+  expect_match(one, "The next run will build this target again, and what depends on it.", fixed = TRUE) # (#353)
   expect_match(one, "fa-eraser", fixed = TRUE)
   expect_no_match(one, 'data-bs-backdrop="static"', fixed = TRUE) # Escape or a click outside cancels
   many <- as.character(invalidate_modal(paste0("t", 1:60)))
   expect_match(many, "Invalidate 60 targets?", fixed = TRUE)
+  expect_match(many, "The next run will build these targets again", fixed = TRUE)
   expect_match(many, "<code>t50</code>", fixed = TRUE)
   expect_no_match(many, "<code>t51</code>", fixed = TRUE)
   expect_match(many, "and 10 more", fixed = TRUE)

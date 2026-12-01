@@ -66,7 +66,7 @@ warnings_as_errors <- function(expr) {
     bquote(withCallingHandlers(
       .(command),
       warning = function(w) {
-        stop(simpleError(paste("Warning, stopped at by the board:", conditionMessage(w)), conditionCall(w)))
+        stop(simpleError(paste("Stopped at its warning (Stop at warnings):", conditionMessage(w)), conditionCall(w)))
       }
     ))
   }))

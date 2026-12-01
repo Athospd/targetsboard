@@ -281,7 +281,7 @@ script_server <- function(id, backend, metadata, script, scripts = NULL,
       start_loading()
       others(remember_script(project, new_script))
       if (identical(project, current) && length(others())) {
-        shiny::showNotification(shared_store_ui(new_script, others(), project_store(project)),
+        shiny::showNotification(shared_store_ui(new_script, others(), project_store(project), project_script(project)),
                                 type = "warning", duration = NULL)
       }
       if (identical(project, current)) {
@@ -366,17 +366,29 @@ script_suggestions <- function(id, paths) {
 #' @param script The script loaded.
 #' @param others The scripts loaded on the store before it, this session.
 #' @param store The store.
+#' @param own The store's own script, the project's: back on it, the others
+#'   need a store of their own, not it (#353).
 #' @noRd
-shared_store_ui <- function(script, others, store) {
-  name <- gsub("[^A-Za-z0-9_]+", "_", tools::file_path_sans_ext(basename(script)))
-  yaml <- paste0(name, ":
-  script: ", script, "
-  store: _targets_", name)
+shared_store_ui <- function(script, others, store, own = NULL) {
+  same <- function(a, b) identical(normalizePath(a, winslash = "/", mustWork = FALSE), normalizePath(b, winslash = "/", mustWork = FALSE))
+  back <- !is.null(own) && same(script, own)
+  movers <- if (back) others else script
+  names <- gsub("[^A-Za-z0-9_]+", "_", tools::file_path_sans_ext(basename(movers)))
+  yaml <- paste0(names, ":\n  script: ", movers, "\n  store: _targets_", names, collapse = "\n")
+  text <- if (back) {
+    paste0(and_list(others), " used this store (", store, ") too, this session. ")
+  } else {
+    paste0(script, " uses the same store as ", and_list(others), " (", store, "). ")
+  }
   shiny::tagList(
-    shiny::tags$p(paste0(
-      script, " uses the same store as ", and_list(others), " (", store, "). ",
-      "Targets with the same names are shared."
-    )),
-    code_block(paste0("A store of its own, in _targets.yaml (TAR_PROJECT=", name, ")"), "store", yaml)
+    shiny::tags$p(paste0(text, "Targets with the same names are shared.")),
+    code_block(
+      if (length(movers) == 1) {
+        paste0("A store of its own, in _targets.yaml (TAR_PROJECT=", names, ")")
+      } else {
+        "Stores of their own, in _targets.yaml"
+      },
+      "store", yaml
+    )
   )
 }

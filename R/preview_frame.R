@@ -239,7 +239,12 @@ build_preview <- function(x, target) {
     views
   }, error = fail)
   printed <- tryCatch(printed_text(x), error = function(e) paste("print() failed:", conditionMessage(e)))
-  views$Printed <- shiny::tags$pre(class = "tb-preview-printed", printed)
+  # A widget or a ggplot draws, and prints nothing to the console (#353).
+  views$Printed <- if (any(nzchar(trimws(printed)))) {
+    shiny::tags$pre(class = "tb-preview-printed", printed)
+  } else {
+    shiny::tags$p(class = "tb-preview-note", "Prints nothing to the console.")
+  }
   list(facts = value_facts(x), views = views, note = note)
 }
 

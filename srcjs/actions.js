@@ -96,6 +96,12 @@ document.addEventListener('change', (event) => {
   if (value >= Number(input.min) && value <= Number(input.max)) send(input.dataset.tbInput, value);
 });
 
+// A modal hiding with focus inside: the browser warns that aria-hidden is
+// blocked (#353). The focus leaves it first.
+document.addEventListener('hide.bs.modal', (event) => {
+  if (event.target.contains(document.activeElement)) document.activeElement.blur();
+});
+
 // toggle doesn't bubble: heard on its way down instead.
 document.addEventListener('toggle', (event) => {
   const el = event.target;

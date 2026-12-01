@@ -130,3 +130,12 @@ test_that("the rule and skip lines don't redraw on a metadata write that leaves 
     expect_gt(drawn[["rule"]], before[["rule"]])
   })
 })
+
+test_that("a value that prints nothing says so in Printed (#353)", {
+  x <- structure(list(), class = "tb_silent")
+  local_mocked_bindings(printed_text = function(x) character())
+  views <- build_preview(x, list(name = "w"))$views
+  expect_match(as.character(views$Printed), "Prints nothing to the console.", fixed = TRUE)
+  local_mocked_bindings(printed_text = function(x) "[1] 1")
+  expect_match(as.character(build_preview(1, list(name = "w"))$views$Printed), "tb-preview-printed", fixed = TRUE)
+})

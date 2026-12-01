@@ -12,6 +12,19 @@ test_that("the notice names the store, the scripts before, and gives a store of 
   expect_match(html, "my_pipeline:\n  script: my pipeline.R", fixed = TRUE)
 })
 
+test_that("back on the store's own script, the notice gives the others a store of their own (#353)", {
+  html <- as.character(shared_store_ui("_targets.R", "other.R", "_targets", own = "_targets.R"))
+  expect_match(html, "other.R used this store (_targets) too, this session.", fixed = TRUE)
+  expect_match(html, "other:\n  script: other.R\n  store: _targets_other", fixed = TRUE)
+  expect_no_match(html, "_targets:\n", fixed = TRUE)
+  html <- as.character(shared_store_ui("_targets.R", c("a.R", "b.R"), "_targets", own = "_targets.R"))
+  expect_match(html, "Stores of their own, in _targets.yaml", fixed = TRUE)
+  expect_match(html, "a:\n  script: a.R\n  store: _targets_a\nb:\n  script: b.R\n  store: _targets_b", fixed = TRUE)
+  # Another script still gets its own.
+  expect_match(as.character(shared_store_ui("other.R", "_targets.R", "_targets", own = "_targets.R")),
+               "other:\n  script: other.R", fixed = TRUE)
+})
+
 test_that("the leftovers may be another pipeline's, when the store had another script", {
   leftovers <- data.frame(name = c("x", "y"), bytes = c(10, 20))
   expect_no_match(as.character(leftovers_ui(leftovers)), "another pipeline", fixed = TRUE)

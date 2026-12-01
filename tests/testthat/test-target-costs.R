@@ -116,3 +116,11 @@ test_that("update_targetsboard_status() sends every built target's badge, or lea
   update_targetsboard_status(session, "dag", c(raw = "completed"))
   expect_null(sent$costs)
 })
+
+test_that("time left without records says there's no record of the last build (#353)", {
+  summary <- list(running = TRUE, built = 0, skipped = 0, errored = 0, canceled = 0, running_targets = 1,
+                  to_go = 1, left = list(seconds = 0, unknown = 2))
+  expect_equal(run_summary_values(summary)$left, "Time left unknown: no record of its last build")
+  summary$left <- list(seconds = 90, unknown = 1)
+  expect_equal(run_summary_values(summary)$left, "About 1m 30s+ left")
+})

@@ -4,6 +4,21 @@
   "No pipeline here yet" notice alone, not over the last graph, and draws
   the pipeline again once the file is back (#385).
 
+* Small fixes from the 0.4.0 regression round (#353):
+  - The Invalidate confirm says "this target" for one.
+  - A group's Run and Invalidate count only its targets, not the functions
+    and globals selected with them.
+  - Printed says "Prints nothing to the console." for a widget or a ggplot.
+  - Back on the store's own script, the same-store notice gives the other
+    scripts a store of their own, not it.
+  - A target whose input errored says so above targets' message.
+  - Stop at warnings errors with "Stopped at its warning (Stop at
+    warnings): ...".
+  - Focus leaves a closing dialog first, so the browser doesn't warn about
+    `aria-hidden`.
+  - Time left without records says "no record of its last build".
+  - The power button asks first while the board's own run is going.
+
 * A target's description is a card in the Value pane, the shape of "Why it
   is outdated" in a neutral colour, with names in backticks as code (#386).
 

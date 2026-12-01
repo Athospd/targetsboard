@@ -20,13 +20,27 @@ chrome_ui <- function(id, ...) {
   )
 }
 
+#' @param running A function: whether the board's own run is going.
 #' @return An empty list: the power button stops the board.
 #' @noRd
-chrome_server <- function(id) {
+chrome_server <- function(id, running = function() FALSE) {
   shiny::moduleServer(id, function(input, output, session) {
     # The power button: stop the board. In tar_board()'s background process,
-    # that ends the process too.
-    shiny::observeEvent(input$turn_off, shiny::stopApp("The board is turned off."))
+    # that ends the process too. During the board's own run, ask first (#353).
+    turn_off <- function() shiny::stopApp("The board is turned off.")
+    shiny::observeEvent(input$turn_off, {
+      if (!isTRUE(running())) return(turn_off())
+      shiny::showModal(shiny::modalDialog(
+        title = shiny::tagList(shiny::icon("power-off"), "Turn the board off during a run?"),
+        shiny::p(class = "text-body-secondary", "The run the board started may stop with it."),
+        footer = shiny::tagList(
+          shiny::modalButton("Cancel"),
+          shiny::actionButton(session$ns("turn_off_confirm"), "Turn off", icon = shiny::icon("power-off"), class = "btn-danger")
+        ),
+        easyClose = TRUE
+      ))
+    })
+    shiny::observeEvent(input$turn_off_confirm, turn_off())
 
     list()
   })

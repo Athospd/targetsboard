@@ -17,7 +17,7 @@ app_server <- function(metadata, script = targets::tar_config_get("script"), tar
 
   function(input, output, session) {
     backend$start_once()
-    chrome_server("chrome")
+    chrome_server("chrome", running = backend$run_alive)
     theme <- theme_server("theme")
     board_server(
       "board", backend, metadata, script, scripts,

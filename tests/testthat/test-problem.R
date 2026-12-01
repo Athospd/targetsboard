@@ -420,3 +420,12 @@ test_that("a target's warnings show as targets stored them, not split on \". \" 
   expect_match(html, "<p class=\"tb-problem-warnings\">Removed 3 rows. Check the input</p>", fixed = TRUE)
   expect_no_match(html, "<li>", fixed = TRUE)
 })
+
+test_that("a target whose input errored says so above targets' message (#353)", {
+  error <- "could not load dependency warned of target after. invalid 'description' argument"
+  html <- as.character(problem_details(list(error = error), list()))
+  expect_match(html, '<p class="tb-problem-cause">Its input <code>warned</code> errored, so it couldn\'t load it.</p>', fixed = TRUE)
+  expect_match(html, error, fixed = TRUE)
+  expect_null(input_error_ui("object 'y' not found"))
+  expect_null(input_error_ui(NULL))
+})
