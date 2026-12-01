@@ -136,8 +136,8 @@ export_start <- function(args) {
 }
 
 export_ui <- function(id) {
-  shiny::actionButton(shiny::NS(id, "open"), "Export", icon = shiny::icon("download"),
-                      title = "Save the board as one HTML page, with its values")
+  shiny::actionButton(shiny::NS(id, "open"), "Export", icon = shiny::icon("download"), class = "tb-rail-view",
+                      title = "Export: save the board as one HTML page, with its values")
 }
 
 #' @param board Reactive: the graph the board draws, for its targets.

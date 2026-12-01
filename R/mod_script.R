@@ -13,8 +13,9 @@
 # Off at first; script_server() sets it as the board is.
 functions_switch <- function(id) {
   shiny::tags$div(
-    title = "Draw the functions and global objects the targets use, as tar_visnetwork(targets_only = FALSE) does",
-    bslib::input_switch(id, "Functions and globals", value = FALSE)
+    class = "tb-rail-view",
+    title = "Functions and globals: draw the functions and global objects the targets use, as tar_visnetwork(targets_only = FALSE) does",
+    bslib::input_switch(id, rail_label("Functions and globals", "code"), value = FALSE)
   )
 }
 

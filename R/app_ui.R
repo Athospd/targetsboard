@@ -35,12 +35,12 @@ app_ui <- function(metadata, script = targets::tar_config_get("script"), layout 
 run_mode_switches <- function(supported = run_modes_supported(), ns = identity) {
   switches <- list(
     keep_going = list(
-      label = "Keep going after errors",
+      label = "Keep going after errors", icon = "forward",
       help = "Build the other targets after one errors.",
       line = 'tar_option_set(error = "continue")'
     ),
     stop_at_warnings = list(
-      label = "Stop at warnings",
+      label = "Stop at warnings", icon = "triangle-exclamation",
       help = "A target's first warning becomes an error, with a workspace and a traceback.",
       line = NULL
     )
@@ -56,14 +56,23 @@ run_mode_switches <- function(supported = run_modes_supported(), ns = identity) 
       } else {
         "Not available with this version of targets."
       }
-      input <- bslib::input_switch(ns(id), mode$label, value = FALSE)
+      input <- bslib::input_switch(ns(id), rail_label(mode$label, mode$icon), value = FALSE)
       if (!supported) {
         input <- htmltools::tagQuery(input)$find("input")$addAttrs(disabled = NA)$allTags()
       }
-      tags$div(title = title, input)
+      tags$div(title = paste0(mode$label, ": ", title), input)
     })
   )
 }
+
+# A label the Control Panel's icon rail shows as its icon alone (#403): the
+# text stays for screen readers. Expanded, the text alone.
+rail_label <- function(label, icon) {
+  tagList(shiny::icon(icon, class = "tb-rail-icon"), tags$span(class = "tb-rail-label", label))
+}
+
+# A thin line before a group of the rail (`modes` or `view`); expanded, nothing.
+rail_separator <- function(group) tags$hr(class = paste0("tb-rail-sep tb-rail-sep-", group), `aria-hidden` = "true")
 
 #' The script bar's path: free text, as a browser's address bar.
 #' `suggestions` names the datalist of suggestions, which a list under the
