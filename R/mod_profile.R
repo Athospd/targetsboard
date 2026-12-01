@@ -12,10 +12,10 @@ profile_warn_seconds <- 60
 #' @inheritParams reproduce_code
 #' @noRd
 profile_code <- function(name, command, workspace, inputs = character(), seed = NULL,
-                         script = NULL, store = NULL, dir = NULL) {
+                         script = NULL, store = NULL, dir = NULL, slices = NULL) {
   command <- command %||% "# (the target's command)"
   wrapped <- paste0("profvis::profvis({\n", gsub("(^|\n)", "\\1  ", command), "\n})")
-  reproduce_code(name, wrapped, workspace, inputs, seed, script = script, store = store, dir = dir)
+  reproduce_code(name, wrapped, workspace, inputs, seed, script = script, store = store, dir = dir, slices = slices)
 }
 
 #' Runs profile code in a background process, from the board's folder, and

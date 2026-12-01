@@ -56,6 +56,25 @@ slice_code <- function(input, iteration = "vector", store = NULL) {
   )
 }
 
+#' A branch's inputs as the code that cuts each one's slice
+#'
+#' What reproducing a branch without its workspace loads (#332).
+#' @inheritParams branch_inputs
+#' @param meta tar_meta() with `type`, `children`, `bytes` and `iteration`.
+#' @param store The store, if not the default.
+#' @return Named by input, slice_code() for each; `NULL` when a slice can't
+#'   be known: the pipeline changed since it ran, or a slice is gone.
+#' @noRd
+branch_slices <- function(branches, branch, meta, store = NULL) {
+  inputs <- branch_inputs(branches, branch, meta)
+  if (is.null(inputs) || any(vapply(inputs, function(input) is.na(input$index), logical(1)))) return(NULL)
+  iteration <- function(name) if ("iteration" %in% names(meta)) meta$iteration[match(name, meta$name)]
+  stats::setNames(
+    vapply(inputs, function(input) slice_code(input, iteration(input$input), store), character(1)),
+    vapply(inputs, `[[`, character(1), "input")
+  )
+}
+
 #' The Inputs section's content: each input's slice, with its code and a
 #' few printed lines
 #'
