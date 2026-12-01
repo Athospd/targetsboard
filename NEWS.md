@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* The Value pane's Debug section is there for a target with no record too:
+  one never built, or invalidated. Its debug run builds it; its Reproduce
+  takes its seed from its name, or says which inputs must be built first; a
+  pattern with no branches yet gets its debug run (#277).
 * In the preview gallery example, `report_html` writes `page.html`: it and
   `report_qmd` both wrote `report.html`, so `report_qmd`'s Preview could
   show the other page (#350). The gallery's test no longer fails when the

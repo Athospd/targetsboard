@@ -90,3 +90,55 @@ test_that("Debug is offered for targets, not for the functions and objects shown
   expect_false(debuggable(nodes, "cfg"))
   expect_true(debuggable(data.frame(id = "t"), "t")) # targets_only: no type column
 })
+
+test_that("a target with no record says why it has no Reproduce yet, or gets one (#277)", {
+  expect_null(unbuilt_note(FALSE, character()))
+  expect_match(unbuilt_note(FALSE, "a"), "a isn't built yet: Debug run builds them first", fixed = TRUE)
+  expect_match(unbuilt_note(FALSE, c("a", "b")), "a, b aren't built yet", fixed = TRUE)
+  expect_match(unbuilt_note(TRUE, character()), "branches don't exist until it runs", fixed = TRUE)
+  html <- as.character(debug_ui("b", command = "f(a)", inputs = "a", note = unbuilt_note(FALSE, "a")))
+  expect_no_match(html, "tb-code-reproduce", fixed = TRUE)
+  expect_match(html, "isn't built yet", fixed = TRUE)
+  expect_match(html, "names = &quot;b&quot;", fixed = TRUE) # its debug run still
+  # Its seed from its name, once the globals set the pipeline's own.
+  code <- reproduce_code("b", "f(a)", FALSE, "a", seed = 'targets::tar_seed_create("b")')
+  expect_match(code, 'set.seed(targets::tar_seed_create("b")) # its seed', fixed = TRUE)
+})
+
+test_that("the Value pane debugs a target with no record: never built, or invalidated (#277)", {
+  dir <- local_pipeline()
+  writeLines(c(
+    "library(targets)",
+    "list(tar_target(a, 1:2), tar_target(b, a + 1), tar_target(p, a * 2, pattern = map(a)), tar_target(c, b + 1))"
+  ), file.path(dir, "_targets.R"))
+  withr::with_dir(dir, targets::tar_make(names = a, reporter = "silent"))
+  app <- local_board_app(dir, "debug-unbuilt")
+  open_value <- function(id) {
+    app$wait_for_js(sprintf("document.querySelector(\".react-flow__node[data-id='%s']\") !== null", id), timeout = 30000)
+    app$click(selector = sprintf(".react-flow__node[data-id='%s']", id))
+    app$wait_for_js(".tb-node-toolbar [data-action='value']" |> sprintf(fmt = "document.querySelector(\"%s\") !== null"))
+    app$click(selector = ".tb-node-toolbar [data-action='value']")
+    app$wait_for_js(sprintf("document.querySelector('.tb-debug')?.dataset.tbValue === '\"%s\"'", id), timeout = 20000)
+  }
+  copy <- function(block) app$get_js(sprintf("document.querySelector('.tb-debug .tb-code-%s .tb-copy')?.dataset.copy ?? null", block))
+  # Never built, its input built: Reproduce, its seed from its name.
+  open_value("b")
+  app$wait_for_js("(document.querySelector('.tb-debug .tb-code-reproduce .tb-copy') || {dataset: {}}).dataset.copy?.endsWith('a + 1')",
+                  timeout = 20000)
+  expect_match(copy("reproduce"), 'set.seed(targets::tar_seed_create("b")) # its seed', fixed = TRUE)
+  expect_match(copy("debug_run"), 'names = "b"', fixed = TRUE)
+  # Its input not built yet: why, and the debug run.
+  open_value("c")
+  expect_match(app$get_js("document.querySelector('.tb-debug').textContent"), "b isn't built yet", fixed = TRUE)
+  expect_null(copy("reproduce"))
+  expect_match(copy("debug_run"), 'names = "c"', fixed = TRUE)
+  # A pattern with no branches yet: the debug run on the pattern.
+  open_value("p")
+  expect_match(app$get_js("document.querySelector('.tb-debug').textContent"), "branches don't exist until it runs", fixed = TRUE)
+  expect_match(copy("debug_run"), 'names = "p"', fixed = TRUE)
+  # Invalidated: its record gone, it's as never built.
+  withr::with_dir(dir, targets::tar_invalidate(a))
+  open_value("a")
+  app$wait_for_js("document.querySelector('.tb-debug .tb-code-reproduce .tb-copy')?.dataset.copy.includes('tar_seed_create(\"a\")')",
+                  timeout = 20000)
+})
