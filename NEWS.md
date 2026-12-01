@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* The Script tab opens its files in your editor (RStudio, Positron or VS
+  Code), with an icon next to each file there is: the script, the
+  metadata, the progress and `_targets.yaml` (#401). The browser sends the
+  row, and the board opens only a file the tab lists.
+
 * The layout and the "Functions and globals" switch set before a project's
   first run are kept (#349). With no store to write to yet, they wait, and
   are saved once the run makes it.

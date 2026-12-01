@@ -20,16 +20,28 @@ script_view_ui <- function(id) {
 
 #' @rdname script_view_ui
 #' @param script The script the board has loaded: a reactive.
-#' @return Nothing: the tab only shows.
+#' @param editor Gives the way to open a file in the author's editor, or
+#'   NULL when there is none (board_editor()).
+#' @return Nothing: the tab only shows, and opens its files.
 #' @noRd
-script_view_server <- function(id, script) {
+script_view_server <- function(id, script, editor = board_editor) {
   stopifnot(shiny::is.reactive(script))
   shiny::moduleServer(id, function(input, output, session) {
     state <- watch_changes(function() script_view_state(script()))
 
     output$paths <- shiny::renderUI({
       shiny::req(state())
-      paths_table(state()$paths)
+      paths_table(state()$paths, open_input = if (!is.null(editor())) session$ns("open"))
+    })
+    # In the author's editor (#401). The browser sends a row, never a path:
+    # only a file the tab lists opens.
+    shiny::observeEvent(input$open, {
+      paths <- shiny::req(state())$paths
+      row <- suppressWarnings(as.integer(input$open))
+      open <- editor()
+      if (is.null(open) || length(row) != 1 || is.na(row) || !row %in% which(openable(paths))) return()
+      open(paths$path[row], 1)
+      shiny::showNotification(paste0("Opened ", basename(paths$path[row]), " in your editor."), type = "message")
     })
     output$code <- shiny::renderUI({
       shiny::req(state())
@@ -95,8 +107,10 @@ where_things_are <- function(script) {
 
 # The paths as a table: each the value preview's copy button, cut short
 # with an ellipsis when narrow, whole on hover and when copied; one not
-# there yet says so.
-paths_table <- function(paths) {
+# there yet says so. With an editor (`open_input`), each file there is opens
+# in it too (#401).
+paths_table <- function(paths, open_input = NULL) {
+  can_open <- openable(paths)
   missing_note <- function(label) {
     if (label == "Configuration") "none: targets' defaults" else "not created yet"
   }
@@ -107,6 +121,7 @@ paths_table <- function(paths) {
       shiny::tags$td(shiny::tags$div(
         class = "tb-path",
         copy_code_button(row$path),
+        if (!is.null(open_input) && can_open[i]) open_button(row$path, open_input, i),
         if (!row$exists) shiny::tags$span(class = "tb-path-note text-muted small", missing_note(row$label))
       ))
     )
@@ -116,6 +131,19 @@ paths_table <- function(paths) {
     shiny::tags$caption(class = "caption-top", "Where things are"),
     shiny::tags$tbody(rows)
   )
+}
+
+# The rows that are files there to open: not folders, nor what isn't made yet.
+openable <- function(paths) paths$exists & file.exists(paths$path) & !dir.exists(paths$path)
+
+# An icon button that asks the server to open a row's file.
+open_button <- function(path, input_id, row) {
+  label <- paste("Open", basename(path), "in your editor")
+  send_on_click(shiny::tags$button(
+    type = "button", class = "btn btn-sm btn-link text-body-secondary tb-open",
+    `aria-label` = label, title = label,
+    shiny::icon("up-right-from-square")
+  ), input_id, row)
 }
 
 # A path made absolute, as the system names it, even when it doesn't exist

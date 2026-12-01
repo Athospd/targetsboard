@@ -228,3 +228,30 @@ test_that("the leftovers notice doesn't redraw on a metadata write that leaves t
     expect_equal(drawn, before)
   })
 })
+
+test_that("the Script tab opens its files in the editor, by row, when there is one (#401)", {
+  local_pipeline()
+  paths <- where_things_are("_targets.R")
+  # No editor: only the copy buttons.
+  expect_no_match(as.character(paths_table(paths)), "tb-open", fixed = TRUE)
+  # An editor: an Open button on each file there is, not on folders or what isn't there yet.
+  html <- as.character(paths_table(paths, open_input = "x-open"))
+  script_row <- which(paths$label == "Script")
+  expect_match(html, sprintf('data-tb-input="x-open" data-tb-value="%d"', script_row), fixed = TRUE)
+  expect_match(html, 'aria-label="Open _targets.R in your editor"', fixed = TRUE)
+  expect_equal(lengths(regmatches(html, gregexpr("tb-open", html, fixed = TRUE))), sum(paths$exists & !dir.exists(paths$path)))
+
+  opened <- list()
+  editor <- function() function(file, line) opened[[length(opened) + 1]] <<- list(file = file, line = line)
+  shiny::testServer(script_view_server, args = list(script = shiny::reactiveVal("_targets.R"), editor = editor), {
+    session$flushReact()
+    expect_match(output$paths$html, "tb-open", fixed = TRUE)
+    session$setInputs(open = script_row)
+    expect_equal(opened, list(list(file = absolute_path("_targets.R"), line = 1)))
+    # A row that isn't an existing file opens nothing: the browser sends a row, never a path.
+    session$setInputs(open = which(paths$label == "Folder"))
+    session$setInputs(open = 99L)
+    session$setInputs(open = "../../etc/passwd")
+    expect_length(opened, 1)
+  })
+})
