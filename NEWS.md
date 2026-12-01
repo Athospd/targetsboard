@@ -1,5 +1,8 @@
 # targetsboard (development version)
 
+* A target's description is a card in the Value pane, the shape of "Why it
+  is outdated" in a neutral colour, with names in backticks as code (#386).
+
 * The Export dialog lists the values its size limit leaves out, biggest
   first, under the size field (#376). A pattern's branches and a
   `tar_map()` template's copies are one row; the value kept next shows

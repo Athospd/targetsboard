@@ -33,22 +33,20 @@ body {
 .tb-problem { padding: 0.75rem; font-size: var(--tb-font-size-sm); }
 .tb-problem-title { color: var(--bs-danger); margin-bottom: 0.5rem; }
 .tb-problem pre { white-space: pre-wrap; word-break: break-word; font-size: var(--tb-font-size-xs); margin-bottom: 0.5rem; }
-/* Why the focused target is outdated: a card above its value's, in the
-   outdated status's colour, info, a reason per row with its icon. */
-.tb-description {
-  margin: 0 0 0.5rem;
-  font-size: var(--tb-font-size-sm);
-  color: var(--bs-secondary-color);
-}
-.tb-why { margin: 0 0 0.5rem; font-size: var(--tb-font-size-sm); }
-.tb-why .tb-why-title {
+/* The Value pane's cards above the value's (pane_card()): Description,
+   neutral, and Why it is outdated, in the outdated status's colour, info,
+   a reason per row with its icon. */
+.tb-pane-card { margin: 0 0 0.5rem; font-size: var(--tb-font-size-sm); }
+.tb-pane-card .tb-pane-card-title {
   display: flex; align-items: center; gap: 0.5rem;
   font-size: var(--tb-font-size-sm); font-weight: 600;
 }
-.tb-why .list-group-item {
+.tb-pane-card[data-variant="neutral"] .tb-pane-card-title { color: var(--bs-secondary-color); }
+.tb-pane-card .list-group-item {
   display: flex; align-items: baseline; gap: 0.6rem;
   padding: 0.4rem 0.75rem; background: transparent;
 }
+.tb-description-text { margin: 0; padding: 0.5rem 0.75rem; white-space: pre-line; overflow-wrap: anywhere; }
 .tb-why-icon {
   flex: 0 0 1rem; text-align: center;
   color: var(--bs-info-text-emphasis); opacity: 0.8;

@@ -8,8 +8,22 @@ test_that("target_description() reads a node's description, or none", {
   expect_null(target_description(nodes, "c"))
   expect_null(target_description(nodes, "zz"))
   expect_null(target_description(data.frame(id = "a"), "a"))
-  expect_match(as.character(description_ui("Raw NIH data")), "tb-description", fixed = TRUE)
   expect_null(description_ui(NULL))
+})
+
+test_that("description_ui() is a neutral card, the shape of Why's (#386)", {
+  html <- as.character(description_ui("Raw `nih` data <b>"))
+  expect_match(html, "tb-pane-card tb-description", fixed = TRUE)
+  expect_match(html, 'data-variant="neutral"', fixed = TRUE)
+  expect_match(html, "border-secondary-subtle", fixed = TRUE)
+  expect_no_match(html, "info", fixed = TRUE)
+  expect_match(html, "fa-align-left", fixed = TRUE)
+  expect_match(html, "Description", fixed = TRUE)
+  # Escaped, backticks as code, as the reasons do.
+  expect_match(html, "Raw <code>nih</code> data &lt;b&gt;", fixed = TRUE)
+  why <- as.character(reasons_ui(c(depend = "`f` changed.")))
+  expect_match(why, "tb-pane-card tb-why", fixed = TRUE)
+  expect_match(why, 'data-variant="info"', fixed = TRUE)
 })
 
 test_that("a target's description shows on hover and in its Value pane", {
@@ -27,6 +41,7 @@ test_that("a target's description shows on hover and in its Value pane", {
   app$click(selector = ".react-flow__node[data-id='a']")
   app$wait_for_js("document.querySelector(\".tb-node-toolbar [data-action='value']\") !== null")
   app$click(selector = ".tb-node-toolbar [data-action='value']")
-  app$wait_for_js("document.querySelector('.tb-description') !== null", timeout = 20000)
-  expect_equal(app$get_js("document.querySelector('.tb-description').innerText"), "Raw NIH data")
+  app$wait_for_js("document.querySelector('.tb-description-text') !== null", timeout = 20000)
+  expect_equal(app$get_js("document.querySelector('.tb-description-text').innerText"), "Raw NIH data")
+  expect_equal(app$get_js("document.querySelector('.tb-description .tb-pane-card-title').innerText.trim()"), "Description")
 })

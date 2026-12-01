@@ -520,9 +520,14 @@ target_description <- function(nodes, id) {
   text
 }
 
+#' A target's description, a neutral pane_card() above Why (#386)
+#' @noRd
 description_ui <- function(text) {
   if (is.null(text)) return(NULL)
-  shiny::tags$p(class = "tb-description", text)
+  pane_card(
+    "Description", "align-left", class = "tb-description", variant = "neutral",
+    shiny::tags$p(class = "tb-description-text", backticks_html(text))
+  )
 }
 
 #' The Command and Settings tabs of the value's card (#217)
