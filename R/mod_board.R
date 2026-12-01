@@ -141,9 +141,12 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
       open <- board_editor()
       where <- definition_location(name, backend$loaded_script())
       if (is.null(open) || is.null(where)) {
-        return(shiny::showNotification(
-          paste0("Couldn't tell where ", name, " is defined, in the script or in R/."), type = "warning"
-        ))
+        # Not assigned by name in a file the board reads: from a package, or
+        # made by a loop or list2env() (#414).
+        return(shiny::showNotification(paste0(
+          "Couldn't tell where ", name, " is defined: it isn't assigned by name in the script, ",
+          "R/ or the files it sources."
+        ), type = "warning"))
       }
       open(where$file, where$line)
       shiny::showNotification(paste0("Opened ", basename(where$file), ", line ", where$line, ", in your editor."), type = "message")

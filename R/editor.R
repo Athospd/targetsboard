@@ -1,23 +1,33 @@
-#' Where a target or a function is defined (#189)
+#' Where a target, a function or a global is defined (#189, #414)
 #'
-#' Reads the script and the files in the `R/` folder beside it, never
-#' running them. A target is the `tar_*()` call that names it first (or with
-#' `name = `), as `tar_target()` and tarchetypes' factories do; a function,
-#' its `name <- function` or `name = function`. A copy that `tar_map()`
-#' makes, `model_1`, has no call of its own: it gets its template's, the
-#' longest target name it starts with followed by `_`.
+#' Reads the script, then the files it sources (sourced_paths(): `R/` and
+#' any other folder or file it `source()`s or tangles), never running them.
+#' A target is the `tar_*()` call that names it first (or with `name = `),
+#' as `tar_target()` and tarchetypes' factories do; a function, its
+#' `name <- function` or `name = function`; a global, a top-level
+#' assignment. A copy that `tar_map()` makes, `model_1`, has no call of its
+#' own: it gets its template's, the longest target name it starts with
+#' followed by `_`. A name defined twice is found where it's read first, the
+#' script before what it sources.
 #'
-#' @param name A target's or a function's name.
+#' @param name A target's, a function's or a global's name.
 #' @param script The targets script.
 #' @return `list(file, line)`, the file's full path; NULL when it can't tell.
 #' @noRd
 definition_location <- function(name, script) {
   if (!file.exists(script)) return(NULL)
-  r_dir <- file.path(dirname(script), "R")
-  files <- c(script, list.files(r_dir, pattern = "[.][Rr]$", full.names = TRUE, recursive = TRUE))
-  # The documents it tangles (#136), relative to the board's folder.
-  documents <- Filter(is_tangle_document, sourced_paths(script))
-  files <- c(files, documents[file.exists(documents)])
+  files <- script
+  for (path in sourced_paths(script)) {
+    # The documents it tangles (#136) are relative to the board's folder;
+    # the rest, to the script's, where tar_make() sources them.
+    if (!is_tangle_document(path) && !grepl("^([A-Za-z]:)?[/\\~]", path)) path <- file.path(dirname(script), path)
+    files <- c(files, if (dir.exists(path)) {
+      list.files(path, pattern = "[.][Rr]$", full.names = TRUE, recursive = TRUE)
+    } else if (file.exists(path)) {
+      path
+    })
+  }
+  files <- files[!duplicated(normalizePath(files, winslash = "/", mustWork = FALSE))]
   found <- do.call(rbind, lapply(files, definitions_in))
   if (is.null(found) || !nrow(found)) return(NULL)
   hit <- found[found$name == name, , drop = FALSE]
@@ -29,7 +39,7 @@ definition_location <- function(name, script) {
   list(file = normalizePath(hit$file[1], winslash = "/"), line = hit$line[1])
 }
 
-# The targets and functions one file defines: name, kind, line.
+# The targets, functions and globals one file defines: name, kind, line.
 definitions_in <- function(file) {
   if (is_tangle_document(file)) {
     found <- tangle_definitions(file)
@@ -59,12 +69,31 @@ definitions_in <- function(file) {
     rows[[length(rows) + 1]] <- data.frame(name = unquote(first$text), kind = "target", line = data$line1[data$id == call])
   }
 
-  # name <- function(...) or name = function(...).
-  for (id in data$id[data$token %in% c("LEFT_ASSIGN", "EQ_ASSIGN")]) {
+  # name <- value, name = value or value -> name: a function at any depth,
+  # as before; anything else only at the top level, so a local `x <- 1` in
+  # a function or a command isn't taken for a global named x (#414).
+  top_level <- function(id) identical(parent_of(id), 0L)
+  for (id in data$id[data$token %in% c("LEFT_ASSIGN", "EQ_ASSIGN", "RIGHT_ASSIGN")]) {
     sides <- children(parent_of(id))
     sides <- sides[sides$token == "expr", , drop = FALSE]
-    if (nrow(sides) != 2 || !"FUNCTION" %in% children(sides$id[2])$token) next
-    rows[[length(rows) + 1]] <- data.frame(name = unquote(sides$text[1]), kind = "function", line = sides$line1[1])
+    if (nrow(sides) != 2) next
+    if (data$token[data$id == id] == "RIGHT_ASSIGN") sides <- sides[2:1, , drop = FALSE]
+    function_def <- "FUNCTION" %in% children(sides$id[2])$token
+    if (function_def) {
+      rows[[length(rows) + 1]] <- data.frame(name = unquote(sides$text[1]), kind = "function", line = sides$line1[1])
+    } else if (top_level(parent_of(id)) && all(children(sides$id[1])$token %in% c("SYMBOL", "STR_CONST"))) {
+      # A plain name only: not names(x) <- or x$a <-.
+      rows[[length(rows) + 1]] <- data.frame(name = unquote(sides$text[1]), kind = "global", line = sides$line1[1])
+    }
+  }
+  # assign("name", value), at the top level.
+  for (id in data$id[data$token == "SYMBOL_FUNCTION_CALL" & data$text == "assign"]) {
+    call <- parent_of(parent_of(id))
+    if (!top_level(call)) next
+    args <- children(call)
+    args <- args[seq_len(nrow(args)) > match("'('", args$token) & args$token == "expr", , drop = FALSE]
+    if (!nrow(args) || !identical(children(args$id[1])$token, "STR_CONST")) next
+    rows[[length(rows) + 1]] <- data.frame(name = unquote(args$text[1]), kind = "global", line = data$line1[data$id == call])
   }
   if (!length(rows)) return(NULL)
   cbind(do.call(rbind, rows), file = file)

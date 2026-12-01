@@ -1,5 +1,11 @@
 # targetsboard (development version)
 
+* "Open in editor" finds globals and what a `source()`d file outside `R/`
+  defines (#414). A global is any top-level assignment (`x <- 5`,
+  `x = list()`, `5 -> x`, `assign("x", 5)`); assignments inside a function
+  or a command aren't taken for one. When a name still can't be found, as
+  for a function from a package, the warning says where it looked.
+
 * A pattern's branch without a workspace reproduces from its slices:
   `tar_board_code(branch)` and the Value pane's Debug section cut each
   input it maps as targets did (`x <- vctrs::vec_slice(tar_read(x), 2)`,
