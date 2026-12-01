@@ -44,3 +44,29 @@ test_that("the top bar holds the power button", {
   html <- as.character(chrome_ui("chrome"))
   expect_match(html, 'id="chrome-turn_off"', fixed = TRUE)
 })
+
+test_that("a layout set before the store exists is saved once a run makes it (#349)", {
+  dir <- withr::local_tempdir()
+  withr::local_dir(dir)
+  local_mocked_bindings(
+    update_targetsboard = function(...) NULL,
+    update_targetsboard_status = function(...) NULL,
+    update_targetsboard_options = function(...) NULL
+  )
+  layout <- list(direction = "LR", viewport = list(x = 1, y = 2, zoom = 1),
+                 positions = list(model = list(x = 10, y = 20)))
+  progress <- shiny::reactiveVal(NULL)
+  r <- shiny::reactiveVal(NULL)
+  shiny::testServer(graph_server, args = list(
+    board = shiny::reactiveVal(list(x = list(nodes = fake_nodes(), edges = fake_edges()))),
+    progress = progress, running = shiny::reactiveVal(FALSE), warned_targets = r,
+    show = r, color_mode = shiny::reactiveVal("light")
+  ), {
+    session$setInputs(flow_layout = layout)
+    expect_false(file.exists(board_layout_path("_targets"))) # no store: nothing written
+    dir.create("_targets") # the first run
+    progress(data.frame(name = "model", progress = "completed"))
+    session$flushReact()
+    expect_equal(read_board_layout(board_layout_path("_targets")), layout)
+  })
+})
