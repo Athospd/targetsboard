@@ -133,9 +133,9 @@ test_that("the pane shows the problem; its code to copy is in Debug, with no deb
   expect_match(html, "<pre class=\"language-r\">targets::tar_workspace(model)", fixed = TRUE)
   expect_match(html, "callr_function = NULL, use_crew = FALSE, as_job = FALSE", fixed = TRUE)
   expect_match(html, "# Restart R first", fixed = TRUE)
-  expect_equal(lengths(regmatches(html, gregexpr(">Copy<", html, fixed = TRUE))), 2)
-  # Copied by actions.js, which says so.
-  expect_match(html, 'class="btn btn-sm btn-default tb-copy" data-copy="targets::tar_workspace(model)', fixed = TRUE)
+  expect_equal(lengths(regmatches(html, gregexpr('aria-label="Copy code"', html, fixed = TRUE))), 2)
+  # Copied by actions.js, which says so (#358).
+  expect_match(html, 'class="btn btn-sm btn-link text-body-secondary tb-copy position-absolute top-0 end-0 m-1" data-copy="targets::tar_workspace(model)', fixed = TRUE)
 
   html <- as.character(debug_ui("model", running = TRUE))
   expect_match(html, "Debug run: not while a run is going.", fixed = TRUE)
