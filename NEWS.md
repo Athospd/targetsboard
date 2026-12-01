@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* When the script is gone after its pipeline was drawn, the board shows the
+  "No pipeline here yet" notice alone, not over the last graph, and draws
+  the pipeline again once the file is back (#385).
+
 * A target's description is a card in the Value pane, the shape of "Why it
   is outdated" in a neutral colour, with names in backticks as code (#386).
 

@@ -892,6 +892,11 @@ html .Reactable .rt-page-size-select {
   .tb-no-script { animation: none; }
 }
 .tb-no-script .tb-copy-code { max-width: 100%; }
+/* A script gone after its pipeline was drawn: the notice alone, not over
+   the last graph (#385). The poller draws it again once the file is back.
+   React Flow sets its nodes visible inline: every part is hidden. */
+.tb-board-pane:has(.tb-no-script) > .bslib-sidebar-layout,
+.tb-board-pane:has(.tb-no-script) > .bslib-sidebar-layout * { visibility: hidden !important; }
 
 /* The Value pane's card is nested in the board's (preview_frame()), and both
    expand. bslib hides every Expand while any card is full screen: the pane's
