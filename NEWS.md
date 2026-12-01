@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* An exported page has no full-screen buttons on its graph and value cards,
+  whose tooltips logged errors without Shiny: opened from disk, its console
+  is clean (#351).
+
 * The layout and the "Functions and globals" switch set before a project's
   first run are kept (#349). With no store to write to yet, they wait, and
   are saved once the run makes it.

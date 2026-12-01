@@ -24,3 +24,32 @@ test_that("Export opens its dialog, builds the page, and offers it to save", {
   app$wait_for_js("document.querySelector('.modal a[id$=export-save]').href.includes('export-save')", timeout = 30000)
   expect_match(app$get_js("document.querySelector('.modal a[id$=export-save]').href"), "export-save", fixed = TRUE)
 })
+
+test_that("an exported page opened from disk logs no errors (#351)", {
+  skip_on_cran()
+  skip_if_not_installed("chromote")
+  skip_if(is.null(chromote::find_chrome()), "Chrome not found")
+  dir <- withr::local_tempdir()
+  writeLines(c(
+    "library(targets)",
+    "list(tar_target(data, data.frame(x = 1:3)), tar_target(total, sum(data$x)))"
+  ), file.path(dir, "_targets.R"))
+  withr::local_dir(dir)
+  targets::tar_make(reporter = "silent")
+  suppressMessages(tar_board_export("board.html", callr_function = NULL))
+  b <- chromote::ChromoteSession$new()
+  withr::defer(b$close())
+  # Listening before the page's own scripts run: bslib's errors come at load.
+  b$Page$addScriptToEvaluateOnNewDocument(source = paste(
+    "window.__errors = [];",
+    "addEventListener('error', e => window.__errors.push(String(e.message)));",
+    "addEventListener('unhandledrejection', e => window.__errors.push(String(e.reason)));"
+  ))
+  loaded <- b$Page$loadEventFired(wait_ = FALSE)
+  b$Page$navigate(paste0("file:///", normalizePath("board.html", winslash = "/")), wait_ = FALSE)
+  b$wait_for(loaded)
+  Sys.sleep(1) # bslib sets up its tooltips once the page is ready
+  errors <- b$Runtime$evaluate("JSON.stringify(window.__errors)")$result$value
+  expect_equal(jsonlite::fromJSON(errors), list())
+  expect_gt(b$Runtime$evaluate("document.querySelectorAll('[data-tb-export-target]').length")$result$value, 0)
+})
