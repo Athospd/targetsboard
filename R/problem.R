@@ -133,9 +133,12 @@ fold_traceback <- function(calls, functions = character()) {
 #'
 #' @param script,store The board's script and store.
 #' @param dir The board's folder, which those paths are relative to.
+#' @param slices A branch without a workspace: its mapped inputs, each as
+#'   the code that cuts its slice (branch_slices()); its other inputs load
+#'   whole (#332).
 #' @noRd
 reproduce_code <- function(name, command, workspace, inputs = character(), seed = NULL,
-                           script = NULL, store = NULL, dir = NULL) {
+                           script = NULL, store = NULL, dir = NULL, slices = NULL) {
   command <- command %||% "# (the target's command)"
   if (workspace) {
     return(paste0(
@@ -148,10 +151,11 @@ reproduce_code <- function(name, command, workspace, inputs = character(), seed 
   paste0(
     folder_comment(dir),
     "targets::tar_load_globals(", script_arg(script), ")\n",
-    if (length(inputs)) {
-      inputs <- paste0("c(", paste(inputs, collapse = ", "), ")")
-      paste0("targets::tar_load(", paste(c(inputs, store_arg(store)), collapse = ", "), ") # its inputs\n")
+    if (length(whole <- setdiff(inputs, names(slices)))) {
+      whole <- paste0("c(", paste(whole, collapse = ", "), ")")
+      paste0("targets::tar_load(", paste(c(whole, store_arg(store)), collapse = ", "), ") # its inputs\n")
     },
+    if (length(slices)) paste0(names(slices), " <- ", slices, " # its slice\n", collapse = ""),
     if (!is.null(seed)) paste0("set.seed(", seed, ") # its seed\n"),
     command
   )

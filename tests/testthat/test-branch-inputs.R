@@ -137,3 +137,50 @@ test_that("a failing branch's Inputs open in the Problems list, one at a time (#
   expect_true(app$get_js("document.querySelectorAll('.tb-problem-branch .tb-branch-inputs')[1].open"))
   expect_true(app$get_js(input_shown("x, slice 3 of 3")))
 })
+
+test_that("a branch without a workspace reproduces from its slices (#332)", {
+  branch_pipeline()
+  meta <- targets::tar_meta(fields = c("type", "children", "bytes", "iteration"))
+  slices_of <- function(name, i) {
+    branches <- as.data.frame(do.call(targets::tar_branches, list(name = as.symbol(name))))
+    branch_slices(branches, branches[[1]][[i]], meta)
+  }
+  expect_equal(slices_of("cr", 4), c(x = "vctrs::vec_slice(targets::tar_read(x), 2)", z = "vctrs::vec_slice(targets::tar_read(z), 2)"))
+  expect_equal(unname(slices_of("ml", 2)), "targets::tar_read(l)[[2]]")
+  expect_match(slices_of("m", 3), "targets::tar_read(px, branches = 3)", fixed = TRUE)
+  # Unknown: the pipeline changed, or a slice is gone.
+  expect_null(branch_slices(NULL, "cr_1", meta))
+  gone <- data.frame(px = "px_1", x = "x_gone")
+  expect_null(branch_slices(gone, "px_1", meta))
+
+  # Its code cuts each slice, loads the rest whole, then runs the command.
+  code <- reproduce_code("cr_4", "paste(x, z)", FALSE, inputs = c("x", "z", "w"), seed = 1L,
+                         slices = slices_of("cr", 4))
+  expect_match(code, "targets::tar_load(c(w)) # its inputs", fixed = TRUE)
+  expect_match(code, "x <- vctrs::vec_slice(targets::tar_read(x), 2) # its slice", fixed = TRUE)
+  expect_match(code, "z <- vctrs::vec_slice(targets::tar_read(z), 2) # its slice", fixed = TRUE)
+  expect_true(endsWith(code, "paste(x, z)"))
+  html <- as.character(debug_ui("cr_4", run = "cr", command = "paste(x, z)", inputs = c("x", "z"),
+                                branch = TRUE, slices = slices_of("cr", 4)))
+  expect_match(html, "tb-code-reproduce", fixed = TRUE)
+  expect_match(html, "# its slice", fixed = TRUE)
+})
+
+test_that("a branch's Debug section reproduces it from its slices, with no workspace (#332)", {
+  dir <- branch_pipeline()
+  app <- local_board_app(dir, "branch-reproduce")
+  app$wait_for_js("document.querySelector(\".react-flow__node[data-id='cr']\") !== null", timeout = 30000)
+  mouse_event(app, "cr", "dblclick")
+  # The command comes with the poller's manifest.
+  app$wait_for_js("document.querySelector('.tb-debug .tb-code-reproduce .tb-copy')?.dataset.copy.endsWith('paste(x, z)')",
+                  timeout = 30000)
+  code <- app$get_js("document.querySelector('.tb-debug .tb-code-reproduce .tb-copy').dataset.copy")
+  expect_match(code, "x <- vctrs::vec_slice(targets::tar_read(x), 1) # its slice", fixed = TRUE)
+  expect_match(code, "z <- vctrs::vec_slice(targets::tar_read(z), 1) # its slice", fixed = TRUE)
+  # As pasted, it gives the branch's value.
+  value <- callr::r(function(code, dir) {
+    setwd(dir)
+    eval(parse(text = code), envir = globalenv())
+  }, args = list(code = code, dir = dir))
+  expect_equal(value, targets::tar_read(cr, branches = 1, store = file.path(dir, "_targets")), ignore_attr = TRUE)
+})

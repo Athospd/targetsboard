@@ -179,10 +179,10 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       target <- preview_target(focused(), store(), branch = branch())
       branch_inputs_section(target$pattern$branch_name, ns = session$ns)
     })
-    branches_of <- new.env(parent = emptyenv()) # tar_branches() per pattern
-    output$inputs <- shiny::renderUI({
-      branch <- shiny::req(input$inputs_open)
-      name <- shiny::isolate(focused())
+    # tar_branches() per pattern, read again for a branch it doesn't know.
+    # The Inputs section and Debug's Reproduce (#332) share it.
+    branches_of <- new.env(parent = emptyenv())
+    pattern_branches <- function(name, branch) {
       known <- branches_of[[name]]
       if (is.null(known) || !branch %in% known[[1]]) {
         known <- tryCatch(
@@ -193,6 +193,12 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
         )
         branches_of[[name]] <- known
       }
+      known
+    }
+    output$inputs <- shiny::renderUI({
+      branch <- shiny::req(input$inputs_open)
+      name <- shiny::isolate(focused())
+      known <- pattern_branches(name, branch)
       meta <- tryCatch(targets::tar_meta(fields = c("type", "children", "bytes", "format", "repository"), store = store()),
                        error = function(e) NULL)
       # A store with custom R code: the slices are read once it is trusted
@@ -268,6 +274,11 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       field <- function(f) if (!is.null(row) && f %in% names(row)) na_null(row[[f]])
       problem <- focused_problem()
       inputs <- focused_inputs()
+      workspace <- debug$own %in% tryCatch(targets::tar_workspaces(), error = function(e) character())
+      # A branch without its workspace reproduces from its slices (#332).
+      slices <- if (debug$branch && !workspace) {
+        branch_slices(pattern_branches(debug$name, debug$own), debug$own, meta, store())
+      }
       unbuilt <- setdiff(inputs, meta$name)
       c(debug, list(
         problem = has_problem(problem), error = !is.null(problem$error),
@@ -276,7 +287,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
         # pipeline's global seed, which tar_load_globals() sets.
         seed = field("seed") %||% if (!debug$recorded) sprintf("targets::tar_seed_create(%s)", deparse(debug$own)),
         note = unbuilt_note(debug$pattern, unbuilt),
-        workspace = debug$own %in% tryCatch(targets::tar_workspaces(), error = function(e) character())
+        workspace = workspace, slices = slices
       ))
     })
     # Debug's open or closed, as the user left it, by target or branch: a
@@ -290,7 +301,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       if (is.null(debug)) return(NULL)
       debug_ui(
         debug$own, run = debug$name, command = debug$command, inputs = debug$inputs,
-        seed = debug$seed, workspace = debug$workspace, note = debug$note,
+        seed = debug$seed, workspace = debug$workspace, note = debug$note, slices = debug$slices,
         branch = debug$branch, script = backend$poller$script,
         store = store(), dir = normalizePath(getwd(), winslash = "/"),
         run_block = shiny::uiOutput(session$ns("debug_run")),
@@ -303,11 +314,11 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     profile_server("profile", shiny::reactive({
       debug <- debug_details()
       if (is.null(debug) || debug$error || is.null(debug$command) || !is.null(debug$note) ||
-          (debug$branch && !debug$workspace)) return(NULL)
+          (debug$branch && !debug$workspace && is.null(debug$slices))) return(NULL)
       dir <- normalizePath(getwd(), winslash = "/")
       list(
         name = debug$own, seconds = debug$seconds, dir = dir,
-        code = profile_code(debug$own, debug$command, debug$workspace, debug$inputs, debug$seed,
+        code = profile_code(debug$own, debug$command, debug$workspace, debug$inputs, debug$seed, slices = debug$slices,
                             script = backend$poller$script, store = store(), dir = dir)
       )
     }))
@@ -671,18 +682,20 @@ settings_ui <- function(row) {
 #'
 #' reproduce_code() and debug_run_block(), for any target: one that errored
 #' or warned, or one that runs but may give a wrong value. A branch's inputs
-#' are slices of its upstream targets: only its workspace, when it has one,
-#' loads them, so without one it gets the debug run alone.
+#' are slices of its upstream targets: its workspace loads them, or, without
+#' one, the code that cuts each slice (`slices`, #332); when neither is known,
+#' it gets the debug run alone.
 #' @param name The target, or the branch.
 #' @param run The target the debug run builds: the branch's pattern.
 #' @param open Whether it starts open: closed, but for a problem (#387).
 #' @param note Why it has no Reproduce yet (unbuilt_note()), said in its place.
+#' @param slices A branch without a workspace: branch_slices(), or NULL.
 #' @param toggle_input An input that gets `list(value = name, open)` when
 #'   the user opens or closes it (send_on_toggle()), to keep that through a
 #'   rebuild.
 #' @noRd
 debug_ui <- function(name, run = name, command = NULL, inputs = character(), seed = NULL,
-                     workspace = FALSE, branch = FALSE, note = NULL, running = FALSE, script = NULL,
+                     workspace = FALSE, branch = FALSE, note = NULL, slices = NULL, running = FALSE, script = NULL,
                      store = NULL, dir = NULL, run_block = NULL, profile_block = NULL,
                      open = FALSE, toggle_input = NULL) {
   if (length(command) != 1 || is.na(command)) command <- NULL
@@ -691,9 +704,10 @@ debug_ui <- function(name, run = name, command = NULL, inputs = character(), see
     shiny::tags$summary("Debug"),
     if (!is.null(note)) {
       shiny::tags$p(class = "tb-preview-note", note)
-    } else if (!branch || workspace) {
+    } else if (!branch || workspace || !is.null(slices)) {
       code_block("Reproduce", "reproduce",
-                 reproduce_code(name, command, workspace, inputs, seed, script = script, store = store, dir = dir))
+                 reproduce_code(name, command, workspace, inputs, seed, script = script, store = store, dir = dir,
+                                slices = slices))
     },
     run_block %||% debug_run_block(name, running, script, run = run, store = store, dir = dir),
     profile_block

@@ -1,5 +1,13 @@
 # targetsboard (development version)
 
+* A pattern's branch without a workspace reproduces from its slices:
+  `tar_board_code(branch)` and the Value pane's Debug section cut each
+  input it maps as targets did (`x <- vctrs::vec_slice(tar_read(x), 2)`,
+  a list's element, a group, a pattern's branch), load its other inputs
+  whole, set its seed and run its command (#332). Only when its slices
+  can't be known, as when its pattern didn't finish, does it still need a
+  workspace.
+
 * Large pipelines pan smoothly (#352). Every target kept a hidden toolbar
   that followed the view, so each frame of a pan re-rendered all of them:
   at 2,003 targets, frames took up to 0.4 s. Only the focused target has its

@@ -117,7 +117,7 @@ test_that("a target's code: read, reproduce with its inputs and seed, and debug 
   expect_error(tar_board_code(c("a", "b")), "one target")
 })
 
-test_that("a branch reproduces from its workspace, or says how to keep one", {
+test_that("a branch reproduces from its workspace, or from its slice (#332)", {
   skip_on_cran()
   local_pipeline()
   writeLines(c(
@@ -129,6 +129,23 @@ test_that("a branch reproduces from its workspace, or says how to keep one", {
   failed <- meta$name[!is.na(meta$parent) & !is.na(meta$error)]
   ok <- meta$name[!is.na(meta$parent) & is.na(meta$error)]
   expect_match(tar_board_code(failed), sprintf("tar_workspace(%s)", failed), fixed = TRUE)
-  expect_error(tar_board_code(ok), "workspace")
+  # Its pattern stopped with the run, unrecorded: its slices can't be known.
+  expect_error(tar_board_code(ok), "its pattern didn't finish")
   expect_match(tar_board_code(ok, "debug_run"), "names = \"y\"", fixed = TRUE)
+
+  # A pattern that finished: a branch without a workspace reproduces from
+  # its slice (#332), and as pasted gives the branch's value.
+  writeLines(c(
+    "library(targets)",
+    "list(tar_target(x, 1:2), tar_target(y, x * 10L, pattern = map(x)))"
+  ), "_targets.R")
+  targets::tar_destroy("workspaces", ask = FALSE) # the failed branch's, under the same name
+  targets::tar_make(reporter = "silent", callr_arguments = list(stderr = NULL))
+  second <- targets::tar_meta(fields = "children")$children[[which(targets::tar_meta()$name == "y")]][2]
+  code <- tar_board_code(second)
+  expect_match(code, "x <- vctrs::vec_slice(targets::tar_read(x), 2) # its slice", fixed = TRUE)
+  expect_equal(callr::r(function(code, dir) {
+    setwd(dir)
+    eval(parse(text = code), envir = globalenv())
+  }, args = list(code = code, dir = getwd())), 20L)
 })
