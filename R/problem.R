@@ -422,18 +422,23 @@ meta_problems <- function(meta, targets = NULL) {
 #' @param meta `tar_meta(targets_only = TRUE)`.
 #' @param targets The pipeline's targets: metadata of removed ones is left
 #'   out. `NULL` keeps all.
-#' @param dead The targets whose stored value is dead (dead_targets()), or
-#'   `NULL`: a "Stored value" row each.
-#' @return A data frame: `name`, `problem` ("Error", "Warnings" or "Stored value"),
-#'   `message` and `branches` (e.g. "1 of 3 errored", or "").
+#' @param dead The targets whose stored value is dead (dead_targets()) and
+#'   the globals that are connections (dead_globals()), or `NULL`: a
+#'   "Stored value" or "Global" row each.
+#' @return A data frame: `name`, `problem` ("Error", "Warnings", "Stored
+#'   value" or "Global"), `message` and `branches` (e.g. "1 of 3 errored", or "").
 #' @noRd
 problems_table <- function(meta, targets = NULL, dead = NULL) {
   empty <- data.frame(name = character(), problem = character(), message = character(), branches = character())
-  # A stored value that is dead once read back (#299): a warning of its own.
-  if (!is.null(targets) && !is.null(dead)) dead <- dead[dead$name %in% targets, ]
+  # A stored value that is dead once read back (#299, item 5), or a global
+  # that is a connection (item 7): a warning of its own. Globals aren't targets.
+  if (!is.null(dead) && is.null(dead$global)) dead$global <- rep(FALSE, nrow(dead))
+  if (!is.null(targets) && !is.null(dead)) dead <- dead[dead$name %in% targets | dead$global, ]
   stored <- if (NROW(dead)) data.frame(
-    name = dead$name, problem = "Stored value",
-    message = vapply(seq_len(nrow(dead)), function(i) dead_value_message(dead$name[i], dead$kind[i]), character(1)),
+    name = dead$name, problem = ifelse(dead$global, "Global", "Stored value"),
+    message = vapply(seq_len(nrow(dead)), function(i) {
+      (if (dead$global[i]) dead_global_message else dead_value_message)(dead$name[i], dead$kind[i])
+    }, character(1)),
     branches = ""
   )
   meta <- meta_problems(meta, targets)

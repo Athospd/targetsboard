@@ -23,6 +23,9 @@
 #   returns a live connection and builds fine; live_con_tables reads it back
 #   from the store and errors with "Invalid connection". It has
 #   error = "continue", so the rest of the pipeline still builds.
+# - memory_con, memory_tables: the other anti-pattern (#299 item 7): a global
+#   connection, opened on every read of the script. In memory, so it locks
+#   no file; Problems and its Value pane warn about it.
 
 library(targets)
 tar_option_set(packages = c("DBI", "duckdb", "dplyr", "dbplyr"))
@@ -65,6 +68,9 @@ with_db <- function(path, code) {
   })
   code(con)
 }
+
+# A global connection: opened each time the script is read (#299 item 7).
+memory_con <- DBI::dbConnect(duckdb::duckdb())
 
 write_parquet_dir <- function(data, dir) {
   unlink(dir, recursive = TRUE)
@@ -128,5 +134,6 @@ list(
     DBI::dbWriteTable(con, "cars", mtcars)
     con
   }),
-  tar_target(live_con_tables, DBI::dbListTables(live_con), error = "continue")
+  tar_target(live_con_tables, DBI::dbListTables(live_con), error = "continue"),
+  tar_target(memory_tables, DBI::dbListTables(memory_con))
 )

@@ -48,7 +48,7 @@ dead_value_message <- function(name, kind) {
 #'
 #' @param dead The poller's `dead` (poller_why()): `name`, `parent`, `data`
 #'   and `kind`, NA when the value is fine.
-#' @return `name` (a branch's pattern) and `kind`, one row per target, or
+#' @return `name` (a branch's pattern), `kind` and `global` (FALSE), one row per target, or
 #'   NULL.
 #' @noRd
 dead_targets <- function(dead) {
@@ -57,6 +57,36 @@ dead_targets <- function(dead) {
   if (!nrow(dead)) return(NULL)
   dead$name <- ifelse(!is.na(dead$parent), dead$parent, dead$name)
   dead <- dead[!duplicated(dead$name), c("name", "kind")]
+  dead$global <- FALSE
   rownames(dead) <- NULL
   dead
+}
+
+#' The globals that are connections, for the Problems tab (#299, item 7)
+#'
+#' @param globals The poller's `globals` (poller_why()), each with `dead`.
+#' @return `name`, `kind` and `global` (TRUE), one row per global, or NULL.
+#' @noRd
+dead_globals <- function(globals) {
+  kind <- vapply(globals, function(g) if (is.character(g$dead) && length(g$dead) == 1) g$dead else NA_character_, character(1))
+  kind <- kind[!is.na(kind)]
+  if (!length(kind)) return(NULL)
+  data.frame(name = names(kind), kind = unname(kind), global = TRUE)
+}
+
+#' Why a global that is a connection is a problem, and the fixes
+#'
+#' It works for the targets, but opens on every read of the script, and
+#' parallel workers get it dead. The fixes are the skill's
+#' (targets-gotchas.md).
+#' @param name The global.
+#' @param kind dead_value_kind()'s.
+#' @noRd
+dead_global_message <- function(name, kind) {
+  sprintf(paste(
+    "%s is %s made when the script is read: every tar_make(), tar_outdated() and board refresh opens a new one,",
+    "and parallel workers get it dead.",
+    "Make it inside the targets that use it, with a function: get_con <- function() DBI::dbConnect(...),",
+    "closed with on.exit(). For many targets, tarchetypes::tar_hook_before() adds both to each command."
+  ), name, kind)
 }

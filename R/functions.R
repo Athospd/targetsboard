@@ -53,11 +53,16 @@ function_definitions <- function(script, functions = TRUE) {
 #' @param users The targets that use it.
 #' @param hash Its hash in the metadata, or NULL.
 #' @param value Its value from the poller (poller_why()): `class`, `bytes`
-#'   and `printed`, or `error`; NULL until the poller has read the script.
+#'   and `printed`, or `error`, and `dead`; NULL until the poller has read
+#'   the script.
 #' @param editor_input The input an Open in editor icon sends its name to
 #'   (#415), or NULL for none.
 #' @noRd
 global_ui <- function(def, name, users = character(), hash = NULL, value = NULL, editor_input = NULL) {
+  # A connection made when the script is read (#299, item 7).
+  dead <- if (is.character(value$dead) && length(value$dead) == 1 && !is.na(value$dead)) {
+    shiny::tags$p(class = "tb-preview-note", dead_global_message(name, value$dead))
+  }
   value_part <- if (!is.null(value$error)) {
     shiny::tags$p(class = "text-muted", paste0("Its value couldn't be printed: ", value$error))
   } else if (!is.null(value$printed)) {
@@ -81,9 +86,10 @@ global_ui <- function(def, name, users = character(), hash = NULL, value = NULL,
     )
   )
   if (is.null(def) || nrow(def) != 1) {
-    return(shiny::tagList(value_part, shiny::p("Its definition wasn't found in the script or the files it sources."), facts))
+    return(shiny::tagList(dead, value_part, shiny::p("Its definition wasn't found in the script or the files it sources."), facts))
   }
   shiny::tagList(
+    dead,
     shiny::tags$details(
       class = "tb-command tb-function tb-global", `data-global` = name, open = NA,
       shiny::tags$summary(shiny::tags$code(name), " ", shiny::tags$span(class = "tb-function-where", sprintf("%s:%d", def$file, def$line))),
