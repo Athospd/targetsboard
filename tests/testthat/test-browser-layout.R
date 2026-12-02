@@ -123,7 +123,7 @@ test_that("the board saves where targets were left, and opens with them there", 
 
   # A reload puts the targets back where they were left, and fits the view
   # to them, as the Fit View button does: not the zoomed-out view.
-  app$run_js("location.reload()")
+  reload_board(app)
   app$wait_for_js("document.querySelectorAll('.react-flow__node').length === 3")
   app$wait_for_js(paste0(
     "(() => { const m = ", node_js("b"), ".style.transform.match(/translate\\(([-\\d.]+)px, ([-\\d.]+)px\\)/);",

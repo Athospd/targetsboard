@@ -76,7 +76,7 @@ test_that("the browser remembers the pick, unless the option chose the theme", {
   app <- local_board_app(dir, "picker-remember")
   app$wait_for_js("document.querySelectorAll('.react-flow__node').length === 3")
   app$run_js("localStorage.setItem('targetsboard.theme', 'Vapor')")
-  app$run_js("location.reload()")
+  reload_board(app)
   app$wait_for_js("document.querySelector('#theme-pick')?.value === 'Vapor'", timeout = 20000)
   # The picker can show the theme before the mode button is drawn: ?. waits for it.
   app$wait_for_js("document.querySelector('.tb-mode-button')?.offsetParent === null", timeout = 20000)
@@ -88,7 +88,9 @@ test_that("the browser remembers the pick, unless the option chose the theme", {
   ))
   app2$wait_for_js("document.querySelectorAll('.react-flow__node').length === 3")
   app2$run_js("localStorage.setItem('targetsboard.theme', 'Vapor')")
-  app2$run_js("location.reload()")
+  reload_board(app2)
+  # The remembered theme comes a moment after the page connects: time for it
+  # to apply, wrongly, before the check that it didn't.
   Sys.sleep(3)
   app2$wait_for_js("document.querySelector('#theme-pick')?.value === 'Cosmo'", timeout = 20000)
   # The mode button shows once the page has applied the theme: a slow runner
@@ -109,7 +111,7 @@ test_that("the browser remembers the user's dark mode across a reload (#216)", {
   app$wait_for_js("document.documentElement.dataset.bsTheme === 'dark'", timeout = 20000)
   expect_equal(app$get_js("localStorage.getItem('targetsboard.mode')"), "dark")
 
-  app$run_js("location.reload()")
+  reload_board(app)
   app$wait_for_js("document.querySelectorAll('.react-flow__node').length === 3", timeout = 30000)
   app$wait_for_js("document.documentElement.dataset.bsTheme === 'dark'", timeout = 20000)
   wait_for_widget_mode(app, "dark")

@@ -326,7 +326,7 @@ test_that("the status legend counts the targets by status, selects them, and sta
   # Closed, it stays closed after a reload.
   app$click(selector = ".tb-legend-toggle")
   app$wait_for_js("document.querySelector('.tb-legend-list') === null")
-  app$run_js("location.reload()")
+  reload_board(app)
   # Its state comes back from the browser's storage a moment after it shows.
   app$wait_for_js("document.querySelector('.tb-legend-toggle')?.getAttribute('aria-expanded') === 'false'")
   expect_null(app$get_js("document.querySelector('.tb-legend-list')"))
