@@ -42,36 +42,20 @@ problems_server <- function(id, board, tar_meta) {
     })
 
     output$table <- reactable::renderReactable({
-      reactable::reactable(
+      board_table(
         problems(),
-        theme = board_table_theme(),
         columns = list(
           name = reactable::colDef(name = "Target", minWidth = 120),
           problem = reactable::colDef(name = "Problem", width = 100),
           message = reactable::colDef(name = "Message", minWidth = 300),
           branches = reactable::colDef(name = "Branches", width = 140)
         ),
-        wrap = FALSE,
         defaultPageSize = 50,
         language = reactable::reactableLang(noData = "No problems: no target errored or warned in its latest build."),
-        onClick = row_click_js(session$ns("row_clicked")),
-        rowStyle = list(cursor = "pointer")
+        on_row_click = session$ns("row_clicked")
       )
     })
 
     shiny::reactive(input_name(input$row_clicked))
   })
-}
-
-#' A reactable's onClick that sends the clicked row's target name to `input_id`
-#'
-#' As an event, so a click on the same row twice sends it twice. Not the
-#' empty row of an empty table.
-#' @param input_id The input's full id, namespaced.
-#' @noRd
-row_click_js <- function(input_id) {
-  reactable::JS(sprintf(
-    "function(row) { if (row && row.values && row.values.name) Shiny.setInputValue('%s', row.values.name, {priority: 'event'}); }",
-    input_id
-  ))
 }

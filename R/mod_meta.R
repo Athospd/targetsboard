@@ -46,15 +46,12 @@ meta_server <- function(id, tar_meta, script_targets = shiny::reactive(NULL), st
 
     output$table <- reactable::renderReactable({
       meta <- shown()
-      reactable::reactable(
+      board_table(
         meta,
-        theme = board_table_theme(),
         # Readable times and sizes, sorted as numbers: slowest first.
         columns = meta_columns(meta),
         defaultSorted = if ("seconds" %in% names(meta)) list(seconds = "desc"),
-        wrap = FALSE,
-        onClick = row_click_js(session$ns("row_clicked")),
-        rowStyle = list(cursor = "pointer")
+        on_row_click = session$ns("row_clicked")
       )
     })
 

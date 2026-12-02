@@ -29,9 +29,8 @@ workers_server <- function(id, progress, manifest, controllers, crew) {
     table <- shiny::reactive(workers_table(progress()$data, manifest(), controllers(), crew()))
     output$table <- reactable::renderReactable({
       shiny::req(table())
-      reactable::reactable(
+      board_table(
         table(),
-        theme = board_table_theme(),
         sortable = FALSE,
         columns = list(
           controller = reactable::colDef(name = "Controller"),
