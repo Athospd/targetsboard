@@ -52,6 +52,7 @@ test_that("the preview's buttons and links work in the browser", {
   dir <- local_preview_pipeline()
   app <- local_board_app(dir, "preview")
   app$wait_for_js("document.querySelectorAll('.react-flow__node').length >= 5", timeout = 60000)
+  wait_script_read(app) # the poller's first result redraws the board (#436)
   stub_clipboard(app)
 
   # The branch picker: next, a number typed in, and all branches.

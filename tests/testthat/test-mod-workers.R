@@ -84,7 +84,7 @@ test_that("on the board: the Workers tab shows only with crew, and its table", {
   dir2 <- local_pipeline()
   app2 <- local_board_app(dir2, "no-workers")
   app2$wait_for_js("document.querySelector(\".react-flow__node\") !== null", timeout = 30000)
-  Sys.sleep(3) # the poller has read the script
+  wait_script_read(app2) # the poller has read the script (#436)
   expect_false(app2$get_js(sprintf("!!(%s && %s.offsetParent !== null)", tab, tab)))
 })
 

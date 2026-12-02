@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* Until it has read the script once, the board says "Reading the script..."
+  in the sidebar: why targets are outdated, their kinds and crew's workers
+  come with that first read, seconds after the graph on a large script
+  (#436).
 * A target that reads a database (DBI, dbplyr's `tbl(con, ...)`, sqltargets'
   `tar_sql()`, in its command or a function it calls) gets a quiet card in
   its Value pane: targets can't see a table change in the database, so it
