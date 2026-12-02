@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* A GitHub theme, light and dark, in the picker's editor themes: the colours
+  of VS Code's GitHub Light Default and GitHub Dark Default, with GitHub's
+  code font. Outdated targets are Primer's purple, since its blue marks the
+  focused one (#439).
+
 * The theme picker drops five Bootswatch themes: Cerulean, Quartz, Solar,
   United and Zephyr (#437). A board that remembers one in the browser opens
   in the default theme; `options(targetsboard.theme = )` naming one is an
