@@ -103,12 +103,7 @@ clear_invalidated_errors <- function(nodes, meta) {
 }
 
 # The errors the store records, for clear_invalidated_errors().
-recorded_errors <- function() {
-  tryCatch(
-    targets::tar_meta(fields = c("parent", "error"), targets_only = TRUE),
-    error = function(e) NULL
-  )
-}
+recorded_errors <- function() read_meta(c("parent", "error"), targets_only = TRUE)
 
 # Put live statuses on the nodes of tar_visnetwork()$x$nodes.
 overlay_statuses <- function(nodes, statuses) {

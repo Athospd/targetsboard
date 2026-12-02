@@ -11,10 +11,7 @@
 #' @return A list, or NULL when the target has no metadata.
 #' @noRd
 target_problem <- function(name, command = NULL) {
-  meta <- tryCatch(
-    plain_meta(targets::tar_meta(fields = c("type", "parent", "error", "warnings", "seed", "children"))),
-    error = function(e) NULL
-  )
+  meta <- read_meta(c("type", "parent", "error", "warnings", "seed", "children"))
   if (is.null(meta)) return(NULL)
   if (!name %in% meta$name) {
     # A pattern whose run stopped at a branch's error (targets' default) has

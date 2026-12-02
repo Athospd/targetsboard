@@ -89,7 +89,7 @@ tar_board_code <- function(name, what = c("reproduce", "debug_run", "read"),
     store <- targets::tar_config_get("store")
     # Named only when not targets' defaults, as the board does.
     script_named <- if (!identical(script, "_targets.R")) script
-    meta <- tryCatch(targets::tar_meta(fields = c("parent", "seed")), error = function(e) NULL)
+    meta <- read_meta(c("parent", "seed"))
     row <- if (!is.null(meta)) meta[meta$name == name, , drop = FALSE]
     parent <- if (!is.null(row) && nrow(row)) na_null(row$parent[1])
     if (what == "read") return(read_code(name, store))
@@ -107,7 +107,7 @@ tar_board_code <- function(name, what = c("reproduce", "debug_run", "read"),
         tryCatch(as.data.frame(do.call(targets::tar_branches, list(name = as.symbol(parent), script = script))),
                  error = function(e) NULL),
         name,
-        tryCatch(targets::tar_meta(fields = c("type", "children", "bytes", "iteration")), error = function(e) NULL),
+        read_meta(c("type", "children", "bytes", "iteration")),
         store
       )
     }
@@ -167,7 +167,7 @@ read_pipeline <- function(script) {
 # only: as the Problems pane reads them (meta_problems(), #400). `targets`
 # NULL (the script didn't read) keeps all.
 store_problems <- function(targets = NULL) {
-  meta <- tryCatch(plain_meta(targets::tar_meta(fields = c("type", "parent", "error", "warnings"))), error = function(e) NULL)
+  meta <- read_meta(c("type", "parent", "error", "warnings"))
   meta <- meta_problems(meta, targets)
   meta <- meta[!is.na(meta$error) | !is.na(meta$warnings), c("name", "error", "warnings"), drop = FALSE]
   rownames(meta) <- NULL

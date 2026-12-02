@@ -343,7 +343,7 @@ test_that("tar_meta() is re-read only when the metadata file changes", {
     tar_meta = function(...) {
       # Count the table's reads, all fields: a new graph also reads the
       # recorded errors (clear_invalidated_errors()), once per recompute.
-      if (!"fields" %in% names(list(...))) reads <<- reads + 1
+      if (is.null(list(...)$fields)) reads <<- reads + 1 # read_meta() passes fields = NULL
       real_tar_meta(...)
     },
     .package = "targets"

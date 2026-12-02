@@ -17,10 +17,7 @@ preview_bytes_limit <- function() getOption("targetsboard.preview_bytes", 100e6)
 #'   branches'.
 #' @noRd
 preview_target <- function(name, store = targets::tar_config_get("store"), branch = 1L) {
-  meta <- tryCatch(
-    targets::tar_meta(fields = c("type", "format", "bytes", "time", "children", "error", "repository", "path", "iteration"), store = store),
-    error = function(e) NULL
-  )
+  meta <- read_meta(c("type", "format", "bytes", "time", "children", "error", "repository", "path", "iteration"), store = store)
   if (is.null(meta) || !name %in% meta$name) return(NULL)
   field <- function(row, f) if (f %in% names(row)) na_null(row[[f]]) else NULL
   stand_in <- function(row) if (identical(field(row, "format"), "null")) field(row, "error") %||% ""
