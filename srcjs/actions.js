@@ -323,6 +323,68 @@ new MutationObserver((records) => {
   oursLast();
 }).observe(document.head, { childList: true });
 
+// The search box (R/mod_search.R, #381): a selectize whose options are the
+// server's hits. Typing sends the query; the server answers with
+// tb-search-hits, which replace the options as they are: the box's own
+// filter is off. A pick goes as an event; the query stays, and the next
+// target's hit becomes the active one, so Enter steps through the matches.
+const searchSpec = () => document.querySelector('[data-tb-search]')?.dataset;
+const searchBox = () => document.getElementById(searchSpec()?.tbSearch ?? '')?.selectize;
+
+function setUpSearch(box, spec) {
+  if (box._tbSearch) return;
+  box._tbSearch = true;
+  box.settings.score = () => () => 1;
+  box.settings.render.option = (item, escape) =>
+    `<div class="tb-search-hit"><span class="tb-search-name">${escape(item.name)}</span>` +
+    `<span class="tb-search-where">${escape(item.field)}: ${escape(item.snippet)}</span></div>`;
+  let query = '';
+  box.on('type', (typed) => {
+    query = typed;
+    send(spec.tbQuery, typed);
+  });
+  box.on('item_add', (value) => {
+    const name = value.split('\n')[0];
+    send(spec.tbPicked, name);
+    box.clear(true);
+    box.setTextboxValue(query);
+    box.refreshOptions(true);
+    const hits = box.$dropdown_content.find('[data-selectable]').toArray();
+    const at = hits.findIndex((hit) => hit.dataset.value === value);
+    const next = hits.slice(at + 1).concat(hits.slice(0, at + 1)).find((hit) => hit.dataset.value.split('\n')[0] !== name);
+    if (next) box.setActiveOption(window.jQuery(next));
+  });
+  // Leaving the box ends the search: the graph comes back whole.
+  box.on('blur', () => send(spec.tbQuery, ''));
+}
+
+window.jQuery(document).on('shiny:bound', (event) => {
+  const spec = searchSpec();
+  if (spec && event.target.id === spec.tbSearch && event.target.selectize) setUpSearch(event.target.selectize, spec);
+});
+
+// / (not while typing elsewhere) or Ctrl+F jumps to the search box.
+document.addEventListener('keydown', (event) => {
+  const box = searchBox();
+  if (!box || event.altKey) return;
+  const typing = event.target.closest?.('input, textarea, select, [contenteditable="true"]');
+  const slash = event.key === '/' && !typing && !event.ctrlKey && !event.metaKey;
+  const find = event.key === 'f' && (event.ctrlKey || event.metaKey) && !event.shiftKey;
+  if (!slash && !find) return;
+  event.preventDefault();
+  box.focus();
+});
+
+window.jQuery(document).on('shiny:connected', () => {
+  window.Shiny.addCustomMessageHandler('tb-search-hits', ({ id, hits }) => {
+    const box = document.getElementById(id)?.selectize;
+    if (!box) return;
+    box.clearOptions();
+    (hits ?? []).forEach((hit) => box.addOption(hit));
+    box.refreshOptions(box.isFocused);
+  });
+});
+
 window.jQuery(document).on('shiny:connected', () => {
   // A control Shiny can't disable from the server, such as a select: with
   // the reason as its box's tooltip (the Project field, R/projects.R).

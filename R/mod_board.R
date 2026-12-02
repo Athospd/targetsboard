@@ -34,7 +34,7 @@ board_sidebar_ui <- function(id) {
 board_ui <- function(id, metadata, script, scripts = NULL, layout = NULL) {
   ns <- shiny::NS(id)
   shiny::tagList(
-    script_ui(ns("script"), script, scripts),
+    script_ui(ns("script"), script, scripts, search_ui(ns("search"))),
     board_tabs_ui(ns, metadata, layout)
   )
 }
@@ -103,8 +103,13 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
     shown <- shiny::reactiveVal(NULL)
     # Every action's R code, for the Console tab (#185).
     console <- console_log()
+    # The search box (#381): its index, read while a query is typed.
+    search <- search_server("search", shiny::reactive(search_index(
+      board()$x$nodes, data$network(), data$commands(),
+      function_definitions(backend$poller$script), data$kinds(), data$tar_meta()
+    )))
     graph <- graph_server(
-      "graph", board, data$progress, data$running, data$warned_targets,
+      "graph", board, data$progress, data$running, data$warned_targets, search = search$matches,
       show = shiny::reactive(shown()), color_mode = color_mode, outdated = data$outdated,
       kinds = data$kinds, costs = data$costs, tar_meta = data$tar_meta,
       script = backend$loaded_script,
@@ -171,6 +176,7 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
     shiny::observeEvent(meta_clicked(), show_on_board(meta_clicked()))
     shiny::observeEvent(preview$target_link(), show_on_board(preview$target_link()))
     shiny::observeEvent(problem_clicked(), show_on_board(problem_clicked(), preview = TRUE))
+    shiny::observeEvent(search$picked(), show_on_board(search$picked(), preview = TRUE))
     # A branch of the unfolded pattern: the pattern, its preview on that branch.
     shiny::observeEvent(graph$branch_clicked(), show_on_board(graph$branch_clicked()$pattern, preview = TRUE))
     shiny::observeEvent(run$show_problem(), show_on_board(run$show_problem(), preview = TRUE))

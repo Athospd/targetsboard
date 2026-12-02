@@ -1118,3 +1118,32 @@ html .Reactable .rt-page-size-select {
 @media (prefers-reduced-motion: reduce) {
   .bslib-sidebar-layout { --bslib-sidebar-transition-duration: 5ms; }
 }
+
+/* The search box (#381), at the end of the address bar: each hit is the
+   target, then where it matched, on one line. */
+.tb-search {
+  flex: 0 1 22rem;
+  min-width: 12rem;
+  margin-left: auto;
+}
+.tb-search .form-group {
+  margin-bottom: 0;
+}
+.tb-search-hit {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  min-width: 0;
+}
+.tb-search-name {
+  flex: none;
+  font-weight: 600;
+}
+.tb-search-where {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--bs-secondary-color);
+  font-family: var(--bs-font-monospace);
+  font-size: 0.8em;
+}

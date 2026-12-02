@@ -19,12 +19,13 @@ functions_switch <- function(id) {
   )
 }
 
-script_ui <- function(id, script, scripts = NULL) {
+script_ui <- function(id, script, scripts = NULL, ...) {
   ns <- shiny::NS(id)
   shiny::tags$div(
     class = "tb-address-bar",
     project_picker(ns("project"), sprintf("output['%s'] === 'true'", ns("show_projects"))),
-    script_bar(ns, script, scripts)
+    script_bar(ns, script, scripts),
+    ... # more of the bar: the search box (#381)
   )
 }
 

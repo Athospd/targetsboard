@@ -29,7 +29,7 @@ import {
 import { NodeActionsContext, GroupToolbar, actionLabel, actionsOn, targetIds } from './NodeActions';
 
 import BaseNode from './BaseNode';
-import FamilyBoxes, { foldFamilies } from './FamilyBoxes';
+import FamilyBoxes, { familyOf, foldFamilies } from './FamilyBoxes';
 
 // One node component per status the board shows. Defined at module scope: a
 // new object on every render makes React Flow re-mount all nodes (and warn
@@ -235,6 +235,8 @@ function Flow({ configuration }) {
   const directionRef = useRef(direction);
   directionRef.current = direction;
   const [focusId, setFocusId] = useState(null);
+  // The search's matches while a query is typed (#381), or null.
+  const [searchIds, setSearchIds] = useState(null);
   const [unfold, setUnfold] = useState(null); // {pattern, branches, more}: R's
 
   const focusRef = useRef(focusId);
@@ -514,6 +516,9 @@ function Flow({ configuration }) {
         setFocusId(message.node ?? null);
         selectOnly(message.node ? [message.node] : []);
         setMenu(null);
+      } else if (message.command === 'search') {
+        // A query's matches light up and the rest dims; null ends it (#381).
+        setSearchIds(Array.isArray(message.nodes) ? message.nodes : null);
       } else if (message.command === 'unfold') {
         // A pattern's branches, or null to fold it (#147).
         setUnfold(message.pattern ? message : null);
@@ -700,11 +705,25 @@ function Flow({ configuration }) {
   // action away (Select its lineage).
   // Renders come on every drag frame and status tick (#206): what doesn't
   // change keeps its object, so React Flow draws again only what did.
-  const markedKey = group ? selectedKey : focusId;
+  // A search's matches come first, alone, without their neighbours (#381);
+  // a match in a folded family lights the family's node.
+  const searchKey = searchIds ? JSON.stringify(searchIds) : null;
+  const markedKey = searchKey !== null ? `search:${searchKey}` : group ? selectedKey : focusId;
   const { markedIds, near } = useMemo(() => {
+    if (searchIds) {
+      const shownOf = new Map(view.nodes.filter((n) => !n.hidden).map((n) => [familyOf(n) ?? n.id, n.id]));
+      const lit = new Set(
+        searchIds.flatMap((id) => {
+          const node = view.nodes.find((n) => n.id === id);
+          if (!node) return [];
+          return [node.hidden ? shownOf.get(familyOf(node)) : id].filter(Boolean);
+        }),
+      );
+      return { markedIds: lit, near: lit };
+    }
     const marked = group ?? (focusId ? [focusId] : null);
     return { markedIds: new Set(marked ?? []), near: marked ? neighboursOf(marked, view.edges) : null };
-  }, [markedKey, view.edges]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [markedKey, view.edges, view.nodes]); // eslint-disable-line react-hooks/exhaustive-deps
   const shownCache = useRef(new Map());
   const shownNodes = useMemo(() => {
     if (!near) return view.nodes;
