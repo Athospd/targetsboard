@@ -1,12 +1,13 @@
 import React from 'react';
 import { Handle, Position } from '@xyflow/react';
 import { FocusedNodeToolbar, UnfoldedBranches, isTarget } from './NodeActions';
-import TypeIcon, { targetKind } from './TypeIcon';
+import TypeIcon, { nodeFormat, targetKind } from './TypeIcon';
 
 // A target, drawn in the colours of its status: uptodate, outdated, errored
-// or running. Hovered, an outdated one says why (data.why). Its kind, when
-// not a plain target, shows as an icon (TypeIcon); its last build's time and
-// size, as a badge under it (data.cost).
+// or running. Hovered, an outdated one says why (data.why). Its kind shows
+// as an icon in a tile at its left (TypeIcon); under its name, a subtitle:
+// how it is stored, then its last build's time and size when the legend's
+// switches show them (data.cost) (#384).
 // The hover text: the target's description (tar_target(description = )),
 // then why it is outdated, if it is.
 const nodeTitle = (data) => {
@@ -36,23 +37,32 @@ const BaseNode = ({
   const target = isTarget({ data });
   return (
     <div
-      className={`base-node tb-status-${status}` + (kind ? ' tb-has-type-icon' : '') + (target ? '' : ' tb-not-target')}
+      className={`base-node tb-status-${status}` + (target ? '' : ' tb-not-target')}
       title={nodeTitle(data)}
     >
       <FocusedNodeToolbar id={id} pattern={data?.target_type === 'pattern'} target={target} />
       <UnfoldedBranches id={id} />
       <Handle type="target" position={targetPosition} isConnectable={isConnectable} />
       <TypeIcon kind={kind} raw={data?.kind} />
-      {data?.cost && (
-        // Its time and size: each shows when the legend's switch is on
-        // (the wrapper's tb-show-times, tb-show-sizes), in its corner.
-        <span className="tb-cost" title={data.cost.title}>
-          <span className={'tb-cost-time' + (data.cost.slow ? ' tb-cost-hot' : '')}>{data.cost.time}</span>
-          {data.cost.size && (
-            <span className={'tb-cost-size' + (data.cost.large ? ' tb-cost-hot' : '')}>{data.cost.size}</span>
+      <span className="tb-node-text">
+        <span className="tb-node-title">
+          {/* A long name breaks after an underscore before anywhere else. */}
+          {String(data?.label ?? '').split(/(?<=_)/).map((part, i) => <React.Fragment key={i}>{i > 0 && <wbr />}{part}</React.Fragment>)}
+        </span>
+        <span className="tb-node-sub">
+          <span className="tb-node-format">{nodeFormat(data?.target_type, data?.kind)}</span>
+          {data?.cost && (
+            // Its time and size: each shows when the legend's switch is on
+            // (the wrapper's tb-show-times, tb-show-sizes), after the format.
+            <span className="tb-cost" title={data.cost.title}>
+              <span className={'tb-cost-time' + (data.cost.slow ? ' tb-cost-hot' : '')}>{data.cost.time}</span>
+              {data.cost.size && (
+                <span className={'tb-cost-size' + (data.cost.large ? ' tb-cost-hot' : '')}>{data.cost.size}</span>
+              )}
+            </span>
           )}
         </span>
-      )}
+      </span>
       {status === 'running' && <div className="extra-content"><div className="spinner"></div></div>}
       {/* In the run queue, a clock takes the warning's place until the queued run starts (#106). */}
       {data?.queued ? (
@@ -69,7 +79,6 @@ const BaseNode = ({
           {data.branches.done}/{data.branches.total}
         </span>
       )}
-        {data?.label}
       <Handle type="source" position={sourcePosition} isConnectable={isConnectable} />
     </div>
   );
