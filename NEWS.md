@@ -4,6 +4,12 @@
   in the sidebar: why targets are outdated, their kinds and crew's workers
   come with that first read, seconds after the graph on a large script
   (#436).
+* A target that reads a database (DBI, dbplyr's `tbl(con, ...)`, sqltargets'
+  `tar_sql()`, in its command or a function it calls) gets a quiet card in
+  its Value pane: targets can't see a table change in the database, so it
+  still looks up to date. The card offers change checks to copy
+  (`tar_change()`, `tar_age()`, `cue = tar_cue(mode = "always")`, tracking a
+  local database file), and stays away when one is there (#299, item 6).
 
 * Load's right corners are rounded, as Refresh's left ones are: the
   address bar is one pill again (#429).
