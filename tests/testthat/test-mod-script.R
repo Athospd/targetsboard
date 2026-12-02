@@ -45,6 +45,15 @@ test_that("its ids are in its namespace", {
   expect_match(as.character(board_sidebar_ui("board")), 'id="board-script-functions"', fixed = TRUE)
 })
 
+test_that("Load ends the address bar's input group, so Bootstrap rounds its right corners (#429)", {
+  bar <- htmltools::tagQuery(script_ui("script", "_targets.R", "other.R"))
+  children <- bar$find(".tb-address")$children()$selectedTags()
+  last <- children[[length(children)]]
+  expect_match(as.character(last), 'id="script-load"', fixed = TRUE)
+  # The suggestions' options are still in the page, outside the group.
+  expect_length(bar$find("#script-suggestions_list")$selectedTags(), 1)
+})
+
 test_that("the Functions and globals switch draws them, loading as Load does; Cancel on a large graph turns it back", {
   skip_on_cran()
   local_pipeline()

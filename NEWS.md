@@ -1,5 +1,8 @@
 # targetsboard (development version)
 
+* Load's right corners are rounded, as Refresh's left ones are: the
+  address bar is one pill again (#429).
+
 * Nodes are redrawn (#384): each shows its kind as an icon on a tinted
   tile at its left (every node has one now, a plain target, a function and
   a global included), its name over a subtitle that names how it is stored
