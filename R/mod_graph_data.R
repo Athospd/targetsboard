@@ -157,12 +157,6 @@ progress_mtime <- function() file.mtime(store_file("progress"))
 #' @param meta `tar_meta(targets_only = TRUE)`.
 #' @noRd
 warned_targets_of <- function(meta) {
-  if (is.null(meta) || !"warnings" %in% names(meta)) return(character())
-  warned <- meta[!is.na(meta$warnings), ]
-  names <- warned$name
-  if (all(c("type", "parent") %in% names(warned))) {
-    branch <- warned$type %in% "branch" & !is.na(warned$parent)
-    names[branch] <- warned$parent[branch]
-  }
-  sort(unique(names))
+  meta <- meta_problems(meta)
+  sort(unique(meta$target[!is.na(meta$warnings)]))
 }

@@ -31,6 +31,34 @@ test_that("the state names each target's status, its problems and why it's outda
   expect_match(printed, "Outdated:", fixed = TRUE)
 })
 
+test_that("tar_board_state() and the Problems pane list the same targets (#400)", {
+  skip_on_cran()
+  local_pipeline()
+  writeLines(c(
+    "library(targets)",
+    "tar_option_set(error = 'continue')",
+    "list(",
+    "  tar_target(x, 1:3),",
+    "  tar_target(y, {if (x == 2) warning('odd branch'); x}, pattern = map(x)),",
+    "  tar_target(d, stop('no data')),",
+    "  tar_target(gone, stop('old'))",
+    ")"
+  ), "_targets.R")
+  suppressWarnings(targets::tar_make(reporter = "silent", callr_arguments = list(stderr = NULL)))
+  # `gone` leaves the script; its metadata stays in the store.
+  writeLines(sub("  tar_target(gone, stop('old'))", "  NULL", readLines("_targets.R"), fixed = TRUE), "_targets.R")
+
+  state <- tar_board_state()
+  meta <- targets::tar_meta(targets_only = TRUE)
+  pane <- problems_table(meta, state$targets$name)
+  # The state names a branch by its own name; the pane by its pattern.
+  parent <- meta$parent[match(state$problems$name, meta$name)]
+  expect_setequal(unique(ifelse(is.na(parent), state$problems$name, parent)), pane$name)
+  expect_setequal(pane$name, c("d", "y"))
+  expect_false("gone" %in% state$problems$name)
+  expect_equal(warned_targets_of(meta), "y") # the graph's mark, from the same reducer
+})
+
 test_that("the state follows a project of _targets.yaml", {
   skip_on_cran()
   local_projects()

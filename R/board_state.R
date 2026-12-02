@@ -22,7 +22,8 @@
 #'   * `targets`: a data frame of `name`, `type` and `status` (targets'
 #'     statuses, as in [targets::tar_network()]);
 #'   * `problems`: a data frame of `name`, `error` and `warnings`, without
-#'     colour codes, a branch by its own name;
+#'     colour codes, a branch by its own name. Only the script's targets,
+#'     as the board's Problems pane lists them;
 #'   * `outdated`: for each outdated target, its reasons, as sentences;
 #'   * `errors`: what couldn't be read, if anything.
 #' @examples
@@ -53,7 +54,7 @@ tar_board_state <- function(script = targets::tar_config_get("script", project =
       board = open_board(store),
       run = if (!is.null(handle)) list(pid = run_pid(handle), r_session = interactive_r(handle)),
       targets = targets,
-      problems = store_problems(),
+      problems = store_problems(if (!is.null(found$reasons)) targets$name),
       outdated = if (!is.null(reasons)) outdated_reasons(reasons) else list(),
       errors = found$errors
     ), class = "tar_board_state")
@@ -162,11 +163,13 @@ read_pipeline <- function(script) {
   })
 }
 
-store_problems <- function() {
-  meta <- tryCatch(plain_meta(targets::tar_meta(fields = c("error", "warnings"))), error = function(e) NULL)
-  empty <- data.frame(name = character(), error = character(), warnings = character())
-  if (is.null(meta) || !all(c("error", "warnings") %in% names(meta))) return(empty)
-  meta <- as.data.frame(meta[!is.na(meta$error) | !is.na(meta$warnings), c("name", "error", "warnings")])
+# The store's problems, a branch by its own name, for the script's targets
+# only: as the Problems pane reads them (meta_problems(), #400). `targets`
+# NULL (the script didn't read) keeps all.
+store_problems <- function(targets = NULL) {
+  meta <- tryCatch(plain_meta(targets::tar_meta(fields = c("type", "parent", "error", "warnings"))), error = function(e) NULL)
+  meta <- meta_problems(meta, targets)
+  meta <- meta[!is.na(meta$error) | !is.na(meta$warnings), c("name", "error", "warnings"), drop = FALSE]
   rownames(meta) <- NULL
   meta
 }

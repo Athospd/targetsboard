@@ -29,8 +29,8 @@ target_problem <- function(name, command = NULL) {
   }
   row <- meta[meta$name == name, ]
   # A target without a problem needs nothing more.
-  troubled <- !is.na(meta$error) | !is.na(meta$warnings)
-  if (!troubled[meta$name == name][1] && !any(troubled[meta$parent %in% name])) {
+  rolled <- meta_problems(meta)
+  if (!any((!is.na(rolled$error) | !is.na(rolled$warnings)) & rolled$target == name)) {
     return(list(name = name, type = row$type, error = NULL, warnings = NULL, branches = list()))
   }
   workspaces <- tryCatch(targets::tar_workspaces(), error = function(e) character())
@@ -408,6 +408,30 @@ debug_run_script <- function(name, script = targets::tar_config_get("script")) {
   write_run_wrapper(script, debug = name)
 }
 
+#' The one reading of the store's problems (#400)
+#'
+#' Every place that says which targets errored or warned reads them through
+#' this: the Problems pane (problems_table()), tar_board_state()
+#' (store_problems()), the Value pane (target_problem()) and the graph's
+#' warning marks (warned_targets_of()), so they can't disagree.
+#'
+#' @param meta `tar_meta()`, or NULL.
+#' @param targets The pipeline's targets: metadata of removed ones is left
+#'   out. `NULL` keeps all.
+#' @return `meta` with `type`, `parent`, `error` and `warnings` (NA when
+#'   missing) and `target`: a branch's pattern, else the row's own name.
+#' @noRd
+meta_problems <- function(meta, targets = NULL) {
+  if (is.null(meta)) meta <- data.frame(name = character())
+  meta <- as.data.frame(meta)
+  for (field in c("type", "parent", "error", "warnings")) {
+    if (!field %in% names(meta)) meta[[field]] <- rep(NA_character_, nrow(meta))
+  }
+  meta$target <- as.character(ifelse(meta$type %in% "branch" & !is.na(meta$parent), meta$parent, meta$name))
+  if (!is.null(targets)) meta <- meta[meta$target %in% targets, , drop = FALSE]
+  meta
+}
+
 #' The pipeline's problems: one row per target that errored or warned
 #'
 #' A pattern stands for its branches: its row counts those with problems.
@@ -421,12 +445,9 @@ debug_run_script <- function(name, script = targets::tar_config_get("script")) {
 #' @noRd
 problems_table <- function(meta, targets = NULL) {
   empty <- data.frame(name = character(), problem = character(), message = character(), branches = character())
-  if (is.null(meta) || nrow(meta) == 0) return(empty)
-  for (field in c("type", "parent", "error", "warnings")) {
-    if (!field %in% names(meta)) meta[[field]] <- NA_character_
-  }
-  meta$name <- ifelse(meta$type %in% "branch" & !is.na(meta$parent), meta$parent, meta$name)
-  if (!is.null(targets)) meta <- meta[meta$name %in% targets, ]
+  meta <- meta_problems(meta, targets)
+  if (nrow(meta) == 0) return(empty)
+  meta$name <- meta$target
   rows <- lapply(split(meta, factor(meta$name, unique(meta$name))), function(m) {
     branches <- m[m$type %in% "branch", ]
     errors <- m$error[!is.na(m$error)]
