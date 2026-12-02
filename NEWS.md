@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* A 2077 theme, dark only, in the picker's editor themes: the neon-on-navy
+  colours of VS Code's 2077 theme, with cyan for the focused target and the
+  theme's pink-red for errors (#440).
+
 * A GitHub theme, light and dark, in the picker's editor themes: the colours
   of VS Code's GitHub Light Default and GitHub Dark Default, with GitHub's
   code font. Outdated targets are Primer's purple, since its blue marks the

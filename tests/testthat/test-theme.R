@@ -93,3 +93,12 @@ test_that("GitHub is Primer's colours, with GitHub's code font (#439)", {
     bslib::bs_get_variables(bslib::bs_theme(version = 5), "font-family-monospace")
   )
 })
+
+test_that("2077 is dark only: cyan primary, the theme's pink-red for errors, hot pink links (#440)", {
+  themes <- board_themes()
+  expect_true(themes$dark_only[themes$name == "2077"])
+  vars <- bslib::bs_get_variables(app_theme("2077"), c("body-bg-dark", "body-color-dark", "link-color-dark"))
+  expect_equal(tolower(unname(vars)), c("#030d22", "#fdfeff", "#ff2e97"))
+  expect_equal(board_palettes()[["2077"]]$dark[c("primary", "danger", "muted")],
+               c(primary = "#0ef3ff", danger = "#ee1682", muted = "#a6aab2"))
+})
