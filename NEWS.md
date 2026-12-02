@@ -3,6 +3,13 @@
 * Load's right corners are rounded, as Refresh's left ones are: the
   address bar is one pill again (#429).
 
+* A Catalog tab lists every target's stored value in one table (#380): its
+  format and repository, size, when it was built and how long it took, its
+  status, what it's made from and what uses it, and a file's or URL's path.
+  A pattern's branches fold into its row; a target not built yet says so.
+  Each column has a filter, and sorting by size finds the biggest data; a
+  click shows the target with its Value pane.
+
 * Nodes are redrawn (#384): each shows its kind as an icon on a tinted
   tile at its left (every node has one now, a plain target, a function and
   a global included), its name over a subtitle that names how it is stored
