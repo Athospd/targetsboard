@@ -17,6 +17,7 @@ preview_ui <- function(id) {
     shiny::uiOutput(ns("description")),
     shiny::uiOutput(ns("rule")),
     shiny::uiOutput(ns("kind")),
+    shiny::uiOutput(ns("db_change")),
     shiny::uiOutput(ns("why")),
     shiny::uiOutput(ns("branch_inputs")),
     # A target's error or warnings, then Debug, open for them (#387).
@@ -48,6 +49,8 @@ preview_ui <- function(id) {
 #' @param outdated Reactive: why outdated targets are (outdated_reasons()).
 #' @param skipped Reactive: why up-to-date targets are (skipped_reasons()).
 #' @param settings Reactive: each target's settings (target_settings()).
+#' @param db_unchecked Reactive: the targets that read a database with no
+#'   change check (db_unchecked()).
 #' @param branch_request Reactive event: `list(pattern, position)`, a branch
 #'   clicked on the canvas, for the preview to show.
 #' @param log `function(code)`: logs the value's tar_read() (console_log()).
@@ -59,13 +62,15 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
                            rules = shiny::reactive(NULL), skipped = shiny::reactive(list()),
                            settings = shiny::reactive(NULL), kinds = shiny::reactive(character()),
                            globals = shiny::reactive(NULL), branch_request = shiny::reactive(NULL),
+                           db_unchecked = shiny::reactive(character()),
                            log = function(code) NULL) {
   stopifnot(
     !shiny::is.reactive(backend), shiny::is.reactive(focused), shiny::is.reactive(open_request),
     shiny::is.reactive(board), shiny::is.reactive(running), shiny::is.reactive(tar_meta),
     shiny::is.reactive(methods), shiny::is.reactive(outdated), shiny::is.reactive(commands),
     shiny::is.reactive(rules), shiny::is.reactive(skipped), shiny::is.reactive(settings),
-    shiny::is.reactive(kinds), shiny::is.reactive(globals), shiny::is.reactive(branch_request)
+    shiny::is.reactive(kinds), shiny::is.reactive(globals), shiny::is.reactive(branch_request),
+    shiny::is.reactive(db_unchecked)
   )
   shiny::moduleServer(id, function(input, output, session) {
     previews <- backend$previews
@@ -342,6 +347,12 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       if (!is.null(hint)) shiny::tags$p(class = "tb-rule tb-kind-hint", hint)
     })
 
+    # It reads a database with no change check (#299, item 6).
+    output$db_change <- shiny::renderUI({
+      shiny::req(is_open(), focused(), focused() %in% db_unchecked())
+      db_change_ui(focused(), focused_built()$own, unname(commands()[focused()]))
+    })
+
     # The focused target's build times, once per change: tar_meta() is read
     # again on every metadata write during a run, which would redraw the
     # lines below and reset their Copy (#243). `own`, its record's; `latest`,
@@ -387,7 +398,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     # The pane hides an empty block (index.css), and Shiny doesn't render a
     # hidden output: these render anyway, or a block once empty stays so.
     # Each waits for the pane to be open (is_open()).
-    for (id in c("description", "rule", "kind", "why", "branch_inputs", "problem", "debug", "debug_run")) {
+    for (id in c("description", "rule", "kind", "db_change", "why", "branch_inputs", "problem", "debug", "debug_run")) {
       shiny::outputOptions(output, id, suspendWhenHidden = FALSE)
     }
 
