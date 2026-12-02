@@ -1,0 +1,71 @@
+# The pipeline's state, as the board shows it
+
+What the board would show, read from any R process: each target's
+status, its problems, why outdated targets are outdated, whether a run
+is going, and the board that's open on this store, if any. For a person
+or a coding assistant working in the console next to the board. It reads
+the script and the store, and runs nothing.
+
+## Usage
+
+``` r
+tar_board_state(
+  script = targets::tar_config_get("script", project = project),
+  project = Sys.getenv("TAR_PROJECT", "main")
+)
+```
+
+## Arguments
+
+- script:
+
+  Path to the targets script. Defaults to the project's, as
+  `targets::tar_config_get("script", project = project)` gives it. A
+  Quarto or R Markdown document (`.qmd`, `.Rmd`) is a pipeline written
+  as one: the board loads it through
+  [`tarchetypes::tar_tangle()`](https://docs.ropensci.org/tarchetypes/reference/tar_tangle.html),
+  which needs the parsermd package.
+
+- project:
+
+  The project of `_targets.yaml` to start on. Defaults to the
+  `TAR_PROJECT` environment variable, or `"main"`.
+
+## Value
+
+A `tar_board_state` list, printed as a summary:
+
+- `project`, `script`, `store`;
+
+- `board`: the board open on this store,
+  `list(url, pid, script, project)`, or `NULL`. Before the store exists
+  (no run yet), `NULL` can't tell: a board records itself in the store,
+  once there is one;
+
+- `run`: the run going, `list(pid, r_session)`, or `NULL`. With
+  `r_session = TRUE` it's an R session (an IDE's console, a debug run),
+  which holds the store's lock until it ends or
+  [`mark_run_ended()`](https://athospd.github.io/targetsboard/reference/mark_run_ended.md);
+
+- `targets`: a data frame of `name`, `type` and `status` (targets'
+  statuses, as in
+  [`targets::tar_network()`](https://docs.ropensci.org/targets/reference/tar_network.html));
+
+- `problems`: a data frame of `name`, `error` and `warnings`, without
+  colour codes, a branch by its own name. Only the script's targets, as
+  the board's Problems pane lists them;
+
+- `outdated`: for each outdated target, its reasons, as sentences;
+
+- `errors`: what couldn't be read, if anything.
+
+## Examples
+
+``` r
+if (interactive()) {
+state <- tar_board_state()
+state                       # a summary
+state$problems              # what failed or warned
+state$outdated[["model"]]   # why `model` would rerun
+}
+```
