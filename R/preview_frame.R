@@ -273,11 +273,6 @@ preview_cache <- function(size = 5) {
   )
 }
 
-# R code that reads the value in the author's console.
-read_code <- function(name, store = NULL, branches = NULL) {
-  paste0("targets::tar_read(", paste(c(name, branches, store_arg(store)), collapse = ", "), ")")
-}
-
 # `open_input`: the input an Open in editor icon, beside the tar_read()
 # chip, sends the target's name to (#415), or NULL for none.
 preview_header <- function(target, facts = NULL, store = NULL, ns = identity, open_input = NULL) {

@@ -158,21 +158,6 @@ reproduce_code <- function(name, command, workspace, inputs = character(), seed 
   )
 }
 
-# The arguments that point targets at the board's script and store: only
-# when they aren't targets' defaults, which the console would use anyway.
-script_arg <- function(script) {
-  if (!is.null(script) && !identical(script, "_targets.R")) paste0("script = ", deparse(script))
-}
-store_arg <- function(store) {
-  if (!is.null(store) && !identical(store, "_targets")) paste0("store = ", deparse(store))
-}
-
-# The script and store paths are relative to the board's folder, and so are
-# the paths in the pipeline itself.
-folder_comment <- function(dir) {
-  if (!is.null(dir)) paste0("# Run from ", dir, ", the board's folder.\n")
-}
-
 #' R code for a debug run of one target, in the author's console
 #'
 #' The run builds only `run` (the target, or a branch's pattern) and what it
