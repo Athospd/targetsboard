@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* The theme picker drops five Bootswatch themes: Cerulean, Quartz, Solar,
+  United and Zephyr (#437). A board that remembers one in the browser opens
+  in the default theme; `options(targetsboard.theme = )` naming one is an
+  unknown theme now, as for themes taken out before.
+
 * Load's right corners are rounded, as Refresh's left ones are: the
   address bar is one pill again (#429).
 

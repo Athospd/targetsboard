@@ -20,15 +20,12 @@
 # in dark mode for a dark-only one (the page keeps it in dark mode). Of
 # Bootswatch 5's, left out: journal (its buttons), morph (its light mode)
 # and spacelab (text just under 4.5); and by choice brite, cyborg, flatly,
-# litera, lumen, lux, materia, sandstone, simplex, sketchy, slate, superhero
-# and yeti.
+# cerulean, litera, lumen, lux, materia, quartz, sandstone, simplex, sketchy,
+# slate, solar, superhero, united, yeti and zephyr (#437).
 # `preset`: a Bootswatch preset's name. `dark_only`: the theme is dark in
 # light mode too (a palette with no light variant).
 board_themes <- function() {
-  presets <- c(
-    "cerulean", "cosmo", "darkly", "minty", "pulse", "quartz", "solar",
-    "united", "vapor", "zephyr"
-  )
+  presets <- c("cosmo", "darkly", "minty", "pulse", "vapor")
   own <- names(board_own_palettes())
   editors <- names(board_palettes())
   palettes <- c(board_own_palettes(), board_palettes())
@@ -41,7 +38,7 @@ board_themes <- function() {
     preset = c(NA, rep(NA, length(palettes)), presets),
     dark_only = c(
       FALSE, vapply(palettes, function(p) is.null(p$light), logical(1)),
-      presets %in% c("darkly", "solar", "vapor")
+      presets %in% c("darkly", "vapor")
     ),
     row.names = NULL
   )
