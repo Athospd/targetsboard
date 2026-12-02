@@ -22,7 +22,27 @@ board_sidebar_ui <- function(id) {
     functions_switch(shiny::NS(shiny::NS(id, "script"), "functions")),
     export_ui(shiny::NS(id, "export")),
     run_summary_ui(shiny::NS(id, "run_summary")),
+    shiny::uiOutput(shiny::NS(id, "script_reading"), class = "tb-script-reading-output"),
     run_queue_ui(shiny::NS(shiny::NS(id, "run"), "queue"))
+  )
+}
+
+#' Whether the board has read the script yet (#436)
+#'
+#' The graph comes from the store's metadata at once, but why targets are
+#' outdated, their kinds and crew's workers wait on the poller's first read
+#' of the script, seconds on a large one. Until then the sidebar says so.
+#' @param read Whether the poller's first result is in.
+#' @param error Why the script doesn't load, or NULL: its notification says
+#'   so, and this stops.
+#' @return A line, or once read a hidden mark that tests wait on.
+#' @noRd
+script_reading_ui <- function(read, error = NULL) {
+  if (read) return(shiny::tags$span(class = "tb-script-read", hidden = NA))
+  if (!is.null(error)) return(NULL)
+  shiny::tags$p(
+    class = "tb-script-reading text-muted small", role = "status",
+    shiny::icon("spinner", class = "fa-spin"), " Reading the script\u2026"
   )
 }
 
@@ -88,6 +108,7 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
   shiny::moduleServer(id, function(input, output, session) {
     # What changes on the graph, polled from the store and the poller's files.
     data <- graph_data_server("graph_data", backend)
+    output$script_reading <- shiny::renderUI(script_reading_ui(data$script_read(), data$script_error()))
 
     # The script the board draws, Load and Refresh: the accepted graph, and
     # when the preview methods load again.

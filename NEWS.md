@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* Until it has read the script once, the board says "Reading the script..."
+  in the sidebar: why targets are outdated, their kinds and crew's workers
+  come with that first read, seconds after the graph on a large script
+  (#436).
+
 * Load's right corners are rounded, as Refresh's left ones are: the
   address bar is one pill again (#429).
 

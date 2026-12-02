@@ -126,6 +126,7 @@ graph_data_server <- function(id, backend) {
     list(
       poller_board = poller_board,
       script_error = script_error,
+      script_read = shiny::reactive(!is.null(after_graph())), # its first result is in (#436)
       progress = progress,
       running = running,
       tar_meta = tar_meta_data,
