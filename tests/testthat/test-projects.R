@@ -72,6 +72,7 @@ test_that("the Project field lists the projects on the active one", {
 test_that("tar_board() starts on TAR_PROJECT or `project`, with its script, and leaves your session alone", {
   local_projects()
   local_mocked_bindings(r_bg = function(func, args, ...) args, .package = "callr")
+  local_mocked_bindings(wait_for_board = function(...) invisible(TRUE))
   args <- suppressMessages(tar_board(browse = FALSE, verbose = FALSE))
   expect_equal(args$project, "main") # easy entry: nothing to set
   expect_equal(args$script, "_targets.R")

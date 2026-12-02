@@ -45,6 +45,7 @@ test_that("with no arguments, the board shows the project's configured script", 
   # tar_board() hands the same script to the board's background process.
   local_mocked_bindings(port_in_use = function(port, host) FALSE)
   local_mocked_bindings(r_bg = function(func, args, ...) args, .package = "callr")
+  local_mocked_bindings(wait_for_board = function(...) invisible(TRUE))
   args <- suppressMessages(tar_board(browse = FALSE))
   expect_equal(args$script, "pipeline.R")
 })
@@ -73,6 +74,7 @@ test_that("a script that exists but is broken still errors", {
 test_that("tar_board() picks its port and host like tar_watch() and keeps the url", {
   local_mocked_bindings(port_in_use = function(port, host) FALSE)
   local_mocked_bindings(r_bg = function(func, args, ...) args, .package = "callr")
+  local_mocked_bindings(wait_for_board = function(...) invisible(TRUE))
   metadata <- list(nodes = fake_nodes(), edges = fake_edges())
 
   args <- tar_board(metadata = metadata, browse = FALSE, verbose = FALSE)
@@ -97,7 +99,40 @@ test_that("wait_for_board() returns once the port answers", {
   on.exit(close(server))
 
   alive <- list(is_alive = function() TRUE)
+  local_mocked_bindings(board_answers = function(url) TRUE)
   expect_true(wait_for_board(alive, "127.0.0.1", port, tempfile(), verbose = FALSE))
+})
+
+test_that("wait_for_board() waits for a page, not only an open port (#391)", {
+  port <- NULL
+  for (p in sample(20000:40000, 20)) {
+    server <- tryCatch(serverSocket(p), error = function(e) NULL)
+    if (!is.null(server)) { port <- p; break }
+  }
+  skip_if(is.null(port), "found no free port to listen on")
+  on.exit(close(server))
+  # The port takes connections but nothing answers: not up yet.
+  expect_false(board_answers(board_url("127.0.0.1", port)))
+  expect_false(board_answers(board_url("127.0.0.1", 1L)))
+})
+
+test_that("tar_board() waits for the board even when it opens no browser (#391)", {
+  waited <- FALSE
+  local_mocked_bindings(
+    port_in_use = function(port, host) FALSE,
+    wait_for_board = function(...) waited <<- TRUE
+  )
+  local_mocked_bindings(r_bg = function(func, args, ...) args, .package = "callr")
+  tar_board(metadata = list(nodes = fake_nodes(), edges = fake_edges()), browse = FALSE, verbose = FALSE)
+  expect_true(waited)
+})
+
+test_that("tar_board(browse = FALSE) returns once the board answers its first page (#391)", {
+  skip_on_cran()
+  local_pipeline()
+  app <- tar_board(browse = FALSE, verbose = FALSE)
+  withr::defer(app$kill())
+  expect_match(paste(readLines(attr(app, "url"), warn = FALSE), collapse = ""), "Targets board")
 })
 
 test_that("wait_for_board() fails with the board's log if the board dies", {
@@ -158,6 +193,7 @@ test_that("the Internals tab is only there to develop the board", {
 test_that("tar_board() hands the dev, confirm_nodes and preview_bytes options to its background process", {
   local_mocked_bindings(port_in_use = function(port, host) FALSE)
   local_mocked_bindings(r_bg = function(func, args, ...) list(func = func, args = args), .package = "callr")
+  local_mocked_bindings(wait_for_board = function(...) invisible(TRUE))
   metadata <- list(nodes = fake_nodes(), edges = fake_edges())
   bg <- suppressMessages(tar_board(metadata = metadata, browse = FALSE))
   expect_false(bg$args$dev)
@@ -204,6 +240,7 @@ test_that("script_choices() puts the launch script first, once", {
 test_that("tar_board() hands the scripts to the board's background process", {
   local_mocked_bindings(port_in_use = function(port, host) FALSE)
   local_mocked_bindings(r_bg = function(func, args, ...) args, .package = "callr")
+  local_mocked_bindings(wait_for_board = function(...) invisible(TRUE))
   metadata <- list(nodes = fake_nodes(), edges = fake_edges())
   args <- suppressMessages(tar_board("b.R", metadata = metadata, browse = FALSE, scripts = c("a.R", "b.R")))
   expect_equal(args$script, "b.R")
