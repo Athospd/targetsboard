@@ -219,10 +219,9 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
   # Where tar_board_state() finds it, from any R process (#286).
   with_project(project, write_board_session(bg_process$get_pid(), url, script, project, targets::tar_config_get("store")))
 
-  if (browse) {
-    wait_for_board(bg_process, host, port, log_file, verbose)
-    open_url(url)
-  }
+  # Always: the url it prints must answer, with or without a browser (#391).
+  wait_for_board(bg_process, host, port, log_file, verbose)
+  if (browse) open_url(url)
   if (verbose) {
     cli::cli_ul()
     cli::cli_li("url: {.url {url}}")
@@ -241,12 +240,15 @@ board_url <- function(host, port) {
 
 #' Wait until the board answers on its port
 #'
-#' As `targets::tar_watch()` does: spin until the port takes connections, and
-#' fail with the board's log if its process dies first.
+#' Spin until the app serves its page, not only until the port takes
+#' connections (as `targets::tar_watch()` does): a socket alone once let
+#' the first page be refused (#391). Fail with the board's log if its
+#' process dies first.
 #' @noRd
 wait_for_board <- function(process, host, port, log_file, verbose = TRUE) {
   spinner <- cli::make_spinner(template = "{spin} Starting the board")
-  while (!port_in_use(port, host)) {
+  url <- board_url(host, port)
+  while (!(port_in_use(port, host) && board_answers(url))) {
     if (!process$is_alive()) {
       if (verbose) spinner$finish()
       log <- if (file.exists(log_file)) readLines(log_file, warn = FALSE)
@@ -263,6 +265,17 @@ wait_for_board <- function(process, host, port, log_file, verbose = TRUE) {
   }
   if (verbose) spinner$finish()
   invisible(TRUE)
+}
+
+# Whether the board at `url` serves a page: an HTTP request that succeeds
+# within ten seconds: the first one waits while the app starts.
+board_answers <- function(url) {
+  old <- options(timeout = 10)
+  on.exit(options(old))
+  con <- tryCatch(suppressWarnings(url(url, open = "rb")), error = function(e) NULL)
+  if (is.null(con)) return(FALSE)
+  close(con)
+  TRUE
 }
 
 # A seam for the tests: they can't mock utils::browseURL() itself.

@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* `tar_board()` returns once the board serves its page, not when its port
+  first takes a connection, and waits even with `browse = FALSE`, so the
+  url it prints always answers (#391).
+
 * The Value pane opens code in your editor (#415): an icon beside a
   target's `tar_read()` chip, and beside the copy icon of a function's code
   and a global's, opens its definition at its line, as the node menu's

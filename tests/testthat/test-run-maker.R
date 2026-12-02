@@ -95,6 +95,7 @@ test_that("start_run() falls back to tar_make() when run_maker() fails", {
   local_pipeline()
   local_mocked_bindings(run_maker = function(script) stop("cannot read"))
   local_mocked_bindings(r_bg = function(...) structure(list(), class = "fake_process"), .package = "callr")
+  local_mocked_bindings(wait_for_board = function(...) invisible(TRUE))
   expect_equal(attr(start_run("_targets.R"), "maker"), list(fun = "tar_make", workers = NULL))
 })
 
