@@ -1059,7 +1059,8 @@ html .Reactable .rt-page-size-select {
   .sidebar-collapsed .sidebar-content .tb-run-counts,
   .sidebar-collapsed .sidebar-content .tb-run-elapsed,
   .sidebar-collapsed .sidebar-content .tb-run-left,
-  .sidebar-collapsed .sidebar-content .tb-run-queue-output { display: none; }
+  .sidebar-collapsed .sidebar-content .tb-run-queue-output,
+  .sidebar-collapsed .sidebar-content .tb-script-reading-output { display: none; } /* #436 */
   .sidebar-collapsed .sidebar-content .action-label,
   .sidebar-collapsed .sidebar-content .tb-rail-label {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;

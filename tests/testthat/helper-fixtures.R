@@ -102,6 +102,13 @@ local_board_app <- function(dir, name, app = "targetsboard::tar_board_app()", ..
 # shinytest2's default 4 s on a CI runner.
 preview_timeout <- 20000
 
+# Waits until the board has read the script once (#436): why targets are
+# outdated, their kinds and crew's workers come with the poller's first
+# result, which a slow runner gives well after the graph is drawn.
+wait_script_read <- function(app, timeout = 60000) {
+  app$wait_for_js("document.querySelector('.tb-script-read') !== null", timeout = timeout)
+}
+
 # JS: whether the value preview shows target `id`'s value, in its frame.
 preview_of <- function(id) {
   sprintf(

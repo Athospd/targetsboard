@@ -102,6 +102,10 @@ graph_data_server <- function(id, backend) {
     })
     outdated <- shiny::reactive(outdated_reasons(after_graph(), rules()))
     skipped <- shiny::reactive(skipped_reasons(after_graph(), rules()))
+    # The targets that read a database with no change check (#299, item 6).
+    db_unchecked_targets <- shiny::reactive(db_unchecked(
+      after_graph()$manifest, after_graph()$edges, rules(), function_definitions(backend$loaded_script())
+    ))
     kinds <- shiny::reactive(target_kinds(after_graph()$manifest))
     commands <- shiny::reactive(target_commands(after_graph()$manifest))
     # The script's targets, NULL until the manifest is read.
@@ -126,6 +130,7 @@ graph_data_server <- function(id, backend) {
     list(
       poller_board = poller_board,
       script_error = script_error,
+      script_read = shiny::reactive(!is.null(after_graph())), # its first result is in (#436)
       progress = progress,
       running = running,
       tar_meta = tar_meta_data,
@@ -133,6 +138,7 @@ graph_data_server <- function(id, backend) {
       costs = costs,
       outdated = outdated,
       skipped = skipped,
+      db_unchecked = db_unchecked_targets,
       kinds = kinds,
       commands = commands,
       script_targets = script_targets,
