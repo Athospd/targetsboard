@@ -1,6 +1,7 @@
 # The Catalog tab (#380), in a browser.
 
 test_that("the catalog lists every target, filters by column, and a click shows the target", {
+  skip_on_cran() # before tar_make(): local_board_app() skips the rest
   dir <- local_pipeline()
   writeLines(c(
     "library(targets)",
