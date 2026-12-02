@@ -3,6 +3,13 @@
 * Load's right corners are rounded, as Refresh's left ones are: the
   address bar is one pill again (#429).
 
+* A global that is a database connection (`con <- DBI::dbConnect(...)` at
+  the top of the script) gets a warning in Problems and in its Value pane:
+  it opens on every `tar_make()`, `tar_outdated()` and board refresh, and
+  parallel workers get it dead. When the script fails to load because a
+  run holds its database file, the board says so instead of showing the
+  bare lock error (#299, item 7).
+
 * Nodes are redrawn (#384): each shows its kind as an icon on a tinted
   tile at its left (every node has one now, a plain target, a function and
   a global included), its name over a subtitle that names how it is stored

@@ -192,7 +192,8 @@ environment(poller_step) <- baseenv()
 #'   when in a cloud bucket (`repository`, `bucket`, `prefix`), else `NULL`
 #'   (#111); `controllers`, crew's controller names, the default first, or
 #'   `NULL` (#137); `globals`, each global object's class, size and
-#'   printout, by name (#305); `dead`, each small stored value's
+#'   printout, by name (#305), and `dead`, dead_value_kind() of it, with
+#'   `dead_kind` (#299, item 7); `dead`, each small stored value's
 #'   dead_value_kind(), NA when fine (`name`, `parent`, `data`, `kind`), or
 #'   `NULL` (#299); and `errors`, the messages.
 #' @noRd
@@ -258,7 +259,10 @@ poller_why <- function(script, known = NULL, dead_kind = NULL) {
     })
     lines <- utils::capture.output(print(value))
     if (length(lines) > 40) lines <- c(lines[1:40], sprintf("... %d more lines", length(lines) - 40))
-    list(class = class(value)[1], bytes = as.numeric(utils::object.size(value)), printed = paste(lines, collapse = "\n"))
+    out <- list(class = class(value)[1], bytes = as.numeric(utils::object.size(value)), printed = paste(lines, collapse = "\n"))
+    # A global that is a connection (#299, item 7): it opens on every read.
+    if (is.function(dead_kind)) out$dead <- tryCatch(dead_kind(value), error = function(e) NA_character_)
+    out
   }
   objects <- reasons$vertices$name[reasons$vertices$type %in% "object"]
   globals <- list()
@@ -337,6 +341,14 @@ poller_reasons_path <- function(tar_vis_path) sub("[.]rds$", "_reasons.rds", tar
 script_error_text <- function(script, message) {
   if (is.null(message) || !length(message)) return(NULL)
   message <- cli::ansi_strip(paste(message, collapse = " "))
+  # duckdb's and SQLite's lock (#299, item 7): a connection made when the
+  # script is read, on a file the run holds.
+  if (grepl("being used by another process|Could not set lock on file|database is locked", message)) {
+    return(paste0(
+      script, " opens a database file the running pipeline holds, so it doesn't load while the run goes on. ",
+      "Open the connection inside the targets that use it (a function such as db_connect()), not at the top of the script."
+    ))
+  }
   if (nchar(message) > 300) message <- paste0(substr(message, 1, 297), "...")
   paste0(
     script, " doesn't load, so the board still shows its last working graph. ",
