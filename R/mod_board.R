@@ -117,7 +117,7 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
     )
 
     # The tabs beside the board. The tables' clicks show a target on it.
-    problem_clicked <- problems_server("problems", board, data$tar_meta)
+    problem_clicked <- problems_server("problems", board, data$tar_meta, data$dead)
     log_server("log", backend)
     console_server("console", console$entries)
     script_view_server("script_view", backend$loaded_script)

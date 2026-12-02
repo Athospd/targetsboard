@@ -17,6 +17,19 @@
   `code:`, `error:`, `format:` and other prefixes narrow it; `/` or Ctrl+F
   jumps to it (#381).
 
+* A dbplyr lazy table's Value pane shows its query, offline (#299): the
+  SQL, highlighted, the database it reads (DuckDB, PostgreSQL, ...), its
+  tables and columns, and a note that its rows live in the database. The
+  board never connects, and no longer tries to print it.
+
+* A target whose stored value is dead once read back, a database
+  connection, a connection pool or an arrow object, gets a "Stored value"
+  row in Problems and a note in its Value pane, in place of Printed (#299).
+  It says how to open the connection inside the targets that use it
+  (`db_connect()` with `on.exit()`, `tarchetypes::tar_hook_before()`,
+  `withr::with_db_connection()`). The board finds them by reading each
+  small stored value (64 KB at most) once, by class: it never connects.
+
 * `tar_board()` returns once the board serves its page, not when its port
   first takes a connection, and waits even with `browse = FALSE`, so the
   url it prints always answers (#391).

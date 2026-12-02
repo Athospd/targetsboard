@@ -212,7 +212,8 @@ is_preview_view <- function(x) {
 #' once off screen, so that a method or a plot that fails falls back to the
 #' printed value with a note, never to an error in the pane.
 #'
-#' @return `list(facts, views, note)`: `views` is a named list, Printed last.
+#' @return `list(facts, views, note)`: `views` is a named list, Printed last
+#'   (none for a dead connection, whose `note` says what to do, #299).
 #' @noRd
 build_preview <- function(x, target) {
   note <- NULL
@@ -235,6 +236,15 @@ build_preview <- function(x, target) {
     for (view in views) if (inherits(view, "tar_board_preview_plot")) try_plot(view)
     views
   }, error = fail)
+  # A connection or an arrow object is dead once stored (#299): what to do,
+  # above the tabs, not its printout.
+  dead <- dead_value_kind(x)
+  if (!is.na(dead)) {
+    note <- c(note, dead_value_message(target$name %||% "This target", dead))
+    return(list(facts = value_facts(x), views = views, note = note))
+  }
+  # A lazy table prints by querying its database: its Query tab says it all.
+  if (inherits(x, "tbl_lazy")) return(list(facts = value_facts(x), views = views, note = note))
   printed <- tryCatch(printed_text(x), error = function(e) paste("print() failed:", conditionMessage(e)))
   # A widget or a ggplot draws, and prints nothing to the console (#353).
   views$Printed <- if (any(nzchar(trimws(printed)))) {
