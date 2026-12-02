@@ -24,6 +24,7 @@ graph_ui <- function(id, metadata, layout = NULL) {
 #'   (add_families()).
 #' @param queued Reactive: the targets in the run queue (#106), for their
 #'   clock.
+#' @param search Reactive: the names a search matches, or NULL (#381).
 #' @param show Reactive event: `list(name)`, a target to focus and bring into
 #'   view with what it depends on and what depends on it directly.
 #' @param color_mode Reactive: `"light"` or `"dark"`, the page's mode.
@@ -41,13 +42,14 @@ graph_server <- function(id, board, progress, running, warned_targets, show, col
                          costs = shiny::reactive(list()),
                          tar_meta = shiny::reactive(NULL),
                          script = shiny::reactive(NULL),
-                         queued = shiny::reactive(character())) {
+                         queued = shiny::reactive(character()),
+                         search = shiny::reactive(NULL)) {
   stopifnot(
     shiny::is.reactive(board), shiny::is.reactive(progress), shiny::is.reactive(running),
     shiny::is.reactive(warned_targets), shiny::is.reactive(show), shiny::is.reactive(color_mode),
     shiny::is.reactive(outdated), shiny::is.reactive(kinds), shiny::is.reactive(costs),
     shiny::is.reactive(tar_meta), shiny::is.reactive(script),
-    shiny::is.reactive(queued)
+    shiny::is.reactive(queued), shiny::is.reactive(search)
   )
   shiny::moduleServer(id, function(input, output, session) {
     # A new graph: send it whole, with the live statuses on top.
@@ -114,6 +116,12 @@ graph_server <- function(id, board, progress, running, warned_targets, show, col
       neighbours <- unique(c(name, edges$from[edges$to == name], edges$to[edges$from == name]))
       update_targetsboard_focus(session, "flow", name)
       targetsboard_fit_view(session, "flow", neighbours)
+    })
+
+    # A search's matches light up, the rest dims; none without a query (#381).
+    shiny::observe({
+      matches <- search()
+      send_command(session, "flow", "search", nodes = if (!is.null(matches)) I(matches))
     })
 
     shiny::observeEvent(color_mode(), {

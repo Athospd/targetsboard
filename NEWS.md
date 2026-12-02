@@ -8,6 +8,15 @@
   legend's Times and Sizes on, a target's time and size follow the format in
   its subtitle instead of a tiny line in its corner.
 
+* A search box beside the script's path finds targets by anything the
+  board knows: name, description, status, command, the code of the functions
+  a target uses, inputs and outputs, format, repository, errors and
+  warnings. Matches light up on the graph as you type and the rest dims;
+  each hit says where it matched. Enter shows a match with its pane, and
+  again steps to the next; clearing the box brings the graph back.
+  `code:`, `error:`, `format:` and other prefixes narrow it; `/` or Ctrl+F
+  jumps to it (#381).
+
 * `tar_board()` returns once the board serves its page, not when its port
   first takes a connection, and waits even with `browse = FALSE`, so the
   url it prints always answers (#391).
