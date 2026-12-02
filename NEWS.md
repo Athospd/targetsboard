@@ -21,6 +21,11 @@
   or a command aren't taken for one. When a name still can't be found, as
   for a function from a package, the warning says where it looked.
 
+* `tar_board_state()$problems` no longer lists targets removed from the
+  script, whose old errors stay in the store: it lists what the Problems
+  pane lists. The Problems pane, the Value pane, the graph's warning marks
+  and `tar_board_state()` now read problems one way (#400).
+
 * A pattern's branch without a workspace reproduces from its slices:
   `tar_board_code(branch)` and the Value pane's Debug section cut each
   input it maps as targets did (`x <- vctrs::vec_slice(tar_read(x), 2)`,

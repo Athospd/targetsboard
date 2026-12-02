@@ -31,7 +31,8 @@ which holds the store's lock until it ends or \code{\link[=mark_run_ended]{mark_
 \item \code{targets}: a data frame of \code{name}, \code{type} and \code{status} (targets'
 statuses, as in \code{\link[targets:tar_network]{targets::tar_network()}});
 \item \code{problems}: a data frame of \code{name}, \code{error} and \code{warnings}, without
-colour codes, a branch by its own name;
+colour codes, a branch by its own name. Only the script's targets,
+as the board's Problems pane lists them;
 \item \code{outdated}: for each outdated target, its reasons, as sentences;
 \item \code{errors}: what couldn't be read, if anything.
 }
