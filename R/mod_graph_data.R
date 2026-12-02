@@ -115,6 +115,7 @@ graph_data_server <- function(id, backend) {
     globals <- shiny::reactive(after_graph()$globals) # their values, for their pane (#305)
     # The whole network, functions and globals included, for the search (#381).
     network <- shiny::reactive(after_graph()[c("vertices", "edges")])
+    dead <- shiny::reactive(dead_targets(after_graph()$dead)) # values dead once stored (#299)
     crew <- shiny::reactivePoll(
       1000, session,
       checkFunc = function() file.mtime(store_file("crew")),
@@ -141,6 +142,7 @@ graph_data_server <- function(id, backend) {
       controllers = controllers,
       globals = globals,
       network = network,
+      dead = dead,
       crew = crew
     )
   })

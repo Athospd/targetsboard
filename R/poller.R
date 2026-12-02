@@ -58,7 +58,7 @@ tar_visnetwork_bg <- function(script, interval = 0.5, settle = 1, filters = list
     args = list(step = poller_step, interval = interval, args = list(
       script = script, tar_vis_path = tar_vis_path, refresh_path = refresh_path,
       settle = settle, filters = filters, sourced_paths = sourced_paths,
-      active_run = active_run, why = poller_why, vis_args = list(...)
+      active_run = active_run, why = poller_why, dead_kind = dead_value_kind, vis_args = list(...)
     )),
     supervise = TRUE,
     poll_connection = TRUE,
@@ -75,13 +75,13 @@ tar_visnetwork_bg <- function(script, interval = 0.5, settle = 1, filters = list
 #' self-contained (`baseenv()`): what it calls from this package comes in as
 #' arguments.
 #' @param state What the previous check left, or NULL on the first one.
-#' @param sourced_paths,active_run,why sourced_paths(), active_run() and
-#'   poller_why().
+#' @param sourced_paths,active_run,why,dead_kind sourced_paths(), active_run(),
+#'   poller_why() and dead_value_kind().
 #' @param vis_args More arguments to [targets::tar_visnetwork()].
 #' @return The state for the next check.
 #' @noRd
 poller_step <- function(state, script, tar_vis_path, refresh_path, settle, filters, sourced_paths,
-                        active_run, why, vis_args = list()) {
+                        active_run, why, dead_kind = NULL, vis_args = list()) {
   if (is.null(state)) {
     state <- list(
       # What the script sources (sourced_paths()), read again when it
@@ -152,19 +152,22 @@ poller_step <- function(state, script, tar_vis_path, refresh_path, settle, filte
   reasons_path <- sub("[.]rds$", "_reasons.rds", tar_vis_path) # poller_reasons_path()
   # Why targets are outdated, and the manifest: one process for the three,
   # not one each (poller_why()).
-  found <- tryCatch(callr::r(why, args = list(script = script)), error = function(e) {
+  args <- c(list(script = script), if (!is.null(dead_kind)) list(known = state$dead, dead_kind = dead_kind))
+  found <- tryCatch(callr::r(why, args = args), error = function(e) {
     list(errors = c(why = conditionMessage(e)))
   })
   for (error in found$errors) message(error)
   reasons <- found$reasons
   manifest <- found$manifest
   if (!is.null(reasons)) reasons$progress_mtime <- progress_mtime
+  state$dead <- found$dead
   if (!is.null(reasons) || !is.null(manifest)) {
     if (is.null(reasons)) reasons <- list(progress_mtime = progress_mtime)
     reasons$manifest <- manifest
     reasons$cloud <- found$cloud
     reasons$controllers <- found$controllers
     reasons$globals <- found$globals
+    reasons$dead <- found$dead
     tmp <- paste0(reasons_path, ".tmp")
     saveRDS(reasons, file = tmp)
     if (!file.rename(tmp, reasons_path)) unlink(tmp)
@@ -182,14 +185,18 @@ environment(poller_step) <- baseenv()
 #' in turn (`callr_function = NULL`) instead of starting a process each. Each part fails on its own. Base R
 #' only, in `baseenv()`: it runs in another process.
 #' @param script Path to the targets script.
+#' @param known The last call's `dead`, so a value is read once per hash.
+#' @param dead_kind dead_value_kind(), or NULL to read no values.
 #' @return A list: `reasons` (`sitrep`, `vertices`, `edges`, `parents`) and
 #'   `manifest`, each `NULL` if it failed; `cloud`, where the metadata lives
 #'   when in a cloud bucket (`repository`, `bucket`, `prefix`), else `NULL`
 #'   (#111); `controllers`, crew's controller names, the default first, or
 #'   `NULL` (#137); `globals`, each global object's class, size and
-#'   printout, by name (#305); and `errors`, the messages.
+#'   printout, by name (#305); `dead`, each small stored value's
+#'   dead_value_kind(), NA when fine (`name`, `parent`, `data`, `kind`), or
+#'   `NULL` (#299); and `errors`, the messages.
 #' @noRd
-poller_why <- function(script) {
+poller_why <- function(script, known = NULL, dead_kind = NULL) {
   # The script runs in the global environment, as in tar_make(), emptied
   # before each read. In an environment of its own, a global holding a
   # closure (torch's nn_module(), an R6 class) hashes anew on each read, and
@@ -290,7 +297,29 @@ poller_why <- function(script) {
   } else if (inherits(controller, "crew_class_controller")) {
     controller_setup(controller)
   }
-  list(reasons = reasons, manifest = manifest, cloud = cloud, controllers = controllers, globals = globals, errors = errors)
+  # Values dead once stored (#299, item 5): connections and arrow objects.
+  # Only small ones are read, a value of 64 KB at most in a local rds or qs
+  # file (a duckdb connection takes 3 KB), and each once: `known` has the
+  # last check's, by data hash. Nothing connects: dead_kind() reads classes.
+  dead <- if (is.function(dead_kind)) tryCatch({
+    meta <- targets::tar_meta(fields = c("type", "parent", "format", "repository", "bytes", "data"), targets_only = TRUE)
+    small <- meta[meta$type %in% c("stem", "branch") & meta$format %in% c("rds", "qs", "qs2") &
+                    meta$repository %in% "local" & !is.na(meta$data) & !is.na(meta$bytes) & meta$bytes <= 65536, ]
+    if (!nrow(small)) NULL else {
+      key <- paste(small$name, small$data)
+      kind <- if (!is.null(known)) known$kind[match(key, paste(known$name, known$data))] else rep(NA_character_, nrow(small))
+      checked <- if (!is.null(known)) key %in% paste(known$name, known$data) else rep(FALSE, nrow(small))
+      for (i in which(!checked)) {
+        kind[i] <- tryCatch(dead_kind(targets::tar_read_raw(small$name[i])), error = function(e) NA_character_)
+      }
+      data.frame(name = small$name, parent = small$parent, data = small$data, kind = kind)
+    }
+  }, error = function(e) {
+    errors <<- c(errors, paste("Reading stored values failed:", conditionMessage(e)))
+    NULL
+  })
+  list(reasons = reasons, manifest = manifest, cloud = cloud, controllers = controllers, globals = globals,
+       dead = dead, errors = errors)
 }
 environment(poller_why) <- baseenv()
 

@@ -422,13 +422,25 @@ meta_problems <- function(meta, targets = NULL) {
 #' @param meta `tar_meta(targets_only = TRUE)`.
 #' @param targets The pipeline's targets: metadata of removed ones is left
 #'   out. `NULL` keeps all.
-#' @return A data frame: `name`, `problem` ("Error" or "Warnings"),
+#' @param dead The targets whose stored value is dead (dead_targets()), or
+#'   `NULL`: a "Stored value" row each.
+#' @return A data frame: `name`, `problem` ("Error", "Warnings" or "Stored value"),
 #'   `message` and `branches` (e.g. "1 of 3 errored", or "").
 #' @noRd
-problems_table <- function(meta, targets = NULL) {
+problems_table <- function(meta, targets = NULL, dead = NULL) {
   empty <- data.frame(name = character(), problem = character(), message = character(), branches = character())
+  # A stored value that is dead once read back (#299): a warning of its own.
+  if (!is.null(targets) && !is.null(dead)) dead <- dead[dead$name %in% targets, ]
+  stored <- if (NROW(dead)) data.frame(
+    name = dead$name, problem = "Stored value",
+    message = vapply(seq_len(nrow(dead)), function(i) dead_value_message(dead$name[i], dead$kind[i]), character(1)),
+    branches = ""
+  )
   meta <- meta_problems(meta, targets)
-  if (nrow(meta) == 0) return(empty)
+  if (nrow(meta) == 0) {
+    out <- rbind(empty, stored)
+    return(out[order(out$name), , drop = FALSE])
+  }
   meta$name <- meta$target
   rows <- lapply(split(meta, factor(meta$name, unique(meta$name))), function(m) {
     branches <- m[m$type %in% "branch", ]
@@ -445,7 +457,7 @@ problems_table <- function(meta, targets = NULL) {
       }
     )
   })
-  out <- do.call(rbind, c(list(empty), rows))
+  out <- do.call(rbind, c(list(empty), rows, list(stored)))
   rownames(out) <- NULL
   out[order(out$problem != "Error", out$name), ]
 }

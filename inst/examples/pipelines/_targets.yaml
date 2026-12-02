@@ -88,3 +88,7 @@ test_warning:
 torch:
   script: inst/examples/pipelines/targets_torch.R
   store: _targets_examples/torch
+
+database:
+  script: inst/examples/pipelines/targets_database.R
+  store: _targets_examples/database

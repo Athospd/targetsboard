@@ -23,15 +23,17 @@ problems_ui <- function(id) {
 #' @param board The board's graph, `list(x = tar_visnetwork()$x, ...)`: a
 #'   reactive.
 #' @param tar_meta `tar_meta(targets_only = TRUE)`: a reactive.
+#' @param dead The targets whose stored value is dead (dead_targets()): a
+#'   reactive, or NULL.
 #' @return The name of the target whose row was clicked, a reactive that
 #'   fires on every click, even on the same row twice.
 #' @noRd
-problems_server <- function(id, board, tar_meta) {
-  stopifnot(shiny::is.reactive(board), shiny::is.reactive(tar_meta))
+problems_server <- function(id, board, tar_meta, dead = NULL) {
+  stopifnot(shiny::is.reactive(board), shiny::is.reactive(tar_meta), is.null(dead) || shiny::is.reactive(dead))
   shiny::moduleServer(id, function(input, output, session) {
     problems <- shiny::reactive({
       targets <- board_targets(board()$x$nodes)
-      problems_table(tar_meta(), if (length(targets)) targets)
+      problems_table(tar_meta(), if (length(targets)) targets, dead = if (!is.null(dead)) dead())
     })
 
     output$count <- shiny::renderUI({
@@ -46,12 +48,12 @@ problems_server <- function(id, board, tar_meta) {
         problems(),
         columns = list(
           name = reactable::colDef(name = "Target", minWidth = 120),
-          problem = reactable::colDef(name = "Problem", width = 100),
+          problem = reactable::colDef(name = "Problem", width = 130),
           message = reactable::colDef(name = "Message", minWidth = 300),
           branches = reactable::colDef(name = "Branches", width = 140)
         ),
         defaultPageSize = 50,
-        language = reactable::reactableLang(noData = "No problems: no target errored or warned in its latest build."),
+        language = reactable::reactableLang(noData = "No problems: no target errored or warned in its latest build, or stored a dead connection."),
         on_row_click = session$ns("row_clicked")
       )
     })
