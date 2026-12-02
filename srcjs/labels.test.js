@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { familyOf, foldFamilies, familyBoxes } from './FamilyBoxes';
 import { groupLabel, actionLabel, targetIds } from './NodeActions';
-import { targetKind } from './TypeIcon';
+import { nodeFormat, targetKind } from './TypeIcon';
 
 describe('families', () => {
   const nodes = [
@@ -80,5 +80,19 @@ describe('targetKind', () => {
     expect(targetKind('function', undefined)).toBe('function');
     expect(targetKind('object', undefined)).toBe('object');
     expect(targetKind('stem', undefined)).toBeNull();
+  });
+});
+
+describe('nodeFormat', () => {
+  it("names how a target is stored, rds by default, and what a function or global is (#384)", () => {
+    expect(nodeFormat('stem', undefined)).toBe('rds');
+    expect(nodeFormat('pattern', 'format:qs')).toBe('qs');
+    expect(nodeFormat('stem', 'format:custom')).toBe('custom');
+    expect(nodeFormat('stem', 'file')).toBe('file');
+    expect(nodeFormat('stem', 'quarto')).toBe('file');
+    expect(nodeFormat('stem', 'url')).toBe('url');
+    expect(nodeFormat('stem', 'group')).toBe('rds');
+    expect(nodeFormat('function', undefined)).toBe('function');
+    expect(nodeFormat('object', undefined)).toBe('global');
   });
 });

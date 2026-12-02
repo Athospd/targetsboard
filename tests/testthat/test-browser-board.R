@@ -21,7 +21,7 @@ test_that("the board renders the DAG, focuses targets and keeps its layout", {
 
   app$wait_for_js("document.querySelectorAll('.react-flow__node').length === 3")
   labels <- app$get_js(
-    "Array.from(document.querySelectorAll('.react-flow__node')).map(n => n.innerText.trim())"
+    "Array.from(document.querySelectorAll('.react-flow__node .tb-node-title')).map(n => n.textContent.trim())"
   )
   expect_setequal(unlist(labels), c("a", "b", "c"))
 

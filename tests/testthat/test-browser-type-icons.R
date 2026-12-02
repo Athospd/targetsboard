@@ -1,6 +1,6 @@
 # An icon per kind of target (#103), in a browser.
 
-test_that("each kind of target but a plain one shows its icon, with its name on hover", {
+test_that("every node shows its kind's icon, with its name on hover (#384)", {
   skip_if_not_installed("tarchetypes")
   dir <- local_pipeline()
   writeLines(c("---", "title: r", "---", "Hi"), file.path(dir, "report.Rmd"))
@@ -20,14 +20,19 @@ test_that("each kind of target but a plain one shows its icon, with its name on 
   icon <- function(id) sprintf("document.querySelector(\".react-flow__node[data-id='%s'] .tb-type-icon\")", id)
   kind_of <- function(id) app$get_js(sprintf("(() => { const i = %s; return i ? i.dataset.kind : null; })()", icon(id)))
 
-  # Files and reports come from the manifest, after the graph.
-  app$wait_for_js(sprintf("%s !== null && %s !== null", icon("report"), icon("path")), timeout = 60000)
+  # Files and reports come from the manifest, after the graph: every node
+  # has an icon from the start, a plain target's until then.
+  app$wait_for_js(sprintf("%s?.dataset.kind === 'rmarkdown' && %s?.dataset.kind === 'file'", icon("report"), icon("path")), timeout = 60000)
   expect_equal(kind_of("report"), "rmarkdown")
   expect_equal(kind_of("path"), "file")
   expect_equal(kind_of("y"), "pattern")
   expect_equal(kind_of("twice"), "function")
   expect_equal(kind_of("offset"), "object")
-  expect_null(kind_of("x")) # a plain target: no icon
+  expect_equal(kind_of("x"), "target") # a plain target: a mark of its own
+  expect_equal(app$get_js(paste0(icon("offset"), ".title")), "Global object")
+  # The subtitle names how each is stored, or what it is.
+  sub <- function(id) app$get_js(sprintf("document.querySelector(\".react-flow__node[data-id='%s'] .tb-node-format\").textContent", id))
+  expect_equal(c(sub("x"), sub("path"), sub("twice"), sub("offset")), c("rds", "file", "function", "global"))
   expect_equal(app$get_js(paste0(icon("report"), ".title")), "R Markdown report")
   expect_equal(app$get_js(paste0(icon("y"), ".title")), "Pattern: dynamic branching")
   # In the node's text colour.
@@ -52,7 +57,7 @@ test_that("batched reps, URLs, grouped data and storage formats show their icons
   app <- local_board_app(dir, "more_kinds")
   icon <- function(id) sprintf("document.querySelector(\".react-flow__node[data-id='%s'] .tb-type-icon\")", id)
   kind_of <- function(id) app$get_js(sprintf("(() => { const i = %s; return i ? i.dataset.kind : null; })()", icon(id)))
-  app$wait_for_js(sprintf("%s !== null && %s !== null", icon("u"), icon("pq")), timeout = 60000)
+  app$wait_for_js(sprintf("%s?.dataset.kind === 'url' && %s?.dataset.kind === 'format'", icon("u"), icon("pq")), timeout = 60000)
   expect_equal(kind_of("r1"), "rep")
   expect_equal(kind_of("u"), "url")
   expect_equal(kind_of("g"), "group")

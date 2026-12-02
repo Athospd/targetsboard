@@ -41,7 +41,7 @@ test_that("a theme's --tb-theme-* colours reach the canvas, and default to the b
   got <- app$get_js(parts)
   expect_equal(got$selected_border, got$node_border)
   expect_match(got$selected_tint, "rgba(0, 0, 0, 0)", fixed = TRUE)
-  expect_equal(got$focus_shadow, "rgb(47, 34, 61) 0px 0px 0px 3px")
+  expect_equal(got$focus_shadow, "rgb(47, 34, 61) 0px 0px 0px 3.5px") # a halo (#384)
   expect_equal(got$node_glow, "none")
   expect_equal(got$edge_glow, "none")
   expect_equal(got$edge_running, got$edge)

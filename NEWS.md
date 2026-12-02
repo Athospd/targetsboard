@@ -1,5 +1,13 @@
 # targetsboard (development version)
 
+* Nodes are redrawn (#384): each shows its kind as an icon on a tinted
+  tile at its left (every node has one now, a plain target, a function and
+  a global included), its name over a subtitle that names how it is stored
+  (RDS, QS, FILE, URL...) or FUNCTION or GLOBAL, an outline a shade deeper
+  than its fill, and a halo on hover, selection and focus. With the
+  legend's Times and Sizes on, a target's time and size follow the format in
+  its subtitle instead of a tiny line in its corner.
+
 * `tar_board()` returns once the board serves its page, not when its port
   first takes a connection, and waits even with `browse = FALSE`, so the
   url it prints always answers (#391).

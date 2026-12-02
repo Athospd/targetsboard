@@ -45,7 +45,10 @@ test_that("the board's colours come from its tokens, in both modes", {
   app$wait_for_js("document.querySelector('.reactflow-wrapper').classList.contains('tb-dark')")
   expect_equal(style_of(".react-flow", "backgroundColor"), "rgb(20, 20, 20)") # #141414
   expect_equal(style_of(".react-flow__edge-path", "stroke"), "rgb(108, 108, 108)") # #6c6c6c
-  expect_equal(style_of(".base-node", "borderTopColor"), "rgb(60, 60, 60)") # #3c3c3c
+  # A node's outline: a shade of its status's fill (#384), not the plain #3c3c3c.
+  expect_false(identical(style_of(".base-node", "borderTopColor"), "rgb(60, 60, 60)"))
+  app$run_js("document.querySelector('.reactflow-wrapper').style.setProperty('--tb-status-uptodate-border', 'rgb(7, 8, 9)')")
+  expect_equal(style_of(".tb-status-uptodate", "borderTopColor"), "rgb(7, 8, 9)")
 })
 
 test_that("the widget's display options take effect, and change from R", {
