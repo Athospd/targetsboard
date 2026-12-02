@@ -29,7 +29,7 @@ Description: A board for a 'targets' pipeline, to understand it while
 License: MIT + file LICENSE
 Copyright: See the file inst/COPYRIGHTS for the bundled JavaScript
     libraries and their licences.
-URL: https://github.com/Athospd/targetsboard
+URL: https://athospd.github.io/targetsboard/, https://github.com/Athospd/targetsboard
 BugReports: https://github.com/Athospd/targetsboard/issues
 Encoding: UTF-8
 Language: en-GB
@@ -75,6 +75,7 @@ Suggests:
     tarchetypes,
     testthat (>= 3.0.0),
     withr
+Config/Needs/website: knitr, rmarkdown
 Config/testthat/edition: 3
 Config/testthat/parallel: true
 Config/testthat/start-first: browser-board, browser-preview, browser-layout, browser-widget,

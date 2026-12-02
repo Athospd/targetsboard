@@ -28,3 +28,7 @@
 ^CRAN-SUBMISSION$
 ^\.vscode$
 ^_targets\.R$
+^_pkgdown\.yml$
+^_site$
+^pkgdown$
+^vignettes/articles$

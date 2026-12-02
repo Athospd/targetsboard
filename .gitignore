@@ -28,3 +28,4 @@ demo/**/cards/.render-*.html
 __pycache__/
 dev/logo/concepts/
 testthat-problems.rds
+_site/

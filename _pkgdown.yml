@@ -1,0 +1,52 @@
+url: https://athospd.github.io/targetsboard/
+
+# Not docs/: it holds the ADRs (docs/adr), and a clean build would empty it.
+destination: _site
+
+# Bootstrap 5 as the board has it (theme.R: bs_theme(version = 5)), no
+# colour of its own; light or dark follows the reader, with a switch.
+template:
+  bootstrap: 5
+  light-switch: true
+
+home:
+  title: A live board for your {targets} pipeline
+
+navbar:
+  structure:
+    left: [intro, reference, articles, glossary, news]
+    right: [search, lightswitch, github]
+  components:
+    # pkgdown renders GLOSSARY.md at the root: the board's words, for articles to link to.
+    glossary:
+      text: Glossary
+      href: GLOSSARY.html
+
+reference:
+- title: The board
+  desc: Open the board on a pipeline, embed it as an app, or save it as one HTML page.
+  contents:
+  - tar_board
+  - tar_board_app
+  - tar_board_export
+- title: Previews
+  desc: How a target's value shows in the Value pane, and your own methods in `_targetsboard.R`.
+  contents:
+  - tar_board_preview
+  - tar_board_preview_plot
+- title: For agents and scripts
+  desc: What the board shows, from any R process, and the code that reproduces a target.
+  contents:
+  - tar_board_state
+  - tar_board_code
+  - debug_run_script
+  - mark_run_ended
+- title: The DAG widget
+  desc: The board's graph as an htmlwidget, for your own Shiny app.
+  contents:
+  - targetsboard
+  - targetsboard_options
+  - starts_with("update_targetsboard")
+  - targetsboard_fit_view
+  - targetsboard_export_image
+  - save_targetsboard_image
