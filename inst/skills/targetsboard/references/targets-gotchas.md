@@ -68,9 +68,24 @@ colour codes: `cli::ansi_strip()` before showing them outside a terminal.
   `withr::with_envvar(c(TAR_ASK = "false"), targets::tar_read(x))`, or
   without withr (targets doesn't install it):
   `local({ Sys.setenv(TAR_ASK = "false"); on.exit(Sys.unsetenv("TAR_ASK")); targets::tar_read(x) })`.
-- A DBI connection can't be a target: saved and read back, it's dead. Write
-  a `db_connect()` function in `R/` that each query target calls, and close
-  it with `on.exit()`.
+- A DBI connection can't be a target's value: saved and read back, it's
+  dead. The same goes for a `pool::Pool` (a pool doesn't help) and an arrow
+  `Dataset`. Write a `db_connect()` function in `R/` that each query target
+  calls, and close it with `on.exit()`. For many targets,
+  `tarchetypes::tar_hook_before()` adds both to each command, branched
+  targets included (checked with tarchetypes 0.14.2):
+  `tar_hook_before(targets, hook = { con <- db_connect(); on.exit(DBI::dbDisconnect(con)) }, names = starts_with("db_"))`.
+- Don't open a connection at the top level of `_targets.R` or a sourced
+  file (`con <- DBI::dbConnect(...)`). It opens on every read of the
+  script: each `tar_make()`, `tar_outdated()`, `tar_manifest()` and board
+  refresh. Parallel workers get it dead. And while a run holds a duckdb or
+  SQLite file, another process can't open it, so the board's read of the
+  script fails during the run.
+- A dbplyr lazy table (`tbl(con, "x") |> filter(...)`) stores its query,
+  not its rows: when the table changes in the database, the target still
+  looks up to date. `collect()` in the target, or rerun on a cheap change
+  check: `tarchetypes::tar_change(x, command, change = <max(updated_at), a
+  row count>)`, or `tarchetypes::tar_age()`.
 - Time-dependent targets ("yesterday's rows") look up to date forever: make
   them depend on a date target with `cue = tar_cue("always")`, or use
   `tarchetypes::tar_age()`.
