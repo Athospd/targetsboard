@@ -141,6 +141,21 @@ recorded_handle <- function(store = targets::tar_config_get("store")) {
 
 #' A targets metadata table, its errors and warnings without colour codes (#280)
 #' @noRd
+#' The store's records, as the board reads them (#400)
+#'
+#' `targets::tar_meta()` with its colour codes stripped (plain_meta()), or
+#' NULL when it can't be read (no store yet, a store being written). Every
+#' read of the store's records but the poller's goes through it; the poller
+#' runs on base R only.
+#' @param fields Character: the fields, or NULL for all.
+#' @noRd
+read_meta <- function(fields = NULL, targets_only = FALSE, store = targets::tar_config_get("store")) {
+  tryCatch(
+    plain_meta(rlang::inject(targets::tar_meta(fields = !!fields, targets_only = targets_only, store = store))),
+    error = function(e) NULL
+  )
+}
+
 plain_meta <- function(meta) {
   for (field in intersect(c("error", "warnings"), names(meta))) {
     meta[[field]] <- ifelse(is.na(meta[[field]]), NA_character_, cli::ansi_strip(meta[[field]]))

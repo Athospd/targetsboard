@@ -231,7 +231,7 @@ export_value <- function(target, name, store, max_bytes, command = NULL, ns_suff
   note <- function(text) shiny::tags$p(class = "tb-preview-note", text)
   if (is.null(target)) return(panel(shiny::tags$h5(name), note("Not built.")))
   facts_only <- function(text) panel(bslib::card(class = "tb-preview", preview_header(target, store = store), bslib::card_body(note(text))))
-  meta <- tryCatch(targets::tar_meta(fields = "error", store = store), error = function(e) NULL)
+  meta <- read_meta("error", store = store)
   recorded <- target$pattern$branch_name %||% name # a branch has its own record
   error <- if (!is.null(meta) && "error" %in% names(meta)) meta$error[meta$name == recorded] else NA
   if (length(error) && !is.na(error[1])) return(facts_only(paste("It errored:", cli::ansi_strip(error[1]))))

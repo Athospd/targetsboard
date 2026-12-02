@@ -206,8 +206,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       branch <- shiny::req(input$inputs_open)
       name <- shiny::isolate(focused())
       known <- pattern_branches(name, branch)
-      meta <- tryCatch(targets::tar_meta(fields = c("type", "children", "bytes", "format", "repository"), store = store()),
-                       error = function(e) NULL)
+      meta <- read_meta(c("type", "children", "bytes", "format", "repository"), store = store())
       # A store with custom R code: the slices are read once it is trusted
       # (#237), as the preview's value is; until then, only their code shows.
       custom <- store_needs_trust(has_custom_code(meta))
@@ -411,7 +410,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       }
       if (is_type(name, "object")) {
         graph <- shiny::isolate(board())$x
-        meta <- tryCatch(targets::tar_meta(fields = "data", targets_only = FALSE, store = store()), error = function(e) NULL)
+        meta <- read_meta("data", store = store())
         defs <- function_definitions(backend$poller$script, functions = FALSE)
         return(global_ui(
           defs[defs$name == name, , drop = FALSE], name,

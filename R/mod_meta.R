@@ -41,7 +41,7 @@ meta_server <- function(id, tar_meta, script_targets = shiny::reactive(NULL), st
     shown <- shiny::reactive({
       shiny::req(tar_meta())
       if (!not_targets()) return(tar_meta())
-      tryCatch(plain_meta(targets::tar_meta(targets_only = FALSE)), error = function(e) tar_meta())
+      read_meta() %||% tar_meta()
     })
 
     output$table <- reactable::renderReactable({

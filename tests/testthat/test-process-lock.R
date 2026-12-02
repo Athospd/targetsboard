@@ -129,3 +129,17 @@ test_that("the debug run's code, left with Q in an interactive R, unblocks the s
   expect_match(out, "Browse[", fixed = TRUE, all = FALSE) # it stopped in the debugger
   expect_match(out, "LOCKED: FALSE", fixed = TRUE, all = FALSE)
 })
+
+test_that("read_meta() reads a store's records, plain, or NULL (#400)", {
+  skip_on_cran()
+  local_pipeline()
+  writeLines(c("library(targets)", "list(tar_target(a, 1), tar_target(b, stop('\033[31mred\033[39m')))"), "_targets.R")
+  suppressWarnings(try(targets::tar_make(reporter = "silent", callr_arguments = list(stderr = NULL)), silent = TRUE))
+  meta <- read_meta(c("error", "parent"), targets_only = TRUE)
+  expect_setequal(meta$name, c("a", "b"))
+  expect_equal(meta$error[meta$name == "b"], "red") # colour codes stripped
+  expect_equal(read_meta("error", store = "_targets")$name, read_meta("error")$name)
+  expect_equal(NROW(read_meta(store = "no_such_store")), 0) # no store: no records
+  fields <- c("type", "bytes") # a vector, not a literal: tidyselect sees its values
+  expect_true(all(c("name", "type", "bytes") %in% names(read_meta(fields))))
+})
