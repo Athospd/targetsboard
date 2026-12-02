@@ -71,6 +71,7 @@ board_tabs_ui <- function(ns, metadata, layout) {
     # Shown only when the pipeline uses crew (#137).
     bslib::nav_panel("Workers", value = "workers", workers_ui(ns("workers"))),
     bslib::nav_panel("tar_visnetwork()", value = "tar_visnetwork", visnetwork_ui(ns("visnetwork"))),
+    bslib::nav_panel("Catalog", value = "catalog", catalog_ui(ns("catalog"))),
     bslib::nav_panel("Metadata", value = "tar_meta", meta_ui(ns("meta"))),
     if (board_dev_mode()) {
       bslib::nav_panel("Internals", value = "internals", internals_ui(ns("internals")))
@@ -124,6 +125,7 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
     no_script_server("no_script", backend$loaded_script)
     cloud_meta_server("cloud_meta", data$cloud, backend$loaded_script, refresh = backend$request_refresh)
     visnetwork_server("visnetwork", board, color_mode)
+    catalog_clicked <- catalog_server("catalog", board, data$tar_meta)
     meta_clicked <- meta_server("meta", data$tar_meta, data$script_targets, loaded$store_others, board = board)
     # Workers shows only when the pipeline uses crew (#137).
     uses_crew <- workers_server("workers", data$progress, data$manifest, data$controllers, data$crew)
@@ -174,6 +176,7 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
       shown(list(name = name, n = (shiny::isolate(shown())$n %||% 0) + 1))
     }
     shiny::observeEvent(meta_clicked(), show_on_board(meta_clicked()))
+    shiny::observeEvent(catalog_clicked(), show_on_board(catalog_clicked(), preview = TRUE))
     shiny::observeEvent(preview$target_link(), show_on_board(preview$target_link()))
     shiny::observeEvent(problem_clicked(), show_on_board(problem_clicked(), preview = TRUE))
     shiny::observeEvent(search$picked(), show_on_board(search$picked(), preview = TRUE))
