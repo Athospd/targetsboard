@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* The theme picker drops five Bootswatch themes: Cerulean, Quartz, Solar,
+  United and Zephyr (#437). A board that remembers one in the browser opens
+  in the default theme; `options(targetsboard.theme = )` naming one is an
+  unknown theme now, as for themes taken out before.
 * Until it has read the script once, the board says "Reading the script..."
   in the sidebar: why targets are outdated, their kinds and crew's workers
   come with that first read, seconds after the graph on a large script

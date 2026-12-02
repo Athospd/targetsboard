@@ -25,7 +25,7 @@ test_that("app_theme() is the board's own look by default, and a preset by name"
   withr::local_options(targetsboard.theme = "Minty")
   expect_equal(bslib::theme_bootswatch(app_theme()), "minty")
   # Taken out of the list: an unknown theme now.
-  for (gone in c("Brite", "Flatly", "Litera", "Lux", "Sketchy", "Yeti")) {
+  for (gone in c("Brite", "Flatly", "Litera", "Lux", "Sketchy", "Yeti", "Cerulean", "Quartz", "Solar", "United", "Zephyr")) {
     expect_error(app_theme(gone), "Unknown board theme")
   }
 })

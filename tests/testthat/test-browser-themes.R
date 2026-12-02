@@ -62,12 +62,8 @@ test_that("every board theme keeps the board readable, in both modes", {
         for (status in c("uptodate", "outdated", "errored", "running")) {
           expect_gte(canvas[[status]], 4.5, label = paste(label, status, "target's label"))
         }
-        # Quartz's light page is a mid-tone purple: only near-white or
-        # near-black marks reach 3 on its canvas. Its marks (2.3 to 2.8)
-        # stay visible and its targets stand out, so it keeps its light mode.
-        marks_min <- if (name == "Quartz" && mode == "light") 2.2 else 3
         for (mark in c(paste0(c("uptodate", "outdated", "errored", "running"), "_border"), "edge", "edge_running", "focus_ring")) {
-          expect_gte(canvas[[mark]], marks_min, label = paste(label, mark, "on the canvas"))
+          expect_gte(canvas[[mark]], 3, label = paste(label, mark, "on the canvas"))
         }
       }
       if (!themes$dark_only[i]) { # else hidden
