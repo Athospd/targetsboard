@@ -11,6 +11,10 @@
   shows only with an editor (RStudio, Positron or VS Code) and when the
   definition is found, and never in the exported page.
 
+* The Workers tab names an unnamed crew controller's row by its settings,
+  "local, 2 workers", instead of crew's random name, which changes each time
+  the script loads (#390).
+
 * "Open in editor" finds globals and what a `source()`d file outside `R/`
   defines (#414). A global is any top-level assignment (`x <- 5`,
   `x = list()`, `5 -> x`, `assign("x", 5)`); assignments inside a function

@@ -270,11 +270,25 @@ poller_why <- function(script) {
   }, error = function(e) NULL)
   # crew's controllers, by name, the default first: tar_manifest() loaded the
   # script here, so its tar_option_set() holds (#137). NULL without crew.
+  # Named by their settings, c("local, 2 workers" = "035e1aef"), for an
+  # unnamed one's row (#390). Defined here: callr::r() runs this function
+  # without its environment.
+  controller_setup <- function(controller) {
+    launcher <- controller$launcher
+    kind <- gsub("_", " ", sub("^crew_class_launcher_", "", class(launcher)[1]))
+    workers <- launcher$workers
+    setup <- if (is.numeric(workers) && length(workers) == 1) {
+      paste0(kind, ", ", workers, if (workers == 1) " worker" else " workers")
+    } else {
+      kind
+    }
+    stats::setNames(launcher$name, setup)
+  }
   controller <- tryCatch(targets::tar_option_get("controller"), error = function(e) NULL)
   controllers <- if (inherits(controller, "crew_class_controller_group")) {
-    names(controller$controllers)
+    unlist(lapply(unname(controller$controllers), controller_setup))
   } else if (inherits(controller, "crew_class_controller")) {
-    controller$launcher$name
+    controller_setup(controller)
   }
   list(reasons = reasons, manifest = manifest, cloud = cloud, controllers = controllers, globals = globals, errors = errors)
 }
@@ -354,3 +368,4 @@ sourced_paths <- function(script) {
 }
 # Base R, and walk_calls(): it runs in the poller.
 environment(sourced_paths) <- list2env(list(walk_calls = walk_calls), parent = baseenv())
+

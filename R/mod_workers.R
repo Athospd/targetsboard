@@ -50,6 +50,18 @@ workers_server <- function(id, progress, manifest, controllers, crew) {
   })
 }
 
+#' A row's label: the controller's name, or, for an unnamed one, its
+#' settings (#390). crew names an unnamed controller with random hex
+#' ("035e1aef"), which can't be told from another.
+#' @param rows Controller names, and "main".
+#' @param controllers The poller's controllers, named by their settings.
+#' @noRd
+controller_labels <- function(rows, controllers) {
+  setup <- names(controllers)[match(rows, controllers)] %||% rep(NA_character_, length(rows))
+  generated <- grepl("^[0-9a-f]{8,16}$", rows) & !is.na(setup) & nzchar(setup)
+  unname(ifelse(generated, setup, rows))
+}
+
 #' Each target's controller: "main" for `deployment = "main"`, the one its
 #' `tar_resources_crew(controller = )` names, or the default, the first.
 #' @param manifest The poller's manifest: `name`, `deployment`, `resources`
@@ -88,7 +100,7 @@ workers_table <- function(progress, manifest, controllers, crew) {
   if (length(controllers) == 1 && nrow(crew) == 1) crew$controller <- controllers
   last <- match(rows, crew$controller)
   data.frame(
-    controller = rows,
+    controller = controller_labels(rows, controllers),
     running = unname(count("dispatched")),
     built = unname(count("completed")),
     errored = unname(count("errored")),
