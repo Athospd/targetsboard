@@ -119,7 +119,7 @@ export_left_out_list <- function(left, max_bytes, input_id) {
 export_code <- function(file, names, max_bytes, all = FALSE) {
   args <- c(
     deparse1(file),
-    if (!all) paste0("names = c(", paste(ifelse(make.names(names) == names, names, paste0("`", names, "`")), collapse = ", "), ")"),
+    if (!all) paste0("names = c(", paste(vapply(names, name_code, character(1)), collapse = ", "), ")"),
     if (max_bytes != 10e6) paste0("max_bytes = ", format(max_bytes, scientific = TRUE))
   )
   paste0("targetsboard::tar_board_export(", paste(args, collapse = ", "), ")")

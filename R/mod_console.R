@@ -77,12 +77,6 @@ console_script <- function(entries) {
   }, character(1)), collapse = "\n")
 }
 
-# Target names as tidyselect takes them: a, or c(a, `my target`).
-names_code <- function(names) {
-  symbols <- vapply(names, function(name) deparse(as.symbol(name), backtick = TRUE), character(1))
-  if (length(symbols) == 1) unname(symbols) else paste0("c(", paste(symbols, collapse = ", "), ")")
-}
-
 #' The call a board run makes, as start_run() makes it
 #' @param names,modes,maker As start_run() and run_maker() take and give.
 #' @param script The script, named when it isn't the default.
@@ -91,7 +85,7 @@ run_code <- function(names = NULL, modes = list(), maker = NULL, script = "_targ
   args <- c(
     if (!is.null(names)) paste("names =", names_code(names)),
     if (!is.null(maker$workers)) paste("workers =", maker$workers),
-    if (!identical(script, "_targets.R")) paste("script =", deparse(script))
+    script_arg(script)
   )
   call <- paste0("targets::", maker$fun %||% "tar_make", "(", paste(args, collapse = ", "), ")")
   # The modes change the targets for the run only (R/run_modes.R): no argument does that.

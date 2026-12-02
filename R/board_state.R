@@ -87,14 +87,12 @@ tar_board_code <- function(name, what = c("reproduce", "debug_run", "read"),
   check_project(project)
   with_project(project, {
     store <- targets::tar_config_get("store")
-    # Named only when not targets' defaults, as the board does.
-    script_named <- if (!identical(script, "_targets.R")) script
     meta <- read_meta(c("parent", "seed"))
     row <- if (!is.null(meta)) meta[meta$name == name, , drop = FALSE]
     parent <- if (!is.null(row) && nrow(row)) na_null(row$parent[1])
     if (what == "read") return(read_code(name, store))
     if (what == "debug_run") {
-      return(debug_run_code(name, script_named, run = parent %||% name, store = store, dir = board_dir()))
+      return(debug_run_code(name, script, run = parent %||% name, store = store, dir = board_dir()))
     }
     found <- read_pipeline(script)
     target <- parent %||% name
@@ -122,7 +120,7 @@ tar_board_code <- function(name, what = c("reproduce", "debug_run", "read"),
     targets <- found$manifest$name
     inputs <- intersect(edges$from[edges$to == target], targets)
     reproduce_code(name, command[[1]], workspace, inputs, if (!is.null(row) && nrow(row)) na_null(row$seed[1]),
-                   script = script_named, store = store, dir = board_dir(), slices = slices)
+                   script = script, store = store, dir = board_dir(), slices = slices)
   })
 }
 

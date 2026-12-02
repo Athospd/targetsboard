@@ -41,10 +41,10 @@ branch_inputs <- function(branches, branch, meta) {
 #' @param store The store, if not the default.
 #' @noRd
 slice_code <- function(input, iteration = "vector", store = NULL) {
-  read <- paste0("targets::tar_read(", paste(c(input$input, store_arg(store)), collapse = ", "), ")")
+  read <- read_code(input$input, store)
   i <- input$index
   if (identical(input$type, "pattern")) {
-    return(paste0("targets::tar_read(", paste(c(input$input, paste("branches =", i), store_arg(store)), collapse = ", "), ")"))
+    return(read_code(input$input, store, paste("branches =", i)))
   }
   if (is.null(iteration) || is.na(iteration)) iteration <- "vector"
   switch(iteration,

@@ -364,7 +364,7 @@ cell_value <- function(value, path) {
 #' Its tables' cells open the next level (`cell_drill`); Back goes up one.
 #' @noRd
 cell_dialog <- function(name, path, built, ns = identity, plot_ids = character()) {
-  where <- paste0(name, paste(vapply(path, function(s) sprintf("$%s[[%d]]", backquote_name(s$column), s$row), ""), collapse = ""))
+  where <- paste0(name, paste(vapply(path, function(s) sprintf("$%s[[%d]]", name_code(s$column), s$row), ""), collapse = ""))
   shiny::modalDialog(
     title = shiny::tags$code(where), size = "xl", easyClose = TRUE,
     shiny::tags$div(
@@ -379,5 +379,3 @@ cell_dialog <- function(name, path, built, ns = identity, plot_ids = character()
   )
 }
 
-# A column name as R code after `$`: backquoted unless syntactic.
-backquote_name <- function(x) if (make.names(x) == x) x else paste0("`", x, "`")
