@@ -43,8 +43,9 @@ test_that("a palette has a dark variant, and a light one unless the theme is dar
   for (name in names(palettes)) {
     palette <- palettes[[name]]
     dark_only <- themes$dark_only[themes$name == name]
-    expect_named(palette, if (dark_only) "dark" else c("light", "dark"))
-    for (mode in palette) {
+    modes <- palette[names(palette) != "code_font"]
+    expect_named(modes, if (dark_only) "dark" else c("light", "dark"))
+    for (mode in modes) {
       expect_true(all(c("bg", "fg", "muted", "primary", "success", "info", "warning", "danger") %in% names(mode)))
       colours <- mode[!names(mode) %in% c("link", "emphasis_tint")]
       expect_true(all(grepl("^#[0-9a-f]{6}$", colours)), label = name)
@@ -78,4 +79,17 @@ test_that("a dark-only palette is dark only, and Flow is the board's own", {
   expect_equal(names(board_theme_choices())[1:3], c("Targets board", "Flow", "Editor themes"))
   html <- as.character(theme_ui("theme", theme = "Targets board"))
   expect_match(html, '<option value="Flow">Flow</option>\\s*<optgroup label="Editor themes">')
+})
+
+test_that("GitHub is Primer's colours, with GitHub's code font (#439)", {
+  vars <- bslib::bs_get_variables(app_theme("GitHub"), c(
+    "body-bg", "body-color", "primary", "info", "body-bg-dark", "body-color-dark", "font-family-monospace"
+  ))
+  expect_equal(tolower(unname(vars[1:6])), c("#ffffff", "#1f2328", "#0969da", "#8250df", "#0d1117", "#e6edf3"))
+  expect_match(vars[["font-family-monospace"]], "^ui-monospace, SFMono-Regular")
+  # A palette without a code font keeps Bootstrap's.
+  expect_equal(
+    bslib::bs_get_variables(app_theme("Nord"), "font-family-monospace"),
+    bslib::bs_get_variables(bslib::bs_theme(version = 5), "font-family-monospace")
+  )
 })

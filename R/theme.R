@@ -193,6 +193,10 @@ board_own_palettes <- function() {
 #   "Solarized" for VS Code (github.com/ryanolsonx/vscode-solarized-theme,
 #   MIT). Its text: base01 on light, base1 on dark, a step stronger than
 #   the editor's body text, for small text on the board.
+# - GitHub: GitHub Light Default and GitHub Dark Default
+#   (github.com/primer/github-vscode-theme, MIT): @primer/primitives 7.10.0
+#   with the theme's overrides. Outdated is Primer's purple (done.fg): its
+#   blue is the accent, and an outdated target would look selected (#439).
 # - Glow Night: dark only (genta.glow-night, the VS Code extension's theme
 #   file; github.com/gentabelardi/GlowNight): its page and pink, and its
 #   syntax colours as the accents.
@@ -201,7 +205,8 @@ board_own_palettes <- function() {
 # from bg and fg. `link`: the mode's link colour, a Sass expression, when
 # its primary is too faint for text on its bg. `emphasis_tint` (dark only):
 # how much lighter than the accents their emphasis is, as a status's label,
-# for mid-tone accents.
+# for mid-tone accents. `code_font` (beside `light` and `dark`): the
+# theme's monospace font stack, for everything that shows code.
 board_palettes <- function() {
   list(
     "Catppuccin" = list(
@@ -267,6 +272,19 @@ board_palettes <- function() {
         link = "tint-color(#268bd2, 25%)", emphasis_tint = "40%"
       )
     ),
+    "GitHub" = list(
+      light = c(
+        bg = "#ffffff", fg = "#1f2328", surface = "#f6f8fa", border = "#d0d7de",
+        muted = "#656d76", primary = "#0969da", success = "#1a7f37", info = "#8250df",
+        warning = "#9a6700", danger = "#cf222e"
+      ),
+      dark = c(
+        bg = "#0d1117", fg = "#e6edf3", surface = "#161b22", border = "#30363d",
+        muted = "#7d8590", primary = "#2f81f7", success = "#3fb950", info = "#a371f7",
+        warning = "#d29922", danger = "#f85149"
+      ),
+      code_font = "ui-monospace, SFMono-Regular, \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace"
+    ),
     "Glow Night" = list(
       dark = c(
         bg = "#070425", fg = "#58c4c4", surface = "#0d0935", border = "#484291",
@@ -319,7 +337,8 @@ palette_theme <- function(palette) {
       "body-tertiary-bg-dark" = dark[["surface"]],
       "border-color-dark" = optional(dark, "border"),
       "link-color-dark" = if ("link" %in% names(dark)) dark[["link"]] else dark[["primary"]],
-      "link-hover-color-dark" = dark[["fg"]]
+      "link-hover-color-dark" = dark[["fg"]],
+      "font-family-monospace" = palette$code_font
     ),
     as.list(light[accents]),
     stats::setNames(as.list(emphasis_dark), paste0(accents, "-text-emphasis-dark"))
