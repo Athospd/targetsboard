@@ -86,6 +86,10 @@ colour codes: `cli::ansi_strip()` before showing them outside a terminal.
   looks up to date. `collect()` in the target, or rerun on a cheap change
   check: `tarchetypes::tar_change(x, command, change = <max(updated_at), a
   row count>)`, or `tarchetypes::tar_age()`.
+- duckdb allows one writer per file: parallel workers (crew) writing to
+  the same `.duckdb` file collide. Have each worker write parquet (or its
+  own duckdb file, tracked with `format = "file"`), and load them into the
+  shared database in one target at the end.
 - Time-dependent targets ("yesterday's rows") look up to date forever: make
   them depend on a date target with `cue = tar_cue("always")`, or use
   `tarchetypes::tar_age()`.
