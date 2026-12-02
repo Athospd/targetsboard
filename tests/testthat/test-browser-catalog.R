@@ -8,8 +8,8 @@ test_that("the catalog lists every target, filters by column, and a click shows 
     "list(",
     "  tar_target(raw, 1:3),",
     "  tar_target(sq, raw^2, pattern = map(raw)),",
-    "  tar_target(stored, sum(sq), format = 'qs'),",
-    "  tar_target(later, stored + 1)",
+    "  tar_target(stored, {writeLines(as.character(sum(sq)), 'stored.txt'); 'stored.txt'}, format = 'file'),",
+    "  tar_target(later, length(stored))",
     ")"
   ), file.path(dir, "_targets.R"))
   withr::with_dir(dir, targets::tar_make(names = c("raw", "sq", "stored"), reporter = "silent", callr_function = NULL))
@@ -25,14 +25,14 @@ test_that("the catalog lists every target, filters by column, and a click shows 
   # The pattern folds its three branches; a target not built says so.
   expect_match(cells("sq"), "\\b3\\b")
   expect_match(cells("later"), "not built", fixed = TRUE)
-  expect_match(cells("stored"), "qs", fixed = TRUE)
+  expect_match(cells("stored"), "file", fixed = TRUE)
   expect_match(cells("sq"), "raw", fixed = TRUE) # made from
 
-  # A column's filter: Format, qs.
+  # A column's filter: Format, file (no extra package, unlike qs).
   app$run_js(paste(
     "const input = document.querySelector('#board-catalog-table .rt-filter[aria-label*=\"Format\"]');",
     "const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;",
-    "set.call(input, 'qs'); input.dispatchEvent(new Event('input', { bubbles: true }));"
+    "set.call(input, 'file'); input.dispatchEvent(new Event('input', { bubbles: true }));"
   ))
   app$wait_for_js(sprintf("%s.length === 1", rows), timeout = 20000)
 
