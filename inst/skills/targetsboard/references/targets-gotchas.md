@@ -83,11 +83,13 @@ colour codes: `cli::ansi_strip()` before showing them outside a terminal.
   refresh. Parallel workers get it dead. And while a run holds a duckdb or
   SQLite file, another process can't open it, so the board's read of the
   script fails during the run.
-- A dbplyr lazy table (`tbl(con, "x") |> filter(...)`) stores its query,
-  not its rows: when the table changes in the database, the target still
-  looks up to date. `collect()` in the target, or rerun on a cheap change
-  check: `tarchetypes::tar_change(x, command, change = <max(updated_at), a
-  row count>)`, or `tarchetypes::tar_age()`.
+- targets can't see a table change inside a database. A target that reads
+  one, whether it collects the rows or returns a dbplyr lazy table (which
+  stores only its query), still looks up to date after the table changes.
+  Rerun it on a cheap change check:
+  `tarchetypes::tar_change(x, command, change = <max(updated_at), a row
+  count>)`, or `tarchetypes::tar_age()`. For a local database file, track
+  it with `format = "file"` and make the readers depend on it.
 - duckdb allows one writer per file: parallel workers (crew) writing to
   the same `.duckdb` file collide. Have each worker write parquet (or its
   own duckdb file, tracked with `format = "file"`), and load them into the
