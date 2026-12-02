@@ -31,21 +31,25 @@ script_ui <- function(id, script, scripts = NULL, ...) {
 
 # Refresh, the path with its suggestions, and Load, in one input group.
 script_bar <- function(ns, script, scripts) {
-  shiny::tags$div(
-    class = "input-group input-group-sm tb-address",
-    shiny::actionButton(
-      ns("refresh"), NULL, icon = shiny::icon("rotate"),
-      class = "btn-default", title = "Refresh: read the script again"
+  shiny::tagList(
+    shiny::tags$div(
+      class = "input-group input-group-sm tb-address",
+      shiny::actionButton(
+        ns("refresh"), NULL, icon = shiny::icon("rotate"),
+        class = "btn-default", title = "Refresh: read the script again"
+      ),
+      script_input(script, id = ns("path"), suggestions = ns("suggestions"), load = ns("load")),
+      # Busy, with a spinner, until the script's graph arrives: loading a
+      # pipeline can take a while.
+      bslib::input_task_button(
+        ns("load"), "Load", icon = shiny::icon("folder-open"), label_busy = "Loading...",
+        type = "default", auto_reset = FALSE
+      )
     ),
-    script_input(script, id = ns("path"), suggestions = ns("suggestions"), load = ns("load")),
-    # Busy, with a spinner, until the script's graph arrives: loading a
-    # pipeline can take a while.
-    bslib::input_task_button(
-      ns("load"), "Load", icon = shiny::icon("folder-open"), label_busy = "Loading...",
-      type = "default", auto_reset = FALSE
-    ),
-    # The suggestions: in the page from the start, then as the server
-    # updates them.
+    # The suggestions' options: in the page from the start, then as the
+    # server updates them. Outside the group, so Load stays its last child
+    # and Bootstrap rounds its right corners (#429); hidden, so not a flex
+    # item of the bar.
     shiny::tags$span(
       id = ns("suggestions_list"), class = "shiny-html-output", hidden = NA,
       script_suggestions(ns("suggestions"), known_scripts(script, scripts))
