@@ -15,8 +15,8 @@ depends on and what depends on it directly stay highlighted, as in
 changes, targets already drawn keep their place.
 
 ![An error found, fixed and rebuilt on the board: the Problems tab lists
-it, the pane shows the error, its traceback and the code to reproduce
-it; the script is fixed, only that target is rebuilt, and nothing else
+it, the pane shows the error and its traceback; the script is fixed,
+only that target is rebuilt, and nothing else
 reruns](https://raw.githubusercontent.com/Athospd/targetsboard/media/demo/readme-demo.gif)
 
 **[Website](https://athospd.github.io/targetsboard/)**: articles, the
