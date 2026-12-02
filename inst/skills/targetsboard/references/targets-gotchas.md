@@ -75,6 +75,8 @@ colour codes: `cli::ansi_strip()` before showing them outside a terminal.
   `tarchetypes::tar_hook_before()` adds both to each command, branched
   targets included (checked with tarchetypes 0.14.2):
   `tar_hook_before(targets, hook = { con <- db_connect(); on.exit(DBI::dbDisconnect(con)) }, names = starts_with("db_"))`.
+  Or, inside one command, `withr::with_db_connection(list(con = db_connect()), { ... })`,
+  which closes it too.
 - Don't open a connection at the top level of `_targets.R` or a sourced
   file (`con <- DBI::dbConnect(...)`). It opens on every read of the
   script: each `tar_make()`, `tar_outdated()`, `tar_manifest()` and board
@@ -90,6 +92,12 @@ colour codes: `cli::ansi_strip()` before showing them outside a terminal.
   the same `.duckdb` file collide. Have each worker write parquet (or its
   own duckdb file, tracked with `format = "file"`), and load them into the
   shared database in one target at the end.
+- A target that writes to a database (`dbWriteTable()`, `INSERT`, ...) and
+  returns `TRUE` makes targets track `TRUE`, not the table: return the
+  table name with a row count or hash. If the pipeline both reads and
+  writes a local database file tracked with `format = "file"`, each write
+  changes the file, so its readers rerun once on the next `tar_make()`
+  (checked: it settles on the run after). Write outputs to a separate file.
 - Time-dependent targets ("yesterday's rows") look up to date forever: make
   them depend on a date target with `cue = tar_cue("always")`, or use
   `tarchetypes::tar_age()`.
