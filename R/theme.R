@@ -200,6 +200,11 @@ board_own_palettes <- function() {
 # - Glow Night: dark only (genta.glow-night, the VS Code extension's theme
 #   file; github.com/gentabelardi/GlowNight): its page and pink, and its
 #   syntax colours as the accents.
+# - 2077: dark only (github.com/endormi/vscode-2077-theme v1.5.3, its theme
+#   file's colours; the repo has no license file, so only hex values, no
+#   file copied). Neon cyan primary and the theme's pink-red for errors, so
+#   a focused target and an errored one differ; its hot pink as links. Its
+#   muted text, which the theme lacks: 65% of its text on its page (#440).
 # Per mode: bg, fg (text), surface (secondary background), border, muted
 # (secondary text), and the accents; a value left out is Bootstrap's own,
 # from bg and fg. `link`: the mode's link colour, a Sass expression, when
@@ -290,6 +295,14 @@ board_palettes <- function() {
         bg = "#070425", fg = "#58c4c4", surface = "#0d0935", border = "#484291",
         muted = "#65737e", primary = "#e4097e", success = "#c3e88d", info = "#89ddff",
         warning = "#ffcb6b", danger = "#ff5370", link = "#ff068b",
+        emphasis_tint = "25%"
+      )
+    ),
+    "2077" = list(
+      dark = c(
+        bg = "#030d22", fg = "#fdfeff", surface = "#0a0631", border = "#150f53",
+        muted = "#a6aab2", primary = "#0ef3ff", success = "#06ad00", info = "#af21e7",
+        warning = "#ffd400", danger = "#ee1682", link = "#ff2e97",
         emphasis_tint = "25%"
       )
     )
