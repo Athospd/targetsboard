@@ -97,6 +97,17 @@ local_board_app <- function(dir, name, app = "targetsboard::tar_board_app()", ..
   app
 }
 
+# Reloads the board's page and waits for the new one, connected (#447):
+# location.reload() returns before the page goes, so a wait right after it
+# can pass on the old page, and the next one throws on a half-built one.
+reload_board <- function(app, timeout = 30000) {
+  app$run_js("window.tbOldPage = true; location.reload();")
+  app$wait_for_js(
+    "window.tbOldPage === undefined && window.Shiny?.shinyapp?.isConnected() === true",
+    timeout = timeout
+  )
+}
+
 # How long a browser test waits for a value preview, in ms: the first one in
 # a fresh app reads the store and loads packages, which took over
 # shinytest2's default 4 s on a CI runner.

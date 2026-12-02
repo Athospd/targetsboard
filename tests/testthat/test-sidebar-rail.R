@@ -51,7 +51,7 @@ test_that("collapsed, the panel is a rail of the same controls, remembered on re
   expect_true(app$get_values(input = "board-script-functions")$input[[1]])
   # Remembered: a reload comes back as a rail.
   expect_equal(app$get_js("localStorage.getItem('targetsboard.sidebar')"), "collapsed")
-  app$run_js("location.reload()")
+  reload_board(app)
   app$wait_for_js("document.querySelector('.tb-run-summary') !== null", timeout = 30000)
   app$wait_for_js(sprintf("%s.classList.contains('sidebar-collapsed')", panel), timeout = 10000)
   # Its status dot opens the panel.

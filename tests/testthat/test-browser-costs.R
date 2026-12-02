@@ -36,7 +36,7 @@ test_that("the legend's switches show each target's time and size; the slowest i
   expect_true(app$get_js(paste0(badge("big"), ".querySelector('.tb-cost-size').classList.contains('tb-cost-hot')")))
 
   # The browser remembers the switches.
-  app$run_js("location.reload()")
+  reload_board(app)
   app$wait_for_js("document.querySelectorAll('.react-flow__node').length === 4", timeout = 30000)
   app$wait_for_js(paste(badge("big"), "!== null"), timeout = 20000)
   expect_true(app$get_js("document.querySelector(\".tb-legend-switch input[data-part='times']\").checked"))
