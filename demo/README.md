@@ -13,6 +13,7 @@ pipeline. Each take has its own folder and builds its own video:
 | `readme/` | `build/readme.gif` | the README's GIF, also the site's home page: an error found, fixed and rebuilt, nothing else rerunning; take four's pipeline and fix in Nord dark, 20 s at 960 px, about 2.5 MB; published to the `media` branch at `demo/readme-demo.gif` (#438) |
 | `articles/get-started/` | `build/get-started.gif` | the "Get started" article's GIF: a run turns the airquality example green, then a double-click shows a plot; published to `media` at `demo/articles/get-started.gif` (#434). Every GIF take: `python demo/gif.py <folder>`, with `gif-take.R` for what takes share |
 | `articles/when-a-target-fails/` | `build/when-a-target-fails.gif` | "When a target fails"'s GIF: the airquality example with `forecast` broken, its Problems row, error and traceback, and its Reproduce code copied; recorded in a folder that names no user, so Debug shows; on `media` at `demo/articles/when-a-target-fails.gif` (#434) |
+| `articles/running/` | `build/running.gif` | "Running your pipeline"'s GIF: `plot_trend()` changed, a pane says why, two of its three plots selected and run, the third stays outdated; on `media` at `demo/articles/running.gif` (#434) |
 | `projects/` | `targetsboard-projects.mp4` | a 90-second tutorial on targets projects (`_targets.yaml`), on `dev/projects/`'s sandbox, following its `play.R` |
 
 Take one goes like this:
