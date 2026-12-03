@@ -16,6 +16,7 @@ pipeline. Each take has its own folder and builds its own video:
 | `articles/running/` | `build/running.gif` | "Running your pipeline"'s GIF: `plot_trend()` changed, a pane says why, two of its three plots selected and run, the third stays outdated; on `media` at `demo/articles/running.gif` (#434) |
 | `articles/looking-at-values/` | `build/looking-at-values.gif` | "Looking at values"'s GIF: a data frame's Rows and Columns, then a plot; on `media` at `demo/articles/looking-at-values.gif` (#434) |
 | `articles/scripts-and-projects/` | `build/scripts-and-projects.gif` | "Scripts, projects and your editor"'s GIF: the Project field switches to a second project, then the Script tab; recorded in a folder that names no user; on `media` at `demo/articles/scripts-and-projects.gif` (#434) |
+| `articles/large-graph/` | `build/large-graph.gif` | "Finding your way in a large graph"'s GIF: a search lights up the targets that warned; on `media` at `demo/articles/large-graph.gif` (#434) |
 | `projects/` | `targetsboard-projects.mp4` | a 90-second tutorial on targets projects (`_targets.yaml`), on `dev/projects/`'s sandbox, following its `play.R` |
 
 Take one goes like this:
