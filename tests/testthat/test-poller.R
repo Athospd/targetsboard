@@ -16,9 +16,9 @@ test_that("the poller recomputes only when the code changes or on request", {
   skip_on_cran()
   local_pipeline()
   poller <- local_poller()
-  expect_setequal(readRDS(poller$tar_vis_path)$x$nodes$id, c("a", "b", "c"))
+  expect_setequal(read_rds_retry(poller$tar_vis_path)$x$nodes$id, c("a", "b", "c"))
   # The whole widget too, for the tar_visnetwork tab.
-  expect_s3_class(readRDS(poller$tar_vis_path)$widget, "visNetwork")
+  expect_s3_class(read_rds_retry(poller$tar_vis_path)$widget, "visNetwork")
 
   first <- written_at(poller)
   Sys.sleep(1.5)
@@ -32,7 +32,7 @@ test_that("the poller recomputes only when the code changes or on request", {
   )
   touch_later("_targets.R")
   wait_for_rewrite(poller, first)
-  expect_setequal(readRDS(poller$tar_vis_path)$x$nodes$id, c("a", "b", "c", "d"))
+  expect_setequal(read_rds_retry(poller$tar_vis_path)$x$nodes$id, c("a", "b", "c", "d"))
 
   # A refresh request from the app.
   second <- written_at(poller)
@@ -44,13 +44,13 @@ test_that("the poller recomputes once a run ends, with the progress it reflects"
   skip_on_cran()
   local_pipeline()
   poller <- local_poller()
-  expect_true(all(readRDS(poller$tar_vis_path)$x$nodes$status == "outdated"))
+  expect_true(all(read_rds_retry(poller$tar_vis_path)$x$nodes$status == "outdated"))
 
   before <- written_at(poller)
   targets::tar_make(reporter = "silent")
   wait_for_rewrite(poller, before)
 
-  board <- readRDS(poller$tar_vis_path)
+  board <- read_rds_retry(poller$tar_vis_path)
   expect_true(all(board$x$nodes$status == "uptodate"))
   expect_identical(board$progress_mtime, file.mtime("_targets/meta/progress"))
 })
@@ -72,7 +72,7 @@ test_that("a broken script doesn't kill the poller, which reports it until it's 
 
   writeLines(c("library(targets)", "list(tar_target(z, 1))"), "_targets.R")
   wait_for_rewrite(poller, before)
-  expect_equal(readRDS(poller$tar_vis_path)$x$nodes$id, "z")
+  expect_equal(read_rds_retry(poller$tar_vis_path)$x$nodes$id, "z")
   expect_false(file.exists(error_path))
 })
 
@@ -103,7 +103,7 @@ test_that("a killed run still counts as ended", {
   before <- written_at(poller)
   process$kill_tree()
   wait_for_rewrite(poller, before)
-  expect_identical(readRDS(poller$tar_vis_path)$progress_mtime, file.mtime("_targets/meta/progress"))
+  expect_identical(read_rds_retry(poller$tar_vis_path)$progress_mtime, file.mtime("_targets/meta/progress"))
 })
 
 test_that("the poller draws a script that appears after it started", {
@@ -119,7 +119,7 @@ test_that("the poller draws a script that appears after it started", {
 
   writeLines(c("library(targets)", "list(tar_target(a, 1), tar_target(b, a))"), "_targets.R")
   wait_for(function() file.exists(poller$tar_vis_path))
-  expect_setequal(readRDS(poller$tar_vis_path)$x$nodes$id, c("a", "b"))
+  expect_setequal(read_rds_retry(poller$tar_vis_path)$x$nodes$id, c("a", "b"))
 })
 
 test_that("the poller keeps the board's filters on every redraw (#148)", {
@@ -132,7 +132,7 @@ test_that("the poller keeps the board's filters on every redraw (#148)", {
   withr::defer(poller$process$kill())
   wait_for(function() file.exists(poller$tar_vis_path))
   # b and what it depends on.
-  expect_setequal(readRDS(poller$tar_vis_path)$x$nodes$id, c("a", "b"))
+  expect_setequal(read_rds_retry(poller$tar_vis_path)$x$nodes$id, c("a", "b"))
 
   first <- written_at(poller)
   writeLines(
@@ -141,7 +141,7 @@ test_that("the poller keeps the board's filters on every redraw (#148)", {
   )
   touch_later("_targets.R")
   wait_for_rewrite(poller, first)
-  expect_setequal(readRDS(poller$tar_vis_path)$x$nodes$id, c("a", "b"))
+  expect_setequal(read_rds_retry(poller$tar_vis_path)$x$nodes$id, c("a", "b"))
 })
 
 test_that("poller_why() reads the reasons and the manifest in one process, apart from the script (#161)", {
@@ -201,4 +201,17 @@ test_that("poller_why() reads the script as tar_make() does: a closure in a glob
   outdated <- found$reasons$vertices$name[found$reasons$vertices$status %in% "outdated"]
   expect_false(any(c("helpers", "a", "b") %in% outdated))
   expect_equal(outdated_reasons(found$reasons), list())
+})
+
+test_that("read_rds_retry() waits out a file being replaced, then gives NULL (#466)", {
+  path <- tempfile(fileext = ".rds")
+  # On Windows, opening a file as the poller renames over it can fail for a
+  # moment: here the file shows up a little after the first try.
+  writer <- callr::r_bg(function(path) {
+    Sys.sleep(0.3)
+    saveRDS(1:3, path)
+  }, args = list(path))
+  withr::defer(writer$kill())
+  expect_equal(read_rds_retry(path, tries = 60), 1:3)
+  expect_null(read_rds_retry(tempfile(fileext = ".rds"), tries = 2))
 })

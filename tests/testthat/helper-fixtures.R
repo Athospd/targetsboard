@@ -272,3 +272,21 @@ local_projects <- function(.env = parent.frame()) {
   withr::local_envvar(TAR_PROJECT = NA, .local_envir = .env)
   dir
 }
+
+# Whether targets, in a fresh process, still sees the store's lock as held:
+# it matches the recorded start time to the microsecond, and on a CI VM whose
+# clock is still being set, two processes can disagree on it (#466).
+lock_seen_by_targets <- function(store = "_targets") {
+  info <- targets::tar_process(store = store)
+  pid <- as.integer(info$value[info$name == "pid"])
+  now <- callr::r(function(pid) targets:::time_stamp_pid(pid), list(pid = pid))
+  identical(now, info$value[info$name == "created"])
+}
+
+# wait() as is; on a timeout, a skip when targets no longer sees the lock.
+wait_for_lock_refusal <- function(wait, store = "_targets") {
+  tryCatch(wait, error = function(e) {
+    if (!lock_seen_by_targets(store)) testthat::skip("targets doesn't see the lock here: its holder's start time reads differently from another process")
+    stop(e)
+  })
+}
