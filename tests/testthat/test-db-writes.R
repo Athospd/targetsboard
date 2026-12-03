@@ -57,6 +57,8 @@ test_that("a write to a database file that a file target tracks is named with it
   )
   writes <- target_db_writes(manifest, data.frame(name = character(), code = character()))
   expect_equal(writes$export$tracked, "db_file")
+  # The same file however written, existing or not (#501's Linux CI).
+  expect_equal(file_key(c("./a/./b.duckdb", "a/b.duckdb", NA)), c(file_key("a/b.duckdb"), file_key("a/b.duckdb"), NA))
   expect_true(is.na(writes$other$tracked))
   html <- as.character(db_writes_ui(writes$export))
   expect_match(html, "<code>db_file</code> tracks <code>work.duckdb</code>", fixed = TRUE)

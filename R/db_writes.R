@@ -134,8 +134,13 @@ tracked_files <- function(manifest) {
   stats::setNames(files$name, paths)[!is.na(paths)]
 }
 
-# A path as the same file compares: "./work.duckdb" is "work.duckdb".
-file_key <- function(path) ifelse(is.na(path), NA_character_, normalizePath(path, winslash = "/", mustWork = FALSE))
+# A path as the same file compares: "./work.duckdb" is "work.duckdb". The
+# "./" goes first: on Linux, normalizePath() keeps a file that doesn't exist
+# as written.
+file_key <- function(path) {
+  path <- gsub("(^|/)(\\./)+", "\\1", gsub("\\", "/", path, fixed = TRUE))
+  ifelse(is.na(path), NA_character_, normalizePath(path, winslash = "/", mustWork = FALSE))
+}
 
 #' A value that only marks a write: TRUE, NULL or one number (a row count)
 #' @noRd
