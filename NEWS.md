@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* An airquality example pipeline, a small study of ozone in New York, for
+  the website's articles: copy it with `system.file("examples", "pipelines",
+  "targets_airquality.R", package = "targetsboard")`. The site gets its first
+  article, "Get started" (#434).
+
 * A 2077 theme, dark only, in the picker's editor themes: the neon-on-navy
   colours of VS Code's 2077 theme, with cyan for the focused target and the
   theme's pink-red for errors (#440).

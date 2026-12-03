@@ -9,6 +9,10 @@
 # The project name is the file name without "targets_". Stores go to
 # _targets_examples/, which git and R CMD build ignore.
 
+airquality:
+  script: inst/examples/pipelines/targets_airquality.R
+  store: _targets_examples/airquality
+
 and_tidymodels:
   script: inst/examples/pipelines/targets_and_tidymodels.R
   store: _targets_examples/and_tidymodels

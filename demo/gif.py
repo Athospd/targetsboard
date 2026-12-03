@@ -1,18 +1,17 @@
-"""Builds the README's GIF (#438), also the site's home page: an error
-found, fixed and rebuilt, nothing else rerunning, in Nord dark.
+"""Builds a GIF take (#438's README GIF, #434's articles) in Nord dark.
+A take is a folder with a record.R; its GIF is named after the folder.
 
-  1. record.R            drives the board and logs every event   -> build/
-  2. ../v4/assemble.py   renders it: cuts, cursor, camera, the fix's code card
+  1. <take>/record.R     drives the board through gif-take.R, logs events -> <take>/build/
+  2. v4/assemble.py      renders it: cuts, cursor, camera, code cards
   3. ffmpeg              build/take.mp4, then a shared palette, still
-                         frames merged                           -> build/readme-demo.gif
+                         frames merged                     -> <take>/build/<take>.gif
 
-    python demo/readme/make-readme-gif.py              # everything
-    python demo/readme/make-readme-gif.py --no-record  # reuse the recording
-    python demo/readme/make-readme-gif.py --no-record --gif-only  # reuse the render too
+    python demo/gif.py readme                          # everything
+    python demo/gif.py articles/get-started --no-record           # reuse the recording
+    python demo/gif.py articles/get-started --no-record --gif-only  # reuse the render too
 
-Needs what ../v4/make-demo-v4.py needs; R CMD INSTALL . first, from main.
-The GIF goes to the media branch at demo/readme-demo.gif, in place (#158):
-neither it nor build/ is committed here.
+Needs what v4/make-demo-v4.py needs; R CMD INSTALL . first, from main.
+GIFs go to the media branch (#158): neither they nor build/ are committed here.
 """
 import importlib.util
 import os
@@ -22,11 +21,14 @@ import sys
 
 import imageio_ffmpeg
 
-HERE = pathlib.Path(__file__).resolve().parent
-DEMO = HERE.parent
+DEMO = pathlib.Path(__file__).resolve().parent
 ROOT = DEMO.parent
+args = [a for a in sys.argv[1:] if not a.startswith("--")]
+if len(args) != 1:
+    raise SystemExit("usage: python demo/gif.py <take folder, e.g. readme> [--no-record] [--gif-only]")
+HERE = DEMO / args[0]
 OUT = HERE / "build"
-GIF = OUT / "readme-demo.gif"
+GIF = OUT / f"{HERE.name}.gif"
 WIDTH, FPS = 960, 10   # the README's width; 10 fps keeps it under ~2.5 MB (#438)
 
 sys.path.insert(0, str(DEMO))
@@ -68,11 +70,12 @@ def main():
             proc.stdin.write(f.convert("RGB").tobytes())
         proc.stdin.close()
         proc.wait()
-    # mpdecimate drops the frames that barely change; palettegen's stats_mode=diff
+    # mpdecimate drops the frames that barely change (so the closing hold has
+    # no frames left: final_delay holds the last one 2 s); palettegen's stats_mode=diff
     # spends the 256 colours on what moves; no dither, as flat UI colours compress.
     vf = (f"fps={FPS},scale={WIDTH}:-1:flags=lanczos,mpdecimate=hi=512:lo=256:frac=0.5,split[a][b];"
           "[a]palettegen=stats_mode=diff:max_colors=128[p];[b][p]paletteuse=dither=none:diff_mode=rectangle")
-    subprocess.run([ff, "-y", "-loglevel", "error", "-i", str(take), "-vf", vf, "-loop", "0", str(GIF)], check=True)
+    subprocess.run([ff, "-y", "-loglevel", "error", "-i", str(take), "-vf", vf, "-loop", "0", "-final_delay", "200", str(GIF)], check=True)
     print(f"{GIF}: {GIF.stat().st_size / 1e6:.2f} MB")
 
 
