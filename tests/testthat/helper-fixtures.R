@@ -290,3 +290,18 @@ wait_for_lock_refusal <- function(wait, store = "_targets") {
     stop(e)
   })
 }
+
+# preview_server()'s arguments, for the pipeline in the working directory.
+preview_args <- function(.env = parent.frame()) {
+  backend <- board_backend("_targets.R", targets_only = TRUE)
+  withr::defer(backend$stop_poller(), envir = .env)
+  list(
+    backend = backend,
+    focused = shiny::reactiveVal(NULL),
+    open_request = shiny::reactiveVal(NULL),
+    board = shiny::reactiveVal(list(x = targets::tar_visnetwork(targets_only = TRUE)$x)),
+    running = shiny::reactiveVal(FALSE),
+    tar_meta = shiny::reactiveVal(targets::tar_meta()),
+    methods = shiny::reactiveVal(0)
+  )
+}

@@ -101,8 +101,11 @@ only when its section opens: \code{tar_board_preview()} is called with the
 path, of class \verb{tar_board_file_<extension>} (lower case) and
 \code{tar_board_file}. The board's method shows images, PDF and HTML files,
 CSV and TSV files as tables, Markdown, and the first lines of text files,
-with R code in colour. A method for, say, \code{tar_board_file_parquet} adds a
-type. A rendered website or book (a folder with an \code{index.html}, as
+with R code in colour. A duckdb or SQLite file (\code{.duckdb}, \code{.db},
+\code{.sqlite}) lists its tables, with their columns, row counts and first
+rows: opened read-only, in another process, by the board itself (it needs
+DBI and duckdb or RSQLite). A method for, say, \code{tar_board_file_parquet}
+adds a type. A rendered website or book (a folder with an \code{index.html}, as
 \code{tarchetypes::tar_quarto()} returns for a Quarto project) shows its front
 page, with its links; a Quarto source shows the page it rendered to, from
 the project's output folder.
