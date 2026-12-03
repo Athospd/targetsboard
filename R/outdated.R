@@ -14,9 +14,15 @@
 #' @return A named list: for each outdated target, its reasons, sentences
 #'   with names in backticks, named by their kind (the cue, or `upstream`),
 #'   which picks their icon (reason_icons). Empty when nothing is outdated,
-#'   or the poller hasn't written them yet.
+#'   or the poller hasn't written them yet. Its attribute `changed`: for
+#'   each target whose dependencies changed, the functions and objects named,
+#'   to pass back as `remembered`.
+#' @param remembered What a previous call named (its `changed`): after a run
+#'   that built only some of a changed function's targets, targets records
+#'   the function's new hash, so the ones left outdated can't name it any
+#'   more; the board remembers it for them until they're built (#457).
 #' @noRd
-outdated_reasons <- function(reasons, rules = NULL) {
+outdated_reasons <- function(reasons, rules = NULL, remembered = list()) {
   if (is.null(reasons) || is.null(reasons$vertices)) return(list())
   vertices <- reasons$vertices
   edges <- reasons$edges
@@ -25,6 +31,7 @@ outdated_reasons <- function(reasons, rules = NULL) {
   targets <- vertices$name[vertices$type %in% c("stem", "pattern")]
   outdated <- vertices$name[vertices$status %in% "outdated"]
   result <- list()
+  named <- list()
   for (name in intersect(targets, outdated)) {
     # The target's own rows: itself, or its branches.
     branches <- if (!is.null(parents)) parents$name[parents$parent %in% name] else character()
@@ -34,6 +41,10 @@ outdated_reasons <- function(reasons, rules = NULL) {
     }
     inputs <- edges$from[edges$to == name]
     changed <- setdiff(intersect(inputs, outdated), targets) # functions, objects
+    if (cue("depend")) {
+      changed <- union(remembered[[name]], changed)
+      if (length(changed)) named[[name]] <- changed
+    }
     upstream <- intersect(intersect(inputs, outdated), targets)
     # tarchetypes' rules (cue_rules()): their cues and helpers say it better.
     rule <- target_rule(rules, name)
@@ -80,6 +91,7 @@ outdated_reasons <- function(reasons, rules = NULL) {
     if (!length(why)) why <- c(upstream = "Something upstream changed.")
     result[[name]] <- why
   }
+  if (length(named)) attr(result, "changed") <- named
   result
 }
 

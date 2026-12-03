@@ -44,6 +44,32 @@ test_that("each outdated target says why: its command, what changed, upstream, n
   expect_equal(reasons$p, c(command = "Its command changed."))
 })
 
+test_that("a target left outdated by a partial run still names what changed (#457)", {
+  skip_on_cran()
+  dir <- withr::local_tempdir()
+  withr::local_dir(dir)
+  script <- function(body) writeLines(c(
+    "library(targets)", sprintf("f <- function(x) %s", body),
+    "list(tar_target(a, 1), tar_target(b, f(a)), tar_target(c, f(a) * 2))"
+  ), "_targets.R")
+  script("x + 1")
+  targets::tar_make(reporter = "silent")
+  script("x + 2")
+  first <- outdated_reasons(poller_reasons())
+  expect_equal(first$c, c(depend = "`f` changed."))
+  expect_equal(attr(first, "changed"), list(b = "f", c = "f"))
+
+  # Only b built: targets records f's new hash, so f isn't outdated any more.
+  targets::tar_make(b, reporter = "silent")
+  expect_equal(outdated_reasons(poller_reasons())$c, c(depend = "Something it depends on changed."))
+  # What the board remembered still says it, until c is built.
+  second <- outdated_reasons(poller_reasons(), remembered = attr(first, "changed"))
+  expect_equal(second$c, c(depend = "`f` changed."))
+  expect_equal(attr(second, "changed"), list(c = "f"))
+  targets::tar_make(reporter = "silent")
+  expect_equal(attr(outdated_reasons(poller_reasons(), remembered = attr(second, "changed")), "changed"), NULL)
+})
+
 test_that("outdated_reasons() falls back to plain words, and handles no data", {
   expect_equal(outdated_reasons(NULL), list())
   reasons <- list(

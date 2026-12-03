@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* "Why it is outdated" still names the function that changed after a run
+  that built only some of its targets: the ones left outdated said
+  "Something it depends on changed." The board remembers it while it's open
+  (targets keeps no older version of a function to compare with) (#457).
 * Files a script sources in a loop over a folder, as
   `lapply(fs::dir_ls("pipelines/", glob = "*.R"), tar_source)` or
   `for (f in list.files("x", full.names = TRUE)) source(f)`, are found:
