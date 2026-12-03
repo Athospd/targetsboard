@@ -380,6 +380,15 @@ function Flow({ configuration }) {
     [inputId, selectOnly],
   );
   const closeMenu = useCallback(() => setMenu(null), []);
+  // Whether the view is still the board's own fit of the whole graph: the
+  // canvas then refits when it changes size (#490). A pan or zoom by the
+  // person (an event; the board's own moves have none) or a fit to some
+  // targets ends that, until the next whole fit.
+  const autoFitRef = useRef(true);
+  const onMoveStart = useCallback((event) => {
+    closeMenu();
+    if (event) autoFitRef.current = false;
+  }, [closeMenu]);
   // The layout, for R to keep: positions by target, the view, the direction.
   const reportLayout = useCallback(() => {
     const positions = {};
@@ -453,9 +462,34 @@ function Flow({ configuration }) {
   useEffect(() => {
     if (!fitPending) return;
     fitView();
+    autoFitRef.current = true;
     setFitPending(false);
     setReportPending(true);
   }, [fitPending, nodes, fitView]);
+
+  // The canvas can change size after the board fitted it: a tab row that
+  // loses a line when Workers hides, a font that loads (#490). While the
+  // view is the board's own fit, fit again; never over the person's.
+  useEffect(() => {
+    const pane = wrapperRef.current;
+    if (!pane || typeof ResizeObserver === 'undefined') return undefined;
+    let last = null;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      if (!width || !height) return; // a hidden tab
+      const size = `${Math.round(width)}x${Math.round(height)}`;
+      const changed = last !== null && size !== last;
+      last = size;
+      // React Flow reads the new size in its own observer: fit after it.
+      if (changed && autoFitRef.current && nodesRef.current.length) {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => { if (autoFitRef.current) fitView(); });
+      }
+    });
+    let frame = 0;
+    observer.observe(pane);
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
+  }, [fitView]);
 
   useEffect(() => {
     if (!reportPending) return;
@@ -536,6 +570,7 @@ function Flow({ configuration }) {
         const known = new Set(nodesRef.current.map((n) => n.id));
         const ids = (message.nodes ?? []).filter((id) => known.has(id));
         if (message.nodes && ids.length === 0) return; // none of them drawn
+        autoFitRef.current = !message.nodes;
         const fit = () =>
           fitView({
             nodes: message.nodes ? ids.map((id) => ({ id })) : undefined,
@@ -776,7 +811,7 @@ function Flow({ configuration }) {
         onNodeContextMenu={onNodeContextMenu}
         onSelectionContextMenu={onSelectionContextMenu}
         onPaneContextMenu={closeMenu}
-        onMoveStart={closeMenu}
+        onMoveStart={onMoveStart}
         onMoveEnd={onMoveEnd}
         onNodeDragStop={reportLayout}
         zoomOnDoubleClick={false} // a double-click is for the target

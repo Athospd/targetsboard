@@ -13,11 +13,14 @@
 #' @param functions function_definitions(): `name` and `code`, or NULL.
 #' @param kinds target_kinds(): kinds by name, or NULL.
 #' @param meta The metadata (`tar_meta()`), or NULL.
+#' @param branch_labels branch_labeller(), or NULL: a pattern is found by
+#'   its branches' labels too, e.g. `404.rmd` (#479).
 #' @return A data frame: `name`, `field` (as shown: "command", "function
 #'   clean_rows"), `group` (what a prefix picks: "name", "code", "error",
 #'   "format", ...) and `text`.
 #' @noRd
-search_index <- function(nodes, network = NULL, commands = NULL, functions = NULL, kinds = NULL, meta = NULL) {
+search_index <- function(nodes, network = NULL, commands = NULL, functions = NULL, kinds = NULL, meta = NULL,
+                         branch_labels = NULL) {
   rows <- list()
   add <- function(name, field, group, text) {
     keep <- !is.na(text) & nzchar(text)
@@ -52,6 +55,12 @@ search_index <- function(nodes, network = NULL, commands = NULL, functions = NUL
     add(meta$name, "repository", "repository", column(meta, "repository"))
     add(meta$name, "error", "error", column(meta, "error"))
     add(meta$name, "warnings", "error", column(meta, "warnings"))
+    if (!is.null(branch_labels)) {
+      for (pattern in meta$name[meta$type %in% "pattern"]) {
+        found <- branch_labels(pattern)
+        add(pattern, "branches", "branches", paste(found[!is.na(found)], collapse = ", "))
+      }
+    }
   }
   out <- do.call(rbind, c(list(data.frame(name = character(), field = character(), group = character(), text = character())), rows))
   rownames(out) <- NULL
@@ -63,7 +72,8 @@ search_prefixes <- c(
   code = "code", command = "code", error = "error", warning = "error", warnings = "error",
   format = "format", repository = "repository", repo = "repository", status = "status",
   type = "type", kind = "kind", name = "name", description = "description",
-  input = "inputs", inputs = "inputs", output = "outputs", outputs = "outputs"
+  input = "inputs", inputs = "inputs", output = "outputs", outputs = "outputs",
+  branch = "branches", branches = "branches"
 )
 
 #' The hits of a query in the search index

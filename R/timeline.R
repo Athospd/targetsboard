@@ -54,8 +54,13 @@ run_timeline <- function(meta, progress, created = NULL, labels = NULL) {
 }
 
 #' Each bar on the first lane free when it starts
+#'
+#' A bar's ends come from two clocks (`time`, `seconds`): one target after
+#' another can overlap by a few milliseconds on a busy machine. Up to
+#' `slack` seconds of overlap is that noise, not targets running at once
+#' (#492).
 #' @noRd
-pack_lanes <- function(start, end, slack = 0.005) {
+pack_lanes <- function(start, end, slack = 0.05) {
   ends <- numeric()
   vapply(seq_along(start), function(i) {
     free <- which(ends <= start[[i]] + slack)
@@ -90,14 +95,14 @@ covered_seconds <- function(start, end) {
 #' @noRd
 timeline_labels <- function(rows, meta, labels = NULL) {
   parent <- if ("parent" %in% names(rows)) rows$parent else rep(NA_character_, nrow(rows))
+  shown <- branch_display_names(rows$name, meta, labels)
   vapply(seq_len(nrow(rows)), function(i) {
     pattern <- parent[[i]]
+    if (!is.na(shown[[i]])) return(shown[[i]])
     if (is.na(pattern)) return(rows$name[[i]])
     at <- match(pattern, meta$name)
     kids <- if (!is.na(at) && "children" %in% names(meta)) meta$children[[at]]
-    position <- match(rows$name[[i]], kids)
-    label <- if (!is.null(labels) && !is.na(position)) labels(pattern)[position]
-    if (length(label) && !is.na(label)) paste(pattern, intToUtf8(183L), label) else sprintf("%s [%s]", pattern, position)
+    sprintf("%s [%s]", pattern, match(rows$name[[i]], kids))
   }, character(1))
 }
 
