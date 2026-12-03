@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* The board fits its view again when the canvas changes size after its
+  own fit, until you pan or zoom: a window resized, or a tab row that loses
+  a line once the Workers tab hides. The graph used to sit off centre by
+  half that line (#490).
+
 * The performance hints look tidier and can be put away (#489). The run
   summary shows them as a small "3 hints" button whose tooltip says what
   they are; each hint is a fold, closed, that opens to its numbers, its code
