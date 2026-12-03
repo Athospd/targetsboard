@@ -56,7 +56,9 @@ connect_snippet <- function(class) {
 #' has it, `glimpse` from lazy_glimpse()
 #' @noRd
 glimpse_request <- function(target, glimpse, store, connect = project_connect(), board_file = "_targetsboard.R") {
-  ready <- if (!is.null(connect)) {
+  ready <- if (!is.null(glimpse$refused)) {
+    shiny::tags$p(class = "tb-glimpse-setup small text-body-secondary", glimpse$refused)
+  } else if (!is.null(connect)) {
     TRUE
   } else {
     shiny::tags$div(
@@ -80,7 +82,8 @@ glimpse_request <- function(target, glimpse, store, connect = project_connect(),
       # Found by name in the new process: the installed package's.
       callr::r_bg(function(...) utils::getFromNamespace("glimpse_run", "targetsboard")(...), args = list(
         board_file = normalizePath(board_file, mustWork = FALSE), name = target$name,
-        store = normalizePath(store, mustWork = FALSE), backend = glimpse$class, action = action, n = glimpse_rows
+        store = normalizePath(store, mustWork = FALSE), backend = glimpse$class, action = action, n = glimpse_rows,
+        sql = if (!is.null(glimpse$sql)) utils::modifyList(glimpse$sql, list(path = normalizePath(glimpse$sql$path, mustWork = FALSE)))
       ), supervise = TRUE)
     },
     show = glimpse_show
@@ -88,19 +91,26 @@ glimpse_request <- function(target, glimpse, store, connect = project_connect(),
 }
 
 #' In the background process: connect with the project's function, read
-#' the stored lazy table, and run its query, capped
+#' the stored lazy table, or a `tar_sql()` file (`sql`: its `path` and
+#' `params`, sql_glimpse()), and run its query, capped
 #' @noRd
-glimpse_run <- function(board_file, name, store, backend, action, n = glimpse_rows) {
+glimpse_run <- function(board_file, name, store, backend, action, n = glimpse_rows, sql = NULL) {
   env <- source_board_file(board_file)
   connect <- if (exists("tar_board_connect", envir = env, inherits = FALSE)) get("tar_board_connect", envir = env)
   if (!is.function(connect)) stop("_targetsboard.R has no tar_board_connect() any more.", call. = FALSE)
   con <- connect(name, backend)
   if (is.null(con)) stop("tar_board_connect() returned NULL for this target.", call. = FALSE)
   on.exit(try(DBI::dbDisconnect(con), silent = TRUE), add = TRUE)
-  stored <- targets::tar_read_raw(name, store = store)
-  # The stored query, on a live connection: dbplyr writes each database's
-  # LIMIT and count.
-  query <- dplyr::tbl(con, dbplyr::sql(as.character(dbplyr::remote_query(stored))))
+  text <- if (!is.null(sql)) {
+    template <- sql_text(paste(readLines(sql$path, warn = FALSE), collapse = "\n"))
+    if (!select_only(template)) stop("The board glimpses only a SELECT or WITH query.", call. = FALSE)
+    fill_sql_params(template, sql_params(sql$params), con)
+  } else {
+    as.character(dbplyr::remote_query(targets::tar_read_raw(name, store = store)))
+  }
+  # The query, on a live connection: dbplyr writes each database's LIMIT
+  # and count.
+  query <- dplyr::tbl(con, dbplyr::sql(text))
   if (identical(action, "count")) return(as.numeric(dplyr::collect(dplyr::count(query))$n[[1]]))
   as.data.frame(dplyr::collect(utils::head(query, n)))
 }
@@ -109,4 +119,85 @@ glimpse_show <- function(action, result) {
   if (identical(action, "count")) return(shiny::tags$p(class = "tb-glimpse-count", count_label(result, "row")))
   if (!nrow(result)) return(shiny::tags$p(class = "tb-preview-note", "No rows."))
   preview_table(result, defaultPageSize = 10)
+}
+
+#' A `tar_sql()` target's glimpse, read offline from its command's query
+#' (tar_sql_query()): its backend from the file's `-- !preview conn=`
+#' header, and the SQL each action runs, as lazy_glimpse() gives a lazy
+#' table's. A query that isn't one SELECT or WITH is `refused`.
+#' @return A list, or NULL.
+#' @noRd
+sql_glimpse <- function(query) {
+  if (is.null(query) || !file.exists(query$path)) return(NULL)
+  template <- sql_text(paste(readLines(query$path, warn = FALSE), collapse = "\n"))
+  class <- sql_driver_class(sql_header(query$path)$connection)
+  params <- if (!is.null(query$params)) paste0("-- {params} filled from ", gsub("
+", " ", query$params), "
+")
+  shown <- function(outer) paste0(params, sprintf(outer, template))
+  list(
+    class = class,
+    source = if (is.na(class)) "the database" else backend_name(structure(list(), class = class)),
+    rows_sql = shown(paste0("SELECT * FROM (\n%s\n) LIMIT ", glimpse_rows)),
+    count_sql = shown("SELECT COUNT(*) FROM (\n%s\n)"),
+    refused = if (!select_only(template)) "To keep a glimpse read-only, the board runs only a SELECT or WITH query, and this one may write.",
+    sql = list(path = query$path, params = query$params)
+  )
+}
+
+# A connection's class, from its code's driver: dbConnect(duckdb::duckdb()).
+sql_driver_class <- function(code) {
+  call <- if (length(code) == 1) tryCatch(str2lang(code), error = function(e) NULL)
+  if (!is.call(call) || call_name(call) != "dbConnect" || length(call) < 2) return(NA_character_)
+  driver <- call_name(call[[2]])
+  classes <- c(duckdb = "duckdb_connection", SQLite = "SQLiteConnection", Postgres = "PqConnection",
+               Redshift = "RedshiftConnection", MariaDB = "MariaDBConnection", MySQL = "MySQLConnection",
+               bigquery = "BigQueryConnection")
+  if (driver %in% names(classes)) classes[[driver]] else if (nzchar(driver)) driver else NA_character_
+}
+
+# A query without its comments and final semicolon, to wrap in a subquery.
+# shortcut: a "--" or "/*" inside a string literal is taken for a comment;
+#   parse the strings if a query needs them.
+sql_text <- function(sql) {
+  sql <- gsub("/\\*.*?\\*/", " ", sql, perl = TRUE)
+  sql <- gsub("--[^\n]*", "", sql)
+  sub(";\\s*$", "", trimws(sql))
+}
+
+#' Whether a query only reads: one SELECT or WITH statement, and no word that
+#' writes, so `WITH ... INSERT` is no read
+#' @noRd
+select_only <- function(sql) {
+  sql <- sql_text(sql)
+  grepl("^(SELECT|WITH)\\b", sql, ignore.case = TRUE) && !grepl(";", sql, fixed = TRUE) &&
+    !grepl("\\b(INSERT|UPDATE|DELETE|MERGE|CREATE|DROP|ALTER|TRUNCATE|COPY|GRANT|ATTACH)\\b", sql, ignore.case = TRUE)
+}
+
+#' A tar_sql() command's params, from their code: literals only, so the board
+#' runs none of the pipeline's code
+#' @noRd
+sql_params <- function(code) {
+  if (is.null(code)) return(list())
+  allowed <- list(list = list, c = c, structure = structure, `-` = `-`, `:` = `:`)
+  eval(str2lang(code), list2env(allowed, parent = emptyenv()))
+}
+
+#' Fills a glue template's `{name}` and `{name*}` (a comma-separated list),
+#' as sqltargets' default engine does, each value quoted by the connection
+#' shortcut: glue's delimiters only, not sqltargets' jinjar or dbi engines
+#'   nor its delimiter options; read them if a project sets them.
+#' @noRd
+fill_sql_params <- function(sql, params, con) {
+  slots <- unique(regmatches(sql, gregexpr("\\{[^{}]*\\}", sql))[[1]])
+  for (slot in slots) {
+    inner <- trimws(substr(slot, 2, nchar(slot) - 1))
+    name <- sub("\\*$", "", inner)
+    if (!name %in% names(params)) stop(sprintf("The board can't fill %s: only a param's name.", slot), call. = FALSE)
+    value <- params[[name]]
+    if (!endsWith(inner, "*") && length(value) != 1) stop(sprintf("%s has %d values: write {%s*}.", name, length(value), name), call. = FALSE)
+    quoted <- paste(as.character(DBI::dbQuoteLiteral(con, value)), collapse = ", ")
+    sql <- gsub(slot, quoted, sql, fixed = TRUE)
+  }
+  sql
 }

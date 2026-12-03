@@ -146,6 +146,12 @@ glimpse asks first, showing the SQL (every time on a warehouse billed by
 use), runs in a background process for up to 30 s
 (\code{options(targetsboard.glimpse_timeout)}), and is kept for the session
 only: never stored, never in an export.
+
+A sqltargets \code{tar_sql()} target gets the same two buttons: they run its
+\code{.sql} file's query again, with its params, on the same connection.
+\code{backend} is then the class its \verb{-- !preview conn=} line's driver makes
+(\code{duckdb::duckdb()} gives \code{"duckdb_connection"}). Only a \code{SELECT} or
+\code{WITH} query runs, and only glue's \code{{param}} and \verb{\{param*\}} are filled.
 }
 
 \examples{
