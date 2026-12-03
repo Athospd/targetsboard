@@ -174,12 +174,13 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
   }
   bg_process <- callr::r_bg(
     \(metadata, script, scripts, project, host, port, targets_only, dev, confirm_nodes, preview_bytes, theme, profile,
-      filters, editor, url) {
+      workers, filters, editor, url) {
       options(
         targetsboard.url = url,
         targetsboard.dev = dev, targetsboard.confirm_nodes = confirm_nodes,
         targetsboard.preview_bytes = preview_bytes, targetsboard.theme = theme,
-        targetsboard.editor = editor, targetsboard.profile = profile
+        targetsboard.editor = editor, targetsboard.profile = profile,
+        targetsboard.workers = workers
       )
       # The filters as arguments again: values, or expressions for tidyselect.
       print(do.call(targetsboard::tar_board_app, c(list(
@@ -204,6 +205,7 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
       preview_bytes = preview_bytes_limit(),
       theme = getOption("targetsboard.theme"),
       profile = isTRUE(getOption("targetsboard.profile")),
+      workers = getOption("targetsboard.workers"),
       filters = filters,
       editor = editor,
       url = board_url(host, port)
