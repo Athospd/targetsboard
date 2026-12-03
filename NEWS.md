@@ -1,5 +1,8 @@
 # targetsboard (development version)
 
+* The Log tab's timeline keeps one target after another on one lane when
+  their times disagree by a few milliseconds, as they can on a busy
+  machine (#492).
 * Performance hints: the targets manual's performance advice, applied to
   your targets' last builds, each with why in numbers, the code to copy and
   the manual's section. A large value stored as rds (qs or parquet), a
