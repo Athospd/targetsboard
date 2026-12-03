@@ -368,7 +368,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     # What its kind means, for kinds whose icon doesn't say enough (#157).
     output$kind <- shiny::renderUI({
       shiny::req(is_open(), focused())
-      hint <- kind_hint(unname(kinds()[focused()]))
+      hint <- kind_hint(unname(kinds()[focused()]), focused(), commands())
       if (!is.null(hint)) shiny::tags$p(class = "tb-rule tb-kind-hint", hint)
     })
 

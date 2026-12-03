@@ -81,6 +81,18 @@ describe('targetKind', () => {
     expect(targetKind('object', undefined)).toBe('object');
     expect(targetKind('stem', undefined)).toBeNull();
   });
+  it('gives a Stan target its role, before a pattern (#443)', () => {
+    expect(targetKind('stem', 'stan:fit_mcmc:qs')).toBe('stan-fit');
+    expect(targetKind('stem', 'stan:fit_vb:qs')).toBe('stan-fit');
+    expect(targetKind('stem', 'stan:model:file')).toBe('stan-model');
+    expect(targetKind('pattern', 'stan:data:qs')).toBe('stan-data');
+    expect(targetKind('stem', 'stan:batch:rds')).toBe('stan-data');
+    expect(targetKind('pattern', 'stan:reps:fst_tbl')).toBe('stan-reps');
+    expect(targetKind('stem', 'stan:results:fst_tbl')).toBe('stan-reps');
+    expect(targetKind('stem', 'stan:draws:fst_tbl')).toBe('stan-draws');
+    expect(targetKind('stem', 'stan:summary:fst_tbl')).toBe('stan-summary');
+    expect(targetKind('stem', 'stan:diagnostics:fst_tbl')).toBe('stan-diagnostics');
+  });
 });
 
 describe('nodeFormat', () => {
@@ -94,5 +106,8 @@ describe('nodeFormat', () => {
     expect(nodeFormat('stem', 'group')).toBe('rds');
     expect(nodeFormat('function', undefined)).toBe('function');
     expect(nodeFormat('object', undefined)).toBe('global');
+    expect(nodeFormat('stem', 'stan:draws:fst_tbl')).toBe('fst_tbl');
+    expect(nodeFormat('stem', 'stan:model:file')).toBe('file');
+    expect(nodeFormat('stem', 'stan:batch:rds')).toBe('rds');
   });
 });
