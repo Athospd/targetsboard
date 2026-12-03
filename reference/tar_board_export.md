@@ -92,6 +92,6 @@ targets::tar_dir({
   targets::tar_make(reporter = "silent")
   tar_board_export(tempfile(fileext = ".html"))
 })
-#> /tmp/Rtmp2RHtdo/file1f233321b32c.html holds the values of 2 targets: x and y. Share it as you would that data.
+#> /tmp/RtmpRgNLbW/file1ea136029fd7.html holds the values of 2 targets: x and y. Share it as you would that data.
 # }
 ```
