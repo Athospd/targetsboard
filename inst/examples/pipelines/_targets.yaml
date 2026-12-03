@@ -96,3 +96,7 @@ torch:
 database:
   script: inst/examples/pipelines/targets_database.R
   store: _targets_examples/database
+
+stan:
+  script: inst/examples/pipelines/targets_stan.R
+  store: _targets_examples/stan
