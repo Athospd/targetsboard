@@ -39,8 +39,13 @@ test_that("board_port() takes 8765, or the next free port up from it (#465)", {
 })
 
 test_that("a board that loses its default port as it starts moves to the next one (#465)", {
-  # A board just stopped can still hold the port, though nothing answers.
-  local_mocked_bindings(port_in_use = function(port, host) FALSE)
+  # A board just stopped can still hold the port: free when we choose it,
+  # taken a moment later (#465).
+  checks <- 0
+  local_mocked_bindings(port_in_use = function(port, host) {
+    checks <<- checks + 1
+    checks > 1 && port == 8765L
+  })
   local_mocked_bindings(r_bg = function(func, args, ...) args, .package = "callr")
   tries <- 0
   local_mocked_bindings(wait_for_board = function(process, host, port, log_file, verbose) {
@@ -58,7 +63,7 @@ test_that("a board that loses its default port as it starts moves to the next on
   expect_equal(tries, 2)
 
   # A port you gave: no other one.
-  expect_error(tar_board(metadata = metadata, port = 8765L, browse = FALSE, verbose = FALSE), "stopped before it was up")
+  expect_error(tar_board(metadata = metadata, port = 8765L, browse = FALSE, verbose = FALSE), "already in use")
 })
 
 test_that("port_in_use() is FALSE when nothing listens", {

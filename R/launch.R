@@ -158,7 +158,8 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
   if (chosen) port <- board_port(host)
   # Else the background board dies at once on "address already in use" and
   # the page at the port is whatever was there, often an older board.
-  if (port_in_use(port, host)) {
+  # One we chose was free a moment ago: a board that loses it moves on, below.
+  if (!chosen && port_in_use(port, host)) {
     stop(
       "Port ", port, " is already in use, maybe by a board you started before: ",
       "`$kill()` it, or pick another `port`.",
