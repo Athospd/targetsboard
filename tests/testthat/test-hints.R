@@ -95,14 +95,19 @@ test_that("no metadata, no hints", {
   expect_equal(nrow(performance_hints(hint_meta(list(name = "a")))), 0)
 })
 
-test_that("hints show with their numbers, code and the manual; the pipeline's in one line", {
+test_that("hints fold, closed: their numbers, code and the manual inside; the pipeline's in one line", {
   hints <- performance_hints(hint_meta(
     list(name = "big", bytes = 412e6), list(name = "abs", format = "file", path = "C:/me/post.rmd")
   ))
   html <- as.character(hints_ui(hints[hints$name == "big", ]))
-  expect_match(html, "<h6>Hints</h6>", fixed = TRUE)
+  # A target's: one closed "Hints (1)" holding closed hints (#489).
+  expect_match(html, '<details class="tb-hints">\\s*<summary>Hints \\(1\\)</summary>')
+  expect_match(html, '<details class="tb-hint">\\s*<summary>\\s*Could use qs or parquet')
+  expect_no_match(html, "<details[^>]* open")
   expect_match(html, "412 MB as rds", fixed = TRUE)
   expect_match(html, 'href="https://books.ropensci.org/targets/performance.html#basic-efficiency"', fixed = TRUE)
+  expect_match(html, 'title="The targets manual: Basic efficiency"', fixed = TRUE)
+  expect_no_match(html, "Don't show", fixed = TRUE) # no input, no hiding
   expect_match(html, "tb-code-hint", fixed = TRUE) # copyable
   named <- as.character(hints_ui(hints, names = TRUE))
   expect_match(named, '<code class="me-1">abs</code>', fixed = TRUE)
@@ -111,14 +116,50 @@ test_that("hints show with their numbers, code and the manual; the pipeline's in
   expect_null(hints_summary(hints[0, ]))
 })
 
+test_that("a hint hidden is remembered in the store, counted, and can be shown again (#489)", {
+  hints <- performance_hints(hint_meta(
+    list(name = "big", bytes = 412e6), list(name = "abs", format = "file", path = "C:/me/post.rmd")
+  ))
+  path <- file.path(withr::local_tempdir(), "user", "targetsboard_settings.json")
+  expect_equal(read_hidden_hints(path), character())
+  write_hidden_hints("abs:relative", path)
+  expect_equal(read_hidden_hints(path), "abs:relative")
+  write_hidden_hints(c("abs:relative", "big:format", "abs:relative"), path)
+  expect_equal(read_hidden_hints(path), c("abs:relative", "big:format"))
+  marked <- mark_hidden(hints, "abs:relative")
+  expect_equal(marked$hidden[match(c("big", "abs"), marked$name)], c(FALSE, TRUE))
+
+  html <- as.character(hints_ui(marked, names = TRUE, input_id = "board-hint"))
+  expect_no_match(html, ">abs<", fixed = TRUE)
+  expect_match(html, 'data-tb-input="board-hint" data-tb-value="{&quot;hide&quot;:&quot;big:format&quot;}"', fixed = TRUE)
+  expect_match(html, paste("1 hidden", intToUtf8(183L)), fixed = TRUE)
+  expect_match(html, 'data-tb-value="{&quot;show&quot;:true}">Show</a>', fixed = TRUE)
+  # A target whose only hint is hidden: its section counts it, to show again.
+  one <- as.character(hints_ui(marked[marked$name == "abs", ], input_id = "board-hint"))
+  expect_match(one, "Hints (0)", fixed = TRUE)
+  expect_match(one, ">Show</a>", fixed = TRUE)
+  expect_null(hints_ui(marked[marked$name == "abs", ])) # nothing to show, no way to show it
+  withr::local_options(targetsboard.hints = FALSE)
+  expect_false(hints_on())
+})
+
 test_that("the run summary lists the hints after a run, not during one", {
-  hints <- performance_hints(hint_meta(list(name = "big", bytes = 412e6)))
+  found <- performance_hints(hint_meta(list(name = "big", bytes = 412e6)))
   running <- shiny::reactiveVal(FALSE)
+  all_hidden <- shiny::reactiveVal(found)
   shiny::testServer(run_summary_server, args = list(
     board = shiny::reactive(NULL), running = running, progress = shiny::reactive(NULL),
-    hints = shiny::reactive(hints)
+    hints = all_hidden
   ), {
-    expect_match(as.character(output$hints$html), "1 hint: 1 target could use qs or parquet.", fixed = TRUE)
+    html <- as.character(output$hints$html)
+    expect_match(html, "btn-sm btn-outline-secondary tb-run-hints", fixed = TRUE) # a button (#489)
+    expect_match(html, "fa-lightbulb", fixed = TRUE)
+    expect_match(html, ">1 hint<", fixed = TRUE)
+    expect_match(html, 'title="1 hint: 1 target could use qs or parquet."', fixed = TRUE)
+    found$hidden <- TRUE
+    all_hidden(found)
+    session$flushReact()
+    expect_match(as.character(output$hints$html), "1 hidden hint", fixed = TRUE)
     running(TRUE)
     session$flushReact()
     expect_false(any(grepl("hint", as.character(output$hints$html)))) # hidden during a run

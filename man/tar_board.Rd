@@ -157,6 +157,8 @@ it once, with its inputs from the store, in a background process, and
 open its flame graph. It's off by default: a switch there turns it on for
 the session, and \code{options(targetsboard.profile = TRUE)} turns it on from
 the start. The section also gives the code, to run in the console.
+The manual's performance advice that fits your targets shows as hints;
+\code{options(targetsboard.hints = FALSE)} turns them off.
 }
 
 \section{Themes}{

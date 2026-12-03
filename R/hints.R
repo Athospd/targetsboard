@@ -104,29 +104,98 @@ performance_hints <- function(meta, manifest = NULL, crew = FALSE) {
   out
 }
 
-#' Hints as the board shows them: why, in numbers, with the manual's
-#' section and the code to copy
-#' @param hints performance_hints(), some rows.
-#' @param names Whether each hint names its target (the pipeline's list).
+#' Hints as folds: each closed, its header the target (with `names`) and
+#' what it could do; open, the numbers, the code and the manual (#489)
+#' @param hints performance_hints(), with a `hidden` column (mark_hidden())
+#'   or without one.
+#' @param names Whether to name each hint's target (the run summary's
+#'   dialog lists the whole pipeline's); without, the hints fold under one
+#'   "Hints (n)" for a target's Settings tab.
+#' @param input_id The input a hint's "Don't show this hint" sends
+#'   `list(hide = "<name>:<rule>")` to, and "Show" `list(show = TRUE)`; NULL
+#'   for neither.
 #' @noRd
-hints_ui <- function(hints, names = FALSE) {
+hints_ui <- function(hints, names = FALSE, input_id = NULL) {
   if (is.null(hints) || !nrow(hints)) return(NULL)
-  shiny::tags$div(
-    class = "tb-hints",
-    if (!names) shiny::tags$h6("Hints"),
-    lapply(seq_len(nrow(hints)), function(i) {
+  hidden <- if ("hidden" %in% names(hints)) hints$hidden else rep(FALSE, nrow(hints))
+  shown <- hints[!hidden, , drop = FALSE]
+  folds <- lapply(seq_len(nrow(shown)), function(i) {
+    shiny::tags$details(
+      class = "tb-hint",
+      shiny::tags$summary(
+        if (names) shiny::tags$code(class = "me-1", shown$name[[i]]),
+        hint_titles[[shown$rule[[i]]]]
+      ),
+      shiny::tags$p(shown$why[[i]]),
+      code_block("Code", "hint", shown$code[[i]]),
       shiny::tags$div(
-        class = "tb-hint",
-        shiny::tags$p(
-          if (names) shiny::tags$code(class = "me-1", hints$name[[i]]),
-          hints$why[[i]], " ",
-          shiny::tags$a(href = hints$url[[i]], target = "_blank", rel = "noopener", "The manual")
+        class = "tb-hint-actions small",
+        shiny::tags$a(
+          href = shown$url[[i]], target = "_blank", rel = "noopener", class = "tb-hint-manual",
+          title = paste("The targets manual:", manual_section(shown$url[[i]])),
+          `aria-label` = paste("The targets manual:", manual_section(shown$url[[i]])),
+          shiny::icon("book")
         ),
-        code_block("Code", "hint", hints$code[[i]])
+        if (!is.null(input_id)) {
+          shiny::tags$a(href = "#", class = "tb-hint-hide", "Don't show this hint") |>
+            send_on_click(input_id, list(hide = hint_key(shown[i, ])))
+        }
       )
-    })
+    )
+  })
+  more <- if (sum(hidden) && !is.null(input_id)) {
+    shiny::tags$p(
+      class = "tb-hints-hidden small text-muted",
+      sprintf("%d hidden %s ", sum(hidden), intToUtf8(183L)),
+      shiny::tags$a(href = "#", "Show") |> send_on_click(input_id, list(show = TRUE))
+    )
+  }
+  if (names) return(shiny::tags$div(class = "tb-hints", folds, more))
+  if (!nrow(shown) && is.null(more)) return(NULL)
+  shiny::tags$details(
+    class = "tb-hints",
+    shiny::tags$summary(sprintf("Hints (%d)", nrow(shown))),
+    folds, more
   )
 }
+
+# A hint's header: what its target could do.
+hint_titles <- c(
+  format = "Could use qs or parquet", file = "Could be a file", batch = "Could be batched",
+  main = "Could run on the main process", worker = "Could be stored by workers",
+  memory = "Could be freed from memory", relative = "Stores absolute paths"
+)
+
+# The manual's section, from its anchor: "#worker-storage" is "Worker storage".
+manual_section <- function(url) {
+  anchor <- gsub("-", " ", sub("^[^#]*#?", "", url))
+  if (!nzchar(anchor)) return("performance")
+  paste0(toupper(substring(anchor, 1, 1)), substring(anchor, 2))
+}
+
+#' Hidden hints (#489): a target and rule, remembered in the board's
+#' settings beside its layout, `{"hidden_hints": ["big:format"]}`
+#' @noRd
+hint_key <- function(hints) paste(hints$name, hints$rule, sep = ":")
+
+read_hidden_hints <- function(path = board_settings_path()) {
+  as.character(unlist(read_board_settings(path)$hidden_hints))
+}
+
+write_hidden_hints <- function(keys, path = board_settings_path()) {
+  settings <- read_board_settings(path)
+  settings$hidden_hints <- I(unique(as.character(keys)))
+  write_user_json(settings, path)
+}
+
+mark_hidden <- function(hints, hidden = character()) {
+  if (is.null(hints)) return(NULL)
+  hints$hidden <- hint_key(hints) %in% hidden
+  hints
+}
+
+# options(targetsboard.hints = FALSE) turns the hints off in the board.
+hints_on <- function() !isFALSE(getOption("targetsboard.hints"))
 
 #' The pipeline's hints in one line: how many, of which kinds
 #' @noRd
