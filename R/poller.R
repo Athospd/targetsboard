@@ -167,6 +167,7 @@ poller_step <- function(state, script, tar_vis_path, refresh_path, settle, filte
     reasons$cloud <- found$cloud
     reasons$controllers <- found$controllers
     reasons$globals <- found$globals
+    reasons$settings <- found$settings
     reasons$dead <- found$dead
     tmp <- paste0(reasons_path, ".tmp")
     saveRDS(reasons, file = tmp)
@@ -195,7 +196,9 @@ environment(poller_step) <- baseenv()
 #'   printout, by name (#305), and `dead`, dead_value_kind() of it, with
 #'   `dead_kind` (#299, item 7); `dead`, each small stored value's
 #'   dead_value_kind(), NA when fine (`name`, `parent`, `data`, `kind`), or
-#'   `NULL` (#299); and `errors`, the messages.
+#'   `NULL` (#299); `settings`, the pipeline-wide settings (`name`, `value`
+#'   as text, `changed` from targets' default, `where` they're set), or `NULL`
+#'   (#477); and `errors`, the messages.
 #' @noRd
 poller_why <- function(script, known = NULL, dead_kind = NULL) {
   # The script runs in the global environment, as in tar_make(), emptied
@@ -207,6 +210,11 @@ poller_why <- function(script, known = NULL, dead_kind = NULL) {
     globalenv()
   }
   targets::tar_option_reset() # options from a script read before don't carry over
+  # The pipeline-wide settings (#477): targets' defaults, before the script sets any.
+  option_names <- c("memory", "garbage_collection", "trust_timestamps", "format", "storage", "retrieval", "deployment", "controller")
+  option_defaults <- lapply(stats::setNames(option_names, option_names), function(name) {
+    tryCatch(targets::tar_option_get(name), error = function(e) NULL)
+  })
   errors <- character()
   reasons <- tryCatch({
     network <- targets::tar_network(script = script, targets_only = FALSE, callr_function = NULL, envir = fresh())
@@ -322,8 +330,36 @@ poller_why <- function(script, known = NULL, dead_kind = NULL) {
     errors <<- c(errors, paste("Reading stored values failed:", conditionMessage(e)))
     NULL
   })
+  # The pipeline-wide settings (#477), as text: the script's options, read
+  # now that tar_manifest() ran it, and tar_make()'s seconds_* from
+  # _targets.yaml; each against targets' default.
+  as_text <- function(value) {
+    if (is.null(value)) return("not set")
+    if (inherits(value, c("crew_class_controller", "crew_class_controller_group"))) {
+      return(if (length(controllers)) paste(names(controllers), collapse = "; ") else "crew")
+    }
+    paste(format(value), collapse = ", ")
+  }
+  settings <- tryCatch({
+    options <- lapply(option_names, function(name) {
+      value <- targets::tar_option_get(name)
+      data.frame(name = name, value = as_text(value), changed = !identical(value, option_defaults[[name]]),
+                 where = "tar_option_set()")
+    })
+    config_names <- c("seconds_meta_append", "seconds_meta_upload", "seconds_reporter")
+    none <- tempfile(fileext = ".yaml") # no file: targets' defaults
+    config <- lapply(config_names, function(name) {
+      value <- targets::tar_config_get(name)
+      data.frame(name = name, value = as_text(value), changed = !identical(value, targets::tar_config_get(name, config = none)),
+                 where = "_targets.yaml")
+    })
+    do.call(rbind, c(options, config))
+  }, error = function(e) {
+    errors <<- c(errors, paste("Reading the pipeline's settings failed:", conditionMessage(e)))
+    NULL
+  })
   list(reasons = reasons, manifest = manifest, cloud = cloud, controllers = controllers, globals = globals,
-       dead = dead, errors = errors)
+       dead = dead, settings = settings, errors = errors)
 }
 environment(poller_why) <- baseenv()
 

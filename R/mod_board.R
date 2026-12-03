@@ -141,7 +141,7 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
     problem_clicked <- problems_server("problems", board, data$tar_meta, data$dead)
     log_server("log", backend)
     console_server("console", console$entries)
-    script_view_server("script_view", backend$loaded_script)
+    script_view_server("script_view", backend$loaded_script, settings = data$pipeline_settings)
     no_script_server("no_script", backend$loaded_script)
     cloud_meta_server("cloud_meta", data$cloud, backend$loaded_script, refresh = backend$request_refresh)
     visnetwork_server("visnetwork", board, color_mode)
