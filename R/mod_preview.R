@@ -623,9 +623,9 @@ value_tabs <- function(panels = list(), tabs_for = function(titles) NULL, ns = i
 
 #' The tab the user last picked, across the cards of targets
 #'
-#' A card without it falls back to its first tab, which the browser then
-#' reports as selected: that one report isn't a pick, the user's next are
-#' (#241).
+#' A card without it, or any card before a pick, falls back to its first
+#' tab, which the browser then reports as selected: that one report isn't a
+#' pick, the user's next are (#241, #453).
 #' @return A list: `picked(title)`, for each tab the browser reports; and
 #'   `tabs_for(titles)`, for value_tabs(), the tab to select.
 #' @noRd
@@ -640,7 +640,7 @@ tab_memory <- function() {
       invisible()
     },
     tabs_for = function(titles) {
-      fallback <<- if (!is.null(kept) && !kept %in% titles) titles[1]
+      fallback <<- if (is.null(kept) || !kept %in% titles) titles[1]
       kept
     }
   )

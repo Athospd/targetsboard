@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* The value's card opens on its first tab (its preview) again after a
+  target with no value yet: that card's Command tab was kept as if picked,
+  so every later card opened on Command (#453).
+
 * A 2077 theme, dark only, in the picker's editor themes: the neon-on-navy
   colours of VS Code's 2077 theme, with cyan for the focused target and the
   theme's pink-red for errors (#440).
