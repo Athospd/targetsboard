@@ -5,7 +5,8 @@
 #' board_ui() its script bar, as a browser's address bar, above its card of
 #' tabs: Board, the graph with the value preview beside it;
 #' Problems, what errored or warned, with a count in its title; Log, the
-#' output of the board's latest run; Script, the script as it is on disk and
+#' output of the board's latest run, under the last run's targets over time
+#' (#478); Script, the script as it is on disk and
 #' where things are; Workers, crew's controllers, when the pipeline uses
 #' crew; tar_visnetwork(), the graph as that
 #' function draws it; and tar_meta(). With `options(targetsboard.dev =
@@ -85,7 +86,11 @@ board_tabs_ui <- function(ns, metadata, layout) {
       shiny::tags$span("Problems", problems_count_ui(ns("problems"))), value = "problems",
       problems_ui(ns("problems"))
     ),
-    bslib::nav_panel("Log", value = "log", log_ui(ns("log"))),
+    # The last run's timeline above its output (#478): a section, not a tab
+    # of its own, so the tab row keeps its width.
+    bslib::nav_panel("Log", value = "log", shiny::tags$div(
+      class = "tb-log-tab", timeline_ui(ns("timeline")), log_ui(ns("log"))
+    )),
     bslib::nav_panel("Console", value = "console", console_ui(ns("console"))),
     bslib::nav_panel("Script", value = "script", script_view_ui(ns("script_view"))),
     # Shown only when the pipeline uses crew (#137).
@@ -141,6 +146,7 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
     # The tabs beside the board. The tables' clicks show a target on it.
     problem_clicked <- problems_server("problems", board, data$tar_meta, data$dead)
     log_server("log", backend)
+    timeline_clicked <- timeline_server("timeline", data$tar_meta, data$progress, data$running, data$branch_labels)
     console_server("console", console$entries)
     script_view_server("script_view", backend$loaded_script, settings = data$pipeline_settings)
     no_script_server("no_script", backend$loaded_script)
@@ -197,6 +203,13 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
       shown(list(name = name, n = (shiny::isolate(shown())$n %||% 0) + 1))
     }
     shiny::observeEvent(meta_clicked(), show_on_board(meta_clicked()))
+    # A bar of the Timeline: its target, or a branch's pattern (#478).
+    shiny::observeEvent(timeline_clicked(), {
+      name <- timeline_clicked()
+      meta <- shiny::isolate(data$tar_meta())
+      parent <- if (!is.null(meta) && "parent" %in% names(meta)) meta$parent[match(name, meta$name)]
+      show_on_board(if (length(parent) && !is.na(parent)) parent else name)
+    })
     shiny::observeEvent(preview$target_link(), show_on_board(preview$target_link()))
     shiny::observeEvent(problem_clicked(), show_on_board(problem_clicked(), preview = TRUE))
     shiny::observeEvent(search$picked(), show_on_board(search$picked(), preview = TRUE))
