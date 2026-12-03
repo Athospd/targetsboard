@@ -7,7 +7,7 @@
 \usage{
 tar_board(
   script = targets::tar_config_get("script", project = project),
-  port = getOption("shiny.port", targets::tar_random_port()),
+  port = getOption("shiny.port"),
   targets_only = NULL,
   metadata = NULL,
   host = getOption("shiny.host", "127.0.0.1"),
@@ -36,7 +36,10 @@ the board loads it through \code{tarchetypes::tar_tangle()}, which needs the
 parsermd package.}
 
 \item{port}{Port to serve the board on. Defaults to the \code{shiny.port} option
-or, without one, a random free port.}
+or, without one, 8765: a fixed port, so the browser keeps the board's
+settings (theme, mode, legend) from one start to the next. When 8765 is
+in use, often by a board already running, the next free port up from
+it. A port you give that is in use is an error.}
 
 \item{targets_only}{Show only targets, without functions and globals, at
 first: the board's "Functions and globals" switch draws them, or not,

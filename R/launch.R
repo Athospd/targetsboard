@@ -97,7 +97,10 @@
 #'   the board loads it through `tarchetypes::tar_tangle()`, which needs the
 #'   parsermd package.
 #' @param port Port to serve the board on. Defaults to the `shiny.port` option
-#'   or, without one, a random free port.
+#'   or, without one, 8765: a fixed port, so the browser keeps the board's
+#'   settings (theme, mode, legend) from one start to the next. When 8765 is
+#'   in use, often by a board already running, the next free port up from
+#'   it. A port you give that is in use is an error.
 #' @param host Host to serve the board on. Defaults to the `shiny.host` option
 #'   or, without one, `"127.0.0.1"`: only your own machine can reach it.
 #' @param browse Open the board in your browser once it is up.
@@ -141,7 +144,7 @@
 #' }
 #' @export
 tar_board <- function(script = targets::tar_config_get("script", project = project),
-                      port = getOption("shiny.port", targets::tar_random_port()),
+                      port = getOption("shiny.port"),
                       targets_only = NULL, metadata = NULL,
                       host = getOption("shiny.host", "127.0.0.1"),
                       browse = TRUE, verbose = TRUE, scripts = NULL,
@@ -151,9 +154,12 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
   # A pipeline written as a document: through a script that tangles it (#136).
   if (is_tangle_document(script)) script <- tangle_script(script)
   script_choices(script, scripts) # check them in your session
+  chosen <- is.null(port) # by us, so another one will do
+  if (chosen) port <- board_port(host)
   # Else the background board dies at once on "address already in use" and
   # the page at the port is whatever was there, often an older board.
-  if (port_in_use(port, host)) {
+  # One we chose was free a moment ago: a board that loses it moves on, below.
+  if (!chosen && port_in_use(port, host)) {
     stop(
       "Port ", port, " is already in use, maybe by a board you started before: ",
       "`$kill()` it, or pick another `port`.",
@@ -172,7 +178,7 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
   editor <- if (!is.null(opener) && requireNamespace("later", quietly = TRUE)) {
     tempfile("targetsboard_editor_", fileext = ".rds")
   }
-  bg_process <- callr::r_bg(
+  start_board <- function(port) callr::r_bg(
     \(metadata, script, scripts, project, host, port, targets_only, dev, confirm_nodes, preview_bytes, theme, profile,
       workers, filters, editor, url) {
       options(
@@ -215,14 +221,23 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
     stdout = log_file,
     stderr = "2>&1"
   )
+  # A board just stopped can still hold a free-looking port: one we chose,
+  # we move past (#465).
+  for (attempt in 1:10) {
+    bg_process <- start_board(port)
+    url <- board_url(host, port)
+    attr(bg_process, "url") <- url
+    # Where tar_board_state() finds it, from any R process (#286).
+    with_project(project, write_board_session(bg_process$get_pid(), url, script, project, targets::tar_config_get("store")))
+    # Always: the url it prints must answer, with or without a browser (#391).
+    up <- tryCatch(wait_for_board(bg_process, host, port, log_file, verbose), error = identity)
+    if (!inherits(up, "error")) break
+    taken <- file.exists(log_file) && any(grepl("address already in use", readLines(log_file, warn = FALSE)))
+    if (!chosen || !taken || attempt == 10) stop(up)
+    cli::cli_inform("Port {port} was taken as the board started: using {port + 1L}.")
+    port <- port + 1L
+  }
   if (!is.null(editor)) editor_bridge(editor, opener, alive = bg_process$is_alive)
-  url <- board_url(host, port)
-  attr(bg_process, "url") <- url
-  # Where tar_board_state() finds it, from any R process (#286).
-  with_project(project, write_board_session(bg_process$get_pid(), url, script, project, targets::tar_config_get("store")))
-
-  # Always: the url it prints must answer, with or without a browser (#391).
-  wait_for_board(bg_process, host, port, log_file, verbose)
   if (browse) open_url(url)
   if (verbose) {
     cli::cli_ul()
@@ -231,6 +246,23 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
     cli::cli_end()
   }
   invisible(bg_process)
+}
+
+#' The board's default port: 8765, or the next free one (#465)
+#'
+#' Fixed rather than random: the browser keeps the board's settings in
+#' localStorage, which is per address, port included.
+#' @return An integer port; says so when 8765 was in use.
+#' @noRd
+board_port <- function(host = "127.0.0.1", first = 8765L, tries = 10L) {
+  for (port in first + seq_len(tries) - 1L) {
+    if (port_in_use(port, host)) next
+    if (port != first) cli::cli_inform("Port {first} is in use, maybe by another board: using {port}.")
+    return(port)
+  }
+  port <- targets::tar_random_port()
+  cli::cli_inform("Ports {first} to {first + tries - 1L} are in use: using {port}.")
+  port
 }
 
 # The address to browse: a board listening on every interface is reached
@@ -250,7 +282,7 @@ board_url <- function(host, port) {
 wait_for_board <- function(process, host, port, log_file, verbose = TRUE) {
   spinner <- cli::make_spinner(template = "{spin} Starting the board")
   url <- board_url(host, port)
-  while (!(port_in_use(port, host) && board_answers(url))) {
+  while (!(port_in_use(port, host) && board_answers(url, process$get_pid()))) {
     if (!process$is_alive()) {
       if (verbose) spinner$finish()
       log <- if (file.exists(log_file)) readLines(log_file, warn = FALSE)
@@ -270,14 +302,25 @@ wait_for_board <- function(process, host, port, log_file, verbose = TRUE) {
 }
 
 # Whether the board at `url` serves a page: an HTTP request that succeeds
-# within ten seconds: the first one waits while the app starts.
-board_answers <- function(url) {
+# within ten seconds: the first one waits while the app starts. With `pid`,
+# the page must come from that process: a board just stopped can still answer
+# on the port its successor is about to take (#465).
+board_answers <- function(url, pid = NULL) {
   old <- options(timeout = 10)
   on.exit(options(old))
   con <- tryCatch(suppressWarnings(url(url, open = "rb")), error = function(e) NULL)
   if (is.null(con)) return(FALSE)
-  close(con)
-  TRUE
+  on.exit(close(con), add = TRUE)
+  if (is.null(pid)) return(TRUE)
+  page <- tryCatch(readLines(con, warn = FALSE), error = function(e) character())
+  identical(board_page_pid(page), as.integer(pid))
+}
+
+# The pid in a board page's <meta name="targetsboard-pid">, or NA.
+board_page_pid <- function(page) {
+  found <- regmatches(page, regexpr('name="targetsboard-pid" content="[0-9]+"', page))
+  if (!length(found)) return(NA_integer_)
+  as.integer(gsub("[^0-9]", "", found[[1]]))
 }
 
 # A seam for the tests: they can't mock utils::browseURL() itself.

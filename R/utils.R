@@ -15,7 +15,8 @@
   }
 }
 
-# targets::tar_random_port(), tar_board()'s default port, needs parallelly,
+# targets::tar_random_port(), tar_board()'s port when 8765 and the next
+# are taken (board_port()), needs parallelly,
 # which targets only suggests: imported so it is installed with the board.
 #' @importFrom parallelly freePort
 NULL

@@ -24,6 +24,48 @@ test_that("tar_board() refuses a port that is already in use", {
   expect_error(tar_board(metadata = list(), port = port), "already in use")
 })
 
+test_that("board_port() takes 8765, or the next free port up from it (#465)", {
+  local_mocked_bindings(port_in_use = function(port, host) FALSE)
+  expect_equal(board_port(), 8765L)
+
+  local_mocked_bindings(port_in_use = function(port, host) port %in% 8765:8766)
+  expect_message(port <- board_port(), "8765 is in use")
+  expect_equal(port, 8767L)
+
+  # None of the next few free: a random free port, as before.
+  local_mocked_bindings(port_in_use = function(port, host) port < 9000)
+  local_mocked_bindings(tar_random_port = function(...) 23456L, .package = "targets")
+  expect_equal(suppressMessages(board_port()), 23456L)
+})
+
+test_that("a board that loses its default port as it starts moves to the next one (#465)", {
+  # A board just stopped can still hold the port: free when we choose it,
+  # taken a moment later (#465).
+  checks <- 0
+  local_mocked_bindings(port_in_use = function(port, host) {
+    checks <<- checks + 1
+    checks > 1 && port == 8765L
+  })
+  local_mocked_bindings(r_bg = function(func, args, ...) args, .package = "callr")
+  tries <- 0
+  local_mocked_bindings(wait_for_board = function(process, host, port, log_file, verbose) {
+    tries <<- tries + 1
+    if (port == 8765L) {
+      writeLines(c("createTcpServer: address already in use", "Failed to create server"), log_file)
+      stop("The board stopped before it was up.", call. = FALSE)
+    }
+    invisible(TRUE)
+  })
+  metadata <- list(nodes = fake_nodes(), edges = fake_edges())
+  expect_message(args <- tar_board(metadata = metadata, browse = FALSE, verbose = FALSE), "8766")
+  expect_equal(args$port, 8766L)
+  expect_equal(attr(args, "url"), "http://127.0.0.1:8766")
+  expect_equal(tries, 2)
+
+  # A port you gave: no other one.
+  expect_error(tar_board(metadata = metadata, port = 8765L, browse = FALSE, verbose = FALSE), "already in use")
+})
+
 test_that("port_in_use() is FALSE when nothing listens", {
   expect_false(port_in_use(1L)) # reserved: nothing listens there
 })
@@ -78,7 +120,7 @@ test_that("tar_board() picks its port and host like tar_watch() and keeps the ur
   metadata <- list(nodes = fake_nodes(), edges = fake_edges())
 
   args <- tar_board(metadata = metadata, browse = FALSE, verbose = FALSE)
-  expect_true(is.numeric(args$port))
+  expect_equal(args$port, 8765L) # fixed, so the browser keeps its settings (#465)
   expect_equal(args$host, "127.0.0.1")
   expect_equal(attr(args, "url"), paste0("http://127.0.0.1:", args$port))
 
@@ -98,9 +140,15 @@ test_that("wait_for_board() returns once the port answers", {
   skip_if(is.null(port), "found no free port to listen on")
   on.exit(close(server))
 
-  alive <- list(is_alive = function() TRUE)
-  local_mocked_bindings(board_answers = function(url) TRUE)
+  alive <- list(is_alive = function() TRUE, get_pid = function() 1L)
+  local_mocked_bindings(board_answers = function(...) TRUE)
   expect_true(wait_for_board(alive, "127.0.0.1", port, tempfile(), verbose = FALSE))
+})
+
+test_that("board_page_pid() reads the pid of the process that served a board page (#465)", {
+  page <- as.character(htmltools::renderTags(app_ui(list(nodes = fake_nodes(), edges = fake_edges())))$head)
+  expect_equal(board_page_pid(page), Sys.getpid())
+  expect_true(is.na(board_page_pid("<html><head></head></html>"))) # not a board
 })
 
 test_that("wait_for_board() waits for a page, not only an open port (#391)", {
