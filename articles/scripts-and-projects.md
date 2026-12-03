@@ -1,0 +1,74 @@
+# Scripts, projects and your editor
+
+The board draws one targets script at a time, with its store. This page
+is about which one, how to switch, where its files are, and how to get
+from the board back to your code.
+
+![A folder with two targets projects: the board shows the airquality
+pipeline of project main; the Project field switches to project chain,
+and the graph becomes an eight-target chain with its own store; the
+Script tab lists where the script, the store, its metadata and
+\_targets.yaml are, and shows
+chain.R](https://raw.githubusercontent.com/Athospd/targetsboard/media/demo/articles/scripts-and-projects.gif)
+
+## The script bar
+
+Over the board’s tabs, as a browser’s address bar: **Refresh**, the
+script’s path, and **Load**.
+
+- **Refresh** draws the graph again now, and sources `_targetsboard.R`
+  again. You rarely need it: the board redraws on its own when the
+  script, or a function in a file it sources, changes.
+- **Load** draws another script. Type its path, or pick it from the
+  list: `tar_board(scripts = )` names the scripts to offer.
+
+``` r
+
+targetsboard::tar_board(scripts = c("_targets.R", "pipelines/other.R"))
+```
+
+Load asks before drawing a script with more than 500 targets (see
+[Finding your way in a large
+graph](https://athospd.github.io/targetsboard/articles/large-graph.md)).
+
+## Projects
+
+A [targets project](https://books.ropensci.org/targets/projects.html) is
+an entry of `_targets.yaml` with its own script and store. The board
+follows them:
+
+- it starts on the project `TAR_PROJECT` names, `"main"` if unset, or on
+  `tar_board(project = )`;
+- a **Project** field left of the script bar switches project, store
+  included. It shows only when `_targets.yaml` has more than one
+  project, or the board isn’t on `"main"`, so a plain pipeline looks as
+  before;
+- loading a script that another project names switches to that project.
+
+The board’s project is its own: your R session’s `TAR_PROJECT` never
+changes. The Script tab gives the `Sys.setenv(TAR_PROJECT = )` line to
+make your console follow, and code the board gives you (a `tar_read()`,
+a debug run) names the project’s store.
+
+## The Script tab
+
+The script the board has loaded, as it is on disk, with a Copy button,
+and above it, **where things are**: the script, the folder, the data
+store with its metadata, progress, values and workspaces, the
+`_targets.yaml` in use and the active project. A click copies a path. It
+follows Load and edits to the files.
+
+## Open in your editor
+
+In RStudio, Positron or VS Code, the board opens code at its line:
+
+- **a target’s right-click menu**, “Open in editor”: its `tar_target()`
+  (or other `tar_*()`) call;
+- **a function’s or a global’s** menu: its definition, in the script, in
+  `R/` or in any file the script sources;
+- **the Value pane**: the icon beside the `tar_read()` chip, and beside
+  a function’s or a global’s code;
+- **the Script tab**: the icon beside each file.
+
+Without one of these editors, or when the board was started outside an
+interactive session, the items aren’t there.
