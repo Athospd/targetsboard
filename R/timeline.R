@@ -54,8 +54,13 @@ run_timeline <- function(meta, progress, created = NULL, labels = NULL) {
 }
 
 #' Each bar on the first lane free when it starts
+#'
+#' A bar's ends come from two clocks (`time`, `seconds`): one target after
+#' another can overlap by a few milliseconds on a busy machine. Up to
+#' `slack` seconds of overlap is that noise, not targets running at once
+#' (#492).
 #' @noRd
-pack_lanes <- function(start, end, slack = 0.005) {
+pack_lanes <- function(start, end, slack = 0.05) {
   ends <- numeric()
   vapply(seq_along(start), function(i) {
     free <- which(ends <= start[[i]] + slack)
