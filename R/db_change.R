@@ -1,15 +1,25 @@
 #' Whether code reads a database
 #'
-#' DBI's reads and its connection, dbplyr's `tbl(con, ...)` and sqltargets'
-#' `tar_sql()`, from the code's text: static, nothing runs.
+#' DBI's reads and its connection (unless the code only connects to write,
+#' db_writes()), dbplyr's `tbl(con, ...)` and sqltargets' `tar_sql()`, from
+#' the code's text: static, nothing runs.
 #' @param code Code, as text.
 #' @return TRUE or FALSE, one per element.
 #' @noRd
 db_reads <- function(code) {
   code <- ifelse(is.na(code), "", code)
-  calls <- "(^|[^A-Za-z0-9_.])(dbConnect|dbGetQuery|dbReadTable|dbSendQuery|dbListTables|tar_sql)\\s*\\("
+  calls <- "(^|[^A-Za-z0-9_.])(dbGetQuery|dbReadTable|dbSendQuery|dbListTables|tar_sql)\\s*\\("
   lazy <- "(^|[^A-Za-z0-9_.])tbl\\s*\\(\\s*[A-Za-z.][A-Za-z0-9_.]*\\s*,"
-  grepl(calls, code) | grepl(lazy, code)
+  connects <- grepl("(^|[^A-Za-z0-9_.])dbConnect\\s*\\(", code) &
+    !vapply(code, function(x) NROW(db_writes(x)) > 0, logical(1), USE.NAMES = FALSE)
+  grepl(calls, code) | grepl(lazy, code) | connects
+}
+
+#' The script's functions some code calls, by name: static, from its text
+#' @noRd
+functions_called <- function(code, names) {
+  words <- regmatches(code, gregexpr("[A-Za-z.][A-Za-z0-9._]*(?=\\s*\\()", code, perl = TRUE))[[1]]
+  intersect(words, names)
 }
 
 #' The targets that read a database and have no change check (#299, item 6)
@@ -31,10 +41,7 @@ db_reads <- function(code) {
 #' @noRd
 db_unchecked <- function(manifest, edges, rules, functions) {
   if (is.null(manifest) || !NROW(manifest)) return(character())
-  called <- function(code) {
-    words <- regmatches(code, gregexpr("[A-Za-z.][A-Za-z0-9._]*(?=\\s*\\()", code, perl = TRUE))[[1]]
-    intersect(words, functions$name)
-  }
+  called <- function(code) functions_called(code, functions$name)
   # A function reads a database if it does, or one it calls does.
   reading <- functions$name[db_reads(functions$code)]
   repeat {

@@ -1,5 +1,11 @@
 # targetsboard (development version)
 
+* The Value pane says what a target writes to a database: "Writes table
+  `big_cyl` to `work.duckdb`" (#299, item 9). It reads the command and the
+  functions it calls, without running them: `dbWriteTable()`,
+  `dbAppendTable()`, `dbCreateTable()`, `copy_to()`, and `dbExecute()` with
+  a statement that writes. When the stored value is only `TRUE`, `NULL` or
+  a row count, a hint says that targets tracks the value, not the table.
 * A lazy table can be glimpsed in its database (#299, item 2). Define
   `tar_board_connect(target, backend)` in `_targetsboard.R`, and the Value
   pane offers "Glimpse in the database" (its first 100 rows) and "Count

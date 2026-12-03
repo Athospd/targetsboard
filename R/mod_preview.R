@@ -18,6 +18,7 @@ preview_ui <- function(id) {
     shiny::uiOutput(ns("rule")),
     shiny::uiOutput(ns("kind")),
     shiny::uiOutput(ns("db_change")),
+    shiny::uiOutput(ns("db_writes")),
     shiny::uiOutput(ns("why")),
     shiny::uiOutput(ns("branch_inputs")),
     # A target's error or warnings, then Debug, open for them (#387).
@@ -51,6 +52,8 @@ preview_ui <- function(id) {
 #' @param settings Reactive: each target's settings (target_settings()).
 #' @param db_unchecked Reactive: the targets that read a database with no
 #'   change check (db_unchecked()).
+#' @param db_writes Reactive: what the targets write to a database
+#'   (target_db_writes()).
 #' @param branch_request Reactive event: `list(pattern, position)`, a branch
 #'   clicked on the canvas, for the preview to show.
 #' @param log `function(code)`: logs the value's tar_read() (console_log()).
@@ -68,7 +71,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
                            rules = shiny::reactive(NULL), skipped = shiny::reactive(list()),
                            settings = shiny::reactive(NULL), kinds = shiny::reactive(character()),
                            globals = shiny::reactive(NULL), branch_request = shiny::reactive(NULL),
-                           db_unchecked = shiny::reactive(character()),
+                           db_unchecked = shiny::reactive(character()), db_writes = shiny::reactive(list()),
                            log = function(code) NULL, branch_labels = shiny::reactive(function(name) NULL),
                            hints = shiny::reactive(NULL), hint_input = NULL) {
   stopifnot(
@@ -77,7 +80,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     shiny::is.reactive(methods), shiny::is.reactive(outdated), shiny::is.reactive(commands),
     shiny::is.reactive(rules), shiny::is.reactive(skipped), shiny::is.reactive(settings),
     shiny::is.reactive(kinds), shiny::is.reactive(globals), shiny::is.reactive(branch_request),
-    shiny::is.reactive(db_unchecked), shiny::is.reactive(branch_labels), shiny::is.reactive(hints)
+    shiny::is.reactive(db_unchecked), shiny::is.reactive(db_writes), shiny::is.reactive(branch_labels), shiny::is.reactive(hints)
   )
   shiny::moduleServer(id, function(input, output, session) {
     previews <- backend$previews
@@ -375,6 +378,15 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       db_change_ui(focused(), focused_built()$own, unname(commands()[focused()]))
     })
 
+    # What it writes to a database, and whether its value only marks it (#299, item 9).
+    marker <- shiny::reactiveVal(FALSE) # set by the value's render
+    output$db_writes <- shiny::renderUI({
+      shiny::req(is_open(), focused())
+      writes <- db_writes()[[focused()]]
+      shiny::req(writes)
+      db_writes_ui(writes, marker())
+    })
+
     # The focused target's build times, once per change: tar_meta() is read
     # again on every metadata write during a run, which would redraw the
     # lines below and reset their Copy (#243). `own`, its record's; `latest`,
@@ -421,7 +433,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     # The pane hides an empty block (index.css), and Shiny doesn't render a
     # hidden output: these render anyway, or a block once empty stays so.
     # Each waits for the pane to be open (is_open()).
-    for (id in c("description", "rule", "kind", "db_change", "why", "branch_inputs", "problem", "debug", "debug_run")) {
+    for (id in c("description", "rule", "kind", "db_change", "db_writes", "why", "branch_inputs", "problem", "debug", "debug_run")) {
       shiny::outputOptions(output, id, suspendWhenHidden = FALSE)
     }
 
@@ -436,6 +448,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       # rebuilt the pane and closed what was open in it (#242, #264).
       shiny::req(is_open(), focused_target())
       name <- focused_target()
+      marker(FALSE)
       if (is_function(name)) {
         all <- functions()
         return(function_ui(all[all$name == name, , drop = FALSE], open = TRUE,
@@ -503,8 +516,9 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
           }
           return(no_value())
         }
-        built <- previews$set(key, build_preview(value, target))
+        built <- previews$set(key, c(build_preview(value, target), list(marker = write_marker(value))))
       }
+      marker(isTRUE(built$marker))
       # Plots are drawn by the board, at the size of the preview. Reusing
       # the ids replaces the previous renderers instead of piling them up.
       plots <- Filter(function(view) inherits(view, "tar_board_preview_plot"), built$views)
