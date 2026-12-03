@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* The board fits its view again when the canvas changes size after its
+  own fit, until you pan or zoom: a window resized, or a tab row that loses
+  a line once the Workers tab hides. The graph used to sit off centre by
+  half that line (#490).
+
 * Branches read as their inputs in more places (#479): the Value pane's
   title ("post_fuse · 404.rmd", its hash name in the branch picker), the
   Metadata table's name column (the hash name in the tooltip), and search,
