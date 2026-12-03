@@ -522,9 +522,19 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       if (!is.null(files)) render_file_section(1)
       # Open in editor beside the tar_read() chip, when its tar_*() call is found.
       found <- editor_here() && !is.null(definition_location(target$name, backend$poller$script))
+      # A lazy table's glimpse in its database (#299, item 2), under the value.
+      glimpse_of(if (!is.null(built$glimpse)) list(target = target, glimpse = built$glimpse))
       shiny::tagList(preview_frame(target, built, session$ns(plot_ids), store(), ns = session$ns,
-                                   tabs_for = tabs_for, open_input = if (found) session$ns("open_editor")))
+                                   tabs_for = tabs_for, open_input = if (found) session$ns("open_editor")),
+                     if (!is.null(built$glimpse)) shiny::tags$div(class = "tb-glimpse mt-2", remote_read_ui(session$ns("glimpse"))))
     })
+
+    glimpse_of <- shiny::reactiveVal(NULL)
+    remote_read_server("glimpse", actions = c("rows", "count"), request = shiny::reactive({
+      g <- glimpse_of()
+      methods() # _targetsboard.R read again: its tar_board_connect() may be new
+      if (!is.null(g)) glimpse_request(g$target, g$glimpse, store())
+    }))
 
     file_views <- shiny::reactiveVal(NULL)
     render_file_section <- function(i) {

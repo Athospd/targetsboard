@@ -126,6 +126,28 @@ dropped when it is removed from the file. The pipeline itself never runs
 inside the board.
 }
 
+\section{Glimpsing a database}{
+
+A stored dbplyr lazy table keeps its query, not its connection. Its
+Value pane offers "Glimpse in the database" (its first 100 rows) and
+"Count rows", once \verb{_targetsboard.R} defines how to connect:
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{tar_board_connect <- function(target, backend) \{
+  DBI::dbConnect(duckdb::duckdb(), "path/to.duckdb", read_only = TRUE)
+\}
+}\if{html}{\out{</div>}}
+
+\code{target} is the target's name and \code{backend} its stored connection's
+class, such as \code{"duckdb_connection"}; return \code{NULL} for a target the
+board shouldn't read. Read credentials as the pipeline does (environment
+variables, keyring), and connect read-only where you can: the board runs
+only the stored query, capped, but can't enforce read-only itself. Each
+glimpse asks first, showing the SQL (every time on a warehouse billed by
+use), runs in a background process for up to 30 s
+(\code{options(targetsboard.glimpse_timeout)}), and is kept for the session
+only: never stored, never in an export.
+}
+
 \examples{
 # In _targetsboard.R, for values of class "bootstrap_summary":
 tar_board_preview.bootstrap_summary <- function(x, target, ...) {

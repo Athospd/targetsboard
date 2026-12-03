@@ -1,5 +1,13 @@
 # targetsboard (development version)
 
+* A lazy table can be glimpsed in its database (#299, item 2). Define
+  `tar_board_connect(target, backend)` in `_targetsboard.R`, and the Value
+  pane offers "Glimpse in the database" (its first 100 rows) and "Count
+  rows". Each asks first, showing the SQL and, on a warehouse billed by
+  use, the cost; it runs the stored query in a background process for up
+  to 30 s (`options(targetsboard.glimpse_timeout)`), with Cancel, and keeps
+  the result for the session only, under a "Live from ..." banner. Without
+  the function, the buttons are disabled beside a snippet to copy.
 * SQL files and sqltargets queries, offline (#299, item 3). A `.sql` file
   target shows its connection, from sqltargets' `-- !preview conn=` line,
   and the targets it reads, from its `-- tar_load()` comments, above the

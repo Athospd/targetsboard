@@ -14,7 +14,7 @@ lazy_table_view <- function(x) {
     if (length(value)) shiny::tags$span(shiny::tags$strong(paste0(label, ": ")), paste(value, collapse = ", "))
   }
   shiny::tagList(
-    shiny::tags$p(class = "tb-preview-note", "A lazy table: its rows live in the database. The board shows its query, and never connects."),
+    shiny::tags$p(class = "tb-preview-note", "A lazy table: its rows live in the database. The board shows its query, and connects only when you ask it to glimpse them."),
     shiny::tags$p(
       class = "tb-preview-facts tb-lazy-facts",
       fact("Backend", backend_name(x$src$con)),
