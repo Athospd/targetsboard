@@ -11,11 +11,13 @@
 #' @param progress `targets::tar_progress()` with `name` and `progress`, or
 #'   NULL.
 #' @param cap The most branches to list.
+#' @param labels branch_labels() for the pattern, or NULL (#479).
 #' @return `list(pattern, branches, more)`: `branches` a list of
 #'   `list(name, position, status)`, with status a node type (uptodate,
-#'   outdated, errored, running); `more` how many were left out.
+#'   outdated, errored, running), and `label` when it has one; `more` how
+#'   many were left out.
 #' @noRd
-pattern_branches <- function(pattern, meta, progress = NULL, cap = 50L) {
+pattern_branches <- function(pattern, meta, progress = NULL, cap = 50L, labels = NULL) {
   none <- list(pattern = pattern, branches = list(), more = 0L)
   row <- if (!is.null(meta)) meta[meta$name %in% pattern & meta$type %in% "pattern", , drop = FALSE]
   if (is.null(row) || !nrow(row)) return(none)
@@ -32,7 +34,12 @@ pattern_branches <- function(pattern, meta, progress = NULL, cap = 50L) {
   shown <- utils::head(order, cap)
   list(
     pattern = pattern,
-    branches = lapply(shown, function(i) list(name = names[[i]], position = i, status = status[[i]])),
+    branches = lapply(shown, function(i) {
+      branch <- list(name = names[[i]], position = i, status = status[[i]])
+      label <- if (length(labels) == length(names)) labels[[i]]
+      if (length(label) && !is.na(label)) branch$label <- label
+      branch
+    }),
     more = length(names) - length(shown)
   )
 }

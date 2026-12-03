@@ -222,11 +222,13 @@ profile_run_code <- function(profiler = c("profvis", "proffer"), script = NULL, 
 #' @param running Whether a run is going: no debug run then.
 #' @param script,store The board's script and store, and `dir` its folder:
 #'   for the code to copy.
+#' @param labels branch_labels() for a pattern: a branch by its input
+#'   (#479), or NULL.
 #' @param ns The preview module's namespace: its inputs' links send
 #'   `target_link` in it.
 #' @noRd
 problem_ui <- function(problem, inputs = character(), running = FALSE, script = NULL,
-                       store = NULL, dir = NULL, ns = identity) {
+                       store = NULL, dir = NULL, ns = identity, labels = NULL) {
   shiny::tags$div(
     class = "tb-problem",
     `data-target` = problem$name,
@@ -255,6 +257,7 @@ problem_ui <- function(problem, inputs = character(), running = FALSE, script = 
             class = "tb-problem-branch", `data-branch` = branch$name,
             open = if (identical(branch, problem$branches[[1]])) NA,
             shiny::tags$summary(
+              if (isTRUE(!is.na(labels[branch$position]))) shiny::tags$span(class = "tb-branch-input me-2", labels[[branch$position]]),
               shiny::tags$code(branch$name),
               if (!is.na(branch$position)) {
                 shiny::tags$span(class = "text-muted ms-2", sprintf("branch %d of %d", branch$position, branch$of))

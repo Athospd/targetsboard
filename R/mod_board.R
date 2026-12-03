@@ -134,7 +134,8 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
       show = shiny::reactive(shown()), color_mode = color_mode, outdated = data$outdated,
       kinds = data$kinds, costs = data$costs, tar_meta = data$tar_meta,
       script = backend$loaded_script,
-      queued = shiny::reactive(run$queued()) # run is made below: read when the graph runs
+      queued = shiny::reactive(run$queued()), # run is made below: read when the graph runs
+      branch_labels = data$branch_labels
     )
 
     # The tabs beside the board. The tables' clicks show a target on it.
@@ -166,7 +167,7 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
       open_definition(shiny::req(input_name(chosen$node)), backend$loaded_script())
     })
     preview <- preview_server(
-      "preview", backend,
+      "preview", backend, branch_labels = data$branch_labels,
       focused = graph$focused,
       open_request = shiny::reactive(if (preview_request() > 0) preview_request()),
       board = board, running = data$running, tar_meta = data$tar_meta,

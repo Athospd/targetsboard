@@ -54,6 +54,8 @@ preview_ui <- function(id) {
 #' @param branch_request Reactive event: `list(pattern, position)`, a branch
 #'   clicked on the canvas, for the preview to show.
 #' @param log `function(code)`: logs the value's tar_read() (console_log()).
+#' @param branch_labels Reactive: branch_labeller(), a branch by its input
+#'   (#479).
 #' @return A list of reactives: `target_link`, the target a link in the
 #'   problem pane asks to show.
 #' @noRd
@@ -63,18 +65,28 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
                            settings = shiny::reactive(NULL), kinds = shiny::reactive(character()),
                            globals = shiny::reactive(NULL), branch_request = shiny::reactive(NULL),
                            db_unchecked = shiny::reactive(character()),
-                           log = function(code) NULL) {
+                           log = function(code) NULL, branch_labels = shiny::reactive(function(name) NULL)) {
   stopifnot(
     !shiny::is.reactive(backend), shiny::is.reactive(focused), shiny::is.reactive(open_request),
     shiny::is.reactive(board), shiny::is.reactive(running), shiny::is.reactive(tar_meta),
     shiny::is.reactive(methods), shiny::is.reactive(outdated), shiny::is.reactive(commands),
     shiny::is.reactive(rules), shiny::is.reactive(skipped), shiny::is.reactive(settings),
     shiny::is.reactive(kinds), shiny::is.reactive(globals), shiny::is.reactive(branch_request),
-    shiny::is.reactive(db_unchecked)
+    shiny::is.reactive(db_unchecked), shiny::is.reactive(branch_labels)
   )
   shiny::moduleServer(id, function(input, output, session) {
     previews <- backend$previews
     store <- function() targets::tar_config_get("store")
+    # The target, its branch named by its input when that's short (#479).
+    # The labels change with the metadata, which these renders follow anyway.
+    labels_of <- function(name) shiny::isolate(branch_labels())(name)
+    labelled_target <- function(name, branch) {
+      target <- preview_target(name, store(), branch = branch)
+      i <- target$pattern$branch
+      labels <- if (!is.null(target$pattern)) labels_of(name)
+      if (isTRUE(i >= 1 && i <= length(labels)) && !is.na(labels[[i]])) target$pattern$label <- labels[[i]]
+      target
+    }
 
     is_open <- shiny::reactiveVal(FALSE)
     shiny::observeEvent(open_request(), is_open(TRUE))
@@ -91,7 +103,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     # The value it shows, as the console reads it (#185).
     shiny::observe({
       shiny::req(is_open(), focused())
-      target <- preview_target(focused(), store(), branch = branch())
+      target <- labelled_target(focused(), branch())
       if (!is.null(target)) log(read_code(read_name(target), store(), branch_arg(target)))
     })
 
@@ -122,7 +134,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     # board's memory.
     read_anyway <- shiny::reactiveVal(character())
     shiny::observeEvent(input$read, {
-      target <- preview_target(focused(), store(), branch = branch())
+      target <- labelled_target(focused(), branch())
       if (!is.null(target)) read_anyway(union(read_anyway(), preview_key(target)))
     })
 
@@ -188,7 +200,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     # shortcut: it blocks the session meanwhile; an ExtendedTask if it grows slow.
     output$branch_inputs <- shiny::renderUI({
       shiny::req(is_open(), focused())
-      target <- preview_target(focused(), store(), branch = branch())
+      target <- labelled_target(focused(), branch())
       branch_inputs_section(target$pattern$branch_name, ns = session$ns)
     })
     # tar_branches() per pattern, read again for a branch it doesn't know.
@@ -261,7 +273,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       records_changed()
       # A global object or function (targets_only = FALSE) isn't a target (#243).
       if (!debuggable(shiny::isolate(board())$x$nodes, name)) return(NULL)
-      target <- preview_target(name, store(), branch = branch())
+      target <- labelled_target(name, branch())
       # No record (never built, or invalidated): its debug run still builds
       # it, and its Reproduce needs only its inputs built (#277).
       if (is.null(target)) {
@@ -391,7 +403,8 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       inputs <- intersect(graph$edges$from[graph$edges$to == name], board_targets(graph$nodes))
       problem_ui(
         problem, inputs, running = running(), script = backend$poller$script,
-        store = store(), dir = normalizePath(getwd(), winslash = "/"), ns = session$ns
+        store = store(), dir = normalizePath(getwd(), winslash = "/"), ns = session$ns,
+        labels = labels_of(name)
       )
     })
 
@@ -445,7 +458,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
           target_tabs_card(tabs_for, session$ns)
         )
       }
-      target <- preview_target(name, store(), branch = branch())
+      target <- labelled_target(name, branch())
       if (is.null(target)) return(no_value())
       key <- preview_key(target)
       if (store_needs_trust(target$custom_code) && !is_trusted()) {
@@ -540,7 +553,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       shiny::showModal(cell_dialog(cell$target$name, path, built, session$ns, session$ns(plot_ids)))
     }
     shiny::observeEvent(input$cell_open, {
-      target <- preview_target(focused_target(), store(), branch = branch())
+      target <- labelled_target(focused_target(), branch())
       shiny::req(target)
       value <- tryCatch(suppressWarnings(read_trusted(read_preview_value(target, store()))), error = function(e) e)
       if (inherits(value, "error")) {

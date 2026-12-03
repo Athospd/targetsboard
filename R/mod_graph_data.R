@@ -126,6 +126,10 @@ graph_data_server <- function(id, backend) {
     # crew (#137): its controllers, as the script sets them, and the last
     # run's totals, which targets writes to the store when the run ends.
     manifest <- shiny::reactive(after_graph()$manifest)
+    # A pattern's branches by their input (#479): worked out when a pattern
+    # is shown, once per change to its input or its branches.
+    labels_cache <- new.env(parent = emptyenv())
+    branch_labels <- shiny::reactive(branch_labeller(manifest(), tar_meta_data(), labels_cache))
     controllers <- shiny::reactive(after_graph()$controllers)
     globals <- shiny::reactive(after_graph()$globals) # their values, for their pane (#305)
     pipeline_settings <- shiny::reactive(after_graph()$settings) # the pipeline-wide ones (#477)
@@ -158,6 +162,7 @@ graph_data_server <- function(id, backend) {
       cloud = cloud,
       rules = rules,
       manifest = manifest,
+      branch_labels = branch_labels,
       controllers = controllers,
       globals = globals,
       pipeline_settings = pipeline_settings,
