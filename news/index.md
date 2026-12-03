@@ -2,6 +2,12 @@
 
 ## targetsboard (development version)
 
+- An airquality example pipeline, a small study of ozone in New York,
+  for the website’s articles: copy it with
+  `system.file("examples", "pipelines", "targets_airquality.R", package = "targetsboard")`.
+  The site gets its first article, “Get started”
+  ([\#434](https://github.com/Athospd/targetsboard/issues/434)).
+
 - The value’s card opens on its first tab (its preview) again after a
   target with no value yet: that card’s Command tab was kept as if
   picked, so every later card opened on Command

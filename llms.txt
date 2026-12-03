@@ -294,3 +294,9 @@ The board’s graph as an htmlwidget, for your own Shiny app.
   [`save_targetsboard_image()`](https://athospd.github.io/targetsboard/reference/targetsboard_export_image.md)
   : Images of the DAG widget's graph
 
+# Articles
+
+### All vignettes
+
+- [Get
+  started](https://athospd.github.io/targetsboard/articles/get-started.md):
