@@ -57,6 +57,10 @@ A `tar_board_state` list, printed as a summary:
 
 - `outdated`: for each outdated target, its reasons, as sentences;
 
+- `settings`: the pipeline-wide settings, a data frame of `name`,
+  `value` (as text), `changed` (from targets' default) and `where` they
+  are set (`tar_option_set()` or `_targets.yaml`), or `NULL`;
+
 - `errors`: what couldn't be read, if anything.
 
 ## Examples

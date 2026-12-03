@@ -111,6 +111,9 @@ statuses, as in <code><a href="https://docs.ropensci.org/targets/reference/tar_n
 colour codes, a branch by its own name. Only the script's targets,
 as the board's Problems pane lists them;</p></li>
 <li><p><code>outdated</code>: for each outdated target, its reasons, as sentences;</p></li>
+<li><p><code>settings</code>: the pipeline-wide settings, a data frame of <code>name</code>,
+<code>value</code> (as text), <code>changed</code> (from targets' default) and <code>where</code> they
+are set (<code>tar_option_set()</code> or <code>_targets.yaml</code>), or <code>NULL</code>;</p></li>
 <li><p><code>errors</code>: what couldn't be read, if anything.</p></li>
 </ul></div>
 
