@@ -51,3 +51,37 @@ test_that("the poller redraws when a function in a sourced folder outside R/ cha
   wait_for(function() !identical(file.mtime(poller$tar_vis_path), first))
   expect_equal(status(), "outdated")
 })
+
+test_that("sourced_paths() reads folders sourced in a loop over a listing (#423)", {
+  script <- withr::local_tempfile(fileext = ".R")
+  writeLines(c(
+    "library(targets)",
+    "lapply(fs::dir_ls('pipelines/', glob = '*.R'), tar_source)",
+    "sapply(list.files('a', full.names = TRUE), source)",
+    "purrr::walk(dir('b', pattern = 'R$', full.names = TRUE), source)",
+    "Map(sys.source, list.files(path = 'c', full.names = TRUE))",
+    "vapply(Sys.glob('d/*.R'), function(f) { source(f); TRUE }, logical(1))",
+    "for (f in list.files('e', full.names = TRUE)) source(f)",
+    "purrr::map(fs::dir_ls('g'), ~ targets::tar_source(.x))",
+    # Not sourcing, or not a literal folder: not read.
+    "lapply(list.files('h'), readRDS)",
+    "lapply(list.files(root), source)",
+    "lapply(list.files(), source)",
+    "list(tar_target(x, 1))"
+  ), script)
+  expect_equal(sourced_paths(script), c("R", "pipelines", "a", "b", "c", "d", "e", "g"))
+  # Base R only, as the poller runs it.
+  expect_equal(callr::r(function(f, script) f(script), list(sourced_paths, script)), sourced_paths(script))
+})
+
+test_that("Open in editor and the Script tab find a target defined in a folder sourced in a loop (#423)", {
+  dir <- withr::local_tempdir()
+  withr::local_dir(dir)
+  dir.create("pipelines")
+  writeLines(c("pipe_data <- list(", "  targets::tar_target(raw_data, 1),", "  targets::tar_target(clean_data, raw_data)", ")"),
+             "pipelines/01-pipe_data.R")
+  writeLines(c("library(targets)", "lapply(fs::dir_ls('pipelines/', glob = '*.R'), tar_source)", "list(pipe_data)"), "_targets.R")
+  where <- definition_location("clean_data", "_targets.R")
+  expect_equal(basename(where$file), "01-pipe_data.R")
+  expect_equal(where$line, 3)
+})

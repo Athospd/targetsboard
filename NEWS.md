@@ -1,5 +1,13 @@
 # targetsboard (development version)
 
+* Files a script sources in a loop over a folder, as
+  `lapply(fs::dir_ls("pipelines/", glob = "*.R"), tar_source)` or
+  `for (f in list.files("x", full.names = TRUE)) source(f)`, are found:
+  Open in editor goes to the targets they define, the Script tab lists
+  them, and editing one redraws the board. `lapply()`, `sapply()`,
+  `vapply()`, `Map()`, `purrr::walk()`, `purrr::map()` and `for`, over
+  `list.files()`, `dir()`, `fs::dir_ls()` or `Sys.glob()` of a literal
+  folder (#423).
 * `options(targetsboard.workers = )` set before `tar_board()` reaches the
   board: it was read in the board's own process, which never got it, so a
   `tar_make_future()` or `tar_make_clustermq()` run used the `plan()`'s
