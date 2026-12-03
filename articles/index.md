@@ -2,6 +2,10 @@
 
 ### All vignettes
 
+- [Coming from tar_watch() or
+  tar_visnetwork()](https://athospd.github.io/targetsboard/articles/coming-from-tar-watch.md):
+- [FAQ and
+  troubleshooting](https://athospd.github.io/targetsboard/articles/faq.md):
 - [Get
   started](https://athospd.github.io/targetsboard/articles/get-started.md):
 - [Finding your way in a large
