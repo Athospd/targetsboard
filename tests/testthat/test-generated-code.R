@@ -27,6 +27,8 @@ test_that("every snippet parses, for odd target names and odd paths", {
       workspace = reproduce_code(name, "x + 1", workspace = TRUE, script = path, store = store, dir = dir),
       profile = profile_code(name, "x + 1", workspace = FALSE, inputs = name, script = path, store = store, dir = dir),
       debug = debug_run_code(name, script = path, store = store, dir = dir),
+      profile_run = profile_run_code("profvis", script = path, store = store, dir = dir),
+      profile_run_proffer = profile_run_code("proffer", script = path, store = store, dir = dir),
       run = run_code(c(name, "b"), maker = list(fun = "tar_make_future", workers = 2L), script = path),
       invalidate = invalidate_code(c(name, "b")),
       export = export_code(path, c(name, "b"), 2e6),

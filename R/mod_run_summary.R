@@ -25,16 +25,18 @@ run_summary_ui <- function(id) {
 #' @param maker Reactive: run_maker() of the board's run, or NULL (#162).
 #' @param stopped Reactive: when the board stopped the last run, or NULL
 #'   (run_server(), #348).
+#' @param script Reactive: the script the board has loaded, for the code
+#'   that profiles a whole run (#476).
 #' @return A reactive: run_summary(), or NULL before any run. It ticks every
 #'   second while a run goes.
 #' @noRd
 run_summary_server <- function(id, board, running, progress, tar_meta = shiny::reactive(NULL),
                                scope = shiny::reactive(NULL), maker = shiny::reactive(NULL),
-                               stopped = shiny::reactive(NULL)) {
+                               stopped = shiny::reactive(NULL), script = shiny::reactive(NULL)) {
   stopifnot(
     shiny::is.reactive(board), shiny::is.reactive(running), shiny::is.reactive(progress),
     shiny::is.reactive(tar_meta), shiny::is.reactive(scope), shiny::is.reactive(maker),
-    shiny::is.reactive(stopped)
+    shiny::is.reactive(stopped), shiny::is.reactive(script)
   )
   shiny::moduleServer(id, function(input, output, session) {
     # When the run's process started: tar_process(), read again when the
@@ -74,7 +76,19 @@ run_summary_server <- function(id, board, running, progress, tar_meta = shiny::r
     shiny::observe(shape(run_summary_shape(summary())))
     output$summary <- shiny::renderUI({
       shape()
-      run_summary_tags(shiny::isolate(summary()))
+      run_summary_tags(shiny::isolate(summary()), profile_id = session$ns("profile"))
+    })
+    # The code that profiles a whole run, to copy (#476): the board runs nothing.
+    shiny::observeEvent(input$profile, {
+      profiler <- if (!rlang::is_installed("profvis") && rlang::is_installed("proffer")) "proffer" else "profvis"
+      code <- profile_run_code(profiler, script(), targets::tar_config_get("store"), board_dir())
+      shiny::showModal(shiny::modalDialog(
+        title = "Profile the whole run",
+        shiny::tags$p("Run it in your console: it shows where a run's time goes, targets' own overhead included."),
+        code_block("Profile the whole run", "profile_run", code),
+        if (!rlang::is_installed(profiler)) shiny::tags$p(class = "text-muted small", paste0("Install the ", profiler, " package first.")),
+        size = "l", easyClose = TRUE, footer = shiny::modalButton("Close")
+      ))
     })
     shiny::observe({
       current <- summary()
@@ -174,7 +188,7 @@ format_elapsed <- function(seconds) {
 #' The summary as the Control Panel shows it
 #' @param summary run_summary(), or NULL.
 #' @noRd
-run_summary_tags <- function(summary, elapsed = NULL) {
+run_summary_tags <- function(summary, elapsed = NULL, profile_id = NULL) {
   if (is.null(summary)) return(NULL)
   # The clock: the time as text, which the server then updates in place
   # (run_summary_values()), or a tag given in its place.
@@ -226,7 +240,12 @@ run_summary_tags <- function(summary, elapsed = NULL) {
     if (!is.null(values$left)) {
       shiny::tags$div(class = "tb-run-left", title = "From the targets' last builds", values$left)
     },
-    if (!is.null(summary$how)) shiny::tags$div(class = "tb-run-how", summary$how)
+    if (!is.null(summary$how)) shiny::tags$div(class = "tb-run-how", summary$how),
+    # After a run: the code that profiles a whole one (#476).
+    if (!is.null(profile_id) && !isTRUE(summary$running)) {
+      shiny::actionLink(profile_id, "Profile the whole run", class = "tb-run-profile small",
+                        title = "R code that runs the pipeline under a profiler, to copy into your console")
+    }
   )
 }
 
@@ -253,7 +272,8 @@ run_summary_shape <- function(summary) {
     bar = values$total > 0,
     clock = !is.null(values$elapsed),
     left = !is.null(values$left),
-    how = summary$how
+    how = summary$how,
+    profile = !running
   )
 }
 
