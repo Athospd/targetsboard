@@ -50,3 +50,23 @@ reference:
   - targetsboard_fit_view
   - targetsboard_export_image
   - save_targetsboard_image
+
+# The Articles menu, in reading order. pkgdown fails on an article missing
+# here, so a new article adds itself to its group.
+articles:
+- title: Basics
+  navbar: Basics
+  contents:
+  - articles/get-started
+  - articles/coming-from-tar-watch
+  - articles/running
+  - articles/looking-at-values
+  - articles/when-a-target-fails
+  - articles/large-graph
+  - articles/scripts-and-projects
+  - articles/sharing
+- title: Reference
+  navbar: Reference
+  contents:
+  - articles/faq
+  - articles/options
