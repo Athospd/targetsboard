@@ -2,6 +2,14 @@
 
 ## targetsboard (development version)
 
+- A file target that is a duckdb or SQLite database (`.duckdb`, `.db`,
+  `.sqlite`) shows its tables in the Value pane: each with its columns
+  and types, its row count and its first rows
+  ([\#299](https://github.com/Athospd/targetsboard/issues/299), item 8).
+  The board opens the file itself, read-only, in another process, with
+  no connection code or credentials. While a run holds the file, the
+  pane says so and shows the tables once the run ends.
+
 - The board fits its view again when the canvas changes size after its
   own fit, until you pan or zoom: a window resized, or a tab row that
   loses a line once the Workers tab hides. The graph used to sit off

@@ -110,7 +110,10 @@ view only when its section opens: `tar_board_preview()` is called with
 the path, of class `tar_board_file_<extension>` (lower case) and
 `tar_board_file`. The board's method shows images, PDF and HTML files,
 CSV and TSV files as tables, Markdown, and the first lines of text
-files, with R code in colour. A method for, say,
+files, with R code in colour. A duckdb or SQLite file (`.duckdb`, `.db`,
+`.sqlite`) lists its tables, with their columns, row counts and first
+rows: opened read-only, in another process, by the board itself (it
+needs DBI and duckdb or RSQLite). A method for, say,
 `tar_board_file_parquet` adds a type. A rendered website or book (a
 folder with an `index.html`, as
 [`tarchetypes::tar_quarto()`](https://docs.ropensci.org/tarchetypes/reference/tar_quarto.html)

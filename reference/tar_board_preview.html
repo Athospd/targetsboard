@@ -174,8 +174,11 @@ only when its section opens: <code>tar_board_preview()</code> is called with the
 path, of class <code>tar_board_file_&lt;extension&gt;</code> (lower case) and
 <code>tar_board_file</code>. The board's method shows images, PDF and HTML files,
 CSV and TSV files as tables, Markdown, and the first lines of text files,
-with R code in colour. A method for, say, <code>tar_board_file_parquet</code> adds a
-type. A rendered website or book (a folder with an <code>index.html</code>, as
+with R code in colour. A duckdb or SQLite file (<code>.duckdb</code>, <code>.db</code>,
+<code>.sqlite</code>) lists its tables, with their columns, row counts and first
+rows: opened read-only, in another process, by the board itself (it needs
+DBI and duckdb or RSQLite). A method for, say, <code>tar_board_file_parquet</code>
+adds a type. A rendered website or book (a folder with an <code>index.html</code>, as
 <code><a href="https://docs.ropensci.org/tarchetypes/reference/tar_quarto.html" class="external-link">tarchetypes::tar_quarto()</a></code> returns for a Quarto project) shows its front
 page, with its links; a Quarto source shows the page it rendered to, from
 the project's output folder.</p>
