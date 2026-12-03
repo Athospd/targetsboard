@@ -1,5 +1,12 @@
 # targetsboard (development version)
 
+* SQL files and sqltargets queries, offline (#299, item 3). A `.sql` file
+  target shows its connection, from sqltargets' `-- !preview conn=` line,
+  and the targets it reads, from its `-- tar_load()` comments, above the
+  SQL, now coloured. Anything that looks like a password, token or key is
+  masked, in the SQL too. A `tar_sql()` target's Command tab adds its
+  query: the file, its params and the SQL. Nothing connects.
+
 * A file target that is a duckdb or SQLite database (`.duckdb`, `.db`,
   `.sqlite`) shows its tables in the Value pane: each with its columns and
   types, its row count and its first rows (#299, item 8). The board opens

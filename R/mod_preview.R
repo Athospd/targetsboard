@@ -183,7 +183,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     # not always what the author wrote.
     output$command <- shiny::renderUI({
       shiny::req(is_open(), focused())
-      command_ui(commands()[focused()])
+      command_and_query_ui(commands()[focused()])
     })
     # The Value pane's Open in editor icons (#415): the client sends a name,
     # the server finds its file.
