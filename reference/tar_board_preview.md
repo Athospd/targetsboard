@@ -113,9 +113,11 @@ CSV and TSV files as tables, Markdown, and the first lines of text
 files, with R code in colour. A duckdb or SQLite file (`.duckdb`, `.db`,
 `.sqlite`) lists its tables, with their columns, row counts and first
 rows: opened read-only, in another process, by the board itself (it
-needs DBI and duckdb or RSQLite). A method for, say,
-`tar_board_file_parquet` adds a type. A rendered website or book (a
-folder with an `index.html`, as
+needs DBI and duckdb or RSQLite). A `.sql` file shows its connection,
+with anything like a password masked, and the targets it reads, from
+sqltargets' header comments. A method for, say, `tar_board_file_parquet`
+adds a type. A rendered website or book (a folder with an `index.html`,
+as
 [`tarchetypes::tar_quarto()`](https://docs.ropensci.org/tarchetypes/reference/tar_quarto.html)
 returns for a Quarto project) shows its front page, with its links; a
 Quarto source shows the page it rendered to, from the project's output
