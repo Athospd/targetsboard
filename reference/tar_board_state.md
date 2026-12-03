@@ -65,6 +65,11 @@ A `tar_board_state` list, printed as a summary:
   targets' last builds, a data frame of `name`, `rule`, `why` (in
   numbers), `code` to apply it and the manual's `url`;
 
+- `timeline`: the last run, a bar per target it built: a data frame of
+  `name`, `label`, `start` and `end` (seconds from the run's start),
+  `lane` and `status`, with attributes `wall` (the run's seconds) and
+  `outside` (the seconds no target ran), or `NULL` before a run;
+
 - `errors`: what couldn't be read, if anything.
 
 ## Examples
