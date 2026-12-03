@@ -1,5 +1,8 @@
 # targetsboard (development version)
 
+* The Log tab's timeline keeps one target after another on one lane when
+  their times disagree by a few milliseconds, as they can on a busy
+  machine (#492).
 * The performance hints look tidier and can be put away (#489). The run
   summary shows them as a small "3 hints" button whose tooltip says what
   they are; each hint is a fold, closed, that opens to its numbers, its code

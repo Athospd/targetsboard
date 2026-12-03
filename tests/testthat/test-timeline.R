@@ -28,6 +28,9 @@ test_that("overlapping targets go on different lanes, packed greedily", {
   expect_equal(tl$outside, 1) # 0 to 1 s: nothing ran
   expect_equal(covered_seconds(c(0, 1, 5), c(2, 3, 6)), 4)
   expect_equal(pack_lanes(c(0, 0, 0), c(1, 1, 1)), 1:3)
+  # The clocks' noise: 30 ms of overlap is one after the other (#492).
+  expect_equal(pack_lanes(c(0, 0.97), c(1, 2)), c(1L, 1L))
+  expect_equal(pack_lanes(c(0, 0.9), c(1, 2)), 1:2)
 })
 
 test_that("only the last run's built targets; status by errors and warnings; no process file: from the first bar", {
@@ -81,7 +84,7 @@ test_that("a real run: its targets in order, its start from tar_process()", {
   expect_equal(tl$lanes, 1) # no crew: one after another
   expect_true(tl$bars$start[tl$bars$name == "a"] > 0) # the process started before a
   expect_true(tl$outside > 0)
-  expect_true(tl$bars$end[tl$bars$name == "a"] <= tl$bars$start[tl$bars$name == "b"] + 0.005)
+  expect_true(tl$bars$end[tl$bars$name == "a"] <= tl$bars$start[tl$bars$name == "b"] + 0.05)
   # The same rows for agents.
   bars <- last_run_timeline()
   expect_equal(bars$name, tl$bars$name)
