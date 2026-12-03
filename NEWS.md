@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* `options(targetsboard.workers = )` set before `tar_board()` reaches the
+  board: it was read in the board's own process, which never got it, so a
+  `tar_make_future()` or `tar_make_clustermq()` run used the `plan()`'s
+  workers, or 1 (#468).
 * An airquality example pipeline, a small study of ozone in New York, for
   the website's articles: copy it with `system.file("examples", "pipelines",
   "targets_airquality.R", package = "targetsboard")`. The site gets its first

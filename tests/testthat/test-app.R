@@ -116,6 +116,15 @@ test_that("wait_for_board() waits for a page, not only an open port (#391)", {
   expect_false(board_answers(board_url("127.0.0.1", 1L)))
 })
 
+test_that("tar_board() passes options(targetsboard.workers = ) to the board (#468)", {
+  local_mocked_bindings(port_in_use = function(port, host) FALSE)
+  local_mocked_bindings(r_bg = function(func, args, ...) args, .package = "callr")
+  local_mocked_bindings(wait_for_board = function(...) invisible(TRUE))
+  withr::local_options(targetsboard.workers = 4)
+  args <- tar_board(metadata = list(nodes = fake_nodes(), edges = fake_edges()), browse = FALSE, verbose = FALSE)
+  expect_equal(args$workers, 4)
+})
+
 test_that("tar_board() waits for the board even when it opens no browser (#391)", {
   waited <- FALSE
   local_mocked_bindings(
