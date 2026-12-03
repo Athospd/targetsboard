@@ -15,6 +15,9 @@ app_ui <- function(metadata, script = targets::tar_config_get("script"), layout 
                    scripts = NULL) {
   shiny::tagList(
     add_external_resources(),
+    # Which process serves the page: tar_board() waits for its own board,
+    # not an older one still answering on the port (#465).
+    tags$head(tags$meta(name = "targetsboard-pid", content = Sys.getpid())),
     page_sidebar(
       title = chrome_ui("chrome", theme_ui("theme")),
       theme = app_theme(),

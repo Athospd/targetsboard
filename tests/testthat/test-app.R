@@ -112,9 +112,15 @@ test_that("wait_for_board() returns once the port answers", {
   skip_if(is.null(port), "found no free port to listen on")
   on.exit(close(server))
 
-  alive <- list(is_alive = function() TRUE)
-  local_mocked_bindings(board_answers = function(url) TRUE)
+  alive <- list(is_alive = function() TRUE, get_pid = function() 1L)
+  local_mocked_bindings(board_answers = function(...) TRUE)
   expect_true(wait_for_board(alive, "127.0.0.1", port, tempfile(), verbose = FALSE))
+})
+
+test_that("board_page_pid() reads the pid of the process that served a board page (#465)", {
+  page <- as.character(htmltools::renderTags(app_ui(list(nodes = fake_nodes(), edges = fake_edges())))$head)
+  expect_equal(board_page_pid(page), Sys.getpid())
+  expect_true(is.na(board_page_pid("<html><head></head></html>"))) # not a board
 })
 
 test_that("wait_for_board() waits for a page, not only an open port (#391)", {

@@ -271,7 +271,7 @@ board_url <- function(host, port) {
 wait_for_board <- function(process, host, port, log_file, verbose = TRUE) {
   spinner <- cli::make_spinner(template = "{spin} Starting the board")
   url <- board_url(host, port)
-  while (!(port_in_use(port, host) && board_answers(url))) {
+  while (!(port_in_use(port, host) && board_answers(url, process$get_pid()))) {
     if (!process$is_alive()) {
       if (verbose) spinner$finish()
       log <- if (file.exists(log_file)) readLines(log_file, warn = FALSE)
@@ -291,14 +291,25 @@ wait_for_board <- function(process, host, port, log_file, verbose = TRUE) {
 }
 
 # Whether the board at `url` serves a page: an HTTP request that succeeds
-# within ten seconds: the first one waits while the app starts.
-board_answers <- function(url) {
+# within ten seconds: the first one waits while the app starts. With `pid`,
+# the page must come from that process: a board just stopped can still answer
+# on the port its successor is about to take (#465).
+board_answers <- function(url, pid = NULL) {
   old <- options(timeout = 10)
   on.exit(options(old))
   con <- tryCatch(suppressWarnings(url(url, open = "rb")), error = function(e) NULL)
   if (is.null(con)) return(FALSE)
-  close(con)
-  TRUE
+  on.exit(close(con), add = TRUE)
+  if (is.null(pid)) return(TRUE)
+  page <- tryCatch(readLines(con, warn = FALSE), error = function(e) character())
+  identical(board_page_pid(page), as.integer(pid))
+}
+
+# The pid in a board page's <meta name="targetsboard-pid">, or NA.
+board_page_pid <- function(page) {
+  found <- regmatches(page, regexpr('name="targetsboard-pid" content="[0-9]+"', page))
+  if (!length(found)) return(NA_integer_)
+  as.integer(gsub("[^0-9]", "", found[[1]]))
 }
 
 # A seam for the tests: they can't mock utils::browseURL() itself.
