@@ -131,6 +131,8 @@ graph_data_server <- function(id, backend) {
     labels_cache <- new.env(parent = emptyenv())
     branch_labels <- shiny::reactive(branch_labeller(manifest(), tar_meta_data(), labels_cache))
     controllers <- shiny::reactive(after_graph()$controllers)
+    # The manual's performance advice, applied to these targets (#475).
+    hints <- shiny::reactive(performance_hints(tar_meta_data(), manifest(), crew = length(controllers()) > 0))
     globals <- shiny::reactive(after_graph()$globals) # their values, for their pane (#305)
     pipeline_settings <- shiny::reactive(after_graph()$settings) # the pipeline-wide ones (#477)
     # The whole network, functions and globals included, for the search (#381).
@@ -164,6 +166,7 @@ graph_data_server <- function(id, backend) {
       manifest = manifest,
       branch_labels = branch_labels,
       controllers = controllers,
+      hints = hints,
       globals = globals,
       pipeline_settings = pipeline_settings,
       network = network,

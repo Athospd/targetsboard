@@ -28,6 +28,9 @@
 #'   * `settings`: the pipeline-wide settings, a data frame of `name`,
 #'     `value` (as text), `changed` (from targets' default) and `where` they
 #'     are set (`tar_option_set()` or `_targets.yaml`), or `NULL`;
+#'   * `hints`: the targets manual's performance advice that fits these
+#'     targets' last builds, a data frame of `name`, `rule`, `why` (in
+#'     numbers), `code` to apply it and the manual's `url`;
 #'   * `errors`: what couldn't be read, if anything.
 #' @examples
 #' if (interactive()) {
@@ -60,6 +63,7 @@ tar_board_state <- function(script = targets::tar_config_get("script", project =
       problems = store_problems(if (!is.null(found$reasons)) targets$name),
       outdated = if (!is.null(reasons)) outdated_reasons(reasons) else list(),
       settings = found$settings,
+      hints = performance_hints(read_meta(targets_only = TRUE), found$manifest, crew = length(found$controllers) > 0),
       errors = found$errors
     ), class = "tar_board_state")
   })
@@ -155,6 +159,10 @@ print.tar_board_state <- function(x, ...) {
   }
   changed <- x$settings[x$settings$changed %in% TRUE, , drop = FALSE]
   if (NROW(changed)) cli::cli_text("Settings not targets' default: {paste0(changed$name, ' = ', changed$value, collapse = ', ')}.")
+  for (i in seq_len(NROW(x$hints))) {
+    if (i == 1) cli::cli_text("Hints:")
+    cli::cli_li("{.code {x$hints$name[[i]]}}: {x$hints$why[[i]]} {.code {x$hints$code[[i]]}}")
+  }
   for (error in x$errors) cli::cli_alert_warning(error)
   invisible(x)
 }

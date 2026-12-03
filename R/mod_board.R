@@ -167,7 +167,7 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
       open_definition(shiny::req(input_name(chosen$node)), backend$loaded_script())
     })
     preview <- preview_server(
-      "preview", backend, branch_labels = data$branch_labels,
+      "preview", backend, branch_labels = data$branch_labels, hints = data$hints,
       focused = graph$focused,
       open_request = shiny::reactive(if (preview_request() > 0) preview_request()),
       board = board, running = data$running, tar_meta = data$tar_meta,
@@ -184,7 +184,7 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
     export_server("export", board, graph$selected, data$running, data$tar_meta, backend$loaded_script)
     # Under the run buttons: the run going, or the last one.
     run_summary_server("run_summary", board, data$running, data$progress, data$tar_meta, scope = run$scope, maker = run$maker, stopped = run$stopped,
-                       script = backend$loaded_script)
+                       script = backend$loaded_script, hints = data$hints)
     # The switch set before the first run, saved once a run makes the store (#349).
     shiny::observeEvent(data$progress(), backend$save_pending(), ignoreInit = TRUE)
 
