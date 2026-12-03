@@ -66,6 +66,8 @@
 #' open its flame graph. It's off by default: a switch there turns it on for
 #' the session, and `options(targetsboard.profile = TRUE)` turns it on from
 #' the start. The section also gives the code, to run in the console.
+#' The manual's performance advice that fits your targets shows as hints;
+#' `options(targetsboard.hints = FALSE)` turns them off.
 #'
 #' @section Themes:
 #' The board's look is the "Targets board" theme. A few Bootstrap themes
@@ -180,13 +182,13 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
   }
   start_board <- function(port) callr::r_bg(
     \(metadata, script, scripts, project, host, port, targets_only, dev, confirm_nodes, preview_bytes, theme, profile,
-      workers, filters, editor, url) {
+      workers, hints, filters, editor, url) {
       options(
         targetsboard.url = url,
         targetsboard.dev = dev, targetsboard.confirm_nodes = confirm_nodes,
         targetsboard.preview_bytes = preview_bytes, targetsboard.theme = theme,
         targetsboard.editor = editor, targetsboard.profile = profile,
-        targetsboard.workers = workers
+        targetsboard.workers = workers, targetsboard.hints = hints
       )
       # The filters as arguments again: values, or expressions for tidyselect.
       print(do.call(targetsboard::tar_board_app, c(list(
@@ -212,6 +214,7 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
       theme = getOption("targetsboard.theme"),
       profile = isTRUE(getOption("targetsboard.profile")),
       workers = getOption("targetsboard.workers"),
+      hints = hints_on(),
       filters = filters,
       editor = editor,
       url = board_url(host, port)
