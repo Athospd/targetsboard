@@ -156,6 +156,13 @@ use), runs in a background process for up to 30 s
 (`options(targetsboard.glimpse_timeout)`), and is kept for the session
 only: never stored, never in an export.
 
+A sqltargets `tar_sql()` target gets the same two buttons: they run its
+`.sql` file's query again, with its params, on the same connection.
+`backend` is then the class its `-- !preview conn=` line's driver makes
+([`duckdb::duckdb()`](https://r.duckdb.org/reference/duckdb.html) gives
+`"duckdb_connection"`). Only a `SELECT` or `WITH` query runs, and only
+glue's `{param}` and `{param*}` are filled.
+
 ## Examples
 
 ``` r

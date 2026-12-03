@@ -2,6 +2,12 @@
 
 ## targetsboard (development version)
 
+- A sqltargets `tar_sql()` target can be glimpsed in its database too
+  ([\#299](https://github.com/Athospd/targetsboard/issues/299), item 2):
+  “Glimpse in the database” and “Count rows” run its `.sql` query again,
+  with its params, on `_targetsboard.R`’s connection, capped at 100 rows
+  and 30 s. Only a `SELECT` or `WITH` query runs.
+
 - The Value pane says what a target writes to a database: “Writes table
   `big_cyl` to `work.duckdb`”
   ([\#299](https://github.com/Athospd/targetsboard/issues/299), item 9).

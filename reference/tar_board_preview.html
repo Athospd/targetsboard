@@ -218,6 +218,11 @@ glimpse asks first, showing the SQL (every time on a warehouse billed by
 use), runs in a background process for up to 30 s
 (<code>options(targetsboard.glimpse_timeout)</code>), and is kept for the session
 only: never stored, never in an export.</p>
+<p>A sqltargets <code>tar_sql()</code> target gets the same two buttons: they run its
+<code>.sql</code> file's query again, with its params, on the same connection.
+<code>backend</code> is then the class its <code>-- !preview conn=</code> line's driver makes
+(<code><a href="https://r.duckdb.org/reference/duckdb.html" class="external-link">duckdb::duckdb()</a></code> gives <code>"duckdb_connection"</code>). Only a <code>SELECT</code> or
+<code>WITH</code> query runs, and only glue's <code>{param}</code> and <code>{param*}</code> are filled.</p>
     </div>
 
     <div class="section level2">
