@@ -95,14 +95,14 @@ covered_seconds <- function(start, end) {
 #' @noRd
 timeline_labels <- function(rows, meta, labels = NULL) {
   parent <- if ("parent" %in% names(rows)) rows$parent else rep(NA_character_, nrow(rows))
+  shown <- branch_display_names(rows$name, meta, labels)
   vapply(seq_len(nrow(rows)), function(i) {
     pattern <- parent[[i]]
+    if (!is.na(shown[[i]])) return(shown[[i]])
     if (is.na(pattern)) return(rows$name[[i]])
     at <- match(pattern, meta$name)
     kids <- if (!is.na(at) && "children" %in% names(meta)) meta$children[[at]]
-    position <- match(rows$name[[i]], kids)
-    label <- if (!is.null(labels) && !is.na(position)) labels(pattern)[position]
-    if (length(label) && !is.na(label)) paste(pattern, intToUtf8(183L), label) else sprintf("%s [%s]", pattern, position)
+    sprintf("%s [%s]", pattern, match(rows$name[[i]], kids))
   }, character(1))
 }
 

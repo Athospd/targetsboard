@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* Branches read as their inputs in more places (#479): the Value pane's
+  title ("post_fuse · 404.rmd", its hash name in the branch picker), the
+  Metadata table's name column (the hash name in the tooltip), and search,
+  where "404.rmd" or "branch: 404" finds the pattern that ran on it.
+
 * The Log tab's timeline keeps one target after another on one lane when
   their times disagree by a few milliseconds, as they can on a busy
   machine (#492).

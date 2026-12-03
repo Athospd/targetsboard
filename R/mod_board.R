@@ -132,7 +132,7 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
     # The search box (#381): its index, read while a query is typed.
     search <- search_server("search", shiny::reactive(search_index(
       board()$x$nodes, data$network(), data$commands(),
-      function_definitions(backend$poller$script), data$kinds(), data$tar_meta()
+      function_definitions(backend$poller$script), data$kinds(), data$tar_meta(), data$branch_labels()
     )))
     graph <- graph_server(
       "graph", board, data$progress, data$running, data$warned_targets, search = search$matches,
@@ -152,7 +152,8 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
     no_script_server("no_script", backend$loaded_script)
     cloud_meta_server("cloud_meta", data$cloud, backend$loaded_script, refresh = backend$request_refresh)
     visnetwork_server("visnetwork", board, color_mode)
-    meta_clicked <- meta_server("meta", data$tar_meta, data$script_targets, loaded$store_others, board = board)
+    meta_clicked <- meta_server("meta", data$tar_meta, data$script_targets, loaded$store_others, board = board,
+                                branch_labels = data$branch_labels)
     # Workers shows only when the pipeline uses crew (#137).
     uses_crew <- workers_server("workers", data$progress, data$manifest, data$controllers, data$crew)
     shiny::observe(if (uses_crew()) bslib::nav_show("view", "workers") else bslib::nav_hide("view", "workers"))
