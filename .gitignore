@@ -29,3 +29,7 @@ __pycache__/
 dev/logo/concepts/
 testthat-problems.rds
 _site/
+
+# Compiled Stan models from the stan example pipeline (#443).
+inst/examples/pipelines/stan/*
+!inst/examples/pipelines/stan/*.stan
