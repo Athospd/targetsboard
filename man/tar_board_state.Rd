@@ -37,6 +37,9 @@ as the board's Problems pane lists them;
 \item \code{settings}: the pipeline-wide settings, a data frame of \code{name},
 \code{value} (as text), \code{changed} (from targets' default) and \code{where} they
 are set (\code{tar_option_set()} or \verb{_targets.yaml}), or \code{NULL};
+\item \code{hints}: the targets manual's performance advice that fits these
+targets' last builds, a data frame of \code{name}, \code{rule}, \code{why} (in
+numbers), \code{code} to apply it and the manual's \code{url};
 \item \code{errors}: what couldn't be read, if anything.
 }
 }

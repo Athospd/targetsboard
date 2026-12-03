@@ -9,7 +9,11 @@
 #' @param id The module's id.
 #' @noRd
 run_summary_ui <- function(id) {
-  shiny::uiOutput(shiny::NS(id, "summary"), class = "tb-run-summary-output")
+  shiny::tagList(
+    shiny::uiOutput(shiny::NS(id, "summary"), class = "tb-run-summary-output"),
+    # The manual's performance advice for these targets, after a run (#475).
+    shiny::uiOutput(shiny::NS(id, "hints"))
+  )
 }
 
 #' @rdname run_summary_ui
@@ -27,16 +31,18 @@ run_summary_ui <- function(id) {
 #'   (run_server(), #348).
 #' @param script Reactive: the script the board has loaded, for the code
 #'   that profiles a whole run (#476).
+#' @param hints Reactive: performance_hints(), listed after a run (#475).
 #' @return A reactive: run_summary(), or NULL before any run. It ticks every
 #'   second while a run goes.
 #' @noRd
 run_summary_server <- function(id, board, running, progress, tar_meta = shiny::reactive(NULL),
                                scope = shiny::reactive(NULL), maker = shiny::reactive(NULL),
-                               stopped = shiny::reactive(NULL), script = shiny::reactive(NULL)) {
+                               stopped = shiny::reactive(NULL), script = shiny::reactive(NULL),
+                               hints = shiny::reactive(NULL)) {
   stopifnot(
     shiny::is.reactive(board), shiny::is.reactive(running), shiny::is.reactive(progress),
     shiny::is.reactive(tar_meta), shiny::is.reactive(scope), shiny::is.reactive(maker),
-    shiny::is.reactive(stopped), shiny::is.reactive(script)
+    shiny::is.reactive(stopped), shiny::is.reactive(script), shiny::is.reactive(hints)
   )
   shiny::moduleServer(id, function(input, output, session) {
     # When the run's process started: tar_process(), read again when the
@@ -78,6 +84,24 @@ run_summary_server <- function(id, board, running, progress, tar_meta = shiny::r
       shape()
       run_summary_tags(shiny::isolate(summary()), profile_id = session$ns("profile"))
     })
+    # The pipeline's hints in one line, each in a dialog (#475): not during
+    # a run, when the metadata is still coming in.
+    hints_line <- shiny::reactive(if (!running()) hints_summary(hints()))
+    output$hints <- shiny::renderUI({
+      line <- hints_line()
+      if (is.null(line)) return(NULL)
+      shiny::actionLink(session$ns("show_hints"), line, class = "tb-run-hints small",
+                        title = "The targets manual's performance advice, applied to your targets")
+    })
+    shiny::observeEvent(input$show_hints, {
+      shiny::showModal(shiny::modalDialog(
+        title = "Hints",
+        shiny::tags$p("From the targets manual's performance chapter, applied to your targets' last builds. Nothing changes until you edit the script."),
+        hints_ui(hints(), names = TRUE),
+        size = "l", easyClose = TRUE, footer = shiny::modalButton("Close")
+      ))
+    })
+
     # The code that profiles a whole run, to copy (#476): the board runs nothing.
     shiny::observeEvent(input$profile, {
       profiler <- if (!rlang::is_installed("profvis") && rlang::is_installed("proffer")) "proffer" else "profvis"

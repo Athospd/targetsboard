@@ -1155,3 +1155,19 @@ html .Reactable .rt-page-size-select {
   font-family: var(--bs-font-monospace);
   font-size: 0.8em;
 }
+
+/* Performance hints (#475): under a target's settings, and the pipeline's
+   in a dialog from the run summary. */
+.tb-hints {
+  margin-top: 0.75rem;
+}
+.tb-hint + .tb-hint {
+  margin-top: 0.75rem;
+}
+.tb-hint p {
+  margin-bottom: 0.25rem;
+}
+.tb-run-hints {
+  display: block;
+  margin-top: 0.25rem;
+}

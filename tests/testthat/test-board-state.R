@@ -177,3 +177,18 @@ test_that("a branch reproduces from its workspace, or from its slice (#332)", {
     eval(parse(text = code), envir = globalenv())
   }, args = list(code = code, dir = getwd())), 20L)
 })
+
+test_that("tar_board_state() gives the performance hints, for agents (#475)", {
+  skip_on_cran()
+  local_pipeline()
+  writeLines(c(
+    "library(targets)",
+    "list(tar_target(report, { writeLines('x', 'report.txt'); normalizePath('report.txt') }, format = 'file'))"
+  ), "_targets.R")
+  targets::tar_make(reporter = "silent")
+  state <- tar_board_state()
+  expect_equal(state$hints$name, "report")
+  expect_equal(state$hints$rule, "relative")
+  expect_match(state$hints$why, "e.g. to report.txt", fixed = TRUE)
+  expect_match(paste(cli::ansi_strip(capture.output(print(state), type = "message")), collapse = "\n"), "Hints:", fixed = TRUE)
+})
