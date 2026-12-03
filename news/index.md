@@ -2,6 +2,19 @@
 
 ## targetsboard (development version)
 
+- Performance hints: the targets manual’s performance advice, applied to
+  your targets’ last builds, each with why in numbers, the code to copy
+  and the manual’s section. A large value stored as rds (qs or parquet),
+  a huge one (a file), a pattern of many quick branches (batches), a
+  quick target sent to a crew worker (`deployment = "main"`), a large
+  value the main process stores (`storage = "worker"`), a large one kept
+  in persistent memory (`memory = "transient"`), a file target that
+  stores absolute paths (relative ones). They show under a target’s
+  Settings, as one line in the run summary after a run, and in
+  `tar_board_state()$hints`. They read only the metadata and the
+  manifest; a hint already applied never shows
+  ([\#475](https://github.com/Athospd/targetsboard/issues/475)).
+
 - A pattern’s branches read as what they ran on: unfolded on the canvas,
   `map(post_files)`’s branches show as `404.rmd`, `about.rmd`, not as
   numbers, and the Value pane names a branch by its input next to its

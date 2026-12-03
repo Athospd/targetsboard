@@ -61,6 +61,10 @@ A `tar_board_state` list, printed as a summary:
   `value` (as text), `changed` (from targets' default) and `where` they
   are set (`tar_option_set()` or `_targets.yaml`), or `NULL`;
 
+- `hints`: the targets manual's performance advice that fits these
+  targets' last builds, a data frame of `name`, `rule`, `why` (in
+  numbers), `code` to apply it and the manual's `url`;
+
 - `errors`: what couldn't be read, if anything.
 
 ## Examples
