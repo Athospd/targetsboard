@@ -2,6 +2,26 @@
 
 ## targetsboard (development version)
 
+- The Value pane says what a target writes to a database: “Writes table
+  `big_cyl` to `work.duckdb`”
+  ([\#299](https://github.com/Athospd/targetsboard/issues/299), item 9).
+  It reads the command and the functions it calls, without running them:
+  `dbWriteTable()`, `dbAppendTable()`, `dbCreateTable()`, `copy_to()`,
+  and `dbExecute()` with a statement that writes. When the stored value
+  is only `TRUE`, `NULL` or a row count, a hint says that targets tracks
+  the value, not the table.
+
+- A lazy table can be glimpsed in its database
+  ([\#299](https://github.com/Athospd/targetsboard/issues/299), item 2).
+  Define `tar_board_connect(target, backend)` in `_targetsboard.R`, and
+  the Value pane offers “Glimpse in the database” (its first 100 rows)
+  and “Count rows”. Each asks first, showing the SQL and, on a warehouse
+  billed by use, the cost; it runs the stored query in a background
+  process for up to 30 s (`options(targetsboard.glimpse_timeout)`), with
+  Cancel, and keeps the result for the session only, under a “Live from
+  …” banner. Without the function, the buttons are disabled beside a
+  snippet to copy.
+
 - SQL files and sqltargets queries, offline
   ([\#299](https://github.com/Athospd/targetsboard/issues/299), item 3).
   A `.sql` file target shows its connection, from sqltargets’

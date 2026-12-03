@@ -199,6 +199,26 @@ replaces the board's own, or a package's, for the same class, and is
 dropped when it is removed from the file. The pipeline itself never runs
 inside the board.</p>
     </div>
+    <div class="section level2">
+    <h2 id="glimpsing-a-database">Glimpsing a database<a class="anchor" aria-label="anchor" href="#glimpsing-a-database"></a></h2>
+
+
+<p>A stored dbplyr lazy table keeps its query, not its connection. Its
+Value pane offers "Glimpse in the database" (its first 100 rows) and
+"Count rows", once <code>_targetsboard.R</code> defines how to connect:</p>
+<p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>tar_board_connect <span class="ot">&lt;-</span> <span class="cf">function</span>(target, backend) {</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>  DBI<span class="sc">::</span><span class="fu">dbConnect</span>(duckdb<span class="sc">::</span><span class="fu">duckdb</span>(), <span class="st">"path/to.duckdb"</span>, <span class="at">read_only =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>}</span></code></pre><p></p></div>
+<p><code>target</code> is the target's name and <code>backend</code> its stored connection's
+class, such as <code>"duckdb_connection"</code>; return <code>NULL</code> for a target the
+board shouldn't read. Read credentials as the pipeline does (environment
+variables, keyring), and connect read-only where you can: the board runs
+only the stored query, capped, but can't enforce read-only itself. Each
+glimpse asks first, showing the SQL (every time on a warehouse billed by
+use), runs in a background process for up to 30 s
+(<code>options(targetsboard.glimpse_timeout)</code>), and is kept for the session
+only: never stored, never in an export.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
