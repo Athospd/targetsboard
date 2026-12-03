@@ -4,6 +4,9 @@
   the website's articles: copy it with `system.file("examples", "pipelines",
   "targets_airquality.R", package = "targetsboard")`. The site gets its first
   article, "Get started" (#434).
+* The value's card opens on its first tab (its preview) again after a
+  target with no value yet: that card's Command tab was kept as if picked,
+  so every later card opened on Command (#453).
 * A stantargets example pipeline, the `stan` project of the examples'
   `_targets.yaml`: healthy and unhealthy fits, simulation studies, SBC
   ranks, several models in one call, a fit read by another call, and a
