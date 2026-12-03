@@ -12,6 +12,8 @@
   graph](https://athospd.github.io/targetsboard/articles/large-graph.md):
 - [Looking at
   values](https://athospd.github.io/targetsboard/articles/looking-at-values.md):
+- [Options
+  reference](https://athospd.github.io/targetsboard/articles/options.md):
 - [Running your
   pipeline](https://athospd.github.io/targetsboard/articles/running.md):
 - [Scripts, projects and your
