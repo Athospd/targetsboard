@@ -244,7 +244,8 @@ build_preview <- function(x, target) {
     return(list(facts = value_facts(x), views = views, note = note))
   }
   # A lazy table prints by querying its database: its Query tab says it all.
-  if (inherits(x, "tbl_lazy")) return(list(facts = value_facts(x), views = views, note = note))
+  # Its glimpse in the database (#299, item 2): what it needs, offline.
+  if (inherits(x, "tbl_lazy")) return(list(facts = value_facts(x), views = views, note = note, glimpse = lazy_glimpse(x)))
   printed <- tryCatch(printed_text(x), error = function(e) paste("print() failed:", conditionMessage(e)))
   # A widget or a ggplot draws, and prints nothing to the console (#353).
   views$Printed <- if (any(nzchar(trimws(printed)))) {
@@ -475,19 +476,33 @@ preview_gate <- function(target, limit = preview_bytes_limit(), store = NULL, ns
 load_preview_methods <- function(path = "_targetsboard.R") {
   if (!file.exists(path)) {
     clear_project_methods()
+    rm(list = ls(project_hooks), envir = project_hooks)
     return(invisible(character()))
   }
-  ns <- asNamespace("targetsboard")
-  exports <- new.env(parent = globalenv())
-  for (f in getNamespaceExports(ns)) assign(f, get(f, envir = ns), envir = exports)
-  env <- new.env(parent = exports)
-  sys.source(path, envir = env, keep.source = FALSE)
+  env <- source_board_file(path)
   methods <- ls(env, pattern = "^tar_board_preview[.]")
   methods <- methods[vapply(methods, function(m) is.function(get(m, envir = env)), logical(1))]
   classes <- sub("^tar_board_preview[.]", "", methods)
   clear_project_methods()
   for (i in seq_along(methods)) assign(classes[[i]], get(methods[[i]], envir = env), envir = project_methods)
+  # Its connection for a glimpse (#299, item 2): only whether there's one
+  # here; the glimpse sources the file again in its own process.
+  rm(list = ls(project_hooks), envir = project_hooks)
+  connect <- if (exists("tar_board_connect", envir = env, inherits = FALSE)) get("tar_board_connect", envir = env)
+  if (is.function(connect)) assign("connect", connect, envir = project_hooks)
   invisible(classes)
+}
+
+#' Sources `_targetsboard.R`, and only it, into its own environment, which
+#' sees the package's exported functions
+#' @noRd
+source_board_file <- function(path) {
+  ns <- asNamespace("targetsboard")
+  exports <- new.env(parent = globalenv())
+  for (f in getNamespaceExports(ns)) assign(f, get(f, envir = ns), envir = exports)
+  env <- new.env(parent = exports)
+  sys.source(path, envir = env, keep.source = FALSE)
+  env
 }
 
 # A widget fills the preview's width, at a height of its own unless it set

@@ -1,5 +1,14 @@
 # targetsboard (development version)
 
+* A lazy table can be glimpsed in its database (#299, item 2). Define
+  `tar_board_connect(target, backend)` in `_targetsboard.R`, and the Value
+  pane offers "Glimpse in the database" (its first 100 rows) and "Count
+  rows". Each asks first, showing the SQL and, on a warehouse billed by
+  use, the cost; it runs the stored query in a background process for up
+  to 30 s (`options(targetsboard.glimpse_timeout)`), with Cancel, and keeps
+  the result for the session only, under a "Live from ..." banner. Without
+  the function, the buttons are disabled beside a snippet to copy.
+
 * A file target that is a duckdb or SQLite database (`.duckdb`, `.db`,
   `.sqlite`) shows its tables in the Value pane: each with its columns and
   types, its row count and its first rows (#299, item 8). The board opens
