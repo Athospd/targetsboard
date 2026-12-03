@@ -68,7 +68,9 @@ sql_file_view <- function(path) {
 #' @noRd
 tar_sql_query <- function(command) {
   call <- tryCatch(str2lang(command), error = function(e) NULL)
-  if (!is.call(call) || !identical(call[[1]], quote(sqltargets::tar_sql_exec))) return(NULL)
+  # As text: quote(sqltargets::...) would read to R CMD check as a use of
+  # sqltargets, which the board doesn't need.
+  if (!is.call(call) || !identical(deparse(call[[1]]), "sqltargets::tar_sql_exec")) return(NULL)
   args <- call$args
   if (!is.call(args) || !is.character(args$path) || length(args$path) != 1) return(NULL)
   params <- args$params
