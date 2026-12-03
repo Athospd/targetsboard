@@ -36,6 +36,33 @@ test_that("graph_data_server() reports a run going", {
   })
 })
 
+test_that("graph_data_server() remembers what changed for targets a partial run leaves outdated (#457)", {
+  withr::local_dir(withr::local_tempdir())
+  path <- withr::local_tempfile(fileext = ".rds")
+  reasons <- function(f_status) list(
+    sitrep = data.frame(name = "c", meta = FALSE, depend = TRUE),
+    vertices = data.frame(name = c("f", "c"), type = c("function", "stem"), status = c(f_status, "outdated")),
+    edges = data.frame(from = "f", to = "c"), parents = NULL
+  )
+  saveRDS(reasons("outdated"), poller_reasons_path(path))
+  script <- shiny::reactiveVal("_targets.R")
+  backend <- c(local_fake_backend(path), list(loaded_script = script))
+  shiny::testServer(graph_data_server, args = list(backend = backend), {
+    outdated <- session$returned$outdated
+    expect_equal(outdated()$c, c(depend = "`f` changed."))
+    expect_null(attr(outdated(), "changed")) # the memory stays inside
+    # A run built f's other targets: f is up to date, c still outdated.
+    saveRDS(reasons("up to date"), poller_reasons_path(path))
+    touch_later(poller_reasons_path(path))
+    session$elapse(600)
+    expect_equal(outdated()$c, c(depend = "`f` changed."))
+    # Another script: nothing remembered from the last one.
+    script("other.R")
+    session$flushReact()
+    expect_equal(outdated()$c, c(depend = "Something it depends on changed."))
+  })
+})
+
 test_that("graph_data_server() takes the backend as it is, not as a reactive", {
   expect_error(graph_data_server("graph_data", shiny::reactive(list())), "is.reactive")
 })

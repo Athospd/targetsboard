@@ -100,7 +100,17 @@ graph_data_server <- function(id, backend) {
       after_graph()
       cue_rules(backend$loaded_script())
     })
-    outdated <- shiny::reactive(outdated_reasons(after_graph(), rules()))
+    # What changed, remembered for the targets a partial run leaves outdated
+    # (#457): plain memory, not reactive, kept per script.
+    named <- list(script = NULL, changed = list())
+    outdated <- shiny::reactive({
+      script <- backend$loaded_script()
+      remembered <- if (identical(named$script, script)) named$changed else list()
+      reasons <- outdated_reasons(after_graph(), rules(), remembered)
+      named <<- list(script = script, changed = attr(reasons, "changed") %||% list())
+      attr(reasons, "changed") <- NULL
+      reasons
+    })
     skipped <- shiny::reactive(skipped_reasons(after_graph(), rules()))
     # The targets that read a database with no change check (#299, item 6).
     db_unchecked_targets <- shiny::reactive(db_unchecked(

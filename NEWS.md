@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* "Why it is outdated" still names the function that changed after a run
+  that built only some of its targets: the ones left outdated said
+  "Something it depends on changed." The board remembers it while it's open
+  (targets keeps no older version of a function to compare with) (#457).
 * On Windows, the board no longer misses a change to the script now and
   then: reading the graph at the moment it was rewritten could fail, and the
   board kept the old graph until the next change (#466).
