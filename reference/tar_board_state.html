@@ -116,7 +116,8 @@ as the board's Problems pane lists them;</p></li>
 are set (<code>tar_option_set()</code> or <code>_targets.yaml</code>), or <code>NULL</code>;</p></li>
 <li><p><code>hints</code>: the targets manual's performance advice that fits these
 targets' last builds, a data frame of <code>name</code>, <code>rule</code>, <code>why</code> (in
-numbers), <code>code</code> to apply it and the manual's <code>url</code>;</p></li>
+numbers), <code>code</code> to apply it, the manual's <code>url</code>, and whether the
+board's "Don't show this hint" <code>hidden</code> it;</p></li>
 <li><p><code>timeline</code>: the last run, a bar per target it built: a data frame of
 <code>name</code>, <code>label</code>, <code>start</code> and <code>end</code> (seconds from the run's start),
 <code>lane</code> and <code>status</code>, with attributes <code>wall</code> (the run's seconds) and

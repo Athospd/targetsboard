@@ -2,6 +2,17 @@
 
 ## targetsboard (development version)
 
+- The performance hints look tidier and can be put away
+  ([\#489](https://github.com/Athospd/targetsboard/issues/489)). The run
+  summary shows them as a small “3 hints” button whose tooltip says what
+  they are; each hint is a fold, closed, that opens to its numbers, its
+  code and an icon link to the manual’s section; a target’s hints fold
+  under one closed “Hints (n)” in its Settings. “Don’t show this hint”
+  hides one, remembered in the store (`_targets/user/`), and “1 hidden ·
+  Show” brings them back; `options(targetsboard.hints = FALSE)` turns
+  them all off. `tar_board_state()$hints` keeps every hint, with a
+  `hidden` column.
+
 - Performance hints: the targets manual’s performance advice, applied to
   your targets’ last builds, each with why in numbers, the code to copy
   and the manual’s section. A large value stored as rds (qs or parquet),

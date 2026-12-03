@@ -63,7 +63,8 @@ A `tar_board_state` list, printed as a summary:
 
 - `hints`: the targets manual's performance advice that fits these
   targets' last builds, a data frame of `name`, `rule`, `why` (in
-  numbers), `code` to apply it and the manual's `url`;
+  numbers), `code` to apply it, the manual's `url`, and whether the
+  board's "Don't show this hint" `hidden` it;
 
 - `timeline`: the last run, a bar per target it built: a data frame of
   `name`, `label`, `start` and `end` (seconds from the run's start),
