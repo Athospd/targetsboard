@@ -88,6 +88,10 @@ plain_and_small <- function(row, bytes) {
 #' @return A function of a pattern's name: its branch_labels(), or NULL.
 #' @noRd
 branch_labeller <- function(manifest, meta, cache, read = function(name) targets::tar_read_raw(name)) {
+  # Now, not on the first label: called in a reactive, `manifest()` and the
+  # metadata are its dependencies only if read here.
+  force(manifest)
+  force(meta)
   function(name) {
     if (is.null(meta) || is.null(manifest)) return(NULL)
     input <- pattern_input(manifest$pattern[match(name, manifest$name)])
@@ -101,4 +105,27 @@ branch_labeller <- function(manifest, meta, cache, read = function(name) targets
     }
     known$labels
   }
+}
+
+#' Branches named as the board shows them: the pattern and the branch's
+#' label, joined by a middle dot (`post_fuse`, `404.rmd`), where it has one
+#' (#479)
+#' @param names Target names, branches or not.
+#' @param meta `tar_meta()`: `name`, `parent`, `children`.
+#' @param labels branch_labeller(), or NULL.
+#' @return A character vector along `names`: NA for a target that isn't a
+#'   labelled branch.
+#' @noRd
+branch_display_names <- function(names, meta, labels) {
+  out <- rep(NA_character_, length(names))
+  if (is.null(labels) || is.null(meta) || !all(c("parent", "children") %in% names(meta))) return(out)
+  parent <- meta$parent[match(names, meta$name)]
+  for (pattern in unique(parent[!is.na(parent)])) {
+    found <- labels(pattern)
+    if (!length(found)) next
+    at <- which(parent %in% pattern)
+    label <- found[match(names[at], meta$children[[match(pattern, meta$name)]])]
+    out[at] <- ifelse(is.na(label), NA_character_, paste(pattern, intToUtf8(183L), label))
+  }
+  out
 }

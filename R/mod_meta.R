@@ -20,13 +20,15 @@ meta_ui <- function(id) {
 #'   it no longer has (leftover_targets()); `NULL` until known.
 #' @param board Reactive: the graph the board draws; its functions and
 #'   globals, if any, bring their records into the table.
+#' @param branch_labels Reactive: branch_labeller(); a branch's row reads as
+#'   its input, its hash name in the tooltip (#479).
 #' @return The name of the target whose row was clicked, a reactive that
 #'   fires on every click, even on the same row twice.
 #' @noRd
 meta_server <- function(id, tar_meta, script_targets = shiny::reactive(NULL), store_others = shiny::reactive(character()),
-                        board = shiny::reactive(NULL)) {
+                        board = shiny::reactive(NULL), branch_labels = shiny::reactive(NULL)) {
   stopifnot(shiny::is.reactive(tar_meta), shiny::is.reactive(script_targets), shiny::is.reactive(store_others),
-            shiny::is.reactive(board))
+            shiny::is.reactive(board), shiny::is.reactive(branch_labels))
   shiny::moduleServer(id, function(input, output, session) {
     # Stored targets the script no longer has (#112).
     # Once per change of the leftovers, not on every metadata write (#243).
@@ -49,7 +51,7 @@ meta_server <- function(id, tar_meta, script_targets = shiny::reactive(NULL), st
       board_table(
         meta,
         # Readable times and sizes, sorted as numbers: slowest first.
-        columns = meta_columns(meta),
+        columns = meta_columns(meta, branch_display_names(meta$name, meta, branch_labels())),
         defaultSorted = if ("seconds" %in% names(meta)) list(seconds = "desc"),
         on_row_click = session$ns("row_clicked")
       )
@@ -59,9 +61,17 @@ meta_server <- function(id, tar_meta, script_targets = shiny::reactive(NULL), st
   })
 }
 
-# The tar_meta() table's seconds and bytes, shown as "42 s" and "1.2 MB".
-meta_columns <- function(meta) {
+# The tar_meta() table's seconds and bytes, shown as "42 s" and "1.2 MB";
+# a branch by its input, its hash name in the tooltip (#479): `shown`,
+# branch_display_names() along the rows.
+meta_columns <- function(meta, shown = NULL) {
   columns <- list()
+  if (any(!is.na(shown))) {
+    # Wide enough for "pattern · label", which the default width cuts off.
+    columns$name <- reactable::colDef(minWidth = 220, cell = function(value, index) {
+      if (is.na(shown[[index]])) value else shiny::tags$span(title = value, shown[[index]])
+    })
+  }
   if ("seconds" %in% names(meta)) {
     columns$seconds <- reactable::colDef(
       cell = function(value) if (is.na(value)) "" else format_seconds(value),

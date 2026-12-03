@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* Branches read as their inputs in more places (#479): the Value pane's
+  title ("post_fuse · 404.rmd", its hash name in the branch picker), the
+  Metadata table's name column (the hash name in the tooltip), and search,
+  where "404.rmd" or "branch: 404" finds the pattern that ran on it.
+
 * The performance hints look tidier and can be put away (#489). The run
   summary shows them as a small "3 hints" button whose tooltip says what
   they are; each hint is a fold, closed, that opens to its numbers, its code
