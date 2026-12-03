@@ -74,6 +74,20 @@ test_that("a fallback tab isn't a pick, and every pick after it is kept (#241)",
   expect_equal(memory$tabs_for(c("Preview", "Printed", "Command", "Settings")), "Settings")
 })
 
+test_that("with nothing kept, a card's first tab isn't a pick either (#453)", {
+  memory <- tab_memory()
+  # A target with no value yet: its card selects Command, its first tab.
+  expect_null(memory$tabs_for(c("Command", "Settings")))
+  memory$picked("Command")
+  # The next card opens on its own first tab, not on Command.
+  expect_null(memory$tabs_for(c("Preview", "Printed", "Command", "Settings")))
+  memory$picked("Preview")
+  expect_null(memory$tabs_for(c("Preview", "Printed", "Command", "Settings")))
+  # The user's picks are kept.
+  memory$picked("Printed")
+  expect_equal(memory$tabs_for(c("Preview", "Printed", "Command", "Settings")), "Printed")
+})
+
 test_that("on the board, a tab picked on a card that fell back is kept (#241), and Debug stays open on a redraw (#242)", {
   dir <- local_pipeline(make = TRUE) # a, b, c built
   writeLines(c(
