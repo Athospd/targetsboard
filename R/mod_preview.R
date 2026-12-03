@@ -537,10 +537,12 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       # Open in editor beside the tar_read() chip, when its tar_*() call is found.
       found <- editor_here() && !is.null(definition_location(target$name, backend$poller$script))
       # A lazy table's glimpse in its database (#299, item 2), under the value.
-      glimpse_of(if (!is.null(built$glimpse)) list(target = target, glimpse = built$glimpse))
+      # A tar_sql() query's, too, read again live (part 2).
+      glimpse <- built$glimpse %||% sql_glimpse(tar_sql_query(unname(shiny::isolate(commands())[name])))
+      glimpse_of(if (!is.null(glimpse)) list(target = target, glimpse = glimpse))
       shiny::tagList(preview_frame(target, built, session$ns(plot_ids), store(), ns = session$ns,
                                    tabs_for = tabs_for, open_input = if (found) session$ns("open_editor")),
-                     if (!is.null(built$glimpse)) shiny::tags$div(class = "tb-glimpse mt-2", remote_read_ui(session$ns("glimpse"))))
+                     if (!is.null(glimpse)) shiny::tags$div(class = "tb-glimpse mt-2", remote_read_ui(session$ns("glimpse"))))
     })
 
     glimpse_of <- shiny::reactiveVal(NULL)

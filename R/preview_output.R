@@ -107,6 +107,12 @@ html_view <- function(path) {
 #' (`options(targetsboard.glimpse_timeout)`), and is kept for the session
 #' only: never stored, never in an export.
 #'
+#' A sqltargets `tar_sql()` target gets the same two buttons: they run its
+#' `.sql` file's query again, with its params, on the same connection.
+#' `backend` is then the class its `-- !preview conn=` line's driver makes
+#' (`duckdb::duckdb()` gives `"duckdb_connection"`). Only a `SELECT` or
+#' `WITH` query runs, and only glue's `{param}` and `{param*}` are filled.
+#'
 #' @param x The target's value, as [targets::tar_read()] returns it.
 #' @param target What the board knows about the target, from the store: a
 #'   list with `name`, `format`, `bytes` (its size in the store) and `time`
