@@ -4,6 +4,8 @@
 
 - [Get
   started](https://athospd.github.io/targetsboard/articles/get-started.md):
+- [Finding your way in a large
+  graph](https://athospd.github.io/targetsboard/articles/large-graph.md):
 - [Looking at
   values](https://athospd.github.io/targetsboard/articles/looking-at-values.md):
 - [Running your
