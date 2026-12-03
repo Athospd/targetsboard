@@ -10,7 +10,7 @@ app object instead, to run in the foreground or deploy.
 ``` r
 tar_board(
   script = targets::tar_config_get("script", project = project),
-  port = getOption("shiny.port", targets::tar_random_port()),
+  port = getOption("shiny.port"),
   targets_only = NULL,
   metadata = NULL,
   host = getOption("shiny.host", "127.0.0.1"),
@@ -46,7 +46,10 @@ tar_board_app(
 - port:
 
   Port to serve the board on. Defaults to the `shiny.port` option or,
-  without one, a random free port.
+  without one, 8765: a fixed port, so the browser keeps the board's
+  settings (theme, mode, legend) from one start to the next. When 8765
+  is in use, often by a board already running, the next free port up
+  from it. A port you give that is in use is an error.
 
 - targets_only:
 

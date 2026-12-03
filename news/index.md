@@ -26,6 +26,14 @@
   the `plan()`’s workers, or 1
   ([\#468](https://github.com/Athospd/targetsboard/issues/468)).
 
+- [`tar_board()`](https://athospd.github.io/targetsboard/reference/tar_board.md)
+  serves the board on port 8765 by default, not a random one, so the
+  browser keeps its settings (theme, mode, sidebar, legend) from one
+  start to the next, and its url can be bookmarked. When 8765 is in use,
+  often by a board already running, it takes the next free port and says
+  so. `port =` and `options(shiny.port = )` still choose
+  ([\#465](https://github.com/Athospd/targetsboard/issues/465)).
+
 - An airquality example pipeline, a small study of ozone in New York,
   for the website’s articles: copy it with
   `system.file("examples", "pipelines", "targets_airquality.R", package = "targetsboard")`.

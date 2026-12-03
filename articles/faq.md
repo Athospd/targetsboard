@@ -66,11 +66,10 @@ does the same.
 > Port 8080 is already in use, maybe by a board you started before:
 > `$kill()` it, or pick another `port`.
 
-Without a `port`,
-[`tar_board()`](https://athospd.github.io/targetsboard/reference/tar_board.md)
-picks a free one. With one, the board won’t start over something else
-listening there. Stop the old board (the power button in its header, or
-`$kill()` on what
+Without a `port`, the board uses 8765, or the next free port when 8765
+is taken, and says so. With a `port` you give, it won’t start over
+something else listening there. Stop the old board (the power button in
+its header, or `$kill()` on what
 [`tar_board()`](https://athospd.github.io/targetsboard/reference/tar_board.md)
 returned), or pass another `port`.
 

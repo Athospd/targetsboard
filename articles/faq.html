@@ -157,11 +157,12 @@ same.</p>
 <p>Port 8080 is already in use, maybe by a board you started before:
 <code>$kill()</code> it, or pick another <code>port</code>.</p>
 </blockquote>
-<p>Without a <code>port</code>, <code><a href="../reference/tar_board.html">tar_board()</a></code> picks a free
-one. With one, the board won’t start over something else listening
-there. Stop the old board (the power button in its header, or
-<code>$kill()</code> on what <code><a href="../reference/tar_board.html">tar_board()</a></code> returned), or pass
-another <code>port</code>.</p>
+<p>Without a <code>port</code>, the board uses 8765, or the next free
+port when 8765 is taken, and says so. With a <code>port</code> you give,
+it won’t start over something else listening there. Stop the old board
+(the power button in its header, or <code>$kill()</code> on what
+<code><a href="../reference/tar_board.html">tar_board()</a></code> returned), or pass another
+<code>port</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="nothing-previews">Nothing previews<a class="anchor" aria-label="anchor" href="#nothing-previews"></a>

@@ -38,7 +38,7 @@ returns.
 | `degree_from`, `degree_to` | a click lights a target’s direct inputs and outputs; the right-click menu selects its dependencies, dependents or lineage, at every level |
 | `display = "summary"`, `"branches"`, `"progress"` | the run summary under the run controls, the legend’s counts, the **Log** tab and the **Metadata** tab (every `tar_meta()` row, searchable) |
 | `project`, `config` | `project`, and a **Project** field when `_targets.yaml` has several |
-| `host`, `port`, `browse`, `verbose` | the same |
+| `host`, `port`, `browse`, `verbose` | the same; without a `port`, the board uses 8765 (a random port in `tar_watch()`), so the browser keeps its settings |
 | `theme` | a theme picker in the header, light and dark mode, and `options(targetsboard.theme = )` |
 
 The `tar_visnetwork()` graph itself is still there: the board’s

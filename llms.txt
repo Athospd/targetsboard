@@ -97,13 +97,13 @@ the script, since the store only records statuses; without a script yet,
 the board starts empty and draws the pipeline once the script appears.
 As `tar_watch()` does,
 [`tar_board()`](https://athospd.github.io/targetsboard/reference/tar_board.md)
-serves it on a random free port (or the `shiny.port` option), waits
-until it is up, opens it in your browser and prints its url;
-`browse = FALSE` skips the browser. It also takes a `script`, a `port`,
-a `host` and `targets_only`, and `scripts`: other scripts to switch to,
-listed in the board’s Script field, which filters them as you type. To
-run the board in the foreground, or deploy it, use the Shiny app object
-instead:
+serves it in the background, on port 8765 (or the `shiny.port` option,
+or the next free port when 8765 is taken), waits until it is up, opens
+it in your browser and prints its url; `browse = FALSE` skips the
+browser. It also takes a `script`, a `port`, a `host` and
+`targets_only`, and `scripts`: other scripts to switch to, listed in the
+board’s Script field, which filters them as you type. To run the board
+in the foreground, or deploy it, use the Shiny app object instead:
 
 ``` r
 
