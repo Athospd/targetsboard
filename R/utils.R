@@ -67,3 +67,14 @@ drop_empty <- function(args) {
 count_label <- function(n, what, plural = paste0(what, "s")) {
   paste(format(n, big.mark = ",", scientific = FALSE), if (n == 1) what else plural)
 }
+
+# A file another process replaces (the poller's): on Windows, opening it at
+# the moment of the rename can fail. A few short tries, then NULL (#466).
+read_rds_retry <- function(path, tries = 5) {
+  for (i in seq_len(tries)) {
+    value <- tryCatch(readRDS(path), error = function(e) e)
+    if (!inherits(value, "error")) return(value)
+    if (i < tries) Sys.sleep(0.05)
+  }
+  NULL
+}

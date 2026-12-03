@@ -29,7 +29,10 @@ test_that("Run on a store an R session blocks offers Unblock and run, which runs
   app <- local_board_app(dir, "process-lock")
   app$wait_for_js("!document.querySelector('#board-run-all').disabled", timeout = 120000)
   app$click(selector = "#board-run-all")
-  app$wait_for_js("document.querySelector('.shiny-notification #board-run-unblock') !== null", timeout = 120000)
+  wait_for_lock_refusal(
+    app$wait_for_js("document.querySelector('.shiny-notification #board-run-unblock') !== null", timeout = 120000),
+    store = file.path(dir, "_targets")
+  )
   note <- app$get_js("document.querySelector('.shiny-notification #board-run-unblock').closest('.shiny-notification').innerText")
   expect_match(note, "your R session", fixed = TRUE)
   expect_no_match(note, "\033", fixed = TRUE)
