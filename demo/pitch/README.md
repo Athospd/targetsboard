@@ -7,6 +7,11 @@ popping onto the canvas. Claude runs it, and the board shows the model
 comparison table, the ROC curves and the variable importance chart
 full-screen. About 27 s, 960 px, Nord dark, no sound.
 
+`pitch.mp4` is the same take for LinkedIn and other sites that show GIFs
+as stills: 1220 x 720, H.264 (yuv420p, 30 fps) with a silent AAC track.
+Made from `assemble.py`'s `take.mp4` with ffmpeg:
+`-crf 20 -pix_fmt yuv420p -movflags +faststart`, plus `anullsrc` for the track.
+
 The board is a real recording of main and the numbers come from the real
 run. The terminal is drawn afterwards, from scripted lines, as in take
 five (v5). The board reads `_targetsboard.R` only at start or on Refresh
