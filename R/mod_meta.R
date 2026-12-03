@@ -67,7 +67,7 @@ meta_server <- function(id, tar_meta, script_targets = shiny::reactive(NULL), st
 meta_columns <- function(meta, shown = NULL) {
   columns <- list()
   if (any(!is.na(shown))) {
-    # Wide enough for "pattern · label", which the default width cuts off.
+    # Wide enough for "pattern, middle dot, label", which the default width cuts off.
     columns$name <- reactable::colDef(minWidth = 220, cell = function(value, index) {
       if (is.na(shown[[index]])) value else shiny::tags$span(title = value, shown[[index]])
     })
