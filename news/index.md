@@ -2,6 +2,23 @@
 
 ## targetsboard (development version)
 
+- Files a script sources in a loop over a folder, as
+  `lapply(fs::dir_ls("pipelines/", glob = "*.R"), tar_source)` or
+  `for (f in list.files("x", full.names = TRUE)) source(f)`, are found:
+  Open in editor goes to the targets they define, the Script tab lists
+  them, and editing one redraws the board.
+  [`lapply()`](https://rdrr.io/r/base/lapply.html),
+  [`sapply()`](https://rdrr.io/r/base/lapply.html),
+  [`vapply()`](https://rdrr.io/r/base/lapply.html),
+  [`Map()`](https://rdrr.io/r/base/funprog.html),
+  [`purrr::walk()`](https://purrr.tidyverse.org/reference/map.html),
+  [`purrr::map()`](https://purrr.tidyverse.org/reference/map.html) and
+  `for`, over [`list.files()`](https://rdrr.io/r/base/list.files.html),
+  [`dir()`](https://rdrr.io/r/base/list.files.html),
+  [`fs::dir_ls()`](https://fs.r-lib.org/reference/dir_ls.html) or
+  [`Sys.glob()`](https://rdrr.io/r/base/Sys.glob.html) of a literal
+  folder ([\#423](https://github.com/Athospd/targetsboard/issues/423)).
+
 - `options(targetsboard.workers = )` set before
   [`tar_board()`](https://athospd.github.io/targetsboard/reference/tar_board.md)
   reaches the board: it was read in the board’s own process, which never
