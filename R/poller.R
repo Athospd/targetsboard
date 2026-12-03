@@ -360,8 +360,11 @@ script_error_text <- function(script, message) {
 #'
 #' The literal paths of its `tar_source()` and `source()` calls, anywhere in
 #' it, and `R/`, `tar_source()`'s default: the poller redraws when a `.R`
-#' file in them changes. A path built at run time (`file.path(dir, "f.R")`)
-#' isn't read. Base R only, in `baseenv()`: it runs in the poller, another
+#' file in them changes. Also a folder sourced in a loop over a listing of
+#' it (#423), as `lapply(fs::dir_ls("pipelines/"), tar_source)` or
+#' `for (f in list.files("x", full.names = TRUE)) source(f)`: the folder,
+#' whatever the listing's pattern. A path built at run time
+#' (`file.path(dir, "f.R")`) isn't read. Base R only, in `baseenv()`: it runs in the poller, another
 #' process, where this package's internals aren't loaded.
 #' @param script Path to the targets script.
 #' @return A character vector of paths, `"R"` first.
@@ -378,11 +381,53 @@ sourced_paths <- function(script) {
     }
     character()
   }
+  sourcers <- c("tar_source", "source", "sys.source")
+  # Whether some code names a sourcing function: `tar_source`, as a
+  # function passed on, or `source(f)` in a function or a formula.
+  names_sourcer <- function(x) {
+    if (is.name(x)) return(as.character(x) %in% sourcers)
+    if (!is.call(x)) return(FALSE)
+    if (length(x) == 3 && is.name(x[[1]]) && as.character(x[[1]]) %in% c("::", ":::")) {
+      return(is.name(x[[3]]) && as.character(x[[3]]) %in% sourcers)
+    }
+    any(vapply(as.list(x), names_sourcer, logical(1)))
+  }
+  # The literal folder a listing reads: list.files("x"), dir("x"),
+  # fs::dir_ls("x"), or Sys.glob("x/*.R")'s folder. "" for anything else.
+  listed_folder <- function(x) {
+    if (!is.call(x)) return("")
+    head <- x[[1]]
+    name <- if (is.name(head)) {
+      as.character(head)
+    } else if (is.call(head) && length(head) == 3 && is.name(head[[3]])) {
+      as.character(head[[3]])
+    } else {
+      ""
+    }
+    if (!name %in% c("list.files", "dir", "dir_ls", "Sys.glob")) return("")
+    args <- given(as.list(x)[-1])
+    named <- if (is.null(names(args))) rep("", length(args)) else names(args)
+    key <- if (name == "Sys.glob") "paths" else "path"
+    arg <- if (key %in% named) args[[key]] else if (length(args) && !nzchar(named[[1]])) args[[1]]
+    if (!is.character(arg) || length(arg) != 1 || !nzchar(arg)) return("")
+    if (name == "Sys.glob") arg <- if (grepl("[*?[]", basename(arg))) dirname(arg) else ""
+    if (arg %in% c("", ".")) return("") # the whole project: not a sourced folder
+    sub("/+$", "", arg)
+  }
+  # Its arguments without the empty ones, as drop_empty() (#283): this
+  # runs in the background process, which can't call it.
+  given <- function(args) {
+    args[vapply(seq_along(args), function(i) !identical(args[[i]], quote(expr = )), logical(1))]
+  }
   visit <- function(x, name) {
-    # Its arguments without the empty ones, as drop_empty() (#283): this
-    # runs in the background process, which can't call it.
-    given <- function(args) {
-      args[vapply(seq_along(args), function(i) !identical(args[[i]], quote(expr = )), logical(1))]
+    # A loop that sources each file of a listed folder (#423).
+    if (name %in% c("lapply", "sapply", "vapply", "Map", "mapply", "walk", "map", "for")) {
+      args <- given(as.list(x)[-1])
+      folders <- vapply(args, listed_folder, character(1))
+      others <- args[!nzchar(folders)]
+      if (any(nzchar(folders)) && any(vapply(others, names_sourcer, logical(1)))) {
+        found <<- c(found, folders[nzchar(folders)])
+      }
     }
     # tar_tangle(path): a pipeline written as a document (#136).
     if (name == "tar_tangle") {
