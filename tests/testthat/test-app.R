@@ -24,6 +24,20 @@ test_that("tar_board() refuses a port that is already in use", {
   expect_error(tar_board(metadata = list(), port = port), "already in use")
 })
 
+test_that("board_port() takes 8765, or the next free port up from it (#465)", {
+  local_mocked_bindings(port_in_use = function(port, host) FALSE)
+  expect_equal(board_port(), 8765L)
+
+  local_mocked_bindings(port_in_use = function(port, host) port %in% 8765:8766)
+  expect_message(port <- board_port(), "8765 is in use")
+  expect_equal(port, 8767L)
+
+  # None of the next few free: a random free port, as before.
+  local_mocked_bindings(port_in_use = function(port, host) port < 9000)
+  local_mocked_bindings(tar_random_port = function(...) 23456L, .package = "targets")
+  expect_equal(suppressMessages(board_port()), 23456L)
+})
+
 test_that("port_in_use() is FALSE when nothing listens", {
   expect_false(port_in_use(1L)) # reserved: nothing listens there
 })
@@ -78,7 +92,7 @@ test_that("tar_board() picks its port and host like tar_watch() and keeps the ur
   metadata <- list(nodes = fake_nodes(), edges = fake_edges())
 
   args <- tar_board(metadata = metadata, browse = FALSE, verbose = FALSE)
-  expect_true(is.numeric(args$port))
+  expect_equal(args$port, 8765L) # fixed, so the browser keeps its settings (#465)
   expect_equal(args$host, "127.0.0.1")
   expect_equal(attr(args, "url"), paste0("http://127.0.0.1:", args$port))
 

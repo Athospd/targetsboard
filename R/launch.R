@@ -97,7 +97,10 @@
 #'   the board loads it through `tarchetypes::tar_tangle()`, which needs the
 #'   parsermd package.
 #' @param port Port to serve the board on. Defaults to the `shiny.port` option
-#'   or, without one, a random free port.
+#'   or, without one, 8765: a fixed port, so the browser keeps the board's
+#'   settings (theme, mode, legend) from one start to the next. When 8765 is
+#'   in use, often by a board already running, the next free port up from
+#'   it. A port you give that is in use is an error.
 #' @param host Host to serve the board on. Defaults to the `shiny.host` option
 #'   or, without one, `"127.0.0.1"`: only your own machine can reach it.
 #' @param browse Open the board in your browser once it is up.
@@ -141,7 +144,7 @@
 #' }
 #' @export
 tar_board <- function(script = targets::tar_config_get("script", project = project),
-                      port = getOption("shiny.port", targets::tar_random_port()),
+                      port = getOption("shiny.port"),
                       targets_only = NULL, metadata = NULL,
                       host = getOption("shiny.host", "127.0.0.1"),
                       browse = TRUE, verbose = TRUE, scripts = NULL,
@@ -151,6 +154,7 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
   # A pipeline written as a document: through a script that tangles it (#136).
   if (is_tangle_document(script)) script <- tangle_script(script)
   script_choices(script, scripts) # check them in your session
+  if (is.null(port)) port <- board_port(host)
   # Else the background board dies at once on "address already in use" and
   # the page at the port is whatever was there, often an older board.
   if (port_in_use(port, host)) {
@@ -231,6 +235,23 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
     cli::cli_end()
   }
   invisible(bg_process)
+}
+
+#' The board's default port: 8765, or the next free one (#465)
+#'
+#' Fixed rather than random: the browser keeps the board's settings in
+#' localStorage, which is per address, port included.
+#' @return An integer port; says so when 8765 was in use.
+#' @noRd
+board_port <- function(host = "127.0.0.1", first = 8765L, tries = 10L) {
+  for (port in first + seq_len(tries) - 1L) {
+    if (port_in_use(port, host)) next
+    if (port != first) cli::cli_inform("Port {first} is in use, maybe by another board: using {port}.")
+    return(port)
+  }
+  port <- targets::tar_random_port()
+  cli::cli_inform("Ports {first} to {first + tries - 1L} are in use: using {port}.")
+  port
 }
 
 # The address to browse: a board listening on every interface is reached

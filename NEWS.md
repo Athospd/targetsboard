@@ -4,6 +4,11 @@
   board: it was read in the board's own process, which never got it, so a
   `tar_make_future()` or `tar_make_clustermq()` run used the `plan()`'s
   workers, or 1 (#468).
+* `tar_board()` serves the board on port 8765 by default, not a random one,
+  so the browser keeps its settings (theme, mode, sidebar, legend) from one
+  start to the next, and its url can be bookmarked. When 8765 is in use,
+  often by a board already running, it takes the next free port and says
+  so. `port =` and `options(shiny.port = )` still choose (#465).
 * An airquality example pipeline, a small study of ozone in New York, for
   the website's articles: copy it with `system.file("examples", "pipelines",
   "targets_airquality.R", package = "targetsboard")`. The site gets its first
