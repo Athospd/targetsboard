@@ -32,3 +32,5 @@
 ^_site$
 ^pkgdown$
 ^vignettes/articles$
+^inst/examples/pipelines/stan/[^/]*\.exe$
+^inst/examples/pipelines/stan/[^/.]+$

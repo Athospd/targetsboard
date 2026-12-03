@@ -1,5 +1,11 @@
 # targetsboard (development version)
 
+* A stantargets example pipeline, the `stan` project of the examples'
+  `_targets.yaml`: healthy and unhealthy fits, simulation studies, SBC
+  ranks, several models in one call, a fit read by another call, and a
+  model that doesn't compile. It's the ground for Stan support on the
+  board (#443).
+
 * A 2077 theme, dark only, in the picker's editor themes: the neon-on-navy
   colours of VS Code's 2077 theme, with cyan for the focused target and the
   theme's pink-red for errors (#440).
