@@ -117,6 +117,10 @@ graph_data_server <- function(id, backend) {
     db_unchecked_targets <- shiny::reactive(db_unchecked(
       after_graph()$manifest, after_graph()$edges, rules(), function_definitions(backend$loaded_script())
     ))
+    # What each target writes to a database (#299, item 9).
+    db_writes_targets <- shiny::reactive(target_db_writes(
+      after_graph()$manifest, function_definitions(backend$loaded_script())
+    ))
     kinds <- shiny::reactive(target_kinds(after_graph()$manifest))
     commands <- shiny::reactive(target_commands(after_graph()$manifest))
     # The script's targets, NULL until the manifest is read.
@@ -157,6 +161,7 @@ graph_data_server <- function(id, backend) {
       outdated = outdated,
       skipped = skipped,
       db_unchecked = db_unchecked_targets,
+      db_writes = db_writes_targets,
       kinds = kinds,
       commands = commands,
       script_targets = script_targets,

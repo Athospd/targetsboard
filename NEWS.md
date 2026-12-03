@@ -1,5 +1,12 @@
 # targetsboard (development version)
 
+* The Value pane says what a target writes to a database: "Writes table
+  `big_cyl` to `work.duckdb`" (#299, item 9). It reads the command and the
+  functions it calls, without running them: `dbWriteTable()`,
+  `dbAppendTable()`, `dbCreateTable()`, `copy_to()`, and `dbExecute()` with
+  a statement that writes. When the stored value is only `TRUE`, `NULL` or
+  a row count, a hint says that targets tracks the value, not the table.
+
 * A file target that is a duckdb or SQLite database (`.duckdb`, `.db`,
   `.sqlite`) shows its tables in the Value pane: each with its columns and
   types, its row count and its first rows (#299, item 8). The board opens
