@@ -59,7 +59,9 @@ in its own process, and each target takes its status’s colour as it goes
 - **outdated**: it will build on the next run;
 - **running**, with a spinner, and the edges feeding it move;
 - **up to date**: built, and nothing it depends on changed since;
-- **errored**: its pane shows the error and its traceback.
+- **errored**: its pane shows the error and its traceback; see [When a
+  target
+  fails](https://athospd.github.io/targetsboard/articles/when-a-target-fails.md).
 
 A target whose last build warned carries a **!** mark, as `clean` does
 in the example: it dropped the days with no ozone reading. A pattern,
