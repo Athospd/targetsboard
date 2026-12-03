@@ -206,3 +206,32 @@ test_that("run_summary_server() reads the stop from the run module (#348)", {
     expect_match(output$summary$html, "tb-run-summary-stopped", fixed = TRUE)
   })
 })
+
+test_that("the code that profiles a whole run: profvis aggregated, or proffer, and the lock let go (#476)", {
+  code <- profile_run_code("profvis")
+  expect_match(code, "results <- profvis::profvis(", fixed = TRUE)
+  expect_match(code, "targets::tar_make(callr_function = NULL, use_crew = FALSE, as_job = FALSE)", fixed = TRUE)
+  expect_match(code, "print(results, aggregate = TRUE)", fixed = TRUE)
+  expect_match(code, "on.exit(targetsboard::mark_run_ended())", fixed = TRUE)
+  expect_match(code, "rebuilds the outdated targets only", fixed = TRUE)
+  expect_no_match(code, "names =", fixed = TRUE) # the whole pipeline
+
+  code <- profile_run_code("proffer", script = "pipelines/a.R", store = "stores/a", dir = "/work")
+  expect_match(code, "proffer::pprof(", fixed = TRUE)
+  expect_no_match(code, "profvis", fixed = TRUE)
+  expect_match(code, 'targets::tar_make(script = "pipelines/a.R", store = "stores/a", callr_function = NULL', fixed = TRUE)
+  expect_match(code, 'mark_run_ended(store = "stores/a")', fixed = TRUE)
+  expect_match(code, "^# Run from /work")
+  # The debug run shares the same arguments.
+  expect_match(debug_run_code("a"), "callr_function = NULL, use_crew = FALSE, as_job = FALSE", fixed = TRUE)
+})
+
+test_that("the summary offers the whole run's profile after a run, not during one (#476)", {
+  done <- run_summary(data.frame(name = "a", progress = "completed"), targets = "a", started = 1, ended = 2)
+  html <- as.character(run_summary_tags(done, profile_id = "rs-profile"))
+  expect_match(html, 'id="rs-profile"', fixed = TRUE)
+  expect_match(html, "Profile the whole run", fixed = TRUE)
+  going <- run_summary(data.frame(name = "a", progress = "dispatched"), targets = "a", started = 1, running = TRUE)
+  expect_no_match(as.character(run_summary_tags(going, profile_id = "rs-profile")), "rs-profile", fixed = TRUE)
+  expect_no_match(as.character(run_summary_tags(done)), "Profile the whole run", fixed = TRUE) # no id, no link
+})

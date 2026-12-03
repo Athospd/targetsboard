@@ -7,6 +7,12 @@
 * On Windows, the board no longer misses a change to the script now and
   then: reading the graph at the moment it was rewritten could fail, and the
   board kept the old graph until the next change (#466).
+* After a run, the run summary offers "Profile the whole run": the
+  manual's profiling example, to copy into your console. It runs
+  `tar_make()` in your session under profvis (its flame graph printed with
+  `aggregate = TRUE`), or proffer without profvis, and tells the board when
+  it ends, as a debug run does. It finds the time no single target shows:
+  targets' own overhead, loading the store (#476).
 * The Script tab shows the pipeline-wide settings under "Where things are":
   `memory`, `garbage_collection`, `trust_timestamps`, the default `format`,
   `storage`, `retrieval`, `deployment` and `controller`, and `tar_make()`'s

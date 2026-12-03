@@ -176,8 +176,41 @@ debug_run_code <- function(name, script = NULL, run = name, store = NULL, dir = 
     "    script = targetsboard::debug_run_script(",
     paste(c(deparse(name), script_arg(script)), collapse = ", "), "),\n",
     if (!is.null(store_arg(store))) paste0("    ", store_arg(store), ",\n"),
-    "    callr_function = NULL, use_crew = FALSE, as_job = FALSE\n",
+    "    ", in_session_args, "\n",
     "  )\n",
+    "})"
+  )
+}
+
+# tar_make() in the author's session, for a debug run or a profile: no
+# callr process, no crew workers, no RStudio job.
+in_session_args <- "callr_function = NULL, use_crew = FALSE, as_job = FALSE"
+
+#' R code that profiles a whole run, in the author's console (#476)
+#'
+#' The manual's profiling example: `tar_make()` in this session under
+#' profvis, its flame graph printed with `aggregate = TRUE`, or under
+#' proffer without profvis. Like a debug run, it holds targets' lock if
+#' stopped, so it tells the board when it ends.
+#' @param profiler `"profvis"` or `"proffer"`.
+#' @noRd
+profile_run_code <- function(profiler = c("profvis", "proffer"), script = NULL, store = NULL, dir = NULL) {
+  profiler <- match.arg(profiler)
+  make <- paste0(
+    "    targets::tar_make(", paste(c(script_arg(script), store_arg(store), in_session_args), collapse = ", "), ")\n"
+  )
+  paste0(
+    folder_comment(dir),
+    "# Profiles a run in this session: it rebuilds the outdated targets only.\n",
+    "# For a full rebuild, invalidate first, or profile a copy of the project.\n",
+    "# Restart R first: objects left in the session can change what it builds.\n",
+    "local({\n",
+    "  on.exit(targetsboard::mark_run_ended(", store_arg(store), "))\n",
+    if (profiler == "profvis") {
+      paste0("  results <- profvis::profvis(\n", make, "  )\n", "  print(results, aggregate = TRUE)\n")
+    } else {
+      paste0("  proffer::pprof(\n", make, "  )\n")
+    },
     "})"
   )
 }
