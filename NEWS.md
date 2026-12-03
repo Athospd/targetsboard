@@ -4,6 +4,9 @@
   that built only some of its targets: the ones left outdated said
   "Something it depends on changed." The board remembers it while it's open
   (targets keeps no older version of a function to compare with) (#457).
+* On Windows, the board no longer misses a change to the script now and
+  then: reading the graph at the moment it was rewritten could fail, and the
+  board kept the old graph until the next change (#466).
 * Files a script sources in a loop over a folder, as
   `lapply(fs::dir_ls("pipelines/", glob = "*.R"), tar_source)` or
   `for (f in list.files("x", full.names = TRUE)) source(f)`, are found:

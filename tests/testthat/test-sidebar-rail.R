@@ -48,7 +48,8 @@ test_that("collapsed, the panel is a rail of the same controls, remembered on re
   # Its Functions icon is the same switch.
   app$run_js("document.querySelector(\"label[for$='script-functions']\").click()")
   app$wait_for_js("document.querySelector(\"input[id$='script-functions']\").checked")
-  expect_true(app$get_values(input = "board-script-functions")$input[[1]])
+  # The server gets it a moment after the page (#466).
+  expect_true(app$wait_for_value(input = "board-script-functions", ignore = list(NULL, FALSE)))
   # Remembered: a reload comes back as a rail.
   expect_equal(app$get_js("localStorage.getItem('targetsboard.sidebar')"), "collapsed")
   reload_board(app)

@@ -87,10 +87,10 @@ test_that("a Run that an R session's lock refuses offers to unblock, and runs on
     session$setInputs(`run-all` = 1)
     session$elapse(600) # the board sees the run start
     # Waits for the notification itself: one tick isn't always enough under covr (#316).
-    wait_for(function() {
+    wait_for_lock_refusal(wait_for(function() {
       session$elapse(600)
       any(grepl("already running", notes))
-    }, timeout = 60)
+    }, timeout = 60))
     note <- notes[grepl("already running", notes)]
     expect_length(note, 1)
     expect_match(note, "your R session", fixed = TRUE)

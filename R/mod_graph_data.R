@@ -27,7 +27,7 @@ graph_data_server <- function(id, backend) {
       valueFunc = function() {
         path <- backend$rds_path()
         if (is.null(path) || !file.exists(path)) return(NULL)
-        tryCatch(readRDS(path), error = function(e) NULL)
+        read_rds_retry(path)
       }
     )
 
@@ -91,7 +91,7 @@ graph_data_server <- function(id, backend) {
         path <- backend$rds_path()
         reasons_path <- if (!is.null(path)) poller_reasons_path(path)
         if (is.null(reasons_path) || !file.exists(reasons_path)) return(NULL)
-        tryCatch(readRDS(reasons_path), error = function(e) NULL)
+        read_rds_retry(reasons_path)
       }
     )
     # tarchetypes' rerun rules, from the script's text (cue_rules()): read
