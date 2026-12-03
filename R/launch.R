@@ -154,7 +154,8 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
   # A pipeline written as a document: through a script that tangles it (#136).
   if (is_tangle_document(script)) script <- tangle_script(script)
   script_choices(script, scripts) # check them in your session
-  if (is.null(port)) port <- board_port(host)
+  chosen <- is.null(port) # by us, so another one will do
+  if (chosen) port <- board_port(host)
   # Else the background board dies at once on "address already in use" and
   # the page at the port is whatever was there, often an older board.
   if (port_in_use(port, host)) {
@@ -176,7 +177,7 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
   editor <- if (!is.null(opener) && requireNamespace("later", quietly = TRUE)) {
     tempfile("targetsboard_editor_", fileext = ".rds")
   }
-  bg_process <- callr::r_bg(
+  start_board <- function(port) callr::r_bg(
     \(metadata, script, scripts, project, host, port, targets_only, dev, confirm_nodes, preview_bytes, theme, profile,
       workers, filters, editor, url) {
       options(
@@ -219,14 +220,23 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
     stdout = log_file,
     stderr = "2>&1"
   )
+  # A board just stopped can still hold a free-looking port: one we chose,
+  # we move past (#465).
+  for (attempt in 1:10) {
+    bg_process <- start_board(port)
+    url <- board_url(host, port)
+    attr(bg_process, "url") <- url
+    # Where tar_board_state() finds it, from any R process (#286).
+    with_project(project, write_board_session(bg_process$get_pid(), url, script, project, targets::tar_config_get("store")))
+    # Always: the url it prints must answer, with or without a browser (#391).
+    up <- tryCatch(wait_for_board(bg_process, host, port, log_file, verbose), error = identity)
+    if (!inherits(up, "error")) break
+    taken <- file.exists(log_file) && any(grepl("address already in use", readLines(log_file, warn = FALSE)))
+    if (!chosen || !taken || attempt == 10) stop(up)
+    cli::cli_inform("Port {port} was taken as the board started: using {port + 1L}.")
+    port <- port + 1L
+  }
   if (!is.null(editor)) editor_bridge(editor, opener, alive = bg_process$is_alive)
-  url <- board_url(host, port)
-  attr(bg_process, "url") <- url
-  # Where tar_board_state() finds it, from any R process (#286).
-  with_project(project, write_board_session(bg_process$get_pid(), url, script, project, targets::tar_config_get("store")))
-
-  # Always: the url it prints must answer, with or without a browser (#391).
-  wait_for_board(bg_process, host, port, log_file, verbose)
   if (browse) open_url(url)
   if (verbose) {
     cli::cli_ul()

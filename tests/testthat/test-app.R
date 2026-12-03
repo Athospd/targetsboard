@@ -38,6 +38,29 @@ test_that("board_port() takes 8765, or the next free port up from it (#465)", {
   expect_equal(suppressMessages(board_port()), 23456L)
 })
 
+test_that("a board that loses its default port as it starts moves to the next one (#465)", {
+  # A board just stopped can still hold the port, though nothing answers.
+  local_mocked_bindings(port_in_use = function(port, host) FALSE)
+  local_mocked_bindings(r_bg = function(func, args, ...) args, .package = "callr")
+  tries <- 0
+  local_mocked_bindings(wait_for_board = function(process, host, port, log_file, verbose) {
+    tries <<- tries + 1
+    if (port == 8765L) {
+      writeLines(c("createTcpServer: address already in use", "Failed to create server"), log_file)
+      stop("The board stopped before it was up.", call. = FALSE)
+    }
+    invisible(TRUE)
+  })
+  metadata <- list(nodes = fake_nodes(), edges = fake_edges())
+  expect_message(args <- tar_board(metadata = metadata, browse = FALSE, verbose = FALSE), "8766")
+  expect_equal(args$port, 8766L)
+  expect_equal(attr(args, "url"), "http://127.0.0.1:8766")
+  expect_equal(tries, 2)
+
+  # A port you gave: no other one.
+  expect_error(tar_board(metadata = metadata, port = 8765L, browse = FALSE, verbose = FALSE), "stopped before it was up")
+})
+
 test_that("port_in_use() is FALSE when nothing listens", {
   expect_false(port_in_use(1L)) # reserved: nothing listens there
 })
