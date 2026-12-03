@@ -1,0 +1,59 @@
+---
+title: "Options reference"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+The board needs no settings. When you want one, it is an R option: set it
+in your session before `tar_board()`, or in your `.Rprofile` to keep it.
+`tar_board()` passes it on to the board's own process.
+
+```{r}
+options(targetsboard.theme = "Nord", targetsboard.preview_bytes = 500e6)
+targetsboard::tar_board()
+```
+
+## The board's options
+
+| Option | Default | What it does |
+|---|---|---|
+| `targetsboard.theme` | none: the browser's last pick, else `"Targets board"` | Starts the board on this theme, whatever the browser remembers. |
+| `targetsboard.preview_bytes` | `100e6` (100 MB) | A value larger than this in the store is read only when you ask, from its pane ([Looking at values](looking-at-values.html)). |
+| `targetsboard.confirm_nodes` | `500` | Load asks before drawing a script with more targets than this, which can use up the browser's memory ([Finding your way in a large graph](large-graph.html)). |
+| `targetsboard.workers` | the `plan()`'s literal `workers =`, else 1 | The workers of a run through `tar_make_future()` or `tar_make_clustermq()`, which the board uses when the script sets up future or clustermq. |
+| `targetsboard.profile` | `FALSE` | `TRUE` turns on profiling from the start: the Value pane's Debug section re-runs a target once under profvis and opens its flame graph. Otherwise a switch there turns it on for the session. |
+
+The themes:
+
+- the board's: `"Targets board"` and `"Flow"`;
+- from editors: `"Catppuccin"`, `"Tokyo Night"`, `"Nord"`, `"Gruvbox"`,
+  `"Solarized"`, `"GitHub"`, and the dark-only `"Glow Night"` and `"2077"`;
+- from Bootswatch: `"Cosmo"`, `"Minty"`, `"Pulse"`, and the dark-only
+  `"Darkly"` and `"Vapor"`.
+
+A dark-only theme keeps the page dark and hides the light/dark switch. An
+unknown name is an error when `tar_board()` starts.
+
+## Where the board listens
+
+| Option | Default | What it does |
+|---|---|---|
+| `shiny.port` | `8765`, or the next free port | The port, as `tar_board(port = )`. A fixed port lets the browser keep the board's settings from one start to the next. |
+| `shiny.host` | `"127.0.0.1"` | The address, as `tar_board(host = )`: only your own machine can reach the board. |
+
+## Environment variables
+
+targets' own, which the board follows as targets does:
+
+| Variable | What it does |
+|---|---|
+| `TAR_CONFIG` | The `_targets.yaml` to read, `"_targets.yaml"` by default. |
+| `TAR_PROJECT` | The project of `_targets.yaml` to start on, `"main"` by default; `tar_board(project = )` too ([Scripts, projects and your editor](scripts-and-projects.html)). |
+
+## The graph widget
+
+For the graph alone, in your own Shiny app, `targetsboard_options()` sets
+the widget's look: the legend, the minimap, the zoom controls, the edges and
+more. See `?targetsboard_options`.
