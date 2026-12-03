@@ -298,7 +298,14 @@ preview_header <- function(target, facts = NULL, store = NULL, ns = identity, op
     class = "tb-preview-header",
     shiny::tags$div(
       class = "d-flex justify-content-between align-items-start gap-2",
-      shiny::tags$code(class = "tb-preview-name", target$name),
+      shiny::tags$span(
+        shiny::tags$code(class = "tb-preview-name", target$name),
+        # A branch by its input (#479); its hash name is in the picker.
+        if (!is.null(target$pattern$label)) {
+          shiny::tags$span(class = "tb-branch-input", title = "What this branch ran on",
+                           paste(intToUtf8(183L), target$pattern$label))
+        }
+      ),
       shiny::tags$div(
         class = "tb-preview-read",
         copy_code_button(code),
@@ -354,7 +361,6 @@ branch_picker <- function(pattern, limit = preview_bytes_limit(), ns = identity)
       i + 1L, input_id, class = "btn btn-sm btn-default tb-branch-step", title = "Next branch",
       `aria-label` = "Next branch", disabled = if (i >= n) NA, shiny::icon("chevron-right")
     ),
-    if (!is.null(pattern$label)) shiny::tags$span(class = "tb-branch-input", title = "What this branch ran on", pattern$label),
     shiny::tags$code(class = "tb-branch-name", pattern$branch_name),
     if (fits) {
       all_link("All branches")
