@@ -16,9 +16,13 @@ app$wait_for_js(sprintf("document.querySelectorAll('.react-flow__node').length >
 app$run_js("document.querySelector('bslib-input-dark-mode').setAttribute('mode', 'dark')")
 app$wait_for_js("document.documentElement.dataset.bsTheme === 'dark'", timeout = 10000)
 app$wait_for_js("document.querySelector('.tb-script-read') !== null", timeout = 60000)
-# The Debug section's code says where the take's folder is, a path with the
-# recording machine's user in it: hidden, since the GIFs are public.
-app$run_js("const st = document.createElement('style'); st.textContent = '.tb-debug { display: none !important; }'; document.head.appendChild(st);")
+# The Debug section's code says where the take's folder is: hidden when
+# that path has the recording machine's user in it, since the GIFs are
+# public. A take that shows Debug records in a folder that names no user.
+user <- Sys.getenv("USERNAME", Sys.getenv("USER"))
+if (nzchar(user) && grepl(user, dir, fixed = TRUE)) {
+  app$run_js("const st = document.createElement('style'); st.textContent = '.tb-debug { display: none !important; }'; document.head.appendChild(st);")
+}
 s <- app$get_chromote_session()
 Sys.sleep(1.5)
 app$run_js("document.querySelector('.react-flow__controls-fitview').click()")
