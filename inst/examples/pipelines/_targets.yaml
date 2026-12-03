@@ -100,3 +100,7 @@ database:
 stan:
   script: inst/examples/pipelines/targets_stan.R
   store: _targets_examples/stan
+
+stan_demo:
+  script: inst/examples/pipelines/targets_stan_demo.R
+  store: _targets_examples/stan_demo

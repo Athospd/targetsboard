@@ -24,6 +24,11 @@
   ranks, several models in one call, a fit read by another call, and a
   model that doesn't compile. It's the ground for Stan support on the
   board (#443).
+* A short stantargets showcase, the `stan_demo` project of the examples'
+  `_targets.yaml`: the eight schools model, centred and non-centred, fitted
+  in one `tar_stan_mcmc()` call, with a plot of tau from both fits. Its GIF
+  shows a typo in a model found, fixed and rebuilt, the other fit left alone
+  (#452).
 
 * A 2077 theme, dark only, in the picker's editor themes: the neon-on-navy
   colours of VS Code's 2077 theme, with cyan for the focused target and the
