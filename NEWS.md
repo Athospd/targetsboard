@@ -11,8 +11,8 @@
   one line in the run summary after a run, and in `tar_board_state()$hints`.
   They read only the metadata and the manifest; a hint already applied
   never shows (#475).
-* A Timeline tab draws the last run: a bar per target it built, from its
-  start to its end (`tar_meta()`'s `time` less its `seconds`), on lanes
+* The Log tab opens on a timeline of the last run: a bar per target it
+  built, from its start to its end (`tar_meta()`'s `time` less its `seconds`), on lanes
   that keep overlapping targets apart, so a crew run shows how parallel it
   was. It totals the time outside every target, targets' own (setup,
   storing values, metadata): "2.4 s of 9.1 s outside targets". Branches are

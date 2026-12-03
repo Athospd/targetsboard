@@ -5,8 +5,8 @@
 #' board_ui() its script bar, as a browser's address bar, above its card of
 #' tabs: Board, the graph with the value preview beside it;
 #' Problems, what errored or warned, with a count in its title; Log, the
-#' output of the board's latest run; Timeline, the last run's targets over
-#' time (#478); Script, the script as it is on disk and
+#' output of the board's latest run, under the last run's targets over time
+#' (#478); Script, the script as it is on disk and
 #' where things are; Workers, crew's controllers, when the pipeline uses
 #' crew; tar_visnetwork(), the graph as that
 #' function draws it; and tar_meta(). With `options(targetsboard.dev =
@@ -86,8 +86,11 @@ board_tabs_ui <- function(ns, metadata, layout) {
       shiny::tags$span("Problems", problems_count_ui(ns("problems"))), value = "problems",
       problems_ui(ns("problems"))
     ),
-    bslib::nav_panel("Log", value = "log", log_ui(ns("log"))),
-    bslib::nav_panel("Timeline", value = "timeline", timeline_ui(ns("timeline"))),
+    # The last run's timeline above its output (#478): a section, not a tab
+    # of its own, so the tab row keeps its width.
+    bslib::nav_panel("Log", value = "log", shiny::tags$div(
+      class = "tb-log-tab", timeline_ui(ns("timeline")), log_ui(ns("log"))
+    )),
     bslib::nav_panel("Console", value = "console", console_ui(ns("console"))),
     bslib::nav_panel("Script", value = "script", script_view_ui(ns("script_view"))),
     # Shown only when the pipeline uses crew (#137).

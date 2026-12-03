@@ -1170,10 +1170,33 @@ html .Reactable .rt-page-size-select {
 .tb-run-hints {
   display: block;
   margin-top: 0.25rem;
+}
+
 /* The Timeline tab (#478): a lane per row, a bar per target built. The
    canvas's status tokens live in its wrapper; these are the Bootstrap
    colours they come from (R/theme.R), so the bars follow the theme and
    dark mode. */
+.tb-log-tab {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.tb-log-tab > .tb-run-log {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+}
+.tb-log-timeline {
+  flex: 0 0 auto;
+  max-height: 50%;
+  overflow: auto;
+  padding: 0.5rem;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}
+.tb-log-timeline > summary {
+  cursor: pointer;
+  font-weight: 500;
+}
 .tb-timeline-lane {
   display: flex;
   align-items: center;

@@ -1,9 +1,14 @@
-#' The Timeline tab: the last run, one bar per target it built (#478)
+#' The timeline: the last run, one bar per target it built, at the top of
+#' the Log tab (#478)
 #'
 #' @param id The module's id.
 #' @noRd
 timeline_ui <- function(id) {
-  shiny::tags$div(class = "tb-timeline-tab p-3", shiny::uiOutput(shiny::NS(id, "timeline")))
+  shiny::tags$details(
+    class = "tb-log-timeline", open = NA,
+    shiny::tags$summary("Timeline"),
+    shiny::uiOutput(shiny::NS(id, "timeline"))
+  )
 }
 
 #' @rdname timeline_ui
