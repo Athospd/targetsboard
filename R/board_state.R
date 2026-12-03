@@ -31,6 +31,10 @@
 #'   * `hints`: the targets manual's performance advice that fits these
 #'     targets' last builds, a data frame of `name`, `rule`, `why` (in
 #'     numbers), `code` to apply it and the manual's `url`;
+#'   * `timeline`: the last run, a bar per target it built: a data frame of
+#'     `name`, `label`, `start` and `end` (seconds from the run's start),
+#'     `lane` and `status`, with attributes `wall` (the run's seconds) and
+#'     `outside` (the seconds no target ran), or `NULL` before a run;
 #'   * `errors`: what couldn't be read, if anything.
 #' @examples
 #' if (interactive()) {
@@ -64,6 +68,7 @@ tar_board_state <- function(script = targets::tar_config_get("script", project =
       outdated = if (!is.null(reasons)) outdated_reasons(reasons) else list(),
       settings = found$settings,
       hints = performance_hints(read_meta(targets_only = TRUE), found$manifest, crew = length(found$controllers) > 0),
+      timeline = last_run_timeline(),
       errors = found$errors
     ), class = "tar_board_state")
   })

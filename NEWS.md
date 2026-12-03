@@ -11,6 +11,14 @@
   one line in the run summary after a run, and in `tar_board_state()$hints`.
   They read only the metadata and the manifest; a hint already applied
   never shows (#475).
+* A Timeline tab draws the last run: a bar per target it built, from its
+  start to its end (`tar_meta()`'s `time` less its `seconds`), on lanes
+  that keep overlapping targets apart, so a crew run shows how parallel it
+  was. It totals the time outside every target, targets' own (setup,
+  storing values, metadata): "2.4 s of 9.1 s outside targets". Branches are
+  named as the canvas names them; a click shows the target on the board.
+  The same rows are in `tar_board_state()$timeline`, for a script to plot.
+  Lanes aren't workers: crew's own logs (#395) will tell those (#478).
 * A pattern's branches read as what they ran on: unfolded on the canvas,
   `map(post_files)`'s branches show as `404.rmd`, `about.rmd`, not as
   numbers, and the Value pane names a branch by its input next to its hash

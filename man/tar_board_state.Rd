@@ -40,6 +40,10 @@ are set (\code{tar_option_set()} or \verb{_targets.yaml}), or \code{NULL};
 \item \code{hints}: the targets manual's performance advice that fits these
 targets' last builds, a data frame of \code{name}, \code{rule}, \code{why} (in
 numbers), \code{code} to apply it and the manual's \code{url};
+\item \code{timeline}: the last run, a bar per target it built: a data frame of
+\code{name}, \code{label}, \code{start} and \code{end} (seconds from the run's start),
+\code{lane} and \code{status}, with attributes \code{wall} (the run's seconds) and
+\code{outside} (the seconds no target ran), or \code{NULL} before a run;
 \item \code{errors}: what couldn't be read, if anything.
 }
 }

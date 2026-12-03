@@ -1170,4 +1170,61 @@ html .Reactable .rt-page-size-select {
 .tb-run-hints {
   display: block;
   margin-top: 0.25rem;
+/* The Timeline tab (#478): a lane per row, a bar per target built. The
+   canvas's status tokens live in its wrapper; these are the Bootstrap
+   colours they come from (R/theme.R), so the bars follow the theme and
+   dark mode. */
+.tb-timeline-lane {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+.tb-timeline-lane-name {
+  flex: 0 0 4rem;
+  color: var(--bs-secondary-color);
+  font-size: var(--tb-font-size-xxs);
+}
+.tb-timeline-track {
+  position: relative;
+  flex: 1 1 auto;
+  height: 1.75rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+.tb-timeline-bar {
+  position: absolute;
+  top: 0.125rem;
+  bottom: 0.125rem;
+  min-width: 3px;
+  padding: 0 0.25rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid;
+  border-radius: var(--bs-border-radius-sm);
+  font-size: var(--tb-font-size-xxs);
+  text-align: left;
+  cursor: pointer;
+}
+.tb-timeline-built {
+  background: var(--bs-success-bg-subtle);
+  color: var(--bs-success-text-emphasis);
+  border-color: var(--bs-success-border-subtle);
+}
+.tb-timeline-errored {
+  background: var(--bs-danger-bg-subtle);
+  color: var(--bs-danger-text-emphasis);
+  border-color: var(--bs-danger-border-subtle);
+}
+.tb-timeline-warned {
+  background: var(--bs-warning-bg-subtle);
+  color: var(--bs-warning-text-emphasis);
+  border-color: var(--bs-warning-border-subtle);
+}
+.tb-timeline-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-left: 4.5rem;
+  color: var(--bs-secondary-color);
+  font-size: var(--tb-font-size-xxs);
 }
