@@ -1,5 +1,12 @@
 # targetsboard (development version)
 
+* A file target that is a duckdb or SQLite database (`.duckdb`, `.db`,
+  `.sqlite`) shows its tables in the Value pane: each with its columns and
+  types, its row count and its first rows (#299, item 8). The board opens
+  the file itself, read-only, in another process, with no connection code
+  or credentials. While a run holds the file, the pane says so and shows
+  the tables once the run ends.
+
 * The performance hints look tidier and can be put away (#489). The run
   summary shows them as a small "3 hints" button whose tooltip says what
   they are; each hint is a fold, closed, that opens to its numbers, its code

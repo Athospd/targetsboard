@@ -136,7 +136,8 @@ file_section_view <- function(path, target) {
       shiny::tags$p(class = "tb-preview-note", paste("The file's preview failed:", conditionMessage(e)))
     }
   )
-  shiny::tagList(file_facts(path), body)
+  # A database a run holds: built again when the run ends (#299, item 8).
+  structure(shiny::tagList(file_facts(path), body), tb_retry = attr(body, "tb_retry"))
 }
 
 file_facts <- function(path) {
@@ -441,6 +442,7 @@ tar_board_preview.tar_board_file <- function(x, target, ...) {
     ))
   }
   if (ext %in% c("qmd", "rmd")) return(document_view(path, target))
+  if (ext %in% database_extensions) return(database_file_view(path))
   if (ext %in% c("md", "markdown") && file.size(path) < 1e6) {
     return(markdown_view(readLines(path, warn = FALSE, encoding = "UTF-8")))
   }

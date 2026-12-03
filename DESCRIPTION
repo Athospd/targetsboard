@@ -70,6 +70,7 @@ Suggests:
     profvis,
     plotly,
     ragg,
+    RSQLite,
     rstudioapi,
     shinytest2,
     tarchetypes,

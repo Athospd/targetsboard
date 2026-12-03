@@ -533,7 +533,12 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       path <- files$paths[[i]]
       # With the target's paths: a document's rendered file may be one.
       target <- c(files$target, list(files = files$paths))
-      output[[file_output_id(i)]] <- shiny::renderUI(file_section_view(path, target))
+      output[[file_output_id(i)]] <- shiny::renderUI({
+        view <- file_section_view(path, target)
+        # A file a run holds (a database): again when the run ends.
+        if (isTRUE(attr(view, "tb_retry"))) running()
+        view
+      })
     }
     shiny::observeEvent(input$file_open, {
       i <- input_index(input$file_open)
