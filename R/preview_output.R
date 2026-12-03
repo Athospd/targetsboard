@@ -69,7 +69,9 @@ html_view <- function(path) {
 #' with R code in colour. A duckdb or SQLite file (`.duckdb`, `.db`,
 #' `.sqlite`) lists its tables, with their columns, row counts and first
 #' rows: opened read-only, in another process, by the board itself (it needs
-#' DBI and duckdb or RSQLite). A method for, say, `tar_board_file_parquet`
+#' DBI and duckdb or RSQLite). A `.sql` file shows its connection, with
+#' anything like a password masked, and the targets it reads, from
+#' sqltargets' header comments. A method for, say, `tar_board_file_parquet`
 #' adds a type. A rendered website or book (a folder with an `index.html`, as
 #' `tarchetypes::tar_quarto()` returns for a Quarto project) shows its front
 #' page, with its links; a Quarto source shows the page it rendered to, from
@@ -85,6 +87,25 @@ html_view <- function(path) {
 #' replaces the board's own, or a package's, for the same class, and is
 #' dropped when it is removed from the file. The pipeline itself never runs
 #' inside the board.
+#'
+#' @section Glimpsing a database:
+#' A stored dbplyr lazy table keeps its query, not its connection. Its
+#' Value pane offers "Glimpse in the database" (its first 100 rows) and
+#' "Count rows", once `_targetsboard.R` defines how to connect:
+#' ```
+#' tar_board_connect <- function(target, backend) {
+#'   DBI::dbConnect(duckdb::duckdb(), "path/to.duckdb", read_only = TRUE)
+#' }
+#' ```
+#' `target` is the target's name and `backend` its stored connection's
+#' class, such as `"duckdb_connection"`; return `NULL` for a target the
+#' board shouldn't read. Read credentials as the pipeline does (environment
+#' variables, keyring), and connect read-only where you can: the board runs
+#' only the stored query, capped, but can't enforce read-only itself. Each
+#' glimpse asks first, showing the SQL (every time on a warehouse billed by
+#' use), runs in a background process for up to 30 s
+#' (`options(targetsboard.glimpse_timeout)`), and is kept for the session
+#' only: never stored, never in an export.
 #'
 #' @param x The target's value, as [targets::tar_read()] returns it.
 #' @param target What the board knows about the target, from the store: a
@@ -126,6 +147,10 @@ project_preview_method <- function(x) {
 }
 
 clear_project_methods <- function() rm(list = ls(project_methods), envir = project_methods)
+
+# The project's other functions in _targetsboard.R: `connect`, its
+# tar_board_connect() (#299, item 2).
+project_hooks <- new.env(parent = emptyenv())
 
 #' A plot, as a view of a value
 #'

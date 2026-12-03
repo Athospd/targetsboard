@@ -274,8 +274,9 @@ first_lines <- function(path, n) {
 text_lines <- 200
 csv_rows <- 100
 
-text_file_view <- function(path, language = NULL) {
+text_file_view <- function(path, language = NULL, transform = identity) {
   text <- first_lines(path, text_lines)
+  text$lines <- transform(text$lines)
   shiny::tagList(
     if (text$more) shiny::tags$p(class = "tb-table-caption", sprintf("The first %d lines.", text_lines)),
     # Text alone in <pre>: a nested tag would indent the first line.
@@ -448,7 +449,8 @@ tar_board_preview.tar_board_file <- function(x, target, ...) {
   }
   if (ext %in% c("r", "rmd", "qmd")) return(text_file_view(path, "r"))
   if (ext %in% c("json", "geojson", "ndjson", "jsonl")) return(json_view(path, lines = ext %in% c("ndjson", "jsonl")))
-  if (ext %in% c("txt", "log", "yaml", "yml", "md", "markdown", "toml", "sql", "py", "sh")) {
+  if (ext == "sql") return(sql_file_view(path))
+  if (ext %in% c("txt", "log", "yaml", "yml", "md", "markdown", "toml", "py", "sh")) {
     return(text_file_view(path))
   }
   NULL

@@ -6,6 +6,20 @@
   `dbAppendTable()`, `dbCreateTable()`, `copy_to()`, and `dbExecute()` with
   a statement that writes. When the stored value is only `TRUE`, `NULL` or
   a row count, a hint says that targets tracks the value, not the table.
+* A lazy table can be glimpsed in its database (#299, item 2). Define
+  `tar_board_connect(target, backend)` in `_targetsboard.R`, and the Value
+  pane offers "Glimpse in the database" (its first 100 rows) and "Count
+  rows". Each asks first, showing the SQL and, on a warehouse billed by
+  use, the cost; it runs the stored query in a background process for up
+  to 30 s (`options(targetsboard.glimpse_timeout)`), with Cancel, and keeps
+  the result for the session only, under a "Live from ..." banner. Without
+  the function, the buttons are disabled beside a snippet to copy.
+* SQL files and sqltargets queries, offline (#299, item 3). A `.sql` file
+  target shows its connection, from sqltargets' `-- !preview conn=` line,
+  and the targets it reads, from its `-- tar_load()` comments, above the
+  SQL, now coloured. Anything that looks like a password, token or key is
+  masked, in the SQL too. A `tar_sql()` target's Command tab adds its
+  query: the file, its params and the SQL. Nothing connects.
 
 * A file target that is a duckdb or SQLite database (`.duckdb`, `.db`,
   `.sqlite`) shows its tables in the Value pane: each with its columns and

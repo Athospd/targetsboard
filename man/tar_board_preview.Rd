@@ -104,7 +104,9 @@ CSV and TSV files as tables, Markdown, and the first lines of text files,
 with R code in colour. A duckdb or SQLite file (\code{.duckdb}, \code{.db},
 \code{.sqlite}) lists its tables, with their columns, row counts and first
 rows: opened read-only, in another process, by the board itself (it needs
-DBI and duckdb or RSQLite). A method for, say, \code{tar_board_file_parquet}
+DBI and duckdb or RSQLite). A \code{.sql} file shows its connection, with
+anything like a password masked, and the targets it reads, from
+sqltargets' header comments. A method for, say, \code{tar_board_file_parquet}
 adds a type. A rendered website or book (a folder with an \code{index.html}, as
 \code{tarchetypes::tar_quarto()} returns for a Quarto project) shows its front
 page, with its links; a Quarto source shows the page it rendered to, from
@@ -122,6 +124,28 @@ and only that file, when it starts and on Refresh, and registers the
 replaces the board's own, or a package's, for the same class, and is
 dropped when it is removed from the file. The pipeline itself never runs
 inside the board.
+}
+
+\section{Glimpsing a database}{
+
+A stored dbplyr lazy table keeps its query, not its connection. Its
+Value pane offers "Glimpse in the database" (its first 100 rows) and
+"Count rows", once \verb{_targetsboard.R} defines how to connect:
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{tar_board_connect <- function(target, backend) \{
+  DBI::dbConnect(duckdb::duckdb(), "path/to.duckdb", read_only = TRUE)
+\}
+}\if{html}{\out{</div>}}
+
+\code{target} is the target's name and \code{backend} its stored connection's
+class, such as \code{"duckdb_connection"}; return \code{NULL} for a target the
+board shouldn't read. Read credentials as the pipeline does (environment
+variables, keyring), and connect read-only where you can: the board runs
+only the stored query, capped, but can't enforce read-only itself. Each
+glimpse asks first, showing the SQL (every time on a warehouse billed by
+use), runs in a background process for up to 30 s
+(\code{options(targetsboard.glimpse_timeout)}), and is kept for the session
+only: never stored, never in an export.
 }
 
 \examples{
