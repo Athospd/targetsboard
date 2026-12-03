@@ -191,4 +191,10 @@ test_that("tar_board_state() gives the performance hints, for agents (#475)", {
   expect_equal(state$hints$rule, "relative")
   expect_match(state$hints$why, "e.g. to report.txt", fixed = TRUE)
   expect_match(paste(cli::ansi_strip(capture.output(print(state), type = "message")), collapse = "\n"), "Hints:", fixed = TRUE)
+  # Hidden on the board: still here, marked (#489).
+  expect_false(state$hints$hidden)
+  write_hidden_hints("report:relative")
+  state <- tar_board_state()
+  expect_true(state$hints$hidden)
+  expect_match(paste(cli::ansi_strip(capture.output(print(state), type = "message")), collapse = "\n"), "`report` (hidden)", fixed = TRUE)
 })

@@ -30,7 +30,8 @@
 #'     are set (`tar_option_set()` or `_targets.yaml`), or `NULL`;
 #'   * `hints`: the targets manual's performance advice that fits these
 #'     targets' last builds, a data frame of `name`, `rule`, `why` (in
-#'     numbers), `code` to apply it and the manual's `url`;
+#'     numbers), `code` to apply it, the manual's `url`, and whether the
+#'     board's "Don't show this hint" `hidden` it;
 #'   * `timeline`: the last run, a bar per target it built: a data frame of
 #'     `name`, `label`, `start` and `end` (seconds from the run's start),
 #'     `lane` and `status`, with attributes `wall` (the run's seconds) and
@@ -67,7 +68,10 @@ tar_board_state <- function(script = targets::tar_config_get("script", project =
       problems = store_problems(if (!is.null(found$reasons)) targets$name),
       outdated = if (!is.null(reasons)) outdated_reasons(reasons) else list(),
       settings = found$settings,
-      hints = performance_hints(read_meta(targets_only = TRUE), found$manifest, crew = length(found$controllers) > 0),
+      hints = mark_hidden(
+        performance_hints(read_meta(targets_only = TRUE), found$manifest, crew = length(found$controllers) > 0),
+        read_hidden_hints(board_settings_path(store))
+      ),
       timeline = last_run_timeline(),
       errors = found$errors
     ), class = "tar_board_state")
@@ -166,7 +170,7 @@ print.tar_board_state <- function(x, ...) {
   if (NROW(changed)) cli::cli_text("Settings not targets' default: {paste0(changed$name, ' = ', changed$value, collapse = ', ')}.")
   for (i in seq_len(NROW(x$hints))) {
     if (i == 1) cli::cli_text("Hints:")
-    cli::cli_li("{.code {x$hints$name[[i]]}}: {x$hints$why[[i]]} {.code {x$hints$code[[i]]}}")
+    cli::cli_li("{.code {x$hints$name[[i]]}}{if (isTRUE(x$hints$hidden[[i]])) ' (hidden)'}: {x$hints$why[[i]]} {.code {x$hints$code[[i]]}}")
   }
   for (error in x$errors) cli::cli_alert_warning(error)
   invisible(x)

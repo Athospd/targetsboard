@@ -1157,19 +1157,41 @@ html .Reactable .rt-page-size-select {
 }
 
 /* Performance hints (#475): under a target's settings, and the pipeline's
-   in a dialog from the run summary. */
-.tb-hints {
-  margin-top: 0.75rem;
+   in a dialog from the run summary; folds, closed, a target's under one
+   "Hints (n)" (#489). */
+.tb-hints > summary,
+.tb-hint > summary {
+  cursor: pointer;
 }
-.tb-hint + .tb-hint {
-  margin-top: 0.75rem;
+.tb-hint {
+  border-top: var(--bs-border-width) solid var(--bs-border-color-translucent);
+  padding: 0.375rem 0;
 }
-.tb-hint p {
-  margin-bottom: 0.25rem;
+details.tb-hints > .tb-hint:first-of-type {
+  margin-top: 0.375rem;
+}
+.tb-hint > p {
+  margin: 0.375rem 0 0.25rem;
+}
+.tb-hint-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.25rem;
+}
+.tb-hint-manual,
+.tb-hint-hide {
+  color: var(--bs-secondary-color);
+}
+.tb-hint-manual:hover,
+.tb-hint-hide:hover {
+  color: var(--bs-link-hover-color);
+}
+.tb-hints-hidden {
+  margin: 0.5rem 0 0;
 }
 .tb-run-hints {
-  display: block;
-  margin-top: 0.25rem;
+  margin-top: 0.5rem;
 }
 
 /* The Timeline tab (#478): a lane per row, a bar per target built. The

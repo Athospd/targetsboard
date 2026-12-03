@@ -56,7 +56,10 @@ preview_ui <- function(id) {
 #' @param log `function(code)`: logs the value's tar_read() (console_log()).
 #' @param branch_labels Reactive: branch_labeller(), a branch by its input
 #'   (#479).
-#' @param hints Reactive: performance_hints(), for the Settings tab (#475).
+#' @param hints Reactive: performance_hints(), for the Settings tab (#475),
+#'   with a `hidden` column (#489).
+#' @param hint_input The input a hint's "Don't show this hint" and "Show"
+#'   send to (hints_ui()), or NULL.
 #' @return A list of reactives: `target_link`, the target a link in the
 #'   problem pane asks to show.
 #' @noRd
@@ -67,7 +70,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
                            globals = shiny::reactive(NULL), branch_request = shiny::reactive(NULL),
                            db_unchecked = shiny::reactive(character()),
                            log = function(code) NULL, branch_labels = shiny::reactive(function(name) NULL),
-                           hints = shiny::reactive(NULL)) {
+                           hints = shiny::reactive(NULL), hint_input = NULL) {
   stopifnot(
     !shiny::is.reactive(backend), shiny::is.reactive(focused), shiny::is.reactive(open_request),
     shiny::is.reactive(board), shiny::is.reactive(running), shiny::is.reactive(tar_meta),
@@ -198,7 +201,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       found <- hints()
       shiny::tagList(
         settings_ui(if (!is.null(all)) all[all$name %in% focused(), , drop = FALSE]),
-        hints_ui(if (!is.null(found)) found[found$name %in% focused(), , drop = FALSE])
+        hints_ui(if (!is.null(found)) found[found$name %in% focused(), , drop = FALSE], input_id = hint_input)
       )
     })
 

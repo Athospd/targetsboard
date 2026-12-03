@@ -172,8 +172,20 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
       if (!identical(chosen$action, "open_editor")) return()
       open_definition(shiny::req(input_name(chosen$node)), backend$loaded_script())
     })
+    # The hints (#475), less those turned off: all with an option, one at a
+    # time by "Don't show this hint", remembered in the store (#489).
+    hints_changed <- shiny::reactiveVal(0)
+    hints <- shiny::reactive({
+      hints_changed()
+      if (hints_on()) mark_hidden(data$hints(), read_hidden_hints())
+    })
+    shiny::observeEvent(input$hint, {
+      hidden <- if (!is.null(input$hint$hide)) c(read_hidden_hints(), input$hint$hide) else character()
+      write_hidden_hints(hidden)
+      hints_changed(hints_changed() + 1)
+    })
     preview <- preview_server(
-      "preview", backend, branch_labels = data$branch_labels, hints = data$hints,
+      "preview", backend, branch_labels = data$branch_labels, hints = hints, hint_input = session$ns("hint"),
       focused = graph$focused,
       open_request = shiny::reactive(if (preview_request() > 0) preview_request()),
       board = board, running = data$running, tar_meta = data$tar_meta,
@@ -190,7 +202,7 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
     export_server("export", board, graph$selected, data$running, data$tar_meta, backend$loaded_script)
     # Under the run buttons: the run going, or the last one.
     run_summary_server("run_summary", board, data$running, data$progress, data$tar_meta, scope = run$scope, maker = run$maker, stopped = run$stopped,
-                       script = backend$loaded_script, hints = data$hints)
+                       script = backend$loaded_script, hints = hints, hint_input = session$ns("hint"))
     # The switch set before the first run, saved once a run makes the store (#349).
     shiny::observeEvent(data$progress(), backend$save_pending(), ignoreInit = TRUE)
 

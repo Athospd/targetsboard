@@ -31,14 +31,17 @@ run_summary_ui <- function(id) {
 #'   (run_server(), #348).
 #' @param script Reactive: the script the board has loaded, for the code
 #'   that profiles a whole run (#476).
-#' @param hints Reactive: performance_hints(), listed after a run (#475).
+#' @param hints Reactive: performance_hints(), listed after a run (#475),
+#'   with a `hidden` column (#489).
+#' @param hint_input The input a hint's "Don't show this hint" and "Show"
+#'   send to (hints_ui()), or NULL.
 #' @return A reactive: run_summary(), or NULL before any run. It ticks every
 #'   second while a run goes.
 #' @noRd
 run_summary_server <- function(id, board, running, progress, tar_meta = shiny::reactive(NULL),
                                scope = shiny::reactive(NULL), maker = shiny::reactive(NULL),
                                stopped = shiny::reactive(NULL), script = shiny::reactive(NULL),
-                               hints = shiny::reactive(NULL)) {
+                               hints = shiny::reactive(NULL), hint_input = NULL) {
   stopifnot(
     shiny::is.reactive(board), shiny::is.reactive(running), shiny::is.reactive(progress),
     shiny::is.reactive(tar_meta), shiny::is.reactive(scope), shiny::is.reactive(maker),
@@ -84,23 +87,32 @@ run_summary_server <- function(id, board, running, progress, tar_meta = shiny::r
       shape()
       run_summary_tags(shiny::isolate(summary()), profile_id = session$ns("profile"))
     })
-    # The pipeline's hints in one line, each in a dialog (#475): not during
-    # a run, when the metadata is still coming in.
-    hints_line <- shiny::reactive(if (!running()) hints_summary(hints()))
+    # The pipeline's hints as a button, each in a dialog (#475, #489): not
+    # during a run, when the metadata is still coming in.
     output$hints <- shiny::renderUI({
-      line <- hints_line()
-      if (is.null(line)) return(NULL)
-      shiny::actionLink(session$ns("show_hints"), line, class = "tb-run-hints small",
-                        title = "The targets manual's performance advice, applied to your targets")
+      all <- hints()
+      if (running() || is.null(all) || !nrow(all)) return(NULL)
+      shown <- if ("hidden" %in% names(all)) all[!all$hidden, , drop = FALSE] else all
+      label <- if (nrow(shown)) {
+        sprintf("%d %s", nrow(shown), if (nrow(shown) == 1) "hint" else "hints")
+      } else {
+        sprintf("%d hidden %s", nrow(all), if (nrow(all) == 1) "hint" else "hints")
+      }
+      shiny::actionButton(
+        session$ns("show_hints"), label, icon = shiny::icon("lightbulb"),
+        class = "btn-sm btn-outline-secondary tb-run-hints",
+        title = hints_summary(shown) %||% "Every hint is hidden: open to show them again."
+      )
     })
     shiny::observeEvent(input$show_hints, {
       shiny::showModal(shiny::modalDialog(
         title = "Hints",
         shiny::tags$p("From the targets manual's performance chapter, applied to your targets' last builds. Nothing changes until you edit the script."),
-        hints_ui(hints(), names = TRUE),
+        shiny::uiOutput(session$ns("hint_list")),
         size = "l", easyClose = TRUE, footer = shiny::modalButton("Close")
       ))
     })
+    output$hint_list <- shiny::renderUI(hints_ui(hints(), names = TRUE, input_id = hint_input))
 
     # The code that profiles a whole run, to copy (#476): the board runs nothing.
     shiny::observeEvent(input$profile, {
