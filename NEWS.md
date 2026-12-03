@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* A target that writes to a database carries a small database mark on the
+  graph, and when a file target tracks the database it writes to, its
+  Value pane says that every write reruns that file's readers once more
+  (#299, item 9). `update_targetsboard_status()` gains `writes`.
+
 * The board recognises stantargets pipelines (#443, phase 1): each
   `tar_stan_*()` target gets an icon and a line in the Value pane for its
   role (the Stan model, its data, a fit, its draws, summary or sampler

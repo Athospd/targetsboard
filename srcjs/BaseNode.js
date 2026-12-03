@@ -23,6 +23,14 @@ const clockIcon = (
     <path d="M8 4.5V8l2.5 1.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
   </svg>
 );
+// A database: it writes to one (#299, item 9).
+const databaseIcon = (
+  <svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true">
+    <ellipse cx="8" cy="4" rx="5.5" ry="2.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+    <path d="M2.5 4v8c0 1.2 2.5 2.2 5.5 2.2s5.5-1 5.5-2.2V4M2.5 8c0 1.2 2.5 2.2 5.5 2.2s5.5-1 5.5-2.2"
+      fill="none" stroke="currentColor" strokeWidth="1.6" />
+  </svg>
+);
 const BaseNode = ({
   id,
   data,
@@ -69,6 +77,9 @@ const BaseNode = ({
         <span className="queued-mark" title="In the run queue: it runs when the current run ends">{clockIcon}</span>
       ) : data?.warning && (
         <span className="warning-mark" title="Its last build raised warnings">!</span>
+      )}
+      {data?.writes && (
+        <span className="writes-mark" title="It writes to a database: the Value pane says what">{databaseIcon}</span>
       )}
       {data?.branches && (
         <span
