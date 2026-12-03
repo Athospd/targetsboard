@@ -10,7 +10,8 @@ pipeline. Each take has its own folder and builds its own video:
 | `v3/` | `targetsboard-demo-v3.mp4` | v2's path with the waits cut out, zooms framed on what they show, the fix in three steps, and a jazz soundtrack; linked from the package README |
 | `v4/` | `targetsboard-demo-v4.mp4`, `targetsboard-demo-v4-vertical.mp4` | a ~100-second pitch, "See it. Understand it. Fix it. Without rerunning what's already done.": a fast hook (run, fail, fix, rerun one), five chapters on a 21-target pipeline, the Pulse-brand cards and thumbnail; plus a 30-second vertical cut for social media (#179) |
 | `v5/` | `targetsboard-demo-v5.mp4` | "Your first targets pipeline", a ~3-minute tutorial for first-timers: a real Claude Code session, replayed beside the board on nycflights13, from an empty board to a Quarto report and slides, with the terminal, the editor and the board side by side, in Nord dark |
-| `readme/` | `build/readme-demo.gif` | the README's GIF, also the site's home page: an error found, fixed and rebuilt, nothing else rerunning; take four's pipeline and fix in Nord dark, 20 s at 960 px, about 2.5 MB; published to the `media` branch at `demo/readme-demo.gif` (#438) |
+| `readme/` | `build/readme.gif` | the README's GIF, also the site's home page: an error found, fixed and rebuilt, nothing else rerunning; take four's pipeline and fix in Nord dark, 20 s at 960 px, about 2.5 MB; published to the `media` branch at `demo/readme-demo.gif` (#438) |
+| `articles/get-started/` | `build/get-started.gif` | the "Get started" article's GIF: a run turns the airquality example green, then a double-click shows a plot; published to `media` at `demo/articles/get-started.gif` (#434). Every GIF take: `python demo/gif.py <folder>`, with `gif-take.R` for what takes share |
 | `projects/` | `targetsboard-projects.mp4` | a 90-second tutorial on targets projects (`_targets.yaml`), on `dev/projects/`'s sandbox, following its `play.R` |
 
 Take one goes like this:
