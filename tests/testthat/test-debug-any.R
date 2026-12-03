@@ -52,6 +52,8 @@ test_that("the Value pane of any target can reproduce and debug it; one with a p
   code <- app$get_js("document.querySelector('.tb-debug .tb-code-reproduce .tb-copy').dataset.copy")
   expect_match(code, "targets::tar_load(c(a)) # its inputs", fixed = TRUE)
   expect_true(endsWith(code, "a + 1"))
+  # Debug run is its own output: it can come after Reproduce (Windows CI).
+  app$wait_for_js("document.querySelector('.tb-debug .tb-code-debug_run .tb-copy') !== null", timeout = 20000)
   expect_match(app$get_js("document.querySelector('.tb-debug .tb-code-debug_run .tb-copy').dataset.copy"),
                "names = \"b\"", fixed = TRUE)
 
