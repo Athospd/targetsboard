@@ -726,6 +726,11 @@ pre.hljs {
   color: var(--bs-secondary-color);
   font-size: var(--tb-font-size-xxs);
 }
+/* A branch by its input (#479): what it ran on, before its hash name. */
+.tb-branch-input {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
 .tb-branch-all-off {
   color: var(--bs-secondary-color);
 }

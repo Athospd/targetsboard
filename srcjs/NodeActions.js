@@ -66,6 +66,7 @@ export const FocusedNodeToolbar = ({ id, pattern = false, target = true }) => {
 
 // The unfolded pattern's branches, under it: a small node each, in its
 // status's colours, failing ones first; past the cap, how many more (#147).
+// Each reads as its input when that's short (#479), else as its number.
 export const UnfoldedBranches = ({ id }) => {
   const { unfold, onBranch } = useContext(NodeActionsContext);
   if (unfold?.pattern !== id) return null;
@@ -79,10 +80,10 @@ export const UnfoldedBranches = ({ id }) => {
           type="button"
           className={`tb-branch tb-status-${b.status}`}
           data-branch={b.name}
-          title={`${b.name} (branch ${b.position}): ${b.status}`}
+          title={`${b.label ? `${b.label}: ` : ''}${b.name} (branch ${b.position}): ${b.status}`}
           onClick={() => onBranch(id, b.position)}
         >
-          {b.position}
+          {b.label ?? b.position}
         </button>
       ))}
       {unfold.more > 0 && <span className="tb-branches-more">+{unfold.more} more</span>}

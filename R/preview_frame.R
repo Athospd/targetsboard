@@ -354,6 +354,7 @@ branch_picker <- function(pattern, limit = preview_bytes_limit(), ns = identity)
       i + 1L, input_id, class = "btn btn-sm btn-default tb-branch-step", title = "Next branch",
       `aria-label` = "Next branch", disabled = if (i >= n) NA, shiny::icon("chevron-right")
     ),
+    if (!is.null(pattern$label)) shiny::tags$span(class = "tb-branch-input", title = "What this branch ran on", pattern$label),
     shiny::tags$code(class = "tb-branch-name", pattern$branch_name),
     if (fits) {
       all_link("All branches")

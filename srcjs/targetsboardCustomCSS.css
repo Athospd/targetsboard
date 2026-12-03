@@ -374,12 +374,13 @@
 }
 
 /* An unfolded pattern's branches (NodeActions.js, #147): small nodes, by
-   number, wrapping under it; then how many more. */
+   their input when it's short (#479), else by number, wrapping under it;
+   then how many more. */
 .tb-branches {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
-  max-width: 18rem;
+  max-width: 24rem;
   padding: 0.25rem;
   border: 1px solid var(--tb-surface-border);
   border-radius: var(--tb-radius-sm);
@@ -391,6 +392,11 @@
 
 .tb-branch {
   min-width: 1.75rem;
+  /* A label (#479) shows whole up to here, then ends in an ellipsis. */
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   padding: 0.125rem 0.25rem;
   border: 1px solid;
   border-radius: var(--tb-radius-sm);

@@ -30,6 +30,8 @@ graph_ui <- function(id, metadata, layout = NULL) {
 #' @param color_mode Reactive: `"light"` or `"dark"`, the page's mode.
 #' @param tar_meta Reactive: `targets::tar_meta()`, for an unfolded
 #'   pattern's branches.
+#' @param branch_labels Reactive: branch_labeller(), the unfolded
+#'   pattern's branches by their input (#479).
 #' @return A list of reactives, the widget's events: `focused`, the focused
 #'   target; `selected`, the selected targets; `double_clicked`, a target
 #'   double-clicked; `node_action`, an
@@ -43,13 +45,14 @@ graph_server <- function(id, board, progress, running, warned_targets, show, col
                          tar_meta = shiny::reactive(NULL),
                          script = shiny::reactive(NULL),
                          queued = shiny::reactive(character()),
-                         search = shiny::reactive(NULL)) {
+                         search = shiny::reactive(NULL),
+                         branch_labels = shiny::reactive(function(name) NULL)) {
   stopifnot(
     shiny::is.reactive(board), shiny::is.reactive(progress), shiny::is.reactive(running),
     shiny::is.reactive(warned_targets), shiny::is.reactive(show), shiny::is.reactive(color_mode),
     shiny::is.reactive(outdated), shiny::is.reactive(kinds), shiny::is.reactive(costs),
     shiny::is.reactive(tar_meta), shiny::is.reactive(script),
-    shiny::is.reactive(queued), shiny::is.reactive(search)
+    shiny::is.reactive(queued), shiny::is.reactive(search), shiny::is.reactive(branch_labels)
   )
   shiny::moduleServer(id, function(input, output, session) {
     # A new graph: send it whole, with the live statuses on top.
@@ -148,7 +151,7 @@ graph_server <- function(id, board, progress, running, warned_targets, show, col
     shiny::observe({
       pattern <- unfolded()
       if (is.null(pattern)) return(send_command(session, "flow", "unfold"))
-      shown <- pattern_branches(pattern, tar_meta(), progress()$data)
+      shown <- pattern_branches(pattern, tar_meta(), progress()$data, labels = branch_labels()(pattern))
       send_command(session, "flow", "unfold", pattern = shown$pattern, branches = I(shown$branches), more = shown$more)
     })
 

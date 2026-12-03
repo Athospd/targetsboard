@@ -1,5 +1,13 @@
 # targetsboard (development version)
 
+* A pattern's branches read as what they ran on: unfolded on the canvas,
+  `map(post_files)`'s branches show as `404.rmd`, `about.rmd`, not as
+  numbers, and the Value pane names a branch by its input next to its hash
+  name. A label is the slice of the pattern's first `map()` variable when
+  it's short: a file's base name, a string, a number, a date. It comes from
+  the metadata, or from the value when it's small and stored as rds or qs.
+  Otherwise, as for a data frame's rows or a `cross()`, branches keep their
+  numbers. The hash name stays in tooltips and in every piece of code (#479).
 * "Why it is outdated" still names the function that changed after a run
   that built only some of its targets: the ones left outdated said
   "Something it depends on changed." The board remembers it while it's open
