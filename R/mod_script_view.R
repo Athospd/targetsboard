@@ -14,6 +14,7 @@ script_view_ui <- function(id) {
   bslib::card_body(
     class = "tb-script-view",
     shiny::uiOutput(ns("paths")),
+    shiny::uiOutput(ns("settings")),
     shiny::uiOutput(ns("code"))
   )
 }
@@ -22,10 +23,12 @@ script_view_ui <- function(id) {
 #' @param script The script the board has loaded: a reactive.
 #' @param editor Gives the way to open a file in the author's editor, or
 #'   NULL when there is none (board_editor()).
+#' @param settings The pipeline-wide settings, as the poller read them in
+#'   the script's process (`poller_why()`): a reactive, or NULL (#477).
 #' @return Nothing: the tab only shows, and opens its files.
 #' @noRd
-script_view_server <- function(id, script, editor = board_editor) {
-  stopifnot(shiny::is.reactive(script))
+script_view_server <- function(id, script, editor = board_editor, settings = NULL) {
+  stopifnot(shiny::is.reactive(script), is.null(settings) || shiny::is.reactive(settings))
   shiny::moduleServer(id, function(input, output, session) {
     state <- watch_changes(function() script_view_state(script()))
 
@@ -42,6 +45,10 @@ script_view_server <- function(id, script, editor = board_editor) {
       if (is.null(open) || length(row) != 1 || is.na(row) || !row %in% which(openable(paths))) return()
       open(paths$path[row], 1)
       shiny::showNotification(paste0("Opened ", basename(paths$path[row]), " in your editor."), type = "message")
+    })
+    output$settings <- shiny::renderUI({
+      shiny::req(settings, settings())
+      settings_table(settings())
     })
     output$code <- shiny::renderUI({
       shiny::req(state())
@@ -129,6 +136,49 @@ paths_table <- function(paths, open_input = NULL) {
   shiny::tags$table(
     class = "table table-sm align-middle tb-paths",
     shiny::tags$caption(class = "caption-top", "Where things are"),
+    shiny::tags$tbody(rows)
+  )
+}
+
+#' The pipeline-wide settings, as a table (#477)
+#'
+#' Each name links to its help, with what it does on hover; a value that
+#' isn't targets' default is marked.
+#' @param settings `poller_why()`'s `settings`.
+#' @noRd
+settings_table <- function(settings) {
+  help <- "https://docs.ropensci.org/targets/reference/"
+  about <- c(
+    memory = "Whether a target's value stays in memory once built, or is read again when needed.",
+    garbage_collection = "How often a run frees memory: every n targets, or never (0).",
+    trust_timestamps = "Whether to trust files' times, not rehash files that look unchanged.",
+    format = "How each target's value is stored by default.",
+    storage = "Who stores a value: the main process, or the worker that built it.",
+    retrieval = "Who loads a target's inputs: the main process, or the worker.",
+    deployment = "Where targets run by default: on workers, or in the main process.",
+    controller = "crew's controller: the workers a run uses.",
+    seconds_meta_append = "How long a run waits between writes of the metadata: why the board can lag during a run.",
+    seconds_meta_upload = "How long a run waits between uploads of the metadata to the cloud.",
+    seconds_reporter = "How long a run waits between messages in the console."
+  )
+  rows <- lapply(seq_len(nrow(settings)), function(i) {
+    row <- settings[i, ]
+    page <- if (row$where == "_targets.yaml") "tar_make.html" else "tar_option_set.html"
+    shiny::tags$tr(
+      shiny::tags$th(scope = "row", class = "fw-normal", shiny::tags$a(
+        href = paste0(help, page), target = "_blank", rel = "noopener", title = about[[row$name]] %||% NULL,
+        shiny::tags$code(row$name)
+      )),
+      shiny::tags$td(
+        shiny::tags$code(row$value),
+        if (isTRUE(row$changed)) shiny::tags$span(class = "badge text-bg-secondary ms-2 tb-setting-changed", "changed")
+      ),
+      shiny::tags$td(class = "text-muted small", row$where)
+    )
+  })
+  shiny::tags$table(
+    class = "table table-sm align-middle tb-paths tb-settings", # the paths table's look
+    shiny::tags$caption(class = "caption-top", "Pipeline settings"),
     shiny::tags$tbody(rows)
   )
 }

@@ -7,7 +7,8 @@
 #' (`tar_meta`), the targets that warned (`warned_targets`), each built
 #' target's time and size (`costs`, target_costs()) and why the
 #' outdated ones are outdated (`outdated`, outdated_reasons()) and the
-#' targets that are files or reports (`kinds`, target_kinds()).
+#' targets that are files or reports (`kinds`, target_kinds()), and the
+#' pipeline-wide settings (`pipeline_settings`, #477).
 #'
 #' @param id The module's id.
 #' @param backend `board_backend()`: shared by every session, not reactive.
@@ -127,6 +128,7 @@ graph_data_server <- function(id, backend) {
     manifest <- shiny::reactive(after_graph()$manifest)
     controllers <- shiny::reactive(after_graph()$controllers)
     globals <- shiny::reactive(after_graph()$globals) # their values, for their pane (#305)
+    pipeline_settings <- shiny::reactive(after_graph()$settings) # the pipeline-wide ones (#477)
     # The whole network, functions and globals included, for the search (#381).
     network <- shiny::reactive(after_graph()[c("vertices", "edges")])
     # Values dead once stored, and globals that are connections (#299, items 5 and 7).
@@ -158,6 +160,7 @@ graph_data_server <- function(id, backend) {
       manifest = manifest,
       controllers = controllers,
       globals = globals,
+      pipeline_settings = pipeline_settings,
       network = network,
       dead = dead,
       crew = crew

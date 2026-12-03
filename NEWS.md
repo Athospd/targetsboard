@@ -7,6 +7,13 @@
 * On Windows, the board no longer misses a change to the script now and
   then: reading the graph at the moment it was rewritten could fail, and the
   board kept the old graph until the next change (#466).
+* The Script tab shows the pipeline-wide settings under "Where things are":
+  `memory`, `garbage_collection`, `trust_timestamps`, the default `format`,
+  `storage`, `retrieval`, `deployment` and `controller`, and `tar_make()`'s
+  `seconds_meta_append`, `seconds_meta_upload` and `seconds_reporter` from
+  `_targets.yaml`. Each links to its help, and a value that isn't targets'
+  default is marked. They're read in the script's process, and are in
+  `tar_board_state()` too (#477).
 * Files a script sources in a loop over a folder, as
   `lapply(fs::dir_ls("pipelines/", glob = "*.R"), tar_source)` or
   `for (f in list.files("x", full.names = TRUE)) source(f)`, are found:

@@ -77,6 +77,8 @@ body {
 .tb-script-view .tb-paths { table-layout: fixed; margin-bottom: 0.5rem; }
 .tb-script-view .tb-paths caption { font-weight: 600; color: var(--bs-emphasis-color); }
 .tb-script-view .tb-paths th { width: 10rem; font-weight: 500; }
+.tb-script-view .tb-settings th { width: 12rem; }
+.tb-script-view .tb-settings td:last-child { width: 9rem; }
 .tb-path { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
 .tb-path .tb-copy-code { max-width: 100%; }
 .tb-path-note { flex: none; }

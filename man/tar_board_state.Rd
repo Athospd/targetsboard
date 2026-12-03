@@ -34,6 +34,9 @@ statuses, as in \code{\link[targets:tar_network]{targets::tar_network()}});
 colour codes, a branch by its own name. Only the script's targets,
 as the board's Problems pane lists them;
 \item \code{outdated}: for each outdated target, its reasons, as sentences;
+\item \code{settings}: the pipeline-wide settings, a data frame of \code{name},
+\code{value} (as text), \code{changed} (from targets' default) and \code{where} they
+are set (\code{tar_option_set()} or \verb{_targets.yaml}), or \code{NULL};
 \item \code{errors}: what couldn't be read, if anything.
 }
 }

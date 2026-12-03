@@ -25,6 +25,9 @@
 #'     colour codes, a branch by its own name. Only the script's targets,
 #'     as the board's Problems pane lists them;
 #'   * `outdated`: for each outdated target, its reasons, as sentences;
+#'   * `settings`: the pipeline-wide settings, a data frame of `name`,
+#'     `value` (as text), `changed` (from targets' default) and `where` they
+#'     are set (`tar_option_set()` or `_targets.yaml`), or `NULL`;
 #'   * `errors`: what couldn't be read, if anything.
 #' @examples
 #' if (interactive()) {
@@ -56,6 +59,7 @@ tar_board_state <- function(script = targets::tar_config_get("script", project =
       targets = targets,
       problems = store_problems(if (!is.null(found$reasons)) targets$name),
       outdated = if (!is.null(reasons)) outdated_reasons(reasons) else list(),
+      settings = found$settings,
       errors = found$errors
     ), class = "tar_board_state")
   })
@@ -149,6 +153,8 @@ print.tar_board_state <- function(x, ...) {
     cli::cli_text("Outdated:")
     for (name in names(x$outdated)) cli::cli_li("{.code {name}}: {paste(x$outdated[[name]], collapse = ' ')}")
   }
+  changed <- x$settings[x$settings$changed %in% TRUE, , drop = FALSE]
+  if (NROW(changed)) cli::cli_text("Settings not targets' default: {paste0(changed$name, ' = ', changed$value, collapse = ', ')}.")
   for (error in x$errors) cli::cli_alert_warning(error)
   invisible(x)
 }
