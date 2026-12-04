@@ -2,7 +2,7 @@
 
 test_that("debug_ui() gives Reproduce and Debug run, closed at first", {
   html <- as.character(debug_ui("b", command = "f(a)", inputs = "a", seed = 123L))
-  expect_match(html, "<details class=\"tb-command tb-debug\">", fixed = TRUE)
+  expect_match(html, "<details class=\"tb-fold tb-command tb-fold-muted tb-debug\">", fixed = TRUE)
   expect_match(html, "<summary>Debug</summary>", fixed = TRUE)
   expect_match(html, "targets::tar_load(c(a)) # its inputs", fixed = TRUE)
   expect_match(html, "set.seed(123) # its seed", fixed = TRUE)
@@ -14,7 +14,7 @@ test_that("debug_ui() gives Reproduce and Debug run, closed at first", {
 test_that("debug_ui() starts open when asked, and tells the server when it's toggled (#387)", {
   expect_no_match(as.character(debug_ui("b")), "open", fixed = TRUE)
   html <- as.character(debug_ui("b", open = TRUE, toggle_input = "x-debug_toggle"))
-  expect_match(html, "<details class=\"tb-command tb-debug\" open", fixed = TRUE)
+  expect_match(html, "<details class=\"tb-fold tb-command tb-fold-muted tb-debug\" open", fixed = TRUE)
   expect_match(html, 'data-tb-toggle="x-debug_toggle" data-tb-value="&quot;b&quot;"', fixed = TRUE)
   expect_no_match(html, "ontoggle|setInputValue")
 })
