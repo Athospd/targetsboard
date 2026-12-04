@@ -19,6 +19,11 @@
 - [Sharing a
   board](https://athospd.github.io/targetsboard/articles/sharing.md):
 
+### Debugging
+
+- [Reproduce and debug a
+  target](https://athospd.github.io/targetsboard/articles/reproduce-and-debug.md):
+
 ### Reference
 
 - [FAQ and
