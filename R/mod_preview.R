@@ -17,6 +17,7 @@ preview_ui <- function(id) {
     shiny::uiOutput(ns("description")),
     shiny::uiOutput(ns("rule")),
     shiny::uiOutput(ns("kind")),
+    shiny::uiOutput(ns("stan_health")),
     shiny::uiOutput(ns("db_change")),
     shiny::uiOutput(ns("db_writes")),
     shiny::uiOutput(ns("why")),
@@ -372,6 +373,26 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       if (!is.null(hint)) shiny::tags$p(class = "tb-rule tb-kind-hint", hint)
     })
 
+    # A Stan fit's health (#443, phase 2), on the fit, its summary and its
+    # diagnostics: read from the stored targets, once per build of them.
+    stan_health_cache <- new.env(parent = emptyenv())
+    output$stan_health <- shiny::renderUI({
+      shiny::req(is_open(), focused())
+      targets <- shiny::req(stan_health_targets(focused(), commands()))
+      names <- unlist(targets[c("diagnostics", "summary")])
+      meta <- tar_meta()
+      hashes <- if (!is.null(meta) && "data" %in% names(meta)) meta$data[match(names, meta$name)]
+      shiny::req(length(hashes) && !anyNA(hashes)) # built, both
+      key <- paste(c(names, hashes, targets$max_treedepth), collapse = " ")
+      if (is.null(stan_health_cache[[key]])) {
+        read <- function(name) {
+          if (!is.null(name)) tryCatch(targets::tar_read_raw(name, store = store()), error = function(e) NULL)
+        }
+        stan_health_cache[[key]] <- stan_health(read(targets$diagnostics), read(targets$summary), targets$max_treedepth)
+      }
+      stan_health_ui(stan_health_cache[[key]])
+    })
+
     # It reads a database with no change check (#299, item 6).
     output$db_change <- shiny::renderUI({
       shiny::req(is_open(), focused(), focused() %in% db_unchecked())
@@ -433,7 +454,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     # The pane hides an empty block (index.css), and Shiny doesn't render a
     # hidden output: these render anyway, or a block once empty stays so.
     # Each waits for the pane to be open (is_open()).
-    for (id in c("description", "rule", "kind", "db_change", "db_writes", "why", "branch_inputs", "problem", "debug", "debug_run")) {
+    for (id in c("description", "rule", "kind", "stan_health", "db_change", "db_writes", "why", "branch_inputs", "problem", "debug", "debug_run")) {
       shiny::outputOptions(output, id, suspendWhenHidden = FALSE)
     }
 
