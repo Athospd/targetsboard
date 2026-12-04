@@ -2,6 +2,13 @@
 
 ## targetsboard (development version)
 
+- The judicial example runs from the installed package, from any folder,
+  with `tar_make(script = , store = )`
+  ([\#533](https://github.com/Athospd/targetsboard/issues/533)). It
+  finds its files next to the script, and its report reads the run’s own
+  store; before, it needed the package’s source folder, and the report
+  read `_targets`.
+
 - [`tar_board()`](https://athospd.github.io/targetsboard/reference/tar_board.md),
   [`tar_board_app()`](https://athospd.github.io/targetsboard/reference/tar_board.md),
   [`tar_board_state()`](https://athospd.github.io/targetsboard/reference/tar_board_state.md)
