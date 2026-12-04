@@ -24,6 +24,12 @@
 #'   * `problems`: a data frame of `name`, `error` and `warnings`, without
 #'     colour codes, a branch by its own name. Only the script's targets,
 #'     as the board's Problems pane lists them;
+#'   * `stan`: Stan's checks of each built stantargets fit, read from its
+#'     stored diagnostics and summary, never by running Stan: a data frame
+#'     of `fit`, `check` (`divergences`, `treedepth`, `ebfmi`, `rhat`,
+#'     `ess`), `ok`, and the `problem` and what to try (`advice`), `NA`
+#'     when it passed. A check the targets don't allow isn't listed, so a
+#'     fit is never called healthy by default;
 #'   * `outdated`: for each outdated target, its reasons, as sentences;
 #'   * `settings`: the pipeline-wide settings, a data frame of `name`,
 #'     `value` (as text), `changed` (from targets' default) and `where` they
@@ -66,6 +72,7 @@ tar_board_state <- function(script = targets::tar_config_get("script", project =
       run = if (!is.null(handle)) list(pid = run_pid(handle), r_session = interactive_r(handle)),
       targets = targets,
       problems = store_problems(if (!is.null(found$reasons)) targets$name),
+      stan = stan_fits_health(target_commands(found$manifest), read_meta("data", store = store), stan_read(store)),
       outdated = if (!is.null(reasons)) outdated_reasons(reasons) else list(),
       settings = found$settings,
       hints = mark_hidden(
@@ -161,6 +168,11 @@ print.tar_board_state <- function(x, ...) {
       p <- x$problems[i, ]
       cli::cli_li("{.code {p$name}}: {if (!is.na(p$error)) p$error else paste('warning:', p$warnings)}")
     }
+  }
+  failed <- if (NROW(x$stan)) x$stan[!x$stan$ok, , drop = FALSE]
+  if (NROW(failed)) {
+    cli::cli_text("Stan's checks failed:")
+    for (i in seq_len(nrow(failed))) cli::cli_li("{.code {failed$fit[[i]]}}: {failed$problem[[i]]}")
   }
   if (length(x$outdated)) {
     cli::cli_text("Outdated:")

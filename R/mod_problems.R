@@ -25,15 +25,18 @@ problems_ui <- function(id) {
 #' @param tar_meta `tar_meta(targets_only = TRUE)`: a reactive.
 #' @param dead The targets whose stored value is dead (dead_targets()): a
 #'   reactive, or NULL.
+#' @param stan stan_fits_health(): a reactive, or NULL (#443).
 #' @return The name of the target whose row was clicked, a reactive that
 #'   fires on every click, even on the same row twice.
 #' @noRd
-problems_server <- function(id, board, tar_meta, dead = NULL) {
-  stopifnot(shiny::is.reactive(board), shiny::is.reactive(tar_meta), is.null(dead) || shiny::is.reactive(dead))
+problems_server <- function(id, board, tar_meta, dead = NULL, stan = NULL) {
+  stopifnot(shiny::is.reactive(board), shiny::is.reactive(tar_meta), is.null(dead) || shiny::is.reactive(dead),
+            is.null(stan) || shiny::is.reactive(stan))
   shiny::moduleServer(id, function(input, output, session) {
     problems <- shiny::reactive({
       targets <- board_targets(board()$x$nodes)
-      problems_table(tar_meta(), if (length(targets)) targets, dead = if (!is.null(dead)) dead())
+      problems_table(tar_meta(), if (length(targets)) targets, dead = if (!is.null(dead)) dead(),
+                     stan = if (!is.null(stan)) stan())
     })
 
     output$count <- shiny::renderUI({
@@ -53,7 +56,7 @@ problems_server <- function(id, board, tar_meta, dead = NULL) {
           branches = reactable::colDef(name = "Branches", width = 140)
         ),
         defaultPageSize = 50,
-        language = reactable::reactableLang(noData = "No problems: no target errored or warned in its latest build, or stored a dead connection."),
+        language = reactable::reactableLang(noData = "No problems: no target errored or warned in its latest build, stored a dead connection, or failed Stan's checks."),
         on_row_click = session$ns("row_clicked")
       )
     })

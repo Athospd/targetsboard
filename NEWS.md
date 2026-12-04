@@ -6,6 +6,13 @@
   model's executable written while the fit ran: targets doesn't time
   compiling apart from sampling.
 
+* Stan's checks reach the Problems pane and `tar_board_state()` (#443,
+  phase 2): a fit that fails one gets a "Stan" row with its first problem
+  and the other checks it failed, and a click opens its card with what to
+  try. `tar_board_state()$stan` has a row per check made on each built fit,
+  passed or not, and its print lists the failures. The fit's targets are
+  read once per build of them, for every pane.
+
 * A Stan fit's health (stantargets, #443): the Value pane of a fit, its
   summary and its diagnostics shows Stan's checks, from the stored
   targets, never by running Stan: divergences, hits of the maximum tree
