@@ -104,3 +104,7 @@ stan:
 stan_demo:
   script: inst/examples/pipelines/targets_stan_demo.R
   store: _targets_examples/stan_demo
+
+judicial:
+  script: inst/examples/pipelines/targets_judicial.R
+  store: _targets_examples/judicial

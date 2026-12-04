@@ -1,0 +1,18 @@
+DECISÃO FICTÍCIA, escrita para demonstrar o targetsboard. Nomes, empresas e fatos são inventados; qualquer semelhança é coincidência.
+
+PODER JUDICIÁRIO, TJMG (fictício)
+Processo n. 6238410-32.2023.8.13.0702
+Assunto: consumidor
+Autor(a): Pedro Hipotético Alves
+Ré(u): Concessionária de Energia Exemplo S.A.
+Data: 2023-09-18
+
+SENTENÇA
+
+O autor contesta faturas de energia elétrica que, de um mês para outro, triplicaram de valor, sem mudança no seu consumo. Pede a revisão das faturas e a suspensão do corte do fornecimento.
+
+A ré afirma que a leitura do medidor foi regular e que o aumento decorre de consumo acumulado de meses anteriores, lidos por estimativa.
+
+Cabe à concessionária provar a regularidade da medição. A cobrança de consumo acumulado deve ser demonstrada mês a mês, o que não ocorreu. A suspensão do serviço essencial por débito contestado em juízo é indevida.
+
+JULGO PROCEDENTE o pedido para determinar o refaturamento pela média dos doze meses anteriores e vedar o corte do fornecimento em razão das faturas discutidas.
