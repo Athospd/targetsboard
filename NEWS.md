@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* A target that completes during a run, downstream of a target that errored,
+  was canceled or is outdated, stays outdated on the board, as
+  `targets::tar_visnetwork()` and `tar_watch()` show it (#532). Before, it
+  turned up to date, then back to outdated once the run was over.
+
 * A pattern unfolded before the board has read the script shows its
   branches by number with "Labels once the script is read...", rather than
   numbers that turn into labels with no word (#527).

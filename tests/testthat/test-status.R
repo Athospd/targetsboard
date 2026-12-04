@@ -51,3 +51,20 @@ test_that("Invalidate clears an error from the graph, as targets keeps it in pro
   expect_equal(targets::tar_progress(names = "y")$progress, "errored") # targets keeps it
   expect_equal(status_of(), "outdated")
 })
+
+test_that("a target that completes downstream of an error stays outdated, as targets says (#532)", {
+  nodes <- data.frame(
+    id = c("f", "raw", "pdf", "text", "chunks", "other"),
+    type = c("function", "stem", "pattern", "pattern", "stem", "stem"),
+    status = c("outdated", "uptodate", "outdated", "outdated", "outdated", "outdated")
+  )
+  edges <- data.frame(from = c("f", "raw", "pdf", "text", "raw"), to = c("raw", "pdf", "text", "chunks", "other"))
+  live <- c(pdf = "errored", text = "completed", chunks = "completed", other = "completed", raw = "skipped")
+  held <- hold_downstream(live, nodes, edges)
+  # Transitively, but only below the error; an outdated function upstream
+  # doesn't hold what was just built with it.
+  expect_equal(held, c(pdf = "errored", text = "outdated", chunks = "outdated", other = "completed", raw = "skipped"))
+  # An ancestor still outdated in the graph and not rebuilt holds it too.
+  expect_equal(hold_downstream(c(chunks = "completed"), nodes, edges), c(chunks = "outdated"))
+  expect_equal(hold_downstream(character(), nodes, edges), character())
+})

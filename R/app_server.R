@@ -112,6 +112,37 @@ overlay_statuses <- function(nodes, statuses) {
   nodes
 }
 
+#' Hold completed targets below an error as outdated (#532)
+#'
+#' targets doesn't call a target up to date for having completed: with an
+#' errored, canceled or outdated target upstream, `tar_outdated()` and
+#' `tar_visnetwork()` still say outdated. The board follows the run through
+#' the progress file, between two recomputes of `tar_outdated()`, so it
+#' applies that rule itself: each "completed" target with such a target among
+#' its parents, transitively, shows outdated. Functions and globals upstream
+#' don't count: a target just built used them as they are.
+#'
+#' @param statuses Live statuses, a named vector (live_statuses()).
+#' @param nodes,edges The graph, `tar_visnetwork()$x`: its statuses stand for
+#'   the targets with none live.
+#' @return `statuses`, with the held ones "outdated".
+#' @noRd
+hold_downstream <- function(statuses, nodes, edges) {
+  done <- names(statuses)[statuses == "completed"]
+  if (!length(done) || is.null(edges) || !nrow(edges)) return(statuses)
+  targets <- board_targets(nodes)
+  edges <- edges[edges$from %in% targets & edges$to %in% done, , drop = FALSE]
+  status <- stats::setNames(as.character(nodes$status), nodes$id)
+  status[names(statuses)] <- statuses
+  repeat {
+    bad <- names(status)[status %in% c("errored", "canceled", "outdated")]
+    held <- intersect(unique(edges$to[edges$from %in% bad]), names(statuses)[statuses == "completed"])
+    if (!length(held)) return(statuses)
+    statuses[held] <- "outdated"
+    status[held] <- "outdated"
+  }
+}
+
 # Graphs with more targets than this ask before the board draws them, when
 # loaded from the Script field: React Flow keeps every target in the page, and
 # thousands of them can use up the browser's memory.
