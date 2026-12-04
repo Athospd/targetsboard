@@ -45,6 +45,7 @@ when it has one.
   [`summary()`](https://rdrr.io/r/base/summary.html).
 - **A list**: a tree you can unfold.
 - **An htmlwidget** or HTML (`htmltools` tags): itself.
+- **A gt table**: the table as gt draws it, with its formatting.
 - **A file target** (`format = "file"`): each file in its own section:
   images, PDF, HTML, CSV and TSV as tables, Markdown, and the first
   lines of text files. A rendered Quarto or R Markdown report shows its

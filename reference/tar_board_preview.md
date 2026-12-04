@@ -34,6 +34,9 @@ tar_board_preview(x, target, ...)
 # S3 method for class 'htmlwidget'
 tar_board_preview(x, target, ...)
 
+# S3 method for class 'gt_tbl'
+tar_board_preview(x, target, ...)
+
 # S3 method for class 'character'
 tar_board_preview(x, target, ...)
 
