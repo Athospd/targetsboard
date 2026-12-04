@@ -52,6 +52,7 @@ Imports:
     targets (>= 1.11.1),
     visNetwork
 Suggests:
+    bigrquery,
     broom,
     chromote,
     clustermq,

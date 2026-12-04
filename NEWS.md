@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* On BigQuery, a glimpse's dialog shows what its query would process,
+  from BigQuery's dry run, which isn't billed: "BigQuery estimates it
+  processes 1.5 GB" (#299, item 2). A failed or slow dry run says so, and
+  the read can still run. bigrquery joins Suggests.
+
 * A target that writes to a database carries a small database mark on the
   graph, and when a file target tracks the database it writes to, its
   Value pane says that every write reruns that file's readers once more
