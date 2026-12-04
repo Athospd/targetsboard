@@ -234,10 +234,11 @@ fail.</li>
 <p>The <strong>Script</strong> tab shows where the store’s workspaces
 are.</p>
 <p><strong>A workspace outlives the error.</strong> targets keeps it
-after you fix the target and it builds again, and Reproduce loads a
-workspace whenever there is one: for a fixed target, that is the failed
-build’s inputs and seed, not today’s (#512). Clear the old ones when
-that matters:</p>
+after you fix the target and it builds again: it holds the failed
+build’s inputs and seed, not today’s. The board spots it, a workspace
+older than the target’s last good build, and Reproduce skips it: it
+loads today’s inputs and says so (#512). The old files stay in the store
+until you clear them:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">targets</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/targets/reference/tar_destroy.html" class="external-link">tar_destroy</a></span><span class="op">(</span>destroy <span class="op">=</span> <span class="st">"workspaces"</span><span class="op">)</span> <span class="co"># every workspace in the store</span></span></code></pre></div>
 <p>It deletes nothing else, and targets asks first. To clear one
