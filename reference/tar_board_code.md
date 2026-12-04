@@ -12,7 +12,8 @@ tar_board_code(
   name,
   what = c("reproduce", "debug_run", "read"),
   script = targets::tar_config_get("script", project = project),
-  project = Sys.getenv("TAR_PROJECT", "main")
+  project = Sys.getenv("TAR_PROJECT", "main"),
+  store = NULL
 )
 ```
 
@@ -39,6 +40,12 @@ tar_board_code(
 
   The project of `_targets.yaml` to start on. Defaults to the
   `TAR_PROJECT` environment variable, or `"main"`.
+
+- store:
+
+  Path to the data store, as `targets::tar_make(store = )` takes it.
+  Defaults to the project's, from `_targets.yaml`. Every part of the
+  board reads it, and the runs it starts write to it (#531).
 
 ## Value
 

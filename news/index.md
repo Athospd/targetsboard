@@ -2,6 +2,21 @@
 
 ## targetsboard (development version)
 
+- [`tar_board()`](https://athospd.github.io/targetsboard/reference/tar_board.md),
+  [`tar_board_app()`](https://athospd.github.io/targetsboard/reference/tar_board.md),
+  [`tar_board_state()`](https://athospd.github.io/targetsboard/reference/tar_board_state.md)
+  and
+  [`tar_board_code()`](https://athospd.github.io/targetsboard/reference/tar_board_code.md)
+  take `store`, as targets’ own functions do
+  ([\#531](https://github.com/Athospd/targetsboard/issues/531)). Before,
+  `store =` fell into `...` and reached only the graph’s drawing, while
+  the rest of the board watched the project’s store: a run started from
+  the console with `tar_make(store = )` never showed on the board. Every
+  part of the board, and every run it starts, now reads that store. An
+  argument `...` doesn’t take (it goes to
+  [`targets::tar_visnetwork()`](https://docs.ropensci.org/targets/reference/tar_visnetwork.html))
+  is an error, rather than dropped without a word.
+
 - A target that completes during a run, downstream of a target that
   errored, was canceled or is outdated, stays outdated on the board, as
   [`targets::tar_visnetwork()`](https://docs.ropensci.org/targets/reference/tar_visnetwork.html)

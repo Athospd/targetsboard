@@ -18,6 +18,7 @@ tar_board(
   verbose = TRUE,
   scripts = NULL,
   project = Sys.getenv("TAR_PROJECT", "main"),
+  store = NULL,
   ...
 )
 
@@ -28,6 +29,7 @@ tar_board_app(
   options = list(),
   scripts = NULL,
   project = Sys.getenv("TAR_PROJECT", "main"),
+  store = NULL,
   ...
 )
 ```
@@ -87,6 +89,12 @@ tar_board_app(
   The project of `_targets.yaml` to start on. Defaults to the
   `TAR_PROJECT` environment variable, or `"main"`.
 
+- store:
+
+  Path to the data store, as `targets::tar_make(store = )` takes it.
+  Defaults to the project's, from `_targets.yaml`. Every part of the
+  board reads it, and the runs it starts write to it (#531).
+
 - ...:
 
   Passed on to
@@ -94,7 +102,8 @@ tar_board_app(
   on every redraw of `script`'s graph, e.g.
   `names = starts_with("model")`, `allow`, `exclude`, `shortcut = TRUE`,
   `degree_from`. tidyselect expressions are kept as written. Another
-  script loaded from the board is drawn whole.
+  script loaded from the board is drawn whole. Anything
+  `tar_visnetwork()` doesn't take is an error.
 
 - options:
 

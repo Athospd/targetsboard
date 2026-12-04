@@ -88,6 +88,7 @@ object instead, to run in the foreground or deploy.</p>
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  scripts <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  project <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"TAR_PROJECT"</span>, <span class="st">"main"</span><span class="op">)</span>,</span>
+<span>  store <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -98,6 +99,7 @@ object instead, to run in the foreground or deploy.</p>
 <span>  options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  scripts <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  project <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"TAR_PROJECT"</span>, <span class="st">"main"</span><span class="op">)</span>,</span>
+<span>  store <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -159,11 +161,18 @@ them as you type; only these can be chosen. Pick one and press Load.</p></dd>
 the <code>TAR_PROJECT</code> environment variable, or <code>"main"</code>.</p></dd>
 
 
+<dt id="arg-store">store<a class="anchor" aria-label="anchor" href="#arg-store"></a></dt>
+<dd><p>Path to the data store, as <code>targets::tar_make(store = )</code>
+takes it. Defaults to the project's, from <code>_targets.yaml</code>. Every part
+of the board reads it, and the runs it starts write to it (#531).</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Passed on to <code><a href="https://docs.ropensci.org/targets/reference/tar_visnetwork.html" class="external-link">targets::tar_visnetwork()</a></code> on every redraw of
 <code>script</code>'s graph, e.g. <code>names = starts_with("model")</code>, <code>allow</code>,
 <code>exclude</code>, <code>shortcut = TRUE</code>, <code>degree_from</code>. tidyselect expressions are
-kept as written. Another script loaded from the board is drawn whole.</p></dd>
+kept as written. Another script loaded from the board is drawn whole.
+Anything <code>tar_visnetwork()</code> doesn't take is an error.</p></dd>
 
 
 <dt id="arg-options">options<a class="anchor" aria-label="anchor" href="#arg-options"></a></dt>
