@@ -23,9 +23,8 @@ dir <- if (.Platform$OS.type == "windows") "C:/tbgif/stan-demo" else "/tmp/tbgif
 unlink(dir, recursive = TRUE)
 dir.create(file.path(dir, "stan"), recursive = TRUE)
 pipelines <- file.path(DEMO, "..", "inst", "examples", "pipelines")
-script <- readLines(file.path(pipelines, "targets_stan_demo.R"))
-stopifnot(sum(grepl("inst/examples/pipelines/stan", script, fixed = TRUE)) == 1)
-writeLines(sub("inst/examples/pipelines/stan", "stan", script, fixed = TRUE), file.path(dir, "_targets.R"))
+# The script finds stan/ next to itself (#530).
+file.copy(file.path(pipelines, "targets_stan_demo.R"), file.path(dir, "_targets.R"))
 file.copy(file.path(pipelines, "stan", "schools_centered.stan"), file.path(dir, "stan"))
 model <- file.path(dir, "stan", "schools_noncentered.stan")
 good <- readLines(file.path(pipelines, "stan", "schools_noncentered.stan"))

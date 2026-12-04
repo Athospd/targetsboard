@@ -29,6 +29,8 @@
 
 library(targets)
 tar_option_set(packages = c("DBI", "duckdb", "dplyr", "dbplyr"))
+# The SQL files, next to this script: from a clone or the installed package (#530).
+sql_dir <- file.path(dirname(tar_path_script()), "sql")
 
 db_path <- file.path(dirname(tar_config_get("store")), "database_files", "examples.duckdb")
 parquet_path <- file.path(dirname(db_path), "cars_parquet")
@@ -105,7 +107,7 @@ list(
   ),
 
   # SQL: a .sql file target, and a parameterised query.
-  tar_target(top_cars_sql, "inst/examples/pipelines/sql/top_cars.sql", format = "file"),
+  tar_target(top_cars_sql, file.path(sql_dir, "top_cars.sql"), format = "file"),
   tar_target(top_cars, with_db(db_file, function(con) {
     DBI::dbGetQuery(con, paste(readLines(top_cars_sql), collapse = "\n"))
   })),

@@ -41,9 +41,12 @@
 #   search, or DataJud's API. Slow, and subject to the site's terms.
 # - PGHOST (and PGUSER, PGPASSWORD, PGDATABASE) set and answering: the tables
 #   go to PostgreSQL with pgvector, through RPostgres, with a GIN index on a
-#   tsvector for full-text search. A local one, with pgvector:
-#     docker run -d --name judicial-pg -e POSTGRES_PASSWORD=demo -p 5432:5432 pgvector/pgvector:pg17
-#     Sys.setenv(PGHOST = "localhost", PGUSER = "postgres", PGPASSWORD = "demo", PGDATABASE = "postgres")
+#   tsvector for full-text search. A local one, with pgvector, on port 5433:
+#   a PostgreSQL already installed here usually holds 5432 and would answer
+#   instead (without pgvector).
+#     docker run -d --name judicial-pg -e POSTGRES_PASSWORD=demo -p 5433:5432 pgvector/pgvector:pg17
+#     Sys.setenv(PGHOST = "localhost", PGPORT = "5433", PGUSER = "postgres", PGPASSWORD = "demo", PGDATABASE = "postgres")
+#   When it doesn't answer, the example says so and uses duckdb.
 # - To glimpse the tables from the board, copy judicial/_targetsboard.R to
 #   the folder the board runs in.
 # - A real embedding model (Ollama through ollamar, or an API): swap
