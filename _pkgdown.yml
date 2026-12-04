@@ -65,6 +65,10 @@ articles:
   - articles/large-graph
   - articles/scripts-and-projects
   - articles/sharing
+- title: Debugging
+  navbar: Debugging
+  contents:
+  - articles/reproduce-and-debug
 - title: Reference
   navbar: Reference
   contents:
