@@ -19,6 +19,11 @@
 - [Sharing a
   board](https://athospd.github.io/targetsboard/articles/sharing.md):
 
+### Data and models
+
+- [Pipelines that use a
+  database](https://athospd.github.io/targetsboard/articles/databases.md):
+
 ### Debugging
 
 - [Reproduce and debug a
