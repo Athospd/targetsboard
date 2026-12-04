@@ -130,3 +130,55 @@ test_that("a .stan file previews as Stan code (#443, phase 1c)", {
   expect_match(html, "<pre class=\"tb-preview-text language-stan\">", fixed = TRUE)
   expect_match(html, "parameters { real y; }", fixed = TRUE)
 })
+
+# #443, phase 1c: the compile note.
+
+compile_case <- function(exe_age) {
+  dir <- withr::local_tempdir(.local_envir = parent.frame())
+  writeLines("parameters { real y; }", file.path(dir, "x.stan"))
+  ended <- Sys.time()
+  meta <- data.frame(name = c("fit", "other"), seconds = c(20, 1))
+  meta$time <- c(ended, ended)
+  if (!is.na(exe_age)) {
+    writeLines("", file.path(dir, "x.exe"))
+    Sys.setFileTime(file.path(dir, "x.exe"), ended - exe_age)
+  }
+  list(
+    dir = dir, meta = meta,
+    commands = c(file = "\"x.stan\"", fit = "stantargets::tar_stan_mcmc_run(stan_file = file, data = d)", other = "f(fit)")
+  )
+}
+
+test_that("a fit whose model's executable was written while it ran includes compiling (#443, phase 1c)", {
+  case <- compile_case(exe_age = 5) # written 5 s before the 20 s build ended
+  expect_equal(stan_compiled(c("fit", "other", "file"), case$commands, case$meta, case$dir), "fit")
+})
+
+test_that("a fit whose executable was already there, or is gone, didn't compile (#443, phase 1c)", {
+  before <- compile_case(exe_age = 600)
+  expect_equal(stan_compiled("fit", before$commands, before$meta, before$dir), character())
+  gone <- compile_case(exe_age = NA)
+  expect_equal(stan_compiled("fit", gone$commands, gone$meta, gone$dir), character())
+  # A fit not built yet: no metadata.
+  expect_equal(stan_compiled("fit", gone$commands, gone$meta[0, ], gone$dir), character())
+})
+
+test_that("the executable without .exe counts too, as on Linux and macOS (#443, phase 1c)", {
+  case <- compile_case(exe_age = NA)
+  writeLines("", file.path(case$dir, "x"))
+  Sys.setFileTime(file.path(case$dir, "x"), case$meta$time[1] - 3)
+  expect_equal(stan_compiled("fit", case$commands, case$meta, case$dir), "fit")
+})
+
+test_that("the run summary says a run's fits compiled their model (#443, phase 1c)", {
+  progress <- data.frame(name = "fit", type = "stem", parent = "fit", progress = "completed")
+  now <- Sys.time()
+  one <- run_summary(progress, "fit", started = now - 30, ended = now, compiled = "fit")
+  html <- as.character(run_summary_tags(one))
+  expect_match(html, "Includes compiling the Stan model of fit", fixed = TRUE)
+  expect_true("compiled" %in% names(run_summary_shape(one)))
+  two <- run_summary(progress, "fit", started = now - 30, ended = now, compiled = c("a", "b"))
+  expect_match(as.character(run_summary_tags(two)), "Includes compiling the Stan models of a and b", fixed = TRUE)
+  none <- as.character(run_summary_tags(run_summary(progress, "fit", started = now - 30, ended = now)))
+  expect_no_match(none, "compiling", fixed = TRUE)
+})

@@ -112,6 +112,39 @@ stan_model_path <- function(command) {
   if (is.character(value) && length(value) == 1 && grepl("[.]stan$", value, ignore.case = TRUE)) value
 }
 
+#' The Stan fits whose last build includes compiling their model (#443, phase 1c)
+#'
+#' A guess, as targets can't time compiling apart from sampling: cmdstanr
+#' writes the model's executable next to its `.stan` file (`x.exe`, or `x`
+#' off Windows), so an executable written during the fit's build means the
+#' build compiled it.
+#' @param names The targets to look at; those that aren't fits are left out.
+#' @param commands Every target's command (target_commands()).
+#' @param meta `tar_meta()`, with `name`, `time` (when the build ended) and
+#'   `seconds`.
+#' @param dir The pipeline's folder, which the model's path is relative to.
+#' @return The names of those fits.
+#' @noRd
+stan_compiled <- function(names, commands, meta, dir = board_dir()) {
+  if (is.null(meta) || !all(c("name", "time", "seconds") %in% names(meta))) return(character())
+  fits <- names[names %in% meta$name & names %in% names(commands)]
+  fits <- fits[grepl("tar_stan_(mcmc|vb|mle|gq)_run[(]", commands[fits])]
+  compiled <- vapply(fits, function(name) {
+    call <- tryCatch(str2lang(commands[[name]]), error = function(e) NULL)
+    file <- if (is.call(call)) call[["stan_file"]]
+    model <- if (is.name(file)) stan_model_path(unname(commands[as.character(file)]))
+    if (is.null(model)) return(FALSE)
+    exe <- file.path(dir, sub("[.]stan$", "", model, ignore.case = TRUE))
+    written <- file.mtime(c(exe, paste0(exe, ".exe")))
+    row <- meta[match(name, meta$name), ]
+    ended <- as.POSIXct(row$time)
+    started <- ended - row$seconds
+    # A second's slack: file times and targets' clock round differently.
+    any(written >= started - 1 & written <= ended + 1, na.rm = TRUE)
+  }, logical(1))
+  fits[compiled]
+}
+
 #' What a target's kind means, in a line for the Value pane (#157)
 #' @param kind A target_kinds() value, or NULL.
 #' @param name,commands The target and every target's command

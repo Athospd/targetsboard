@@ -207,7 +207,8 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
     export_server("export", board, graph$selected, data$running, data$tar_meta, backend$loaded_script)
     # Under the run buttons: the run going, or the last one.
     run_summary_server("run_summary", board, data$running, data$progress, data$tar_meta, scope = run$scope, maker = run$maker, stopped = run$stopped,
-                       script = backend$loaded_script, hints = hints, hint_input = session$ns("hint"))
+                       script = backend$loaded_script, hints = hints, hint_input = session$ns("hint"),
+                       commands = shiny::reactive(target_commands(data$manifest())))
     # The switch set before the first run, saved once a run makes the store (#349).
     shiny::observeEvent(data$progress(), backend$save_pending(), ignoreInit = TRUE)
 
