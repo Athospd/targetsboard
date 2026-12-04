@@ -34,6 +34,42 @@ test_that("Refresh loads the preview methods again", {
   })
 })
 
+test_that("_targetsboard.R is read again when it changes, with no Refresh (#473)", {
+  skip_on_cran()
+  local_pipeline()
+  withr::defer(load_preview_methods("no_such_file.R"))
+  args <- script_args()
+  shiny::testServer(script_server, args = args, {
+    before <- session$returned$methods()
+    expect_false(exists("tb473", envir = project_methods))
+
+    # Written while the board is open: its methods load.
+    writeLines("tar_board_preview.tb473 <- function(x, target) NULL", "_targetsboard.R")
+    session$elapse(1100)
+    session$flushReact()
+    expect_equal(session$returned$methods(), before + 1)
+    expect_true(exists("tb473", envir = project_methods))
+
+    # Unchanged: nothing is read again.
+    session$elapse(1100)
+    session$flushReact()
+    expect_equal(session$returned$methods(), before + 1)
+
+    # A syntax error: the methods read before stay.
+    writeLines("tar_board_preview.tb473 <- function(x, target) {", "_targetsboard.R")
+    session$elapse(1100)
+    session$flushReact()
+    expect_equal(session$returned$methods(), before + 2)
+    expect_true(exists("tb473", envir = project_methods))
+
+    # Deleted: the project's methods go.
+    unlink("_targetsboard.R")
+    session$elapse(1100)
+    session$flushReact()
+    expect_false(exists("tb473", envir = project_methods))
+  })
+})
+
 test_that("its ids are in its namespace", {
   html <- as.character(script_ui("script", "_targets.R", "other.R"))
   expect_match(html, 'id="script-suggestions"', fixed = TRUE)
