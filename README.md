@@ -59,65 +59,56 @@ remotes::install_github("Athospd/targetsboard")
 
 ## Usage
 
-In your normal targets workflow, launch the board with `tar_board()`:
+In a folder with a `_targets.R`, launch the board with `tar_board()`.
+Like `tar_watch()`, it needs no arguments: it reads the project’s script
+and store, serves the board on port 8765 (or the next free one) and
+opens it in your browser.
 
 ``` r
 library(targetsboard)
 
 app <- tar_board()                     # opens the board in your browser
-
 targets::tar_make()                    # the board follows along
-
-app$is_alive()
-readLines(app$get_output_file())       # the board's log
 browseURL(attr(app, "url"))            # reopen it after closing the tab
 app$kill()                             # shut it down, or press the power button
 ```
 
-You can also run the pipeline from the board. **Run all** makes the
-whole pipeline, and **Stop** kills the run going, wherever it was
-started. **Invalidate all** makes every target outdated with
-`targets::tar_invalidate()`, so the next run builds them all again: it
-asks first, and is disabled while a run is going. To run or invalidate
-some targets, right-click one, or use the toolbar over it. Ctrl-click
-(Cmd-click on a Mac) or Shift-drag selects several targets, and the menu
-can select what a target depends on or what depends on it: the menu and
-toolbar of a group act on all of it. Two switches under **Run all** help
-debugging: **Keep going after errors** builds what it can after an
-error, and **Stop at warnings** turns warnings into errors, so they
-leave a workspace. Runs from the board go on if the board stops.
+On the board, you can:
 
-A target with a problem shows it first in its pane, and the **Problems**
-tab lists them all; the **Log** tab shows the latest run’s output. While
-a run goes, a pattern shows how many of its branches are done.
+- **Run** the whole pipeline, or only the targets you select, and
+  **Stop** a run, wherever it was started: [Running your
+  pipeline](https://athospd.github.io/targetsboard/articles/running.html).
+- **See why** a target is outdated, or why a run skips it: [Why a target
+  reruns, or
+  doesn’t](https://athospd.github.io/targetsboard/articles/why-it-reruns.html).
+- **Preview** any target’s value: [Looking at
+  values](https://athospd.github.io/targetsboard/articles/looking-at-values.html).
+- **Debug** a failed target, and copy the code that reproduces it: [When
+  a target
+  fails](https://athospd.github.io/targetsboard/articles/when-a-target-fails.html)
+  and [Reproduce and debug a
+  target](https://athospd.github.io/targetsboard/articles/reproduce-and-debug.html).
+- **Find** a target in a large graph, and **share** the board as one
+  HTML page: [Finding your way in a large
+  graph](https://athospd.github.io/targetsboard/articles/large-graph.html),
+  [Sharing a
+  board](https://athospd.github.io/targetsboard/articles/sharing.html).
 
-Like `targets::tar_watch()`, `tar_board()` needs no arguments: it shows
-the current project’s pipeline, using the script and store from its
-targets configuration (`_targets.R` and `_targets/` unless
-`_targets.yaml` says otherwise). The graph comes from the script, since
-the store only records statuses; without a script yet, the board starts
-empty and draws the pipeline once the script appears. As `tar_watch()`
-does, `tar_board()` serves it in the background, on port 8765 (or the
-`shiny.port` option, or the next free port when 8765 is taken), waits
-until it is up, opens it in your browser and prints its
-url; `browse = FALSE` skips the browser. It also takes a `script`, a
-`port`, a `host` and `targets_only`, and `scripts`: other scripts to
-switch to, listed in the board’s Script field, which filters them as you
-type. To run the board in the foreground, or deploy it, use the Shiny
-app object instead:
-
-``` r
-shiny::runApp(tar_board_app(script = "_targets.R"))
-```
+New to the board? Start with [Get
+started](https://athospd.github.io/targetsboard/articles/get-started.html),
+or [Coming from
+tar_watch()](https://athospd.github.io/targetsboard/articles/coming-from-tar-watch.html).
+`?tar_board` lists its arguments (a `script`, a `port`, other `scripts`
+to switch to), and the
+[Options](https://athospd.github.io/targetsboard/articles/options.html)
+article its settings. To run the board in the foreground, or deploy it,
+use the Shiny app object: `shiny::runApp(tar_board_app())`.
 
 ### Example pipelines
 
 From a clone of this repository, `inst/examples/pipelines/` has
-pipelines to try the board with: a bootstrap analysis with dynamic and
-static branching, row groups and values of unusual types; one pipeline
-per situation the tests cover (a slow run, problems, run modes, groups
-of targets, …); and two bootstraps at scale. Each is a targets project,
-with its own store:
+pipelines to try the board with, each a targets project with its own
+store:
 
 ``` r
 Sys.setenv(
@@ -130,102 +121,41 @@ targetsboard::tar_board()
 
 ### The DAG widget in your own Shiny app
 
-`targetsboard()` and `update_targetsboard()` take the nodes and edges of
-`targets::tar_visnetwork()`:
+`targetsboard()` draws the board’s graph from
+`targets::tar_visnetwork()`’s nodes and edges; see `?targetsboard` for
+updating it and following a run.
 
 ``` r
 library(shiny)
 net <- targets::tar_visnetwork(targets_only = TRUE)$x
-
 ui <- fluidPage(targetsboard("dag", net$nodes, net$edges, height = "600px"))
-
 server <- function(input, output, session) {
-  observe({
-    invalidateLater(2000)
-    net <- targets::tar_visnetwork(targets_only = TRUE)$x
-    update_targetsboard(session, "dag", net$nodes, net$edges, height = "600px")
-  })
   observe(print(input$dag_focused_node)) # id of the focused target
 }
-
 shinyApp(ui, server)
-```
-
-`tar_visnetwork()` hashes the whole pipeline, which gets slow on big
-ones. To follow a running pipeline, push only the statuses from
-`targets::tar_progress()` with `update_targetsboard_status()`: the
-widget updates them in place.
-
-``` r
-progress <- targets::tar_progress()
-update_targetsboard_status(session, "dag", setNames(progress$progress, progress$name))
 ```
 
 ## With Claude Code
 
-A Claude Code plugin teaches Claude to work next to the board: read what it
-shows (`tar_board_state()`), explain and reproduce a failed target
-(`tar_board_code()`), run safely around the store's lock, and open or share
-the board. Install it from this repository:
+A Claude Code plugin teaches Claude to work next to the board: read what
+it shows (`tar_board_state()`), explain and reproduce a failed target
+(`tar_board_code()`), and run safely around the store’s lock.
 
-```
-/plugin install targetsboard --marketplace Athospd/targetsboard
-```
-
-Or from a shell:
-
-```
+``` sh
 claude plugin install targetsboard --marketplace Athospd/targetsboard
 ```
 
-Or, on Claude Code before 2.1.275:
-
-```
-/plugin marketplace add Athospd/targetsboard
-/plugin install targetsboard@targetsboard
-```
-
-### What it does, and what it doesn't
-
-- **It's instructions only.** The plugin is two Markdown files Claude reads:
-  [`SKILL.md`](inst/skills/targetsboard/SKILL.md) and
-  [`targets-gotchas.md`](inst/skills/targetsboard/references/targets-gotchas.md),
-  a few minutes' reading. No hooks, servers or scripts, and no
-  `allowed-tools`: it grants no permissions, so Claude Code still asks before
-  each command, as your permission settings say.
-- **Why the install warns you.** Claude Code shows the same warning for every
-  plugin from a marketplace other than Anthropic's: a plugin *could* run code.
-  This one has none to run.
-- **What Claude reads, and runs.** It reads the board's state, the errors and
-  your code. It runs your pipeline (`tar_make()`, or the code that reproduces
-  a target) only when you ask it to run or to fix and run, after saying what
-  will rerun and which targets write outside the store (files, reports,
-  databases): your pipeline's code runs with its side effects.
-- **What it never does without asking:** delete or invalidate the store,
-  unlock a store another R session holds, read values from the cloud, start
-  a long run, or share an export (which holds your targets' values). It never
-  installs packages, writes outside the project's folder, or changes Claude
-  Code's settings.
-- **Before letting Claude edit**, commit your work, so every change is a
-  diff you can review or undo.
-- **Updates are yours to take.** Claude Code doesn't update plugins from
-  marketplaces other than Anthropic's unless you turn auto-update on (the
-  Marketplaces tab of `/plugin`). To stay on a version you've read, add the
-  marketplace at its tag, e.g. `/plugin marketplace add
-  Athospd/targetsboard#v0.4.0`.
-- **To remove it:** `/plugin uninstall targetsboard`, or
-  `/plugin marketplace remove targetsboard` to remove the marketplace with it.
+It’s instructions only, two Markdown files Claude reads
+([`SKILL.md`](inst/skills/targetsboard/SKILL.md)): no hooks, scripts or
+permissions. Claude still asks before each command, and runs your
+pipeline only when you ask it to.
 
 ## Development
 
-- The React front end lives in `srcjs/`. The built bundle in
-  `inst/htmlwidgets/` is committed, so installing needs no Node. After
-  changing `srcjs/`, run `npm ci` once, then `npm run build` and commit
-  the bundle (CI checks it is up to date). `npm run dev` /
-  `npm run watch` make a development build with a source map.
-- `dev/` holds scripts for running the board while developing; example
-  pipelines are in `inst/examples/`.
-- Tests: `devtools::test()`. Test files run in parallel, 2 at a time
-  unless `TESTTHAT_CPUS` says more: `Sys.setenv(TESTTHAT_CPUS = 8)` cuts
-  a full run to less than half. The browser tests (`test-browser-*.R`)
-  need Chrome, use the installed targetsboard, and are skipped on CRAN.
+- **JS:** the front end is in `srcjs/`; after changing it, run `npm ci`
+  once, then `npm run build`, and commit the bundle in
+  `inst/htmlwidgets/`.
+- **Tests:** `devtools::test()`. The browser tests (`test-browser-*.R`)
+  need Chrome and the installed package, and are skipped on CRAN.
+- **Reviews and PRs:** [`.github/REVIEW.md`](.github/REVIEW.md) and the
+  PR template.
