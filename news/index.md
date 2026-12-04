@@ -2,6 +2,13 @@
 
 ## targetsboard (development version)
 
+- A Stan fit whose last build compiled its model says so (stantargets,
+  [\#443](https://github.com/Athospd/targetsboard/issues/443)):
+  “Includes compiling the Stan model of good_mcmc_x” in the run summary,
+  and a line in the fit’s Value pane. It’s a guess, from the model’s
+  executable written while the fit ran: targets doesn’t time compiling
+  apart from sampling.
+
 - A Stan fit’s health (stantargets,
   [\#443](https://github.com/Athospd/targetsboard/issues/443)): the
   Value pane of a fit, its summary and its diagnostics shows Stan’s
