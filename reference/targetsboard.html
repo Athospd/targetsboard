@@ -103,7 +103,8 @@ build raised warnings carry a warning mark.</p>
 <span>  kinds <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  costs <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  queued <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  writes <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  writes <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  calls <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">update_targetsboard_focus</span><span class="op">(</span><span class="va">session</span>, <span class="va">inputId</span>, node <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
@@ -225,6 +226,15 @@ the run queue, which shows a clock in place of its warning mark.</p></dd>
 <dd><p>For <code>update_targetsboard_status()</code>: <code>NULL</code> leaves the
 targets' database marks as they are; else the ids of every target that
 writes to a database, which shows a database mark at its bottom left.</p></dd>
+
+
+<dt id="arg-calls">calls<a class="anchor" aria-label="anchor" href="#arg-calls"></a></dt>
+<dd><p>For <code>update_targetsboard_status()</code>: <code>NULL</code> leaves the
+targets' call families as they are; else a data frame with a row per
+target in a stantargets call: <code>name</code>, <code>call</code> (<code>"tar_stan_mcmc(fit)"</code>),
+drawn as a family box like a <code>tar_map()</code> family, and <code>model</code>, the Stan
+model it belongs to (NA for what the call's models share), which folds
+into one node per model. The others belong to none.</p></dd>
 
 
 <dt id="arg-node">node<a class="anchor" aria-label="anchor" href="#arg-node"></a></dt>

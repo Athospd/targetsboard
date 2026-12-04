@@ -40,7 +40,8 @@ update_targetsboard_status(
   kinds = NULL,
   costs = NULL,
   queued = NULL,
-  writes = NULL
+  writes = NULL,
+  calls = NULL
 )
 
 update_targetsboard_focus(session, inputId, node = NULL)
@@ -166,6 +167,15 @@ update_targetsboard_options(session, inputId, ...)
   For `update_targetsboard_status()`: `NULL` leaves the targets'
   database marks as they are; else the ids of every target that writes
   to a database, which shows a database mark at its bottom left.
+
+- calls:
+
+  For `update_targetsboard_status()`: `NULL` leaves the targets' call
+  families as they are; else a data frame with a row per target in a
+  stantargets call: `name`, `call` (`"tar_stan_mcmc(fit)"`), drawn as a
+  family box like a `tar_map()` family, and `model`, the Stan model it
+  belongs to (NA for what the call's models share), which folds into one
+  node per model. The others belong to none.
 
 - node:
 
