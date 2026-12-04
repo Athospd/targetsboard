@@ -76,4 +76,5 @@ articles:
   navbar: Reference
   contents:
   - articles/faq
+  - articles/claude-code
   - articles/options

@@ -135,16 +135,13 @@ shows (`tar_board_state()`), explain and reproduce a failed target
 claude plugin install targetsboard --marketplace Athospd/targetsboard
 ```
 
-It's instructions only, two Markdown files Claude reads
-([`SKILL.md`](inst/skills/targetsboard/SKILL.md)): no hooks, scripts or
-permissions. Claude still asks before each command, and runs your pipeline
-only when you ask it to.
+On Claude Code before 2.1.275: `/plugin marketplace add Athospd/targetsboard`,
+then `/plugin install targetsboard@targetsboard`.
+
+What it does and doesn't, updates and removal:
+[Working with Claude Code](https://athospd.github.io/targetsboard/articles/claude-code.html).
 
 ## Development
 
-- **JS:** the front end is in `srcjs/`; after changing it, run `npm ci` once,
-  then `npm run build`, and commit the bundle in `inst/htmlwidgets/`.
-- **Tests:** `devtools::test()`. The browser tests (`test-browser-*.R`) need
-  Chrome and the installed package, and are skipped on CRAN.
-- **Reviews and PRs:** [`.github/REVIEW.md`](.github/REVIEW.md) and the PR
-  template.
+See [CONTRIBUTING](.github/CONTRIBUTING.md): building the front end in
+`srcjs/`, running the tests, reviews and PRs.
