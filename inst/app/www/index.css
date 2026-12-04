@@ -458,6 +458,12 @@ body {
   background: var(--bs-warning-bg-subtle);
   border-radius: var(--bs-border-radius);
 }
+/* A Stan summary's cells past Stan's thresholds (#443): the theme's red. */
+.tb-preview .reactable .tb-stan-flag {
+  color: var(--bs-danger-text-emphasis);
+  background: var(--bs-danger-bg-subtle);
+  font-weight: 600;
+}
 .tb-preview-gate {
   font-size: var(--tb-font-size-sm);
 }
