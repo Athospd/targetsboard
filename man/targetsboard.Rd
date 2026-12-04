@@ -41,7 +41,8 @@ update_targetsboard_status(
   reasons = NULL,
   kinds = NULL,
   costs = NULL,
-  queued = NULL
+  queued = NULL,
+  writes = NULL
 )
 
 update_targetsboard_focus(session, inputId, node = NULL)
@@ -127,6 +128,10 @@ The targets it doesn't list show no badge.}
 \item{queued}{For \code{update_targetsboard_status()}: \code{NULL} leaves the
 targets' run-queue marks as they are; else the ids of every target in
 the run queue, which shows a clock in place of its warning mark.}
+
+\item{writes}{For \code{update_targetsboard_status()}: \code{NULL} leaves the
+targets' database marks as they are; else the ids of every target that
+writes to a database, which shows a database mark at its bottom left.}
 
 \item{node}{For \code{update_targetsboard_focus()}: the id of the target to
 focus and select alone, as a click does, or \code{NULL} to clear the focus

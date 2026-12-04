@@ -25,6 +25,8 @@ graph_ui <- function(id, metadata, layout = NULL) {
 #' @param queued Reactive: the targets in the run queue (#106), for their
 #'   clock.
 #' @param search Reactive: the names a search matches, or NULL (#381).
+#' @param db_writes Reactive: what the targets write to a database
+#'   (target_db_writes()), for their mark (#299, item 9).
 #' @param show Reactive event: `list(name)`, a target to focus and bring into
 #'   view with what it depends on and what depends on it directly.
 #' @param color_mode Reactive: `"light"` or `"dark"`, the page's mode.
@@ -46,13 +48,15 @@ graph_server <- function(id, board, progress, running, warned_targets, show, col
                          script = shiny::reactive(NULL),
                          queued = shiny::reactive(character()),
                          search = shiny::reactive(NULL),
-                         branch_labels = shiny::reactive(function(name) NULL)) {
+                         branch_labels = shiny::reactive(function(name) NULL),
+                         db_writes = shiny::reactive(list())) {
   stopifnot(
     shiny::is.reactive(board), shiny::is.reactive(progress), shiny::is.reactive(running),
     shiny::is.reactive(warned_targets), shiny::is.reactive(show), shiny::is.reactive(color_mode),
     shiny::is.reactive(outdated), shiny::is.reactive(kinds), shiny::is.reactive(costs),
     shiny::is.reactive(tar_meta), shiny::is.reactive(script),
-    shiny::is.reactive(queued), shiny::is.reactive(search), shiny::is.reactive(branch_labels)
+    shiny::is.reactive(queued), shiny::is.reactive(search), shiny::is.reactive(branch_labels),
+    shiny::is.reactive(db_writes)
   )
   shiny::moduleServer(id, function(input, output, session) {
     # A new graph: send it whole, with the live statuses on top.
@@ -90,6 +94,11 @@ graph_server <- function(id, board, progress, running, warned_targets, show, col
     send_queued <- function() update_targetsboard_status(session, "flow", queued = queued())
     shiny::observeEvent(queued(), send_queued(), ignoreNULL = FALSE)
     shiny::observeEvent(board(), shiny::isolate(send_queued()), priority = -1)
+
+    # The targets that write to a database, for their mark: the same way.
+    send_writes <- function() update_targetsboard_status(session, "flow", writes = names(db_writes()))
+    shiny::observeEvent(db_writes(), send_writes())
+    shiny::observeEvent(board(), shiny::isolate(send_writes()), priority = -1)
 
     # Each built target's time and size, for its badge: the same way.
     send_costs <- function() update_targetsboard_status(session, "flow", costs = costs())

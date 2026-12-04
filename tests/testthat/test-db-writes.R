@@ -45,6 +45,36 @@ test_that("a target writes what its command does, and the functions it calls, at
   expect_equal(target_db_writes(NULL, functions), list())
 })
 
+test_that("a write to a database file that a file target tracks is named with its tracker", {
+  manifest <- data.frame(
+    name = c("db_file", "export", "other"),
+    command = c("\"./work.duckdb\"", "{
+  con <- DBI::dbConnect(duckdb::duckdb(), 'work.duckdb')
+  DBI::dbWriteTable(con, 't', x)
+}",
+                "DBI::dbWriteTable(DBI::dbConnect(RSQLite::SQLite(), 'b.sqlite'), 't', x)"),
+    format = c("file", "rds", "rds")
+  )
+  writes <- target_db_writes(manifest, data.frame(name = character(), code = character()))
+  expect_equal(writes$export$tracked, "db_file")
+  # The same file however written, existing or not (#501's Linux CI).
+  expect_equal(file_key(c("./a/./b.duckdb", "a/b.duckdb", NA)), c(file_key("a/b.duckdb"), file_key("a/b.duckdb"), NA))
+  expect_true(is.na(writes$other$tracked))
+  html <- as.character(db_writes_ui(writes$export))
+  expect_match(html, "<code>db_file</code> tracks <code>work.duckdb</code>", fixed = TRUE)
+  expect_match(html, "its readers rerun once more", fixed = TRUE)
+  expect_no_match(as.character(db_writes_ui(writes$other)), "tracks", fixed = TRUE)
+})
+
+test_that("the status message lists the writers, as an array even when one", {
+  session <- shiny::MockShinySession$new()
+  sent <- NULL
+  session$sendCustomMessage <- function(type, message) sent <<- message
+  update_targetsboard_status(session, "flow", writes = "export")
+  expect_s3_class(sent$writes, "AsIs")
+  expect_equal(as.character(sent$writes), "export")
+})
+
 test_that("the card says what it writes, and the hint shows when the value only marks it", {
   writes <- data.frame(table = c("big_cyl", NA, NA), db = c("work.duckdb", NA, NA), file = c(NA, NA, "o.parquet"))
   html <- as.character(db_writes_ui(writes, marker = FALSE))

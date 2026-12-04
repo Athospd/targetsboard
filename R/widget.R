@@ -155,6 +155,9 @@ full_id <- function(session, inputId) {
 #' @param queued For `update_targetsboard_status()`: `NULL` leaves the
 #'   targets' run-queue marks as they are; else the ids of every target in
 #'   the run queue, which shows a clock in place of its warning mark.
+#' @param writes For `update_targetsboard_status()`: `NULL` leaves the
+#'   targets' database marks as they are; else the ids of every target that
+#'   writes to a database, which shows a database mark at its bottom left.
 #' @param costs For `update_targetsboard_status()`: `NULL` leaves the
 #'   targets' time and size badges as they are; else a named list, by
 #'   target, of `list(time, size, title, slow, large)`: the badge's text
@@ -168,7 +171,7 @@ full_id <- function(session, inputId) {
 #' @export
 update_targetsboard_status <- function(session, inputId, statuses = character(), warnings = NULL,
                                        branches = NULL, reasons = NULL, kinds = NULL, costs = NULL,
-                                       queued = NULL) {
+                                       queued = NULL, writes = NULL) {
   stopifnot(is.character(statuses), !is.null(names(statuses)) || length(statuses) == 0)
   message <- list(
     id = full_id(session, inputId),
@@ -187,6 +190,7 @@ update_targetsboard_status <- function(session, inputId, statuses = character(),
     message$kinds <- json_object(as.list(kinds))
   }
   if (!is.null(queued)) message$queued <- I(as.character(queued)) # always an array
+  if (!is.null(writes)) message$writes <- I(as.character(writes)) # always an array
   if (!is.null(costs)) {
     message$costs <- json_object(costs)
   }

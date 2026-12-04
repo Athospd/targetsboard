@@ -95,7 +95,9 @@ sql_write <- function(sql) {
 #' functions it calls, at any depth
 #' @param manifest `tar_manifest()`: `name`, `command`.
 #' @param functions function_definitions().
-#' @return A named list of db_writes() data frames, the writers only.
+#' @return A named list of db_writes() data frames, the writers only, each
+#'   with a `tracked` column: the file target that tracks its database's
+#'   file, or NA.
 #' @noRd
 target_db_writes <- function(manifest, functions) {
   if (is.null(manifest) || !NROW(manifest)) return(list())
@@ -113,7 +115,31 @@ target_db_writes <- function(manifest, functions) {
     do.call(rbind, c(list(db_writes(code)), unname(own[reached(code)])))
   })
   names(writes) <- manifest$name
-  Filter(NROW, writes)
+  writes <- Filter(NROW, writes)
+  tracked <- tracked_files(manifest)
+  lapply(writes, function(w) {
+    w$tracked <- unname(tracked[match(file_key(w$db), file_key(names(tracked)))])
+    w
+  })
+}
+
+# The file targets whose command is a literal path: their names, by path.
+tracked_files <- function(manifest) {
+  if (!"format" %in% names(manifest)) return(character())
+  files <- manifest[manifest$format %in% c("file", "file_fast"), , drop = FALSE]
+  paths <- vapply(as.character(files$command), function(code) {
+    value <- tryCatch(str2lang(code), error = function(e) NULL)
+    if (is.character(value) && length(value) == 1) value else NA_character_
+  }, character(1))
+  stats::setNames(files$name, paths)[!is.na(paths)]
+}
+
+# A path as the same file compares: "./work.duckdb" is "work.duckdb". The
+# "./" goes first: on Linux, normalizePath() keeps a file that doesn't exist
+# as written.
+file_key <- function(path) {
+  path <- gsub("(^|/)(\\./)+", "\\1", gsub("\\", "/", path, fixed = TRUE))
+  ifelse(is.na(path), NA_character_, normalizePath(path, winslash = "/", mustWork = FALSE))
 }
 
 #' A value that only marks a write: TRUE, NULL or one number (a row count)
@@ -132,11 +158,18 @@ db_writes_ui <- function(writes, marker = FALSE) {
     ifelse(is.na(writes$table), ifelse(is.na(writes$db), "Writes to a database", paste("Writes to", code(writes$db))),
            paste0("Writes table ", code(writes$table), ifelse(is.na(writes$db), "", paste(" to", code(writes$db)))))
   ))
+  tracked <- if ("tracked" %in% names(writes)) unique(writes[!is.na(writes$tracked), c("db", "tracked")]) else data.frame()
   pane_card(
     "It writes to a database", "database", class = "tb-db-writes", variant = "neutral",
     shiny::div(
       class = "card-body",
       shiny::tags$ul(class = "list-unstyled mb-0", lapply(lines, function(line) shiny::tags$li(backticks_html(line)))),
+      lapply(seq_len(nrow(tracked)), function(i) {
+        shiny::p(class = "tb-db-writes-tracked small mt-2 mb-0", backticks_html(sprintf(
+          "`%s` tracks `%s` with `format = \"file\"`: every write here changes it, so its readers rerun once more on the next run.",
+          tracked$tracked[[i]], tracked$db[[i]]
+        )))
+      }),
       if (marker) {
         shiny::p(class = "tb-db-writes-hint text-muted small mt-2 mb-0", backticks_html(paste(
           "targets tracks the value, not the table: when the table changes, nothing here reruns.",

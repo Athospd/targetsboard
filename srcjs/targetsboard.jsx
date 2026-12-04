@@ -637,6 +637,8 @@ function Flow({ configuration }) {
         : (Array.isArray(message.costs) ? {} : message.costs);
       // `queued`, when sent, lists every target in the run queue (#106).
       const inQueue = Array.isArray(message.queued) ? new Set(message.queued) : null;
+      // `writes`, when sent, lists every target that writes to a database (#299).
+      const writers = Array.isArray(message.writes) ? new Set(message.writes) : null;
       setNodes((current) =>
         current.map((node) => {
           const update = updates.get(node.id);
@@ -648,8 +650,10 @@ function Flow({ configuration }) {
           const cost = costs ? (costs[node.id] ?? null) : (node.data?.cost ?? null);
           const sameCost = JSON.stringify(cost) === JSON.stringify(node.data?.cost ?? null);
           const isQueued = inQueue ? inQueue.has(node.id) : Boolean(node.data?.queued);
+          const writes = writers ? writers.has(node.id) : Boolean(node.data?.writes);
           if (!update && warning === node.data?.warning && sameBranches && why === (node.data?.why ?? null) &&
-            kind === (node.data?.kind ?? null) && sameCost && isQueued === Boolean(node.data?.queued)) return node;
+            kind === (node.data?.kind ?? null) && sameCost && isQueued === Boolean(node.data?.queued) &&
+            writes === Boolean(node.data?.writes)) return node;
           return {
             ...node,
             type: update ? update.type : node.type,
@@ -662,6 +666,7 @@ function Flow({ configuration }) {
               kind,
               cost,
               queued: isQueued,
+              writes,
             },
           };
         }),
