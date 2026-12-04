@@ -241,6 +241,8 @@ function Flow({ configuration }) {
 
   const focusRef = useRef(focusId);
   focusRef.current = focusId;
+  const unfoldRef = useRef(unfold);
+  unfoldRef.current = unfold;
   const [options, setOptions] = useState({ ...DEFAULT_OPTIONS, ...configuration.options });
   // Which parts of the targets' time and size badges show: the legend's
   // switches, off at first, as the browser remembers them.
@@ -328,10 +330,21 @@ function Flow({ configuration }) {
     setFocusId(ids.length === 1 ? ids[0] : null);
     setMenu(null);
   }, [selectOnly]);
+  // Escape and a click on the empty canvas fold the unfolded pattern too
+  // (#525): its own action, not the toggle, so a second one can't unfold it.
+  const fold = useCallback(() => {
+    const pattern = unfoldRef.current?.pattern;
+    if (!pattern) return;
+    setUnfold(null);
+    sendEvent(`${inputId}_node_action`, { action: 'fold', node: pattern, nodes: [pattern] });
+  }, [inputId]);
+  const foldRef = useRef(fold);
+  foldRef.current = fold;
   const onPaneClick = useCallback(() => {
     setFocusId(null);
     setMenu(null);
-  }, []);
+    fold();
+  }, [fold]);
   // A double-click also focuses its target, whatever clicks came before.
   const onNodeDoubleClick = useCallback(
     (_, node) => {
@@ -612,6 +625,7 @@ function Flow({ configuration }) {
       setFocusId(null);
       setNodes(unselect);
       setEdges(unselect);
+      foldRef.current();
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);

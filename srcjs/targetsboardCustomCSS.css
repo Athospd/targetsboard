@@ -407,6 +407,16 @@
   box-shadow: 0 2px 6px var(--tb-surface-shadow);
 }
 
+/* Left behind while another target is focused (#525): whole on hover. */
+.tb-branches-faded {
+  opacity: 0.45;
+  transition: opacity 0.15s;
+}
+
+.tb-branches-faded:hover {
+  opacity: 1;
+}
+
 .tb-branch {
   min-width: 1.75rem;
   /* A label (#479) shows whole up to here, then ends in an ellipsis. */
