@@ -65,6 +65,10 @@ articles:
   - articles/large-graph
   - articles/scripts-and-projects
   - articles/sharing
+- title: Data and models
+  navbar: Data and models
+  contents:
+  - articles/databases
 - title: Debugging
   navbar: Debugging
   contents:
