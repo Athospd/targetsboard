@@ -83,3 +83,50 @@ test_that("a pipeline without stantargets has no call families", {
   manifest <- data.frame(name = c("a_data", "a"), command = c("list()", "f(data = a_data)"))
   expect_equal(nrow(stan_families(manifest)), 0)
 })
+
+test_that("stan_model_path() reads a model-file target's command: a .stan path, quoted (#443, phase 1c)", {
+  expect_equal(stan_model_path("\"x.stan\""), "x.stan")
+  expect_equal(stan_model_path("\"models/eight schools.stan\""), "models/eight schools.stan")
+  expect_null(stan_model_path("\"data.csv\""))
+  expect_null(stan_model_path("read(\"x.stan\")"))
+  expect_null(stan_model_path(NA_character_))
+  expect_null(stan_model_path(NULL))
+})
+
+test_that("a changed .stan model is said so, in Why outdated (#443, phase 1c)", {
+  reasons <- list(
+    sitrep = data.frame(name = c("good_file_x", "data_file"), file = TRUE),
+    vertices = data.frame(name = c("good_file_x", "data_file"), type = "stem", status = "outdated"),
+    edges = data.frame(from = character(), to = character()),
+    parents = NULL,
+    manifest = data.frame(name = c("good_file_x", "data_file"), format = "file", command = c("\"x.stan\"", "\"d.csv\""))
+  )
+  why <- outdated_reasons(reasons)
+  expect_equal(why$good_file_x, c(file = "Its Stan model, `x.stan`, changed, or is missing."))
+  expect_equal(why$data_file, c(file = "Its file changed, or is missing."))
+})
+
+test_that("Open in editor on a model-file target opens its .stan file (#443, phase 1c)", {
+  dir <- withr::local_tempdir()
+  script <- file.path(dir, "_targets.R")
+  writeLines(c("library(stantargets)", "list(tar_stan_mcmc(good, \"x.stan\", data = list()))"), script)
+  writeLines("parameters { real y; }", file.path(dir, "x.stan"))
+  commands <- c(good_file_x = "\"x.stan\"", good_mcmc_x = "stantargets::tar_stan_mcmc_run(...)")
+  expect_equal(
+    definition_location("good_file_x", script, commands),
+    list(file = normalizePath(file.path(dir, "x.stan"), winslash = "/"), line = 1L)
+  )
+  # The rest as before: a fit opens its tar_stan_mcmc() call.
+  expect_equal(definition_location("good_mcmc_x", script, commands)$line, 2L)
+  # A model gone from the disk: the call, as before.
+  unlink(file.path(dir, "x.stan"))
+  expect_equal(definition_location("good_file_x", script, commands)$line, 2L)
+})
+
+test_that("a .stan file previews as Stan code (#443, phase 1c)", {
+  path <- withr::local_tempfile(fileext = ".stan")
+  writeLines("parameters { real y; }", path)
+  html <- as.character(tar_board_preview(board_file(path)))
+  expect_match(html, "<pre class=\"tb-preview-text language-stan\">", fixed = TRUE)
+  expect_match(html, "parameters { real y; }", fixed = TRUE)
+})

@@ -173,7 +173,8 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
     shiny::observeEvent(graph$node_action(), {
       chosen <- graph$node_action()
       if (!identical(chosen$action, "open_editor")) return()
-      open_definition(shiny::req(input_name(chosen$node)), backend$loaded_script())
+      open_definition(shiny::req(input_name(chosen$node)), backend$loaded_script(),
+                      commands = target_commands(data$manifest()))
     })
     # The hints (#475), less those turned off: all with an option, one at a
     # time by "Don't show this hint", remembered in the store (#489).

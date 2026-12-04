@@ -54,6 +54,10 @@ outdated_reasons <- function(reasons, rules = NULL, remembered = list()) {
     format <- if (!is.null(reasons$manifest) && all(c("name", "format") %in% names(reasons$manifest))) {
       reasons$manifest$format[reasons$manifest$name %in% name][1]
     }
+    command <- if (!is.null(reasons$manifest) && all(c("name", "command") %in% names(reasons$manifest))) {
+      reasons$manifest$command[reasons$manifest$name %in% name][1]
+    }
+    model <- stan_model_path(command)
     why <- c(
       meta = if (cue("meta")) "It has no record in the store: it is new, was invalidated, or never finished.",
       always = if (cue("always") && is.null(rule)) "Its cue is \"always\": it runs every time.",
@@ -81,7 +85,13 @@ outdated_reasons <- function(reasons, rules = NULL, remembered = list()) {
       repository = if (cue("repository")) "Its repository changed.",
       iteration = if (cue("iteration")) "Its iteration changed.",
       file = if (cue("file")) {
-        if (identical(format, "url")) "Its URL's remote file changed, or can't be reached." else "Its file changed, or is missing."
+        if (identical(format, "url")) {
+          "Its URL's remote file changed, or can't be reached."
+        } else if (!is.null(model)) {
+          sprintf("Its Stan model, `%s`, changed, or is missing.", model)
+        } else {
+          "Its file changed, or is missing."
+        }
       },
       seed = if (cue("seed")) "Its seed changed.",
       upstream = if (length(upstream)) {
