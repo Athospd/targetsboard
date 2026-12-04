@@ -639,6 +639,10 @@ function Flow({ configuration }) {
       const inQueue = Array.isArray(message.queued) ? new Set(message.queued) : null;
       // `writes`, when sent, lists every target that writes to a database (#299).
       const writers = Array.isArray(message.writes) ? new Set(message.writes) : null;
+      // `calls`, when sent, has every Stan target's tar_stan_*() call, by id,
+      // drawn as a family box (#443); the others belong to none.
+      const calls = message.calls == null ? null
+        : (Array.isArray(message.calls) ? {} : message.calls);
       setNodes((current) =>
         current.map((node) => {
           const update = updates.get(node.id);
@@ -651,9 +655,10 @@ function Flow({ configuration }) {
           const sameCost = JSON.stringify(cost) === JSON.stringify(node.data?.cost ?? null);
           const isQueued = inQueue ? inQueue.has(node.id) : Boolean(node.data?.queued);
           const writes = writers ? writers.has(node.id) : Boolean(node.data?.writes);
+          const call = calls ? (calls[node.id] ?? null) : (node.data?.call ?? null);
           if (!update && warning === node.data?.warning && sameBranches && why === (node.data?.why ?? null) &&
             kind === (node.data?.kind ?? null) && sameCost && isQueued === Boolean(node.data?.queued) &&
-            writes === Boolean(node.data?.writes)) return node;
+            writes === Boolean(node.data?.writes) && call === (node.data?.call ?? null)) return node;
           return {
             ...node,
             type: update ? update.type : node.type,
@@ -667,6 +672,7 @@ function Flow({ configuration }) {
               cost,
               queued: isQueued,
               writes,
+              call,
             },
           };
         }),

@@ -10,7 +10,11 @@ const PAD = 10; // between the box and its targets
 // A folded family's node takes the status its targets would worry most about.
 const WORST = ['errored', 'running', 'outdated', 'uptodate'];
 
-export const familyOf = (node) => (typeof node.data?.family === 'string' ? node.data.family : null);
+// A tar_map() family (R's add_families()), else a stantargets call (#443).
+export const familyOf = (node) => {
+  const family = node.data?.family ?? node.data?.call;
+  return typeof family === 'string' ? family : null;
+};
 
 // The graph as shown with the families in `folded` folded: each into its
 // first target, which stands in for all of them, with their edges and their

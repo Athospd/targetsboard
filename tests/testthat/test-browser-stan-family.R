@@ -1,0 +1,26 @@
+# A family box around each tar_stan_*() call's targets (#443, phase 1b),
+# from their commands: the script holds stantargets' own targets, written
+# out, so stantargets needn't be installed.
+
+test_that("a tar_stan_mcmc() call's targets sit in one box labelled by the call", {
+  dir <- local_pipeline()
+  writeLines(c(
+    "library(targets)",
+    "list(",
+    "  tar_target(good_file_x, 'x.stan', format = 'file'),",
+    "  tar_target(good_data, list(n = 10)),",
+    "  tar_target(good_mcmc_x, stantargets::tar_stan_mcmc_run(stan_file = good_file_x, data = good_data)),",
+    "  tar_target(good_draws_x, good_mcmc_x$draws()),",
+    "  tar_target(apart, good_draws_x)",
+    ")"
+  ), file.path(dir, "_targets.R"))
+  writeLines("parameters {}", file.path(dir, "x.stan"))
+  app <- local_board_app(dir, "stan_family")
+  label <- "Array.from(document.querySelectorAll('.tb-family-label')).map((x) => x.textContent)"
+  app$wait_for_js(sprintf("%s.includes('tar_stan_mcmc(good)')", label), timeout = 60000)
+  expect_equal(app$get_js(sprintf("%s.length", label)), 1)
+  # Folded, the call is one node.
+  app$click(selector = ".tb-family button")
+  app$wait_for_js("document.querySelector('.tb-family-folded') !== null", timeout = 30000)
+  expect_match(app$get_js("document.querySelector('.tb-family-folded .tb-family-label').textContent"), "tar_stan_mcmc(good)", fixed = TRUE)
+})

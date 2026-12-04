@@ -46,3 +46,28 @@ test_that("a Stan target's hint says what it is and names its fit's other target
     expect_type(kind_hint(paste0("stan:", role, ":qs")), "character")
   }
 })
+
+# #443, phase 1b: a family box per tar_stan_*() call.
+
+test_that("each tar_stan_*() call's targets form one family, labelled by the call", {
+  m <- stan_manifest()
+  families <- stan_families(m)
+  members <- function(label) sort(names(families)[families == label])
+  expect_equal(members("tar_stan_mcmc(good)"),
+               sort(c("good_file_x", "good_data", "good_mcmc_x", "good_draws_x", "good_summary_x", "good_diagnostics_x")))
+  expect_equal(members("tar_stan_vb(vb)"), sort(c("vb_file_x", "vb_data", "vb_vb_x", "vb_draws_x", "vb_summary_x")))
+  # Several models in one call: one family.
+  expect_true(all(c("example_mcmc_x", "example_mcmc_y", "example_data", "example_summary_y") %in% members("tar_stan_mcmc(example)")))
+  # A rep study, with its batches and its combined results.
+  expect_equal(members("tar_stan_mcmc_rep_summary(sim)"), sort(c("sim_batch", "sim_data", "sim_file_x", "sim_x", "sim")))
+  expect_equal(members("tar_stan_mcmc_rep_draws(sbc)"), sort(c("sbc_batch", "sbc_data", "sbc_file_x", "sbc_x")))
+  expect_true("postpred_gen" %in% members("tar_stan_gq_rep_summary(postpred)"))
+  expect_true("default_sum" %in% members("tar_stan_mcmc_rep_summary(default_sum)"))
+  # A summary of another call's fit, and compiling alone, stand outside.
+  expect_false(any(c("custom_summary", "comp") %in% names(families)))
+})
+
+test_that("a pipeline without stantargets has no call families", {
+  manifest <- data.frame(name = c("a_data", "a"), command = c("list()", "f(data = a_data)"))
+  expect_length(stan_families(manifest), 0)
+})

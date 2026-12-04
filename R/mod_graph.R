@@ -27,6 +27,8 @@ graph_ui <- function(id, metadata, layout = NULL) {
 #' @param search Reactive: the names a search matches, or NULL (#381).
 #' @param db_writes Reactive: what the targets write to a database
 #'   (target_db_writes()), for their mark (#299, item 9).
+#' @param stan_calls Reactive: each Stan target's `tar_stan_*()` call
+#'   (stan_families()), a family box like a `tar_map()` one (#443).
 #' @param show Reactive event: `list(name)`, a target to focus and bring into
 #'   view with what it depends on and what depends on it directly.
 #' @param color_mode Reactive: `"light"` or `"dark"`, the page's mode.
@@ -49,14 +51,15 @@ graph_server <- function(id, board, progress, running, warned_targets, show, col
                          queued = shiny::reactive(character()),
                          search = shiny::reactive(NULL),
                          branch_labels = shiny::reactive(function(name) NULL),
-                         db_writes = shiny::reactive(list())) {
+                         db_writes = shiny::reactive(list()),
+                         stan_calls = shiny::reactive(character())) {
   stopifnot(
     shiny::is.reactive(board), shiny::is.reactive(progress), shiny::is.reactive(running),
     shiny::is.reactive(warned_targets), shiny::is.reactive(show), shiny::is.reactive(color_mode),
     shiny::is.reactive(outdated), shiny::is.reactive(kinds), shiny::is.reactive(costs),
     shiny::is.reactive(tar_meta), shiny::is.reactive(script),
     shiny::is.reactive(queued), shiny::is.reactive(search), shiny::is.reactive(branch_labels),
-    shiny::is.reactive(db_writes)
+    shiny::is.reactive(db_writes), shiny::is.reactive(stan_calls)
   )
   shiny::moduleServer(id, function(input, output, session) {
     # A new graph: send it whole, with the live statuses on top.
@@ -99,6 +102,11 @@ graph_server <- function(id, board, progress, running, warned_targets, show, col
     send_writes <- function() update_targetsboard_status(session, "flow", writes = names(db_writes()))
     shiny::observeEvent(db_writes(), send_writes())
     shiny::observeEvent(board(), shiny::isolate(send_writes()), priority = -1)
+
+    # Each Stan target's call, for its family box: the same way.
+    send_calls <- function() update_targetsboard_status(session, "flow", calls = stan_calls())
+    shiny::observeEvent(stan_calls(), send_calls())
+    shiny::observeEvent(board(), shiny::isolate(send_calls()), priority = -1)
 
     # Each built target's time and size, for its badge: the same way.
     send_costs <- function() update_targetsboard_status(session, "flow", costs = costs())

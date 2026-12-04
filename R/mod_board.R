@@ -141,6 +141,7 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
       script = backend$loaded_script,
       queued = shiny::reactive(run$queued()), # run is made below: read when the graph runs
       db_writes = data$db_writes,
+      stan_calls = data$stan_calls,
       branch_labels = data$branch_labels
     )
 

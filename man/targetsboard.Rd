@@ -42,7 +42,8 @@ update_targetsboard_status(
   kinds = NULL,
   costs = NULL,
   queued = NULL,
-  writes = NULL
+  writes = NULL,
+  calls = NULL
 )
 
 update_targetsboard_focus(session, inputId, node = NULL)
@@ -132,6 +133,12 @@ the run queue, which shows a clock in place of its warning mark.}
 \item{writes}{For \code{update_targetsboard_status()}: \code{NULL} leaves the
 targets' database marks as they are; else the ids of every target that
 writes to a database, which shows a database mark at its bottom left.}
+
+\item{calls}{For \code{update_targetsboard_status()}: \code{NULL} leaves the
+targets' call families as they are; else a named character vector, by
+target, of the stantargets call each belongs to (\code{"tar_stan_mcmc(fit)"}),
+drawn as a family box like a \code{tar_map()} family. The others belong to
+none.}
 
 \item{node}{For \code{update_targetsboard_focus()}: the id of the target to
 focus and select alone, as a click does, or \code{NULL} to clear the focus
