@@ -44,3 +44,20 @@ test_that("the local embeddings find the chunk a query is about", {
   query <- f$embed_query("cobertura negada pela operadora", embedded$model)
   expect_equal(which.max(vectors %*% query), 1)
 })
+
+test_that("the example runs from the installed package, anywhere, on the store it's given (#533)", {
+  skip_on_cran()
+  for (pkg in c("pdftools", "DBI", "duckdb", "dplyr", "dbplyr", "glue")) skip_if_not_installed(pkg)
+  script <- system.file("examples", "pipelines", "targets_judicial.R", package = "targetsboard")
+  withr::local_dir(withr::local_tempdir())
+  withr::local_envvar(JUDICIAL_LIVE = NA, PGHOST = NA, TAR_CONFIG = NA, TAR_PROJECT = NA)
+  expect_no_warning(suppressMessages(try(
+    targets::tar_make(script = script, store = "_targets_judicial", reporter = "silent"),
+    silent = TRUE # pdf_file's timeout branch errors, by design
+  )))
+  expect_gt(nrow(targets::tar_read(process_list, store = "_targets_judicial")), 0)
+  meta <- targets::tar_meta(store = "_targets_judicial", fields = "error")
+  # Only the branch that fails by design: nothing for want of a path or store.
+  expect_true(all(grepl("^pdf_file_", meta$name[!is.na(meta$error)])))
+  expect_false(dir.exists("_targets"))
+})
