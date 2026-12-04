@@ -72,20 +72,24 @@ glimpse_request <- function(target, glimpse, store, connect = project_connect(),
     rows = list(label = "Glimpse in the database", what = sprintf("its first %d rows", glimpse_rows), code = glimpse$rows_sql),
     count = list(label = "Count rows", what = "a count of its rows", code = glimpse$count_sql)
   )
+  # A glimpse function of the installed package, found by name in a new
+  # process, with the target's read.
+  in_background <- function(fn, action) {
+    callr::r_bg(function(fn, ...) utils::getFromNamespace(fn, "targetsboard")(...), args = list(
+      fn = fn, board_file = normalizePath(board_file, mustWork = FALSE), name = target$name,
+      store = normalizePath(store, mustWork = FALSE), backend = glimpse$class, action = action, n = glimpse_rows,
+      sql = if (!is.null(glimpse$sql)) utils::modifyList(glimpse$sql, list(path = normalizePath(glimpse$sql$path, mustWork = FALSE)))
+    ), supervise = TRUE)
+  }
   list(
     key = paste(target$name, target$time %||% "", target$bytes %||% ""),
     source = glimpse$source,
     billed = glimpse$source %in% billed_sources,
     ready = ready,
     actions = actions,
-    start = function(action) {
-      # Found by name in the new process: the installed package's.
-      callr::r_bg(function(...) utils::getFromNamespace("glimpse_run", "targetsboard")(...), args = list(
-        board_file = normalizePath(board_file, mustWork = FALSE), name = target$name,
-        store = normalizePath(store, mustWork = FALSE), backend = glimpse$class, action = action, n = glimpse_rows,
-        sql = if (!is.null(glimpse$sql)) utils::modifyList(glimpse$sql, list(path = normalizePath(glimpse$sql$path, mustWork = FALSE)))
-      ), supervise = TRUE)
-    },
+    start = function(action) in_background("glimpse_run", action),
+    # BigQuery's dry run says what a query would process, unbilled (part 3).
+    estimate = if (identical(glimpse$source, "BigQuery")) function(action) in_background("glimpse_dry_run", action),
     show = glimpse_show
   )
 }
@@ -95,12 +99,42 @@ glimpse_request <- function(target, glimpse, store, connect = project_connect(),
 #' `params`, sql_glimpse()), and run its query, capped
 #' @noRd
 glimpse_run <- function(board_file, name, store, backend, action, n = glimpse_rows, sql = NULL) {
+  con <- glimpse_connect(board_file, name, backend)
+  on.exit(try(DBI::dbDisconnect(con), silent = TRUE), add = TRUE)
+  query <- glimpse_query(con, name, store, action, n, sql)
+  if (identical(action, "count")) return(as.numeric(dplyr::collect(query)$n[[1]]))
+  as.data.frame(dplyr::collect(query))
+}
+
+#' In the background process, on BigQuery (#299, item 2, part 3): what the
+#' action's query would process, from the warehouse's dry run, which isn't
+#' billed. Nothing runs.
+#' @param dry_run `function(sql, con)`: the bytes a query would process.
+#' @return A number of bytes.
+#' @noRd
+glimpse_dry_run <- function(board_file, name, store, backend, action, n = glimpse_rows, sql = NULL,
+                            dry_run = bigquery_dry_run) {
+  con <- glimpse_connect(board_file, name, backend)
+  on.exit(try(DBI::dbDisconnect(con), silent = TRUE), add = TRUE)
+  query <- glimpse_query(con, name, store, action, n, sql)
+  as.numeric(dry_run(as.character(dbplyr::remote_query(query)), con))
+}
+
+bigquery_dry_run <- function(sql, con) bigrquery::bq_perform_query_dry_run(sql, billing = con@billing)
+
+# The project's connection for a target, from _targetsboard.R.
+glimpse_connect <- function(board_file, name, backend) {
   env <- source_board_file(board_file)
   connect <- if (exists("tar_board_connect", envir = env, inherits = FALSE)) get("tar_board_connect", envir = env)
   if (!is.function(connect)) stop("_targetsboard.R has no tar_board_connect() any more.", call. = FALSE)
   con <- connect(name, backend)
   if (is.null(con)) stop("tar_board_connect() returned NULL for this target.", call. = FALSE)
-  on.exit(try(DBI::dbDisconnect(con), silent = TRUE), add = TRUE)
+  con
+}
+
+# The action's lazy query on a live connection: the stored lazy table's, or
+# a tar_sql() file's, capped. dbplyr writes each database's LIMIT and count.
+glimpse_query <- function(con, name, store, action, n, sql) {
   text <- if (!is.null(sql)) {
     template <- sql_text(paste(readLines(sql$path, warn = FALSE), collapse = "\n"))
     if (!select_only(template)) stop("The board glimpses only a SELECT or WITH query.", call. = FALSE)
@@ -108,11 +142,8 @@ glimpse_run <- function(board_file, name, store, backend, action, n = glimpse_ro
   } else {
     as.character(dbplyr::remote_query(targets::tar_read_raw(name, store = store)))
   }
-  # The query, on a live connection: dbplyr writes each database's LIMIT
-  # and count.
   query <- dplyr::tbl(con, dbplyr::sql(text))
-  if (identical(action, "count")) return(as.numeric(dplyr::collect(dplyr::count(query))$n[[1]]))
-  as.data.frame(dplyr::collect(utils::head(query, n)))
+  if (identical(action, "count")) dplyr::count(query) else utils::head(query, n)
 }
 
 glimpse_show <- function(action, result) {

@@ -146,7 +146,8 @@ board shouldn't read. Read credentials as the pipeline does (environment
 variables, keyring), and connect read-only where you can: the board runs
 only the stored query, capped, but can't enforce read-only itself. Each
 glimpse asks first, showing the SQL (every time on a warehouse billed by
-use), runs in a background process for up to 30 s
+use; on BigQuery, with its dry run's estimate of the bytes it would
+process), runs in a background process for up to 30 s
 (\code{options(targetsboard.glimpse_timeout)}), and is kept for the session
 only: never stored, never in an export.
 

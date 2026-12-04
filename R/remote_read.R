@@ -17,6 +17,9 @@
 #' - `actions`: a named list of actions, each with `label` (its button),
 #'   `what` ("its first 100 rows") and `code` (what runs, shown);
 #' - `start(action)`: starts the read, returning a callr process;
+#' - `estimate(action)`, optional: starts a free estimate of what the read
+#'   would process, a callr process returning bytes, shown in the dialog
+#'   while it asks (BigQuery's dry run, part 3);
 #' - `show(action, result)`: the result's view.
 #' @noRd
 NULL
@@ -36,6 +39,7 @@ remote_read_server <- function(id, request, actions, now = Sys.time) {
     cache <- new.env(parent = emptyenv()) # results, by key and action: this session only
     confirmed <- character() # sources asked once already, when free
     job <- shiny::reactiveVal(NULL)
+    estimate <- shiny::reactiveVal(NULL) # the dialog's: list(process, started, source, text)
     shown <- shiny::reactiveVal(0) # a new result or failure to show
     failed <- new.env(parent = emptyenv())
     cache_key <- function(req, action) paste(req$key, action, sep = "\r")
@@ -89,6 +93,10 @@ remote_read_server <- function(id, request, actions, now = Sys.time) {
       shiny::req(req, isTRUE(req$ready), is.null(shiny::isolate(job())))
       if (!req$billed && req$source %in% confirmed) return(run(req, action))
       a <- req$actions[[action]]
+      stop_estimate()
+      if (req$billed && is.function(req$estimate)) {
+        estimate(list(process = req$estimate(action), started = now(), source = req$source, text = NULL))
+      }
       shiny::showModal(shiny::modalDialog(
         title = shiny::tagList(shiny::icon("database"), paste("Read from", req$source)),
         shiny::tags$p(sprintf("The board will connect to %s and read %s. It runs:", req$source, a$what)),
@@ -100,6 +108,7 @@ remote_read_server <- function(id, request, actions, now = Sys.time) {
           shiny::tags$p(class = "text-warning", shiny::icon("triangle-exclamation"),
                         "This warehouse bills by use: even with a row limit, a query may scan the whole table and be billed.")
         },
+        if (req$billed && is.function(req$estimate)) shiny::uiOutput(ns("estimate")),
         footer = shiny::tagList(shiny::modalButton("Cancel"),
                                 shiny::actionButton(ns(paste0("run_", action)), "Read", class = "btn-primary")),
         easyClose = TRUE
@@ -110,11 +119,45 @@ remote_read_server <- function(id, request, actions, now = Sys.time) {
       shiny::observeEvent(input[[paste0("ask_", a)]], ask(a))
       shiny::observeEvent(input[[paste0("run_", a)]], {
         shiny::removeModal()
+        stop_estimate()
         r <- request()
         shiny::req(r, is.null(job()))
         confirmed <<- union(confirmed, r$source)
         run(r, a)
       })
+    })
+
+    # The dialog's estimate: polled like the read, stopped at the same timeout.
+    stop_estimate <- function() {
+      e <- shiny::isolate(estimate())
+      if (!is.null(e) && is.null(e$text) && e$process$is_alive()) e$process$kill()
+      estimate(NULL)
+    }
+    output$estimate <- shiny::renderUI({
+      e <- estimate()
+      shiny::req(e)
+      shiny::tags$p(
+        class = "tb-remote-estimate",
+        if (is.null(e$text)) shiny::tagList(shiny::icon("spinner", class = "fa-spin"), "Estimating with a dry run, which isn't billed...") else e$text
+      )
+    })
+    shiny::observe({
+      e <- estimate()
+      shiny::req(e, is.null(e$text))
+      elapsed <- as.numeric(difftime(now(), e$started, units = "secs"))
+      if (e$process$is_alive() && elapsed < remote_read_timeout()) return(shiny::invalidateLater(500))
+      text <- if (e$process$is_alive()) {
+        e$process$kill()
+        "The dry run took too long: no estimate."
+      } else {
+        bytes <- tryCatch(e$process$get_result(), error = function(err) err)
+        if (inherits(bytes, "error")) {
+          paste("The dry run failed:", cli::ansi_strip(conditionMessage(bytes$parent %||% bytes)))
+        } else {
+          sprintf("%s estimates it processes %s: what it bills for, before any free tier.", e$source, format_bytes(bytes))
+        }
+      }
+      estimate(utils::modifyList(e, list(text = text)))
     })
 
     shiny::observeEvent(input$cancel, {

@@ -188,3 +188,65 @@ test_that("the Value pane glimpses a lazy table through _targetsboard.R's connec
     expect_match(html, "its first 100 rows", fixed = TRUE)
   })
 })
+
+# BigQuery's dry run (#299, item 2, part 3).
+
+test_that("the dry run gets the exact capped query a glimpse runs, on the project's connection", {
+  skip_on_cran()
+  skip_if_not_installed("duckdb")
+  skip_if_not_installed("dbplyr")
+  local_lazy_pipeline()
+  seen <- NULL
+  fake <- function(sql, con) {
+    seen <<- c(seen, sql)
+    expect_true(DBI::dbIsValid(con))
+    1.5e9
+  }
+  expect_equal(glimpse_dry_run("_targetsboard.R", "small_cars", "_targets", "duckdb_connection", "rows", dry_run = fake), 1.5e9)
+  expect_equal(glimpse_dry_run("_targetsboard.R", "small_cars", "_targets", "duckdb_connection", "count", dry_run = fake), 1.5e9)
+  expect_match(seen[[1]], "LIMIT 100", fixed = TRUE)
+  expect_match(seen[[1]], "cyl = 4.0", fixed = TRUE)
+  expect_match(seen[[2]], "COUNT(*)", fixed = TRUE)
+})
+
+test_that("only BigQuery's request estimates", {
+  g <- list(class = "BigQueryConnection", source = "BigQuery", rows_sql = "SELECT 1", count_sql = "SELECT 1")
+  target <- list(name = "t", time = "x", bytes = 1)
+  expect_true(is.function(glimpse_request(target, g, "_targets", connect = identity)$estimate))
+  expect_null(glimpse_request(target, utils::modifyList(g, list(source = "Snowflake")), "_targets", connect = identity)$estimate)
+  expect_null(glimpse_request(target, utils::modifyList(g, list(source = "DuckDB")), "_targets", connect = identity)$estimate)
+})
+
+test_that("the dialog shows the dry run's estimate, or why there is none", {
+  fake <- fake_request(source = "BigQuery", billed = TRUE)
+  est <- new.env()
+  est$alive <- TRUE
+  est$result <- 1.5e9
+  est$killed <- 0
+  fake$request$estimate <- function(action) list(
+    is_alive = function() est$alive,
+    get_result = function() if (inherits(est$result, "error")) stop(est$result) else est$result,
+    kill = function() est$killed <- est$killed + 1
+  )
+  clock <- as.POSIXct("2026-12-03 14:03:00")
+  shiny::testServer(remote_read_server, args = list(request = shiny::reactive(fake$request), actions = c("rows", "count"),
+                                                     now = function() clock), {
+    session$setInputs(ask_rows = 1)
+    expect_match(output$estimate$html, "Estimating with a dry run", fixed = TRUE)
+    est$alive <- FALSE
+    session$elapse(600)
+    expect_match(output$estimate$html, "BigQuery estimates it processes 1.5 GB", fixed = TRUE)
+    expect_equal(fake$state$started, 0) # an estimate isn't the read
+
+    # A failed dry run says why; Read still runs, and stops nothing finished.
+    est$alive <- TRUE
+    est$result <- simpleError("Access Denied: Project p")
+    session$setInputs(ask_rows = 2)
+    est$alive <- FALSE
+    session$elapse(600)
+    expect_match(output$estimate$html, "The dry run failed: Access Denied", fixed = TRUE)
+    session$setInputs(run_rows = 1)
+    expect_equal(fake$state$started, 1)
+    expect_equal(est$killed, 0)
+  })
+})
