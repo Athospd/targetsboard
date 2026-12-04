@@ -102,7 +102,8 @@ build raised warnings carry a warning mark.</p>
 <span>  reasons <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  kinds <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  costs <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  queued <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  queued <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  writes <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">update_targetsboard_focus</span><span class="op">(</span><span class="va">session</span>, <span class="va">inputId</span>, node <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
@@ -218,6 +219,12 @@ The targets it doesn't list show no badge.</p></dd>
 <dd><p>For <code>update_targetsboard_status()</code>: <code>NULL</code> leaves the
 targets' run-queue marks as they are; else the ids of every target in
 the run queue, which shows a clock in place of its warning mark.</p></dd>
+
+
+<dt id="arg-writes">writes<a class="anchor" aria-label="anchor" href="#arg-writes"></a></dt>
+<dd><p>For <code>update_targetsboard_status()</code>: <code>NULL</code> leaves the
+targets' database marks as they are; else the ids of every target that
+writes to a database, which shows a database mark at its bottom left.</p></dd>
 
 
 <dt id="arg-node">node<a class="anchor" aria-label="anchor" href="#arg-node"></a></dt>

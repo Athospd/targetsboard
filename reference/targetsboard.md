@@ -39,7 +39,8 @@ update_targetsboard_status(
   reasons = NULL,
   kinds = NULL,
   costs = NULL,
-  queued = NULL
+  queued = NULL,
+  writes = NULL
 )
 
 update_targetsboard_focus(session, inputId, node = NULL)
@@ -159,6 +160,12 @@ update_targetsboard_options(session, inputId, ...)
   For `update_targetsboard_status()`: `NULL` leaves the targets'
   run-queue marks as they are; else the ids of every target in the run
   queue, which shows a clock in place of its warning mark.
+
+- writes:
+
+  For `update_targetsboard_status()`: `NULL` leaves the targets'
+  database marks as they are; else the ids of every target that writes
+  to a database, which shows a database mark at its bottom left.
 
 - node:
 
