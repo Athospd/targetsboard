@@ -69,6 +69,7 @@ articles:
   navbar: Debugging
   contents:
   - articles/reproduce-and-debug
+  - articles/patterns-and-branches
 - title: Reference
   navbar: Reference
   contents:
