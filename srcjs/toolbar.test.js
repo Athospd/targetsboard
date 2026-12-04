@@ -12,7 +12,7 @@ vi.mock('@xyflow/react', () => ({
     return React.createElement('div', { className: 'toolbar' }, children);
   },
 }));
-const { FocusedNodeToolbar, NodeActionsContext } = await import('./NodeActions');
+const { FocusedNodeToolbar, NodeActionsContext, UnfoldedBranches } = await import('./NodeActions');
 
 const render = (focusId, ids) => {
   mounted.length = 0;
@@ -32,5 +32,23 @@ describe('FocusedNodeToolbar', () => {
   it('mounts none when nothing is focused', () => {
     render(null, ['a', 'b', 'c']);
     expect(mounted.length).toBe(0);
+  });
+});
+
+// Before the board has read the script, the branches show by number with a
+// note that their labels come once it's read (#527).
+describe('UnfoldedBranches', () => {
+  const branches = (unfold) => renderToStaticMarkup(
+    React.createElement(NodeActionsContext.Provider, { value: { focusId: 'p', unfold, onBranch: () => {} } },
+      React.createElement(UnfoldedBranches, { id: 'p' })),
+  );
+  const shown = [{ name: 'p_1', position: 1, status: 'uptodate' }];
+  it('says labels are coming while the script is read', () => {
+    const html = branches({ pattern: 'p', branches: shown, pending: true });
+    expect(html).toContain('tb-branches-pending');
+    expect(html).toContain('>1<');
+  });
+  it('says nothing once it is read', () => {
+    expect(branches({ pattern: 'p', branches: shown })).not.toContain('tb-branches-pending');
   });
 });

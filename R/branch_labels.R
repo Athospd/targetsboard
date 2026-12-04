@@ -92,7 +92,9 @@ branch_labeller <- function(manifest, meta, cache, read = function(name) targets
   # metadata are its dependencies only if read here.
   force(manifest)
   force(meta)
-  function(name) {
+  # Pending before the board has read the script: its branches show by
+  # number until then, and the canvas says so (#527).
+  structure(pending = is.null(manifest), function(name) {
     if (is.null(meta) || is.null(manifest)) return(NULL)
     input <- pattern_input(manifest$pattern[match(name, manifest$name)])
     at <- match(name, meta$name)
@@ -104,7 +106,7 @@ branch_labeller <- function(manifest, meta, cache, read = function(name) targets
       cache[[name]] <- known
     }
     known$labels
-  }
+  })
 }
 
 #' Branches named as the board shows them: the pattern and the branch's

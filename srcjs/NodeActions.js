@@ -88,6 +88,9 @@ export const UnfoldedBranches = ({ id }) => {
         </button>
       ))}
       {unfold.more > 0 && <span className="tb-branches-more">+{unfold.more} more</span>}
+      {unfold.pending && branches.length > 0 && (
+        <span className="tb-branches-pending">Labels once the script is read...</span>
+      )}
     </NodeToolbar>
   );
 };
