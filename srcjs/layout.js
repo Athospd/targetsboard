@@ -78,17 +78,19 @@ const orderColumns = (columns, edges) => {
   return columns;
 };
 
-// Where each target sits across the flow, when the graph has families
-// (#507): each family in a band of its own, shared by every column, so its
-// box (FamilyBoxes.js) holds only its own targets. Families are ordered by
-// their members' mean place after the sweeps; the targets in no family
-// fill the stretches between the bands, stacked in each column as before.
-// Null when there are no families: each column is then centred on its own.
-const FAMILY_GAP = 50; // between a band and what's next: its box's padding and header
+// Where each target sits across the flow, when family boxes (FamilyBoxes.js)
+// could meet (#507): each family's box spans its first to its last column,
+// so families whose spans overlap get bands of their own, shared by those
+// columns; families in columns apart share one. Bands follow their members'
+// mean place after the sweeps; the targets in no family fill the stretches
+// between them, each column centred in its stretch. A column no box spans
+// is centred on its own, as without families. Null when there are none.
+const FAMILY_GAP = 40; // above a band: its box's padding and header
 const familyBands = (columns, byId, extent) => {
   const family = (id) => (byId.has(id) ? familyOf(byId.get(id)) : null);
   const place = new Map();
-  columns.forEach((col) => col.forEach((id, i) => place.set(id, (i + 0.5) / col.length)));
+  const columnOf = new Map();
+  columns.forEach((col, c) => col.forEach((id, i) => { place.set(id, (i + 0.5) / col.length); columnOf.set(id, c); }));
   const members = new Map();
   columns.flat().forEach((id) => {
     const f = family(id);
@@ -96,34 +98,43 @@ const familyBands = (columns, byId, extent) => {
   });
   if (!members.size) return null;
   const mean = (ids) => ids.reduce((sum, id) => sum + place.get(id), 0) / ids.length;
-  const families = [...members.keys()].sort((a, b) => mean(members.get(a)) - mean(members.get(b)));
-  const rank = new Map(families.map((f, i) => [f, i]));
+  const span = (ids) => [Math.min(...ids.map((id) => columnOf.get(id))), Math.max(...ids.map((id) => columnOf.get(id)))];
 
-  // The blocks, in order: the loners before the first family, the first
-  // family, the loners after it, and so on; each a list of ids per column.
-  const blockOf = (id) => {
-    const f = family(id);
-    if (f) return 2 * rank.get(f) + 1;
-    return 2 * families.filter((g) => mean(members.get(g)) < place.get(id)).length;
-  };
-  const blocks = Array.from({ length: 2 * families.length + 1 }, () => columns.map(() => []));
-  columns.forEach((col, c) => col.forEach((id) => blocks[blockOf(id)][c].push(id)));
+  // Families in order, each joining the last band unless its span meets one there.
+  const bands = [];
+  [...members.keys()].sort((a, b) => mean(members.get(a)) - mean(members.get(b))).forEach((f) => {
+    const [lo, hi] = span(members.get(f));
+    const last = bands[bands.length - 1];
+    if (last && last.spans.every(([l, h]) => hi < l || lo > h)) {
+      last.ids.push(...members.get(f));
+      last.spans.push([lo, hi]);
+    } else bands.push({ ids: [...members.get(f)], spans: [[lo, hi]] });
+  });
+  const spanned = (c) => bands.some((b) => b.spans.some(([lo, hi]) => c >= lo && c <= hi));
+  const bandOf = new Map();
+  bands.forEach((b, i) => b.ids.forEach((id) => bandOf.set(id, i)));
+  const ranks = bands.map((b) => mean(b.ids));
+
+  // The blocks, in order: the loners before the first band, the band, the
+  // loners after it...; each a list of ids per column.
+  const blockOf = (id) => (bandOf.has(id) ? 2 * bandOf.get(id) + 1 : 2 * ranks.filter((r) => r < place.get(id)).length);
+  const blocks = Array.from({ length: 2 * bands.length + 1 }, () => columns.map(() => []));
+  columns.forEach((col, c) => { if (spanned(c)) col.forEach((id) => blocks[blockOf(id)][c].push(id)); });
   const stack = (ids) => ids.reduce((sum, id) => sum + extent(id), 0) + SIBLING_GAP * Math.max(0, ids.length - 1);
 
   const across = new Map();
   let cursor = 0;
-  let previous = null; // the last block laid: a family's or not
+  let first = true;
   blocks.forEach((block, b) => {
     const height = Math.max(...block.map(stack));
     if (height <= 0) return;
-    const isFamily = b % 2 === 1;
-    if (previous !== null) cursor += isFamily || previous ? FAMILY_GAP : SIBLING_GAP;
+    if (!first) cursor += b % 2 === 1 ? FAMILY_GAP : SIBLING_GAP;
+    first = false;
     block.forEach((ids) => {
-      let at = cursor;
+      let at = cursor + (height - stack(ids)) / 2; // centred in its stretch
       ids.forEach((id) => { across.set(id, at); at += extent(id) + SIBLING_GAP; });
     });
     cursor += height;
-    previous = isFamily;
   });
   across.forEach((at, id) => across.set(id, at - cursor / 2)); // centred on the flow's axis
   return across;
@@ -159,7 +170,7 @@ export const layoutGraph = (nodes, edges, { direction = 'LR' } = {}) => {
     let across = -total / 2; // centred on the flow's axis
     col.forEach((id) => {
       const along = c * step;
-      const at = bands ? bands.get(id) : across;
+      const at = bands?.has(id) ? bands.get(id) : across; // a column no box spans: centred alone
       position.set(id, horizontal ? { x: along, y: at } : { x: at, y: along });
       across += extent(id) + SIBLING_GAP;
     });

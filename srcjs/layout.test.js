@@ -91,3 +91,31 @@ describe('families in bands across the columns (#507)', () => {
     });
   }
 });
+
+describe('bands only where family boxes would meet (#507)', () => {
+  // raw -> clean -> (a_1, a_2, l1, l2) ; a_* -> (b_1, b_2, l3) -> end:
+  // family a in one column, family b in the next: their boxes can't meet.
+  const fam = (id, family) => node(id, { family });
+  const nodes = [
+    node('raw'), node('clean'),
+    fam('a_1', 'a'), fam('a_2', 'a'), node('l1'), node('l2'),
+    fam('b_1', 'b'), fam('b_2', 'b'), node('l3'),
+    node('end'),
+  ];
+  const edges = [
+    { source: 'raw', target: 'clean' },
+    ...['a_1', 'a_2', 'l1', 'l2'].map((target) => ({ source: 'clean', target })),
+    { source: 'a_1', target: 'b_1' }, { source: 'a_2', target: 'b_2' }, { source: 'l1', target: 'l3' },
+    ...['b_1', 'b_2', 'l3'].map((source) => ({ source, target: 'end' })),
+  ];
+
+  it('lays out families in columns of their own as if there were no bands', () => {
+    const out = layoutGraph(nodes, edges);
+    const plain = layoutGraph(nodes.map((n) => node(n.id)), edges);
+    // As tall as without families: each column stacked compactly.
+    const height = (o) => Math.max(...o.nodes.map((n) => n.position.y)) - Math.min(...o.nodes.map((n) => n.position.y));
+    expect(height(out)).toBe(height(plain));
+    // The columns no box crosses are centred as before.
+    ['raw', 'clean', 'end'].forEach((id) => expect(at(out, id).y).toBe(-size.height / 2));
+  });
+});
