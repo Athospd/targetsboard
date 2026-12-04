@@ -122,7 +122,8 @@ tar_board_code <- function(name, what = c("reproduce", "debug_run", "read"),
     target <- parent %||% name
     command <- found$manifest$command[found$manifest$name == target]
     if (!length(command)) cli::cli_abort("The script has no target {.val {target}}.")
-    workspace <- name %in% tryCatch(targets::tar_workspaces(), error = function(e) character())
+    workspaces <- workspaces_now(store)
+    workspace <- name %in% workspaces$current
     # A branch without a workspace: its slices of what it maps (#332).
     slices <- if (!is.null(parent) && !workspace) {
       branch_slices(
@@ -144,7 +145,8 @@ tar_board_code <- function(name, what = c("reproduce", "debug_run", "read"),
     targets <- found$manifest$name
     inputs <- intersect(edges$from[edges$to == target], targets)
     reproduce_code(name, command[[1]], workspace, inputs, if (!is.null(row) && nrow(row)) na_null(row$seed[1]),
-                   script = script, store = store, dir = board_dir(), slices = slices)
+                   script = script, store = store, dir = board_dir(), slices = slices,
+                   stale = name %in% workspaces$stale)
   })
 }
 

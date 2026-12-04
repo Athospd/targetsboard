@@ -311,7 +311,8 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       field <- function(f) if (!is.null(row) && f %in% names(row)) na_null(row[[f]])
       problem <- focused_problem()
       inputs <- focused_inputs()
-      workspace <- debug$own %in% tryCatch(targets::tar_workspaces(), error = function(e) character())
+      workspaces <- workspaces_now(store())
+      workspace <- debug$own %in% workspaces$current
       # A branch without its workspace reproduces from its slices (#332).
       slices <- if (debug$branch && !workspace) {
         branch_slices(pattern_branches(debug$name, debug$own), debug$own, meta, store())
@@ -324,7 +325,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
         # pipeline's global seed, which tar_load_globals() sets.
         seed = field("seed") %||% if (!debug$recorded) sprintf("targets::tar_seed_create(%s)", deparse(debug$own)),
         note = unbuilt_note(debug$pattern, unbuilt),
-        workspace = workspace, slices = slices
+        workspace = workspace, stale = debug$own %in% workspaces$stale, slices = slices
       ))
     })
     # Debug's open or closed, as the user left it, by target or branch: a
@@ -338,7 +339,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       if (is.null(debug)) return(NULL)
       debug_ui(
         debug$own, run = debug$name, command = debug$command, inputs = debug$inputs,
-        seed = debug$seed, workspace = debug$workspace, note = debug$note, slices = debug$slices,
+        seed = debug$seed, workspace = debug$workspace, stale = debug$stale, note = debug$note, slices = debug$slices,
         branch = debug$branch, script = backend$poller$script,
         store = store(), dir = normalizePath(getwd(), winslash = "/"),
         run_block = shiny::uiOutput(session$ns("debug_run")),
@@ -788,12 +789,14 @@ settings_ui <- function(row) {
 #' @param open Whether it starts open: closed, but for a problem (#387).
 #' @param note Why it has no Reproduce yet (unbuilt_note()), said in its place.
 #' @param slices A branch without a workspace: branch_slices(), or NULL.
+#' @param stale Whether its workspace is stale (workspaces_now(), #512).
 #' @param toggle_input An input that gets `list(value = name, open)` when
 #'   the user opens or closes it (send_on_toggle()), to keep that through a
 #'   rebuild.
 #' @noRd
 debug_ui <- function(name, run = name, command = NULL, inputs = character(), seed = NULL,
-                     workspace = FALSE, branch = FALSE, note = NULL, slices = NULL, running = FALSE, script = NULL,
+                     workspace = FALSE, stale = FALSE, branch = FALSE, note = NULL, slices = NULL, running = FALSE,
+                     script = NULL,
                      store = NULL, dir = NULL, run_block = NULL, profile_block = NULL,
                      open = FALSE, toggle_input = NULL) {
   if (length(command) != 1 || is.na(command)) command <- NULL
@@ -805,7 +808,7 @@ debug_ui <- function(name, run = name, command = NULL, inputs = character(), see
     } else if (!branch || workspace || !is.null(slices)) {
       code_block("Reproduce", "reproduce",
                  reproduce_code(name, command, workspace, inputs, seed, script = script, store = store, dir = dir,
-                                slices = slices))
+                                slices = slices, stale = stale))
     },
     run_block %||% debug_run_block(name, running, script, run = run, store = store, dir = dir),
     profile_block
