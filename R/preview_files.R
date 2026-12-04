@@ -449,6 +449,7 @@ tar_board_preview.tar_board_file <- function(x, target, ...) {
   if (ext %in% c("r", "rmd", "qmd")) return(text_file_view(path, "r"))
   if (ext %in% c("json", "geojson", "ndjson", "jsonl")) return(json_view(path, lines = ext %in% c("ndjson", "jsonl")))
   if (ext == "sql") return(sql_file_view(path))
+  if (ext == "stan") return(text_file_view(path, "stan")) # a Stan model (#443)
   if (ext %in% c("txt", "log", "yaml", "yml", "md", "markdown", "toml", "py", "sh")) {
     return(text_file_view(path))
   }

@@ -99,6 +99,19 @@ stan_roles <- function(names, command) {
   role
 }
 
+#' The .stan file a model-file target tracks (#443, phase 1c)
+#'
+#' stantargets writes it as the file target's whole command, a quoted path:
+#' `"x.stan"`, relative to the pipeline's folder.
+#' @param command A target's command, from the manifest.
+#' @return The path, or NULL for any other command.
+#' @noRd
+stan_model_path <- function(command) {
+  if (length(command) != 1 || is.na(command)) return(NULL)
+  value <- tryCatch(str2lang(command), error = function(e) NULL)
+  if (is.character(value) && length(value) == 1 && grepl("[.]stan$", value, ignore.case = TRUE)) value
+}
+
 #' What a target's kind means, in a line for the Value pane (#157)
 #' @param kind A target_kinds() value, or NULL.
 #' @param name,commands The target and every target's command

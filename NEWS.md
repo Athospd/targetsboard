@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* A Stan model's `.stan` file (stantargets, #443): its preview is coloured
+  as Stan code, Open in editor on its file target opens it, and Why
+  outdated says "Its Stan model, `x.stan`, changed". Stan's blocks and
+  types, and SQL's types, now have colours of their own in code.
+
 * Every fold of the board (the Value pane's code and Debug, Problems,
   Timeline, hints, file and database sections, list trees) is built one
   way and looks alike: a pointer on its title, and the same muted title

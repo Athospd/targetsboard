@@ -193,7 +193,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     editor_here <- function() !is.null(board_editor())
     shiny::observeEvent(input$open_editor, {
       name <- input$open_editor
-      if (is.character(name) && length(name) == 1) open_definition(name, backend$poller$script)
+      if (is.character(name) && length(name) == 1) open_definition(name, backend$poller$script, commands = commands())
     })
 
     # Its memory, storage, deployment and the rest (target_settings()),

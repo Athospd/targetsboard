@@ -14,8 +14,14 @@
 #' @param script The targets script.
 #' @return `list(file, line)`, the file's full path; NULL when it can't tell.
 #' @noRd
-definition_location <- function(name, script) {
+definition_location <- function(name, script, commands = NULL) {
   if (!file.exists(script)) return(NULL)
+  # A Stan model-file target (#443): its .stan file, not the call that made it.
+  model <- stan_model_path(unname(commands[name]))
+  if (!is.null(model)) {
+    if (!grepl("^([A-Za-z]:)?[/\\~]", model)) model <- file.path(dirname(script), model)
+    if (file.exists(model)) return(list(file = normalizePath(model, winslash = "/"), line = 1L))
+  }
   files <- script
   for (path in sourced_paths(script)) {
     # The documents it tangles (#136) are relative to the board's folder;
@@ -45,10 +51,12 @@ definition_location <- function(name, script) {
 #' @param name A target's, a function's or a global's name.
 #' @param script The loaded targets script.
 #' @param editor board_editor().
+#' @param commands target_commands(): a Stan model-file target opens its
+#'   .stan file.
 #' @return Whether it opened, invisibly.
 #' @noRd
-open_definition <- function(name, script, editor = board_editor()) {
-  where <- if (!is.null(editor)) definition_location(name, script)
+open_definition <- function(name, script, editor = board_editor(), commands = NULL) {
+  where <- if (!is.null(editor)) definition_location(name, script, commands)
   if (is.null(where)) {
     # Not assigned by name in a file the board reads: from a package, or
     # made by a loop or list2env() (#414).
