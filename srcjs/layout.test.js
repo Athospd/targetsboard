@@ -57,3 +57,37 @@ describe('a stantargets call family (#443)', () => {
     expect(Math.abs(order.indexOf('a_fit') - order.indexOf('a_data'))).toBe(1);
   });
 });
+
+describe('families in bands across the columns (#507)', () => {
+  // Two families over two columns, beside a tall column of loners: each
+  // column centred on its own put a family's members at unrelated heights.
+  const fam = (id, family) => node(id, { family });
+  const nodes = [
+    node('src'),
+    fam('a_1', 'a'), fam('b_1', 'b'), node('solo1'), node('solo2'), node('solo3'), node('solo4'),
+    fam('a_2', 'a'), fam('b_2', 'b'),
+  ];
+  const edges = [
+    ...['a_1', 'b_1', 'solo1', 'solo2', 'solo3', 'solo4'].map((target) => ({ source: 'src', target })),
+    { source: 'a_1', target: 'a_2' }, { source: 'b_1', target: 'b_2' },
+  ];
+  const span = (out, ids, key, extent) => {
+    const at0 = ids.map((id) => at(out, id)[key]);
+    return [Math.min(...at0), Math.max(...at0) + extent];
+  };
+
+  for (const [direction, key, extent] of [['LR', 'y', size.height], ['TB', 'x', size.width]]) {
+    it(`keeps each family in a band of its own, apart from the others (${direction})`, () => {
+      const out = layoutGraph(nodes, edges, { direction });
+      const [a0, a1] = span(out, ['a_1', 'a_2'], key, extent);
+      const [b0, b1] = span(out, ['b_1', 'b_2'], key, extent);
+      // Disjoint, with room for the box's padding and its header between them.
+      expect(Math.max(a0, b0) - Math.min(a1, b1)).toBeGreaterThanOrEqual(40);
+      // A loner never sits inside a family's band.
+      ['solo1', 'solo2', 'solo3', 'solo4'].forEach((id) => {
+        const p = at(out, id)[key];
+        [[a0, a1], [b0, b1]].forEach(([lo, hi]) => expect(p + extent <= lo || p >= hi).toBe(true));
+      });
+    });
+  }
+});
