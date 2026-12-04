@@ -35,17 +35,21 @@ run_summary_ui <- function(id) {
 #'   with a `hidden` column (#489).
 #' @param hint_input The input a hint's "Don't show this hint" and "Show"
 #'   send to (hints_ui()), or NULL.
+#' @param commands Reactive: every target's command (target_commands()), for
+#'   the Stan fits that compiled their model (stan_compiled(), #443).
 #' @return A reactive: run_summary(), or NULL before any run. It ticks every
 #'   second while a run goes.
 #' @noRd
 run_summary_server <- function(id, board, running, progress, tar_meta = shiny::reactive(NULL),
                                scope = shiny::reactive(NULL), maker = shiny::reactive(NULL),
                                stopped = shiny::reactive(NULL), script = shiny::reactive(NULL),
-                               hints = shiny::reactive(NULL), hint_input = NULL) {
+                               hints = shiny::reactive(NULL), hint_input = NULL,
+                               commands = shiny::reactive(NULL)) {
   stopifnot(
     shiny::is.reactive(board), shiny::is.reactive(running), shiny::is.reactive(progress),
     shiny::is.reactive(tar_meta), shiny::is.reactive(scope), shiny::is.reactive(maker),
-    shiny::is.reactive(stopped), shiny::is.reactive(script), shiny::is.reactive(hints)
+    shiny::is.reactive(stopped), shiny::is.reactive(script), shiny::is.reactive(hints),
+    shiny::is.reactive(commands)
   )
   shiny::moduleServer(id, function(input, output, session) {
     # When the run's process started: tar_process(), read again when the
@@ -72,7 +76,11 @@ run_summary_server <- function(id, board, running, progress, tar_meta = shiny::r
         this$progress, run_targets(board_targets(nodes), graph$edges, scope()),
         started = this$started, ended = current$mtime, running = is_running,
         meta = tar_meta(), outdated = outdated_targets(nodes), how = run_maker_label(maker()),
-        stopped = stopped()
+        stopped = stopped(),
+        # After a run, once its metadata is in: during one, it lags.
+        compiled = if (!is_running && !is.null(this$progress)) {
+          stan_compiled(this$progress$name[this$progress$progress %in% "completed"], commands(), tar_meta())
+        } else character()
       )
     })
     # The block is drawn once per shape (run_summary_shape()): Running or
@@ -176,7 +184,7 @@ run_targets <- function(targets, edges, names = NULL) {
 #' @noRd
 run_summary <- function(progress, targets = character(), started = NA, ended = NA,
                         running = FALSE, now = Sys.time(), meta = NULL, outdated = character(),
-                        how = NULL, stopped = NULL) {
+                        how = NULL, stopped = NULL, compiled = character()) {
   if (is.null(progress) || nrow(progress) == 0) {
     if (!running) return(NULL)
     # A run starting: nothing done yet, all to go.
@@ -208,7 +216,8 @@ run_summary <- function(progress, targets = character(), started = NA, ended = N
       to_go <- intersect(targets[!targets %in% c(progress$name, progress$parent)], outdated)
       time_left(progress, to_go, meta)
     },
-    how = how # "tar_make_future(), 2 workers", or NULL for tar_make()
+    how = how, # "tar_make_future(), 2 workers", or NULL for tar_make()
+    compiled = compiled # Stan fits that compiled their model (stan_compiled())
   )
 }
 
@@ -277,6 +286,13 @@ run_summary_tags <- function(summary, elapsed = NULL, profile_id = NULL) {
       shiny::tags$div(class = "tb-run-left", title = "From the targets' last builds", values$left)
     },
     if (!is.null(summary$how)) shiny::tags$div(class = "tb-run-how", summary$how),
+    if (length(summary$compiled)) {
+      shiny::tags$div(
+        class = "tb-run-how", title = "A guess: the model's executable was written while the fit ran.",
+        paste0("Includes compiling the Stan ", if (length(summary$compiled) == 1) "model" else "models",
+               " of ", and_list(summary$compiled))
+      )
+    },
     # After a run: the code that profiles a whole one (#476).
     if (!is.null(profile_id) && !isTRUE(summary$running)) {
       shiny::actionLink(profile_id, "Profile the whole run", class = "tb-run-profile small",
@@ -309,6 +325,7 @@ run_summary_shape <- function(summary) {
     clock = !is.null(values$elapsed),
     left = !is.null(values$left),
     how = summary$how,
+    compiled = summary$compiled,
     profile = !running
   )
 }

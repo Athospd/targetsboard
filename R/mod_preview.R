@@ -370,7 +370,22 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     output$kind <- shiny::renderUI({
       shiny::req(is_open(), focused())
       hint <- kind_hint(unname(kinds()[focused()]), focused(), commands())
-      if (!is.null(hint)) shiny::tags$p(class = "tb-rule tb-kind-hint", hint)
+      shiny::tagList(
+        if (!is.null(hint)) shiny::tags$p(class = "tb-rule tb-kind-hint", hint),
+        if (focused_compiled()) {
+          shiny::tags$p(
+            class = "tb-rule tb-kind-hint tb-stan-compiled",
+            "Its last build includes compiling the Stan model: a guess, from its executable, written while it ran."
+          )
+        }
+      )
+    })
+    # A Stan fit whose last build compiled its model (#443, phase 1c): a
+    # reactiveVal, so a tar_meta() poll that changes nothing draws nothing.
+    focused_compiled <- shiny::reactiveVal(FALSE)
+    shiny::observe({
+      name <- focused()
+      focused_compiled(!is.null(name) && length(stan_compiled(name, commands(), tar_meta())) > 0)
     })
 
     # A Stan fit's health (#443, phase 2), on the fit, its summary and its
