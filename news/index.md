@@ -2,6 +2,11 @@
 
 ## targetsboard (development version)
 
+- A pattern unfolded before the board has read the script shows its
+  branches by number with “Labels once the script is read…”, rather than
+  numbers that turn into labels with no word
+  ([\#527](https://github.com/Athospd/targetsboard/issues/527)).
+
 - An unfolded pattern’s branches fade while another target is focused,
   and come back whole on hover; Escape and a click on the empty canvas
   fold them, as they clear the focus. Moving the focus alone still
