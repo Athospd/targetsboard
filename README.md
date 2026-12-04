@@ -12,21 +12,26 @@ experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](h
 coverage](https://codecov.io/gh/Athospd/targetsboard/graph/badge.svg)](https://app.codecov.io/gh/Athospd/targetsboard)
 <!-- badges: end -->
 
-A board for the author of a
-[targets](https://docs.ropensci.org/targets/) pipeline, to understand it
-while working on it: its structure, what is outdated, what each target
-produced and what a run is doing. It is meant to replace
-`targets::tar_watch()` for the author. The DAG is drawn with [React
-Flow](https://reactflow.dev): targets are coloured by status (up to
-date, outdated, running or errored), running targets show a spinner and
-the edges feeding them are animated, and targets whose last build raised
-warnings carry a warning mark. Clicking a target focuses it: what it
-depends on and what depends on it directly stay highlighted, as in
-`tar_visnetwork()`, and its value is previewed. When the pipeline
-changes, targets already drawn keep their place.
+targetsboard is a live board for a
+[targets](https://docs.ropensci.org/targets/) pipeline, and a drop-in
+replacement for `targets::tar_watch()`. It helps you find out why a
+target fails, see what it produced, and fix it:
+
+- **Debug**: every error and warning in one place, and an error’s
+  traceback through your own functions. Each target says why it is
+  outdated, or why a run skipped it.
+- **Preview**: open any target’s value (data frames, plots, models,
+  files, reports, database tables) without `tar_read()` in your console.
+- **Reproduce**: copy the code that rebuilds a failing target from what
+  it had, or that stops in the debugger inside it.
+- **Hints**: the targets manual’s performance advice, applied to your
+  targets, with the code to change.
+
+It runs in a background R process, so your session stays free.
 
 ![An error found, fixed and rebuilt on the board: the Problems tab lists
-it, the pane shows the error and its traceback; the script is fixed, only that target is rebuilt, and nothing else
+it, the pane shows the error and its traceback; the script is fixed,
+only that target is rebuilt, and nothing else
 reruns](https://raw.githubusercontent.com/Athospd/targetsboard/media/demo/readme-demo.gif)<!-- -->
 
 **[Website](https://athospd.github.io/targetsboard/)**: articles, the
@@ -54,8 +59,7 @@ remotes::install_github("Athospd/targetsboard")
 
 ## Usage
 
-In your normal targets workflow, launch the board with `tar_board()`. It
-runs in a background R process, so your session stays free:
+In your normal targets workflow, launch the board with `tar_board()`:
 
 ``` r
 library(targetsboard)
@@ -83,13 +87,9 @@ debugging: **Keep going after errors** builds what it can after an
 error, and **Stop at warnings** turns warnings into errors, so they
 leave a workspace. Runs from the board go on if the board stops.
 
-When a target errors or warns, its value preview starts with its
-problem: the error or warnings, the traceback through your own
-functions, and code to copy into the console, to reproduce it from what
-the target had or to stop in the debugger inside it
-(`debug_run_script()`). The **Problems** tab lists every target with a
-problem, and the **Log** tab shows the latest run’s output. While a run
-goes, a pattern shows how many of its branches are done.
+A target with a problem shows it first in its pane, and the **Problems**
+tab lists them all; the **Log** tab shows the latest run’s output. While
+a run goes, a pattern shows how many of its branches are done.
 
 Like `targets::tar_watch()`, `tar_board()` needs no arguments: it shows
 the current project’s pipeline, using the script and store from its
