@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* The judicial example runs from the installed package, from any folder,
+  with `tar_make(script = , store = )` (#533). It finds its files next to
+  the script, and its report reads the run's own store; before, it needed
+  the package's source folder, and the report read `_targets`.
+
 * `tar_board()`, `tar_board_app()`, `tar_board_state()` and
   `tar_board_code()` take `store`, as targets' own functions do (#531).
   Before, `store =` fell into `...` and reached only the graph's drawing,

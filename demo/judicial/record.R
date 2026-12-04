@@ -16,9 +16,8 @@ dir <- if (.Platform$OS.type == "windows") "C:/tbgif/judicial" else "/tmp/tbgif/
 unlink(dir, recursive = TRUE)
 dir.create(dir, recursive = TRUE)
 pipelines <- file.path(DEMO, "..", "inst", "examples", "pipelines")
-script <- readLines(file.path(pipelines, "targets_judicial.R"))
-stopifnot(sum(grepl("inst/examples/pipelines/judicial", script, fixed = TRUE)) == 1)
-writeLines(sub("inst/examples/pipelines/judicial", "judicial", script, fixed = TRUE), file.path(dir, "_targets.R"))
+# The script finds judicial/ next to itself (#533).
+file.copy(file.path(pipelines, "targets_judicial.R"), file.path(dir, "_targets.R"))
 file.copy(file.path(pipelines, "judicial"), dir, recursive = TRUE)
 file.copy(file.path(dir, "judicial", "_targetsboard.R"), dir) # the board's glimpse hook
 min_nodes <- 14

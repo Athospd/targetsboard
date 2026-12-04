@@ -17,6 +17,11 @@
 #   targets::tar_make()
 #   targetsboard::tar_board()
 #
+# or from anywhere, with the installed package (#533):
+#
+#   script <- system.file("examples", "pipelines", "targets_judicial.R", package = "targetsboard")
+#   targets::tar_make(script = script, store = "_targets_judicial")
+#
 # What fails, by design:
 # - pdf_file's branch for 9162248-09.2024.8.19.0001 times out. With
 #   error = "null", the other branches and everything after build; that one
@@ -45,7 +50,8 @@
 #   embed_chunks() and embed_query() in judicial/functions.R.
 library(targets)
 
-judicial <- "inst/examples/pipelines/judicial"
+# The example's files, next to this script: wherever it's run from (#533).
+judicial <- file.path(dirname(tar_path_script()), "judicial")
 source(file.path(judicial, "functions.R"))
 db_dir <- file.path(dirname(tar_config_get("store")), "judicial_files")
 
@@ -63,7 +69,8 @@ judicial_report <- function() {
   if (!file.exists(path) || !identical(readLines(path, warn = FALSE, encoding = "UTF-8"), source)) {
     writeLines(enc2utf8(source), path, useBytes = TRUE)
   }
-  tarchetypes::tar_quarto(report, path, execute_params = list(store = normalizePath(tar_config_get("store"))))
+  # The run's own store, at run time: tar_make(store = ) included (#533).
+  tarchetypes::tar_quarto(report, path, execute_params = list(store = targets::tar_path_store()))
 }
 
 Filter(Negate(is.null), list(
