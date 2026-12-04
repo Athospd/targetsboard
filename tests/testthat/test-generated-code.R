@@ -63,3 +63,29 @@ test_that("read, run and invalidate code run as pasted, in a folder with an awkw
   }, args = list(dir = dir, code = code))
   expect_equal(out, "ok")
 })
+
+test_that("a fixed target's old workspace is stale: Reproduce skips it, and says so (#512)", {
+  dir <- local_pipeline()
+  script <- function(a) writeLines(c(
+    "library(targets)", "tar_option_set(workspaces = 'c')",
+    sprintf("list(tar_target(a, %s), tar_target(b, { Sys.sleep(1.2); if (a == 1) stop('one') else a }), tar_target(c, { Sys.sleep(1.2); a + 1 }))", a)
+  ), file.path(dir, "_targets.R"))
+  withr::local_dir(dir)
+  script(1)
+  try(targets::tar_make(reporter = "silent", callr_function = NULL), silent = TRUE)
+  # Failed: its workspace is current. (c may have built before b failed: order isn't fixed.)
+  expect_true("b" %in% workspaces_now()$current)
+  Sys.sleep(2.2) # past the second of slack
+  script(2)
+  targets::tar_make(reporter = "silent", callr_function = NULL)
+  expect_setequal(targets::tar_workspaces(), c("b", "c")) # targets keeps b's
+  ws <- workspaces_now()
+  expect_equal(ws$stale, "b")
+  expect_equal(ws$current, "c") # kept by tar_option_set(workspaces): current
+  code <- tar_board_code("b")
+  expect_no_match(code, "tar_workspace(b", fixed = TRUE)
+  expect_match(code, "targets::tar_load(c(a)", fixed = TRUE)
+  expect_match(code, "earlier failed build", fixed = TRUE)
+  expect_match(code, "tar_destroy(destroy = \"workspaces\")", fixed = TRUE)
+  expect_match(tar_board_code("c"), "tar_workspace(c", fixed = TRUE)
+})

@@ -30,7 +30,7 @@ target_problem <- function(name, command = NULL) {
   if (!any((!is.na(rolled$error) | !is.na(rolled$warnings)) & rolled$target == name)) {
     return(list(name = name, type = row$type, error = NULL, warnings = NULL, branches = list()))
   }
-  workspaces <- tryCatch(targets::tar_workspaces(), error = function(e) character())
+  workspaces <- workspaces_now()$current
   functions <- meta$name[meta$type %in% "function"]
 
   branches <- list()
@@ -121,6 +121,28 @@ fold_traceback <- function(calls, functions = character()) {
   unname(lapply(split(seq_along(calls), runs), function(i) list(own = own[i[1]], calls = calls[i])))
 }
 
+#' The store's workspaces, apart from those a later good build left behind
+#'
+#' targets keeps a target's workspace after the target is fixed and builds
+#' again (#512): that one holds the failed build's inputs, globals and seed,
+#' not today's. Stale: the target's last build had no error, and the file
+#' is older than that build's start, with a second of slack. A workspace
+#' kept on every build (`tar_option_set(workspaces = )`) is written as the
+#' build ends, so it's current.
+#' @param store The store.
+#' @return A list: `current` and `stale`, target or branch names.
+#' @noRd
+workspaces_now <- function(store = targets::tar_config_get("store")) {
+  all <- tryCatch(targets::tar_workspaces(store = store), error = function(e) character())
+  meta <- if (length(all)) read_meta(c("time", "seconds", "error"), store = store)
+  if (is.null(meta)) return(list(current = all, stale = character()))
+  row <- match(all, meta$name)
+  started <- meta$time[row] - ifelse(is.na(meta$seconds[row]), 0, meta$seconds[row])
+  written <- file.mtime(file.path(store, "workspaces", all))
+  stale <- !is.na(row) & is.na(meta$error[row]) & !is.na(started) & !is.na(written) & written < started - 1
+  list(current = all[!stale], stale = all[stale])
+}
+
 #' R code that reproduces a target's problem in the author's session
 #'
 #' With a workspace, loading it is enough: its inputs, the globals and its
@@ -133,9 +155,11 @@ fold_traceback <- function(calls, functions = character()) {
 #' @param slices A branch without a workspace: its mapped inputs, each as
 #'   the code that cuts its slice (branch_slices()); its other inputs load
 #'   whole (#332).
+#' @param stale Whether its workspace is stale (workspaces_now()): the code
+#'   says it skips it, and how to clear such workspaces (#512).
 #' @noRd
 reproduce_code <- function(name, command, workspace, inputs = character(), seed = NULL,
-                           script = NULL, store = NULL, dir = NULL, slices = NULL) {
+                           script = NULL, store = NULL, dir = NULL, slices = NULL, stale = FALSE) {
   command <- command %||% "# (the target's command)"
   if (workspace) {
     return(paste0(
@@ -147,6 +171,12 @@ reproduce_code <- function(name, command, workspace, inputs = character(), seed 
   }
   paste0(
     folder_comment(dir),
+    if (stale) {
+      paste0(
+        "# Its workspace is from an earlier failed build, so it's skipped: today's\n",
+        "# inputs instead. targets::tar_destroy(destroy = \"workspaces\") clears old ones.\n"
+      )
+    },
     "targets::tar_load_globals(", script_arg(script), ")\n",
     if (length(whole <- setdiff(inputs, names(slices)))) {
       whole <- paste0("c(", paste(whole, collapse = ", "), ")")

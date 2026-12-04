@@ -4,6 +4,14 @@
   branches by number with "Labels once the script is read...", rather than
   numbers that turn into labels with no word (#527).
 
+* Reproduce no longer loads a stale workspace (#512). targets keeps a
+  target's workspace after it's fixed and builds again; the board took it
+  for current, so the Value pane's Debug section and `tar_board_code()`
+  loaded the failed build's inputs. A workspace older than the target's
+  last good build is now skipped: Reproduce loads today's inputs, and says
+  so, with the code that clears old workspaces. The Problems pane no longer
+  shows a traceback from it either.
+
 * An unfolded pattern's branches fade while another target is focused,
   and come back whole on hover; Escape and a click on the empty canvas
   fold them, as they clear the focus. Moving the focus alone still leaves
