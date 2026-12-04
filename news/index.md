@@ -2,6 +2,12 @@
 
 ## targetsboard (development version)
 
+- Every fold of the board (the Value pane’s code and Debug, Problems,
+  Timeline, hints, file and database sections, list trees) is built one
+  way and looks alike: a pointer on its title, and the same muted title
+  wherever one is secondary
+  ([\#400](https://github.com/Athospd/targetsboard/issues/400)).
+
 - Each stantargets call gets a family box, like a `tar_map()` family,
   labelled by the call: `tar_stan_mcmc(good)` around its model file,
   data, fit, draws, summary and diagnostics
