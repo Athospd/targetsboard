@@ -14,18 +14,31 @@
 #   targetsboard::tar_board()
 #
 # The first run compiles both models, a minute or so; then a run takes
-# seconds. Compiled models land next to their .stan files (git and R CMD
-# build ignore them).
+# seconds. The models are copied to stan_files/ next to the store, and
+# compiled there.
 #
-# Try: break a line of stan/schools_noncentered.stan (std_normal() as
+# Try: break a line of stan_files/schools_noncentered.stan (std_normal() as
 # std_norml()). Only that model's targets and the plot go outdated; Run, and
 # its fit fails with stanc's error while the centred fit stays up to date.
 # Fix it and Run again: only those targets rebuild.
 library(targets)
 library(stantargets)
 
-# Next to this script, from a clone or the installed package (#530).
-stan <- function(file) file.path(dirname(tar_path_script()), "stan", file)
+# The models, copied from stan/ next to this script into stan_files/ next to
+# the store: Stan compiles where the model is, and this script may be in the
+# installed package (#530), which may be read-only and which an update
+# replaces (#541). A copy is refreshed when its source is newer, so an edit
+# to either sticks.
+stan_dir <- file.path(dirname(tar_config_get("store")), "stan_files")
+stan <- function(file) {
+  source <- file.path(dirname(tar_path_script()), "stan", file)
+  copy <- file.path(stan_dir, file)
+  if (!file.exists(copy) || file.mtime(source) > file.mtime(copy)) {
+    dir.create(stan_dir, recursive = TRUE, showWarnings = FALSE)
+    file.copy(source, copy, overwrite = TRUE, copy.date = TRUE)
+  }
+  copy
+}
 
 # tau's posterior draws from each fit, side by side.
 plot_tau <- function(centered, noncentered) {

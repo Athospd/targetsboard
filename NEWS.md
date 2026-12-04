@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* The Stan example pipelines copy their models to `stan_files/` next to the
+  store and compile them there (#541). Run from the installed package, they
+  compiled into it: a read-only library failed, and updating targetsboard
+  deleted the executables, which made their targets outdated.
+
 * The Claude skill (`inst/skills/targetsboard`) knows 0.5.0 (#546): give
   the helpers the same `script` and `store` as `tar_make()`; read
   `tar_board_state()`'s timeline, hints, settings and Stan checks; treat a

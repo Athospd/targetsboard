@@ -15,8 +15,8 @@
 #   targets::tar_make()
 #   targetsboard::tar_board()
 #
-# Compiled models land next to their .stan files (git and R CMD build ignore
-# them). The first run compiles five models, a minute or two.
+# The models are copied to stan_files/ next to the store, and compiled there.
+# The first run compiles five models, a minute or two.
 #
 # Try:
 # - good: a healthy MCMC fit. Its targets: good_file_x (the model's path),
@@ -41,8 +41,21 @@
 library(targets)
 library(stantargets)
 
-# Next to this script, from a clone or the installed package (#530).
-stan <- function(file) file.path(dirname(tar_path_script()), "stan", file)
+# The models, copied from stan/ next to this script into stan_files/ next to
+# the store: Stan compiles where the model is, and this script may be in the
+# installed package (#530), which may be read-only and which an update
+# replaces (#541). A copy is refreshed when its source is newer, so an edit
+# to either sticks.
+stan_dir <- file.path(dirname(tar_config_get("store")), "stan_files")
+stan <- function(file) {
+  source <- file.path(dirname(tar_path_script()), "stan", file)
+  copy <- file.path(stan_dir, file)
+  if (!file.exists(copy) || file.mtime(source) > file.mtime(copy)) {
+    dir.create(stan_dir, recursive = TRUE, showWarnings = FALSE)
+    file.copy(source, copy, overwrite = TRUE, copy.date = TRUE)
+  }
+  copy
+}
 
 # SBC ranks (as stantargets' simulation article does): for each parameter in
 # the data's .join_data, how many draws fall below its true value.
