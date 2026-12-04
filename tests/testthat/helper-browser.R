@@ -176,3 +176,10 @@ contrast_in <- function(app) {
   app$run_js(contrast_lib_js)
   function(selector) app$get_js(sprintf("tbContrast(\"%s\")", selector))
 }
+
+# Opens target `id`'s value preview, with its toolbar's Value.
+open_preview <- function(app, id) {
+  app$click(selector = sprintf(".react-flow__node[data-id='%s']", id))
+  app$wait_for_js("document.querySelector(\".tb-node-toolbar [data-action='value']\") !== null")
+  app$click(selector = ".tb-node-toolbar [data-action='value']")
+}

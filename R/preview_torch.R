@@ -61,10 +61,10 @@ module_node <- function(name, m, depth) {
     shiny::tags$span(class = "tb-tree-value", if (counts$total > 0) count_label(counts$total, "parameter"))
   )
   if (length(children) && depth < module_depth) {
-    shiny::tags$details(
-      class = "tb-tree-node", open = if (depth == 1) NA,
-      shiny::tags$summary(label),
-      shiny::tags$div(class = "tb-tree-items", lapply(names(children), function(n) module_node(n, children[[n]], depth + 1)))
+    fold(
+      label,
+      shiny::tags$div(class = "tb-tree-items", lapply(names(children), function(n) module_node(n, children[[n]], depth + 1))),
+      class = "tb-tree-node", open = depth == 1
     )
   } else {
     shiny::tags$div(class = "tb-tree-leaf", label)

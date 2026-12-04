@@ -78,3 +78,23 @@ read_rds_retry <- function(path, tries = 5) {
   }
   NULL
 }
+
+#' A fold: a `<details>` with its title in the `<summary>` (#400, item 8)
+#'
+#' The board's one way to build a fold, so they look alike: `.tb-fold`.
+#' `class` adds the site's own (its container's layout) or a modifier
+#' where a fold really differs: `tb-fold-muted` (a secondary title, as in
+#' the Value pane's commands) or `tb-fold-heading` (a section's).
+#' @param title The summary's content: text or tags.
+#' @param ... The body, and the `<details>`'s attributes (named).
+#' @param open Whether it starts open.
+#' @param class More classes.
+#' @noRd
+fold <- function(title, ..., open = FALSE, class = NULL) {
+  shiny::tags$details(
+    class = paste(c("tb-fold", class), collapse = " "),
+    open = if (isTRUE(open)) NA,
+    shiny::tags$summary(title),
+    ...
+  )
+}

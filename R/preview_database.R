@@ -154,9 +154,9 @@ database_table_fold <- function(table, open = FALSE) {
   for (column in names(head)) {
     if (!is.atomic(head[[column]])) head[[column]] <- vapply(head[[column]], function(v) paste(format(v), collapse = ", "), "")
   }
-  shiny::tags$details(
-    class = "tb-database-table", open = if (open) NA,
-    shiny::tags$summary(shiny::tags$code(table$name), sprintf(" %s%s", count_label(nrow(table$columns), "column"), rows)),
+  fold(
+    shiny::tagList(shiny::tags$code(table$name), sprintf(" %s%s", count_label(nrow(table$columns), "column"), rows)),
+    class = "tb-database-table", open = open,
     shiny::tags$p(class = "tb-table-caption", columns),
     if (nrow(head)) {
       shiny::tagList(

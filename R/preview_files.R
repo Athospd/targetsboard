@@ -48,10 +48,10 @@ files_sections <- function(view, ns = identity) {
   if (rendered_report(paths)) {
     return(shiny::tagList(
       shiny::uiOutput(ns(file_output_id(1))),
-      shiny::tags$details(
-        class = "tb-preview-sources",
-        shiny::tags$summary(sprintf("Sources and inputs (%s)", format(length(paths) - 1, big.mark = ","))),
-        file_section_list(paths, labels, ns, which = seq_along(paths)[-1], first_open = FALSE)
+      fold(
+        sprintf("Sources and inputs (%s)", format(length(paths) - 1, big.mark = ",")),
+        file_section_list(paths, labels, ns, which = seq_along(paths)[-1], first_open = FALSE),
+        class = "tb-preview-sources"
       )
     ))
   }
@@ -71,14 +71,13 @@ file_section_list <- function(paths, labels, ns, which, first_open) {
       lapply(seq_along(which), function(k) {
         i <- which[[k]]
         built <- first_open && k == 1
-        shiny::tags$details(
-          class = "tb-preview-file", `data-index` = i,
-          open = if (built) NA, hidden = if (k > files_page) NA,
+        fold(
+          shiny::tags$code(labels[[i]]),
+          if (built) shiny::uiOutput(ns(file_output_id(i)), class = "tb-preview-file-body"),
+          class = "tb-preview-file", `data-index` = i, open = built, hidden = if (k > files_page) NA,
           `data-tb-input` = if (!built) ns("file_open"),
           `data-tb-value` = if (!built) i,
-          `data-tb-output` = if (!built) ns(file_output_id(i)),
-          shiny::tags$summary(shiny::tags$code(labels[[i]])),
-          if (built) shiny::uiOutput(ns(file_output_id(i)), class = "tb-preview-file-body")
+          `data-tb-output` = if (!built) ns(file_output_id(i))
         )
       })
     ),
@@ -510,6 +509,6 @@ json_view <- function(path, lines = FALSE) {
     } else {
       shiny::tags$div(class = "tb-tree", tree_node("value", value, 1, options))
     },
-    shiny::tags$details(class = "tb-preview-raw", shiny::tags$summary("Raw text"), text_file_view(path))
+    fold("Raw text", text_file_view(path), class = "tb-preview-raw")
   )
 }

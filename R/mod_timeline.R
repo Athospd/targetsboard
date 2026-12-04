@@ -4,11 +4,7 @@
 #' @param id The module's id.
 #' @noRd
 timeline_ui <- function(id) {
-  shiny::tags$details(
-    class = "tb-log-timeline", open = NA,
-    shiny::tags$summary("Timeline"),
-    shiny::uiOutput(shiny::NS(id, "timeline"))
-  )
+  fold("Timeline", shiny::uiOutput(shiny::NS(id, "timeline")), class = "tb-fold-heading tb-log-timeline", open = TRUE)
 }
 
 #' @rdname timeline_ui

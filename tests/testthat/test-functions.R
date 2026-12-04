@@ -36,10 +36,10 @@ test_that("function_definitions() reads the functions of the script and what it 
 test_that("function_ui() shows the code and where it is; the Why card adds the functions it names", {
   fns <- data.frame(name = c("f", "g"), file = "R/f.R", line = c(3L, 9L), code = c("f <- function() 1", "g <- function() 2"))
   html <- as.character(function_ui(fns[1, ]))
-  expect_match(html, "<details class=\"tb-command tb-function\" data-function=\"f\">", fixed = TRUE)
+  expect_match(html, "<details class=\"tb-fold tb-command tb-fold-muted tb-function\" data-function=\"f\">", fixed = TRUE)
   expect_match(html, "R/f.R:3", fixed = TRUE)
   expect_match(html, "data-copy=\"f &lt;- function() 1\"", fixed = TRUE)
-  expect_match(as.character(function_ui(fns[1, ], open = TRUE)), "open>", fixed = TRUE)
+  expect_match(as.character(function_ui(fns[1, ], open = TRUE)), "<details [^>]*\\bopen\\b")
   expect_null(function_ui(fns[0, ]))
 
   why <- as.character(reasons_ui(c(depend = "`f` and `x` changed."), fns))

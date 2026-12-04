@@ -55,7 +55,7 @@ test_that("a duckdb file shows its tables, columns, counts and first rows, read-
   expect_match(html, "The first 10 rows.", fixed = TRUE)
   expect_match(html, "21.4", fixed = TRUE) # a value from cars' first rows
   expect_match(html, "No rows.", fixed = TRUE)
-  expect_match(html, '<details class="tb-database-table" open>', fixed = TRUE) # the first, open
+  expect_match(html, '<details class="tb-fold tb-database-table" open>', fixed = TRUE) # the first, open
   expect_equal(tools::md5sum("cars.duckdb"), before) # never written
 
   # Many tables: the first 20.

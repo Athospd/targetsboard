@@ -101,8 +101,8 @@ test_that("hints fold, closed: their numbers, code and the manual inside; the pi
   ))
   html <- as.character(hints_ui(hints[hints$name == "big", ]))
   # A target's: one closed "Hints (1)" holding closed hints (#489).
-  expect_match(html, '<details class="tb-hints">\\s*<summary>Hints \\(1\\)</summary>')
-  expect_match(html, '<details class="tb-hint">\\s*<summary>\\s*Could use qs or parquet')
+  expect_match(html, '<details class="tb-fold tb-hints">\\s*<summary>Hints \\(1\\)</summary>')
+  expect_match(html, '<details class="tb-fold tb-hint">\\s*<summary>\\s*Could use qs or parquet')
   expect_no_match(html, "<details[^>]* open")
   expect_match(html, "412 MB as rds", fixed = TRUE)
   expect_match(html, 'href="https://books.ropensci.org/targets/performance.html#basic-efficiency"', fixed = TRUE)

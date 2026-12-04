@@ -61,11 +61,7 @@ tree_node <- function(name, x, depth, options = tree_options()) {
   if (!is.null(budget)) budget$left <- budget$left - 1
   room <- is.null(budget) || budget$left > 0
   if (is.list(x) && !is.data.frame(x) && length(x) && depth < options$depth && room) {
-    shiny::tags$details(
-      class = "tb-tree-node",
-      shiny::tags$summary(label),
-      tree_items_ui(x, depth + 1, options)
-    )
+    fold(label, tree_items_ui(x, depth + 1, options), class = "tb-tree-node")
   } else {
     shiny::tags$div(class = "tb-tree-leaf", label)
   }

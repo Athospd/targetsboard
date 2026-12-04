@@ -65,7 +65,6 @@ body {
 .tb-problem-error { color: var(--bs-danger-text-emphasis); background: var(--bs-danger-bg-subtle); padding: 0.5rem; border-radius: var(--bs-border-radius-sm); }
 .tb-problem-warnings { color: var(--bs-warning-text-emphasis); }
 .tb-traceback-own pre { border-left: 3px solid var(--bs-primary); padding-left: 0.5rem; }
-.tb-traceback-packages summary { color: var(--bs-secondary-color); cursor: pointer; font-size: var(--tb-font-size-xs); }
 .tb-code { margin-top: 0.75rem; }
 .tb-code-title { display: block; margin-bottom: 0.25rem; }
 .tb-code pre { background: var(--bs-tertiary-bg); padding: 0.5rem; border-radius: var(--bs-border-radius-sm); }
@@ -86,7 +85,6 @@ body {
 .tb-script-view .tb-code { margin-top: 0; }
 .tb-script-view .tb-code pre { overflow: auto; }
 .tb-problem-branch { border-top: 1px solid var(--bs-border-color); padding: 0.5rem 0; }
-.tb-problem-branch summary { cursor: pointer; }
 
 /* The Log tab: the latest run's output, scrolled within the card. */
 .tb-run-log { height: 100%; overflow: auto; padding: 0.5rem; }
@@ -552,9 +550,6 @@ body {
   border-top: 1px solid var(--bs-border-color-translucent);
   padding: 0.375rem 0;
 }
-.tb-preview-file > summary {
-  cursor: pointer;
-}
 .tb-preview-file-body {
   padding-top: 0.5rem;
 }
@@ -661,7 +656,6 @@ pre.hljs {
 }
 /* The marker is drawn: a flex summary loses the browser's. */
 .tb-tree-node > summary {
-  cursor: pointer;
   list-style: none;
 }
 .tb-tree-node > summary::-webkit-details-marker {
@@ -890,10 +884,6 @@ html .Reactable .rt-page-size-select {
   margin: 0 0 0.5rem;
   font-size: var(--tb-font-size-sm);
 }
-.tb-command > summary {
-  cursor: pointer;
-  color: var(--bs-secondary-color);
-}
 .tb-command > .tb-code,
 .tb-command > .tb-debug-run {
   margin-top: 0.35rem;
@@ -1030,10 +1020,6 @@ html .Reactable .rt-page-size-select {
   font-size: 0.75rem;
   border-top: 1px dashed var(--bs-border-color);
 }
-.tb-export-left-out > summary {
-  cursor: pointer;
-  width: fit-content;
-}
 
 /* The Control Panel collapsed: an icon rail, not gone (#403). bslib
    collapses the page sidebar's column to 0, marks it hidden and hides its
@@ -1159,10 +1145,6 @@ html .Reactable .rt-page-size-select {
 /* Performance hints (#475): under a target's settings, and the pipeline's
    in a dialog from the run summary; folds, closed, a target's under one
    "Hints (n)" (#489). */
-.tb-hints > summary,
-.tb-hint > summary {
-  cursor: pointer;
-}
 .tb-hint {
   border-top: var(--bs-border-width) solid var(--bs-border-color-translucent);
   padding: 0.375rem 0;
@@ -1214,10 +1196,6 @@ details.tb-hints > .tb-hint:first-of-type {
   overflow: auto;
   padding: 0.5rem;
   border-bottom: var(--bs-border-width) solid var(--bs-border-color);
-}
-.tb-log-timeline > summary {
-  cursor: pointer;
-  font-weight: 500;
 }
 .tb-timeline-lane {
   display: flex;
@@ -1272,4 +1250,18 @@ details.tb-hints > .tb-hint:first-of-type {
   margin-left: 4.5rem;
   color: var(--bs-secondary-color);
   font-size: var(--tb-font-size-xxs);
+}
+
+/* Every fold of the board (fold(), #400 item 8): one look. A modifier only
+   where a fold really differs: a secondary title (the Value pane's code
+   and debug folds, a traceback's package calls, what an export leaves
+   out), or a section's heading (the Log tab's Timeline). */
+.tb-fold > summary {
+  cursor: pointer;
+}
+.tb-fold-muted > summary {
+  color: var(--bs-secondary-color);
+}
+.tb-fold-heading > summary {
+  font-weight: 500;
 }
