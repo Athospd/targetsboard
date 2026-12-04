@@ -117,6 +117,12 @@ statuses, as in <code><a href="https://docs.ropensci.org/targets/reference/tar_n
 <li><p><code>problems</code>: a data frame of <code>name</code>, <code>error</code> and <code>warnings</code>, without
 colour codes, a branch by its own name. Only the script's targets,
 as the board's Problems pane lists them;</p></li>
+<li><p><code>stan</code>: Stan's checks of each built stantargets fit, read from its
+stored diagnostics and summary, never by running Stan: a data frame
+of <code>fit</code>, <code>check</code> (<code>divergences</code>, <code>treedepth</code>, <code>ebfmi</code>, <code>rhat</code>,
+<code>ess</code>), <code>ok</code>, and the <code>problem</code> and what to try (<code>advice</code>), <code>NA</code>
+when it passed. A check the targets don't allow isn't listed, so a
+fit is never called healthy by default;</p></li>
 <li><p><code>outdated</code>: for each outdated target, its reasons, as sentences;</p></li>
 <li><p><code>settings</code>: the pipeline-wide settings, a data frame of <code>name</code>,
 <code>value</code> (as text), <code>changed</code> (from targets' default) and <code>where</code> they

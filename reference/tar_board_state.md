@@ -55,6 +55,13 @@ A `tar_board_state` list, printed as a summary:
   colour codes, a branch by its own name. Only the script's targets, as
   the board's Problems pane lists them;
 
+- `stan`: Stan's checks of each built stantargets fit, read from its
+  stored diagnostics and summary, never by running Stan: a data frame of
+  `fit`, `check` (`divergences`, `treedepth`, `ebfmi`, `rhat`, `ess`),
+  `ok`, and the `problem` and what to try (`advice`), `NA` when it
+  passed. A check the targets don't allow isn't listed, so a fit is
+  never called healthy by default;
+
 - `outdated`: for each outdated target, its reasons, as sentences;
 
 - `settings`: the pipeline-wide settings, a data frame of `name`,
