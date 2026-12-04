@@ -70,10 +70,11 @@ graph_server <- function(id, board, progress, running, warned_targets, show, col
       nodes$status <- settle_statuses(nodes$status, is_running)
       nodes <- add_families(nodes, shiny::isolate(script()))
       statuses <- live_statuses(shiny::isolate(progress()), current$progress_mtime)
+      statuses <- hold_downstream(settle_statuses(statuses, is_running), nodes, current$x$edges)
       update_targetsboard(
         session,
         "flow",
-        nodes = overlay_statuses(nodes, settle_statuses(statuses, is_running)),
+        nodes = overlay_statuses(nodes, statuses),
         edges = current$x$edges,
         warnings = shiny::isolate(warned_targets())
       )
@@ -122,8 +123,9 @@ graph_server <- function(id, board, progress, running, warned_targets, show, col
     # Patterns show how many of their branches are done while a run goes;
     # the counts go once it stops.
     shiny::observeEvent(list(progress(), running()), {
-      statuses <- live_statuses(progress(), shiny::isolate(board())$progress_mtime)
-      statuses <- settle_statuses(statuses, running())
+      current <- shiny::isolate(board())
+      statuses <- live_statuses(progress(), current$progress_mtime)
+      statuses <- hold_downstream(settle_statuses(statuses, running()), current$x$nodes, current$x$edges)
       branches <- if (running()) {
         tryCatch(targets::tar_progress_branches(), error = function(e) NULL)
       }
