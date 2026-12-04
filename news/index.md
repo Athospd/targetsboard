@@ -2,6 +2,12 @@
 
 ## targetsboard (development version)
 
+- An unfolded pattern’s branches fade while another target is focused,
+  and come back whole on hover; Escape and a click on the empty canvas
+  fold them, as they clear the focus. Moving the focus alone still
+  leaves them open, to step through them
+  ([\#525](https://github.com/Athospd/targetsboard/issues/525)).
+
 - A Stan fit whose last build compiled its model says so (stantargets,
   [\#443](https://github.com/Athospd/targetsboard/issues/443)):
   “Includes compiling the Stan model of good_mcmc_x” in the run summary,
