@@ -1,0 +1,36 @@
+---
+title: "Decisões: processos, trechos e buscas"
+subtitle: "Exemplo fictício do targetsboard"
+format: html
+params:
+  store: "_targets"
+---
+
+```{r}
+#| include: false
+library(targets)
+processes <- tar_read(process_list, store = params$store)
+chunks <- tar_read(chunks, store = params$store)
+found <- tar_read(search_demo, store = params$store)
+```
+
+Decisões fictícias, escritas para a demonstração: nomes e fatos inventados.
+
+## Processos por tribunal
+
+```{r}
+knitr::kable(as.data.frame(table(Tribunal = processes$court, Assunto = processes$theme)))
+```
+
+## Trechos por processo
+
+```{r}
+knitr::kable(aggregate(chunk ~ cnj, chunks, length), col.names = c("Processo", "Trechos"))
+```
+
+## Busca
+
+```{r}
+knitr::kable(found[c("search", "rank", "cnj", "score", "body")],
+             col.names = c("Busca", "#", "Processo", "Nota", "Trecho"))
+```
