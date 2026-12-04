@@ -329,10 +329,15 @@ script_server <- function(id, backend, metadata, script, scripts = NULL,
       backend$switch_project(new_project)
     })
 
-    # The preview methods of the project's _targetsboard.R: at start, and
-    # again on Refresh, so editing them needs no restart.
+    # The preview methods of the project's _targetsboard.R: at start, again
+    # whenever the file changes (#473), and on Refresh, so editing them needs
+    # no restart.
     methods <- shiny::reactiveVal(0)
+    # Its content, not its time: a save that changes nothing reads nothing.
+    board_file_hash <- function() if (file.exists("_targetsboard.R")) unname(tools::md5sum("_targetsboard.R")) else NA
+    loaded_hash <- NULL
     reload_preview_methods <- function() {
+      loaded_hash <<- board_file_hash()
       loaded <- tryCatch(load_preview_methods(), error = function(e) e)
       if (inherits(loaded, "error")) {
         shiny::showNotification(
@@ -344,6 +349,10 @@ script_server <- function(id, backend, metadata, script, scripts = NULL,
       methods(shiny::isolate(methods()) + 1)
     }
     reload_preview_methods()
+    # Against what was loaded, not the watcher's first value: a file written
+    # before the first check counts too.
+    board_file <- watch_changes(board_file_hash)
+    shiny::observeEvent(board_file(), if (!identical(board_file(), loaded_hash)) reload_preview_methods(), ignoreNULL = FALSE)
     shiny::observeEvent(input$refresh, {
       backend$request_refresh()
       reload_preview_methods()

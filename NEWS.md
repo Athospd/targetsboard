@@ -4,6 +4,11 @@
   from BigQuery's dry run, which isn't billed: "BigQuery estimates it
   processes 1.5 GB" (#299, item 2). A failed or slow dry run says so, and
   the read can still run. bigrquery joins Suggests.
+* The board reads `_targetsboard.R` again whenever it changes, as it
+  follows `_targets.R` (#473): a preview method written or edited while the
+  board is open shows within a second, with no Refresh. A file that doesn't
+  load says so once per change and keeps the methods read before; a deleted
+  one drops them.
 
 * A target that writes to a database carries a small database mark on the
   graph, and when a file target tracks the database it writes to, its
