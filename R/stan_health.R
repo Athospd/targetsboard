@@ -145,7 +145,7 @@ stan_health_ui <- function(health) {
   if (!nrow(health)) {
     return(pane_card(
       "Stan's checks", "stethoscope", class = "tb-stan-health", variant = "neutral",
-      shiny::tags$p(class = "tb-stan-health-ok", paste0(
+      shiny::tags$p(class = "tb-description-text tb-stan-health-ok", paste0(
         "No problems in what was checked: ", and_list(unname(stan_check_labels[checked])), "."
       ))
     ))
@@ -157,8 +157,11 @@ stan_health_ui <- function(health) {
       lapply(seq_len(nrow(health)), function(i) {
         shiny::tags$li(
           class = "list-group-item tb-stan-problem", `data-check` = health$check[[i]],
-          shiny::tags$div(health$problem[[i]]),
-          shiny::tags$div(class = "small text-body-secondary", health$advice[[i]])
+          # One block: the item is a flex row (.tb-pane-card), the advice under the problem.
+          shiny::tags$div(
+            shiny::tags$div(health$problem[[i]]),
+            shiny::tags$div(class = "small text-body-secondary", health$advice[[i]])
+          )
         )
       })
     )
