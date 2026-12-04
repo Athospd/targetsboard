@@ -15,6 +15,7 @@ tar_board(
   verbose = TRUE,
   scripts = NULL,
   project = Sys.getenv("TAR_PROJECT", "main"),
+  store = NULL,
   ...
 )
 
@@ -25,6 +26,7 @@ tar_board_app(
   options = list(),
   scripts = NULL,
   project = Sys.getenv("TAR_PROJECT", "main"),
+  store = NULL,
   ...
 )
 }
@@ -64,10 +66,15 @@ them as you type; only these can be chosen. Pick one and press Load.}
 \item{project}{The project of \verb{_targets.yaml} to start on. Defaults to
 the \code{TAR_PROJECT} environment variable, or \code{"main"}.}
 
+\item{store}{Path to the data store, as \code{targets::tar_make(store = )}
+takes it. Defaults to the project's, from \verb{_targets.yaml}. Every part
+of the board reads it, and the runs it starts write to it (#531).}
+
 \item{...}{Passed on to \code{\link[targets:tar_visnetwork]{targets::tar_visnetwork()}} on every redraw of
 \code{script}'s graph, e.g. \code{names = starts_with("model")}, \code{allow},
 \code{exclude}, \code{shortcut = TRUE}, \code{degree_from}. tidyselect expressions are
-kept as written. Another script loaded from the board is drawn whole.}
+kept as written. Another script loaded from the board is drawn whole.
+Anything \code{tar_visnetwork()} doesn't take is an error.}
 
 \item{options}{Passed on to \code{\link[shiny:shinyApp]{shiny::shinyApp()}}, e.g. \code{list(port = 8080)}.}
 }
