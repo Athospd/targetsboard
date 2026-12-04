@@ -17,6 +17,7 @@ test_that("fold() is the board's one <details>: its title, body, class and open 
 })
 
 test_that("every fold of the board is built by fold(), none by hand", {
+  skip_on_covr() # covr runs instrumented code, not these sources
   src <- test_path("..", "..", "R")
   skip_if_not(dir.exists(src), "the package's sources aren't here (an installed package)")
   code <- unlist(lapply(list.files(src, full.names = TRUE, pattern = "[.]R$"), readLines))
