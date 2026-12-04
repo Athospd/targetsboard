@@ -1,5 +1,13 @@
 # targetsboard (development version)
 
+* The example pipelines run from the installed package, from any folder:
+  `targets::tar_make(script = system.file("examples", "pipelines",
+  "targets_<name>.R", package = "targetsboard"), store = )`, and the board
+  with the same `script` and `store` (#530). The stan, database and
+  randomly_breaking scripts find their files next to themselves, not in a
+  clone's `inst/`. The judicial example says when PostgreSQL doesn't answer
+  and it falls back to duckdb, and its note maps the container to port 5433.
+
 * The judicial example runs from the installed package, from any folder,
   with `tar_make(script = , store = )` (#533). It finds its files next to
   the script, and its report reads the run's own store; before, it needed

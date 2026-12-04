@@ -24,7 +24,8 @@
 library(targets)
 library(stantargets)
 
-stan <- function(file) file.path("inst/examples/pipelines/stan", file)
+# Next to this script, from a clone or the installed package (#530).
+stan <- function(file) file.path(dirname(tar_path_script()), "stan", file)
 
 # tau's posterior draws from each fit, side by side.
 plot_tau <- function(centered, noncentered) {

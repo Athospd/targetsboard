@@ -109,8 +109,10 @@ unit <- function(x) if (sum(x^2) > 0) x / sqrt(sum(x^2)) else x
 # RPostgres and the PG* variables; otherwise a duckdb file next to the store.
 db_connect <- function(db_dir, read_only = FALSE) {
   if (nzchar(Sys.getenv("PGHOST")) && requireNamespace("RPostgres", quietly = TRUE)) {
-    con <- tryCatch(DBI::dbConnect(RPostgres::Postgres()), error = function(e) NULL)
-    if (!is.null(con)) return(con)
+    con <- tryCatch(DBI::dbConnect(RPostgres::Postgres()), error = identity)
+    if (!inherits(con, "error")) return(con)
+    # Not silently: a typo in PG* shouldn't pass for a working PostgreSQL (#530).
+    message("PostgreSQL at ", Sys.getenv("PGHOST"), " didn't answer (", conditionMessage(con), "): using duckdb.")
   }
   dir.create(db_dir, recursive = TRUE, showWarnings = FALSE)
   # duckdb 2 shares a folder in your home and says so; this example needs none.

@@ -3,7 +3,8 @@ library(tarchetypes)
 library(crew)
 suppressPackageStartupMessages(library(tidymodels))
 
-tar_source("inst/examples/pipelines/R")
+# Next to this script, from a clone or the installed package (#530).
+tar_source(file.path(dirname(tar_path_script()), "R"))
 
 # Load required packages
 tar_option_set(
@@ -42,7 +43,9 @@ targets <- list(
   
   tar_target(train_test_ggplot, train_test_ggplot(train_data, test_data)),
   tar_target(train_test_plotly, train_test_plotly(train_data, test_data)),
-  tar_quarto(train_test_report_qmd, "inst/examples/train_test_report.qmd"),
+  # shortcut: Quarto writes the report next to its .qmd, in the library when
+  # installed; copy it next to the store, as the judicial example does, if that bites.
+  tar_quarto(train_test_report_qmd, file.path(dirname(tar_path_script()), "..", "train_test_report.qmd")),
 
   # Recipe
   tar_target(recipe, {

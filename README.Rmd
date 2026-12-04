@@ -98,17 +98,21 @@ use the Shiny app object: `shiny::runApp(tar_board_app())`.
 
 ### Example pipelines
 
-From a clone of this repository, `inst/examples/pipelines/` has pipelines to
-try the board with, each a targets project with its own store:
+The package comes with pipelines to try the board with. Run one from any
+folder: its store goes where `store` says, and nothing is written into the
+package.
 
 ```{r examples, eval = FALSE}
-Sys.setenv(
-  TAR_CONFIG = "inst/examples/pipelines/_targets.yaml",
-  TAR_PROJECT = "bootstrap" # or test_problems, test_slow, ...: see the file
-)
-targets::tar_make()
-targetsboard::tar_board()
+script <- system.file("examples", "pipelines", "targets_judicial.R", package = "targetsboard")
+targetsboard::tar_board(script = script, store = "_targets_judicial")
+targets::tar_make(script = script, store = "_targets_judicial")
 ```
+
+The showcases: `judicial` (court decisions into a searchable database),
+`stan_demo`, `airquality`, `preview_gallery`, `database` and
+`and_tidymodels`; each needs the packages its script loads. From a clone,
+`inst/examples/pipelines/_targets.yaml` has them all as targets projects:
+`Sys.setenv(TAR_CONFIG = "inst/examples/pipelines/_targets.yaml", TAR_PROJECT = "bootstrap")`.
 
 ### The DAG widget in your own Shiny app
 
