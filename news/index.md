@@ -2,6 +2,13 @@
 
 ## targetsboard (development version)
 
+- On BigQuery, a glimpse’s dialog shows what its query would process,
+  from BigQuery’s dry run, which isn’t billed: “BigQuery estimates it
+  processes 1.5 GB”
+  ([\#299](https://github.com/Athospd/targetsboard/issues/299), item 2).
+  A failed or slow dry run says so, and the read can still run.
+  bigrquery joins Suggests.
+
 - The board reads `_targetsboard.R` again whenever it changes, as it
   follows `_targets.R`
   ([\#473](https://github.com/Athospd/targetsboard/issues/473)): a
