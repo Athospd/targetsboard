@@ -131,6 +131,64 @@ stan_health_targets <- function(name, commands) {
   targets
 }
 
+# stan_fit_health()'s results, by the targets read and their data hashes:
+# each build of them is read once, by every pane and tar_board_state().
+stan_health_cache <- new.env(parent = emptyenv())
+
+#' A Stan fit's health, from its stored targets, once per build of them
+#'
+#' The one reading of it: the Value pane, the Problems pane and
+#' tar_board_state() all come here (#443, phase 2).
+#' @param name The fit, its summary or its diagnostics.
+#' @param commands target_commands().
+#' @param meta `tar_meta()`, with `name` and `data`: both targets must be
+#'   built.
+#' @param read A function that reads a target's value by name.
+#' @return stan_health(), or NULL when it isn't a fit's or isn't built.
+#' @noRd
+stan_fit_health <- function(name, commands, meta, read = stan_read()) {
+  targets <- stan_health_targets(name, commands)
+  if (is.null(targets) || is.null(meta) || !"data" %in% names(meta)) return(NULL)
+  names <- unlist(targets[c("diagnostics", "summary")])
+  hashes <- meta$data[match(names, meta$name)]
+  if (anyNA(hashes)) return(NULL)
+  key <- paste(c(names, hashes, targets$max_treedepth), collapse = " ")
+  if (is.null(stan_health_cache[[key]])) {
+    value <- function(name) if (!is.null(name)) tryCatch(read(name), error = function(e) NULL)
+    stan_health_cache[[key]] <- stan_health(value(targets$diagnostics), value(targets$summary), targets$max_treedepth)
+  }
+  stan_health_cache[[key]]
+}
+
+# Reads a target's value from the store.
+stan_read <- function(store = targets::tar_config_get("store")) {
+  function(name) targets::tar_read_raw(name, store = store)
+}
+
+#' Every built Stan fit's health: a row per check made
+#'
+#' For the Problems pane and tar_board_state(): a fit that passed is listed
+#' too, so a reader knows what was checked, and none is called healthy by
+#' default.
+#' @inheritParams stan_fit_health
+#' @return A data frame: `fit`, `check`, `ok`, `problem` and `advice` (NA
+#'   when it passed).
+#' @noRd
+stan_fits_health <- function(commands, meta, read = stan_read()) {
+  fits <- names(commands)[grepl("tar_stan_(mcmc|vb|mle)_run[(]", commands)]
+  rows <- lapply(fits, function(fit) {
+    health <- stan_fit_health(fit, commands, meta, read)
+    checked <- attr(health, "checked")
+    if (!length(checked)) return(NULL)
+    at <- match(checked, health$check)
+    data.frame(fit = fit, check = checked, ok = is.na(at), problem = health$problem[at], advice = health$advice[at])
+  })
+  empty <- data.frame(fit = character(), check = character(), ok = logical(), problem = character(), advice = character())
+  out <- do.call(rbind, c(list(empty), rows))
+  rownames(out) <- NULL
+  out
+}
+
 # The checks, as the card names them.
 stan_check_labels <- c(divergences = "divergences", treedepth = "tree depth", ebfmi = "E-BFMI", rhat = "R-hat", ess = "ESS")
 
