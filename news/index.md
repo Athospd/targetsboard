@@ -9,6 +9,17 @@
   executable written while the fit ran: targets doesn’t time compiling
   apart from sampling.
 
+- A court-data showcase, the `judicial` project of the examples’
+  `_targets.yaml`: search decisions, download one PDF per process
+  (branches named by CNJ number), read, chunk and embed their text, load
+  it into a database and search it by meaning and by words, with a small
+  Quarto report. Offline and free by default: eight fictitious
+  decisions, local TF-IDF embeddings and a duckdb file; PostgreSQL with
+  pgvector when `PGHOST` is set. One download times out and one PDF is a
+  scan, by design. Its GIF shows the run, the red branch, a PDF, the
+  chunks, a glimpse of the database and the searches
+  ([\#522](https://github.com/Athospd/targetsboard/issues/522)).
+
 - Stan’s checks reach the Problems pane and
   [`tar_board_state()`](https://athospd.github.io/targetsboard/reference/tar_board_state.md)
   ([\#443](https://github.com/Athospd/targetsboard/issues/443), phase
