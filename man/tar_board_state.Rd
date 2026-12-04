@@ -33,6 +33,12 @@ statuses, as in \code{\link[targets:tar_network]{targets::tar_network()}});
 \item \code{problems}: a data frame of \code{name}, \code{error} and \code{warnings}, without
 colour codes, a branch by its own name. Only the script's targets,
 as the board's Problems pane lists them;
+\item \code{stan}: Stan's checks of each built stantargets fit, read from its
+stored diagnostics and summary, never by running Stan: a data frame
+of \code{fit}, \code{check} (\code{divergences}, \code{treedepth}, \code{ebfmi}, \code{rhat},
+\code{ess}), \code{ok}, and the \code{problem} and what to try (\code{advice}), \code{NA}
+when it passed. A check the targets don't allow isn't listed, so a
+fit is never called healthy by default;
 \item \code{outdated}: for each outdated target, its reasons, as sentences;
 \item \code{settings}: the pipeline-wide settings, a data frame of \code{name},
 \code{value} (as text), \code{changed} (from targets' default) and \code{where} they

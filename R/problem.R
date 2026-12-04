@@ -457,10 +457,13 @@ meta_problems <- function(meta, targets = NULL) {
 #' @param dead The targets whose stored value is dead (dead_targets()) and
 #'   the globals that are connections (dead_globals()), or `NULL`: a
 #'   "Stored value" or "Global" row each.
+#' @param stan stan_fits_health(), or `NULL`: a "Stan" row for each fit
+#'   that fails one of Stan's checks (#443, phase 2).
 #' @return A data frame: `name`, `problem` ("Error", "Warnings", "Stored
-#'   value" or "Global"), `message` and `branches` (e.g. "1 of 3 errored", or "").
+#'   value", "Global" or "Stan"), `message` and `branches` (e.g. "1 of 3
+#'   errored", or "").
 #' @noRd
-problems_table <- function(meta, targets = NULL, dead = NULL) {
+problems_table <- function(meta, targets = NULL, dead = NULL, stan = NULL) {
   empty <- data.frame(name = character(), problem = character(), message = character(), branches = character())
   # A stored value that is dead once read back (#299, item 5), or a global
   # that is a connection (item 7): a warning of its own. Globals aren't targets.
@@ -473,6 +476,7 @@ problems_table <- function(meta, targets = NULL, dead = NULL) {
     }, character(1)),
     branches = ""
   )
+  stored <- rbind(stored, stan_problems(stan))
   meta <- meta_problems(meta, targets)
   if (nrow(meta) == 0) {
     out <- rbind(empty, stored)
@@ -497,6 +501,23 @@ problems_table <- function(meta, targets = NULL, dead = NULL) {
   out <- do.call(rbind, c(list(empty), rows, list(stored)))
   rownames(out) <- NULL
   out[order(out$problem != "Error", out$name), ]
+}
+
+# A fit that fails Stan's checks, a row: its first problem in Stan's words,
+# and the other checks it failed. What to try is in its Value pane.
+stan_problems <- function(stan) {
+  if (!NROW(stan)) return(NULL)
+  failed <- stan[!stan$ok, , drop = FALSE]
+  if (!NROW(failed)) return(NULL)
+  rows <- lapply(split(failed, factor(failed$fit, unique(failed$fit))), function(f) {
+    more <- unname(stan_check_labels[f$check[-1]])
+    data.frame(
+      name = f$fit[1], problem = "Stan",
+      message = paste0(f$problem[1], if (length(more)) sprintf(" And %d more: %s.", length(more), and_list(more))),
+      branches = ""
+    )
+  })
+  do.call(rbind, rows)
 }
 
 #' The targets that errored in the latest run, from its progress

@@ -146,7 +146,9 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
     )
 
     # The tabs beside the board. The tables' clicks show a target on it.
-    problem_clicked <- problems_server("problems", board, data$tar_meta, data$dead)
+    # Stan fits' health, for the Problems pane (#443, phase 2).
+    stan <- shiny::reactive(stan_fits_health(data$commands(), data$tar_meta()))
+    problem_clicked <- problems_server("problems", board, data$tar_meta, data$dead, stan = stan)
     log_server("log", backend)
     timeline_clicked <- timeline_server("timeline", data$tar_meta, data$progress, data$running, data$branch_labels)
     console_server("console", console$entries)

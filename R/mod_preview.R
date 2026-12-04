@@ -390,22 +390,9 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
 
     # A Stan fit's health (#443, phase 2), on the fit, its summary and its
     # diagnostics: read from the stored targets, once per build of them.
-    stan_health_cache <- new.env(parent = emptyenv())
     output$stan_health <- shiny::renderUI({
       shiny::req(is_open(), focused())
-      targets <- shiny::req(stan_health_targets(focused(), commands()))
-      names <- unlist(targets[c("diagnostics", "summary")])
-      meta <- tar_meta()
-      hashes <- if (!is.null(meta) && "data" %in% names(meta)) meta$data[match(names, meta$name)]
-      shiny::req(length(hashes) && !anyNA(hashes)) # built, both
-      key <- paste(c(names, hashes, targets$max_treedepth), collapse = " ")
-      if (is.null(stan_health_cache[[key]])) {
-        read <- function(name) {
-          if (!is.null(name)) tryCatch(targets::tar_read_raw(name, store = store()), error = function(e) NULL)
-        }
-        stan_health_cache[[key]] <- stan_health(read(targets$diagnostics), read(targets$summary), targets$max_treedepth)
-      }
-      stan_health_ui(stan_health_cache[[key]])
+      stan_health_ui(shiny::req(stan_fit_health(focused(), commands(), tar_meta(), stan_read(store()))))
     })
 
     # It reads a database with no change check (#299, item 6).

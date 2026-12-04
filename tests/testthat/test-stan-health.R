@@ -66,3 +66,98 @@ test_that("the Value pane's card: the problems with their advice, or what was ch
   expect_match(good, "No problems in what was checked: divergences, tree depth, E-BFMI, R-hat and ESS.", fixed = TRUE)
   expect_null(stan_health_ui(stan_health(NULL, NULL)))
 })
+
+# #443, phase 2, part 2: every fit's health, for the Problems pane and
+# tar_board_state(), read once per build of its targets.
+
+health_case <- function() {
+  commands <- c(
+    bad_mcmc_x = "stantargets::tar_stan_mcmc_run(stan_file = bad_file_x, data = bad_data)",
+    bad_diagnostics_x = "tibble::as_tibble(posterior::as_draws_df(bad_mcmc_x$sampler_diagnostics()))",
+    bad_summary_x = "stantargets::tar_stan_summary_join_data(summaries = tibble::tibble(bad_mcmc_x$summary()), data = bad_data)",
+    good_mcmc_x = "stantargets::tar_stan_mcmc_run(stan_file = good_file_x, data = good_data)",
+    good_diagnostics_x = "tibble::as_tibble(posterior::as_draws_df(good_mcmc_x$sampler_diagnostics()))",
+    good_summary_x = "stantargets::tar_stan_summary_join_data(summaries = tibble::tibble(good_mcmc_x$summary()), data = good_data)",
+    other = "f(1)"
+  )
+  meta <- data.frame(name = names(commands), data = paste0("hash_", names(commands)))
+  reads <- character()
+  read <- function(name) {
+    reads <<- c(reads, name)
+    stan_fixture(sub("_x$", "", name))
+  }
+  list(commands = commands, meta = meta, read = read, reads = function() reads)
+}
+
+test_that("stan_fits_health(): a row per check made on each built fit, its problem NA when it passed", {
+  case <- health_case()
+  health <- stan_fits_health(case$commands, case$meta, read = case$read)
+  expect_equal(names(health), c("fit", "check", "ok", "problem", "advice"))
+  bad <- health[health$fit == "bad_mcmc_x", ]
+  expect_equal(bad$check, c("divergences", "treedepth", "ebfmi", "rhat", "ess"))
+  expect_false(any(bad$ok))
+  expect_match(bad$advice[1], "adapt_delta", fixed = TRUE)
+  good <- health[health$fit == "good_mcmc_x", ]
+  expect_true(all(good$ok))
+  expect_true(all(is.na(good$problem)))
+  # A fit whose targets aren't built: not checked, so not listed.
+  unbuilt <- case$meta[case$meta$name != "good_summary_x", ]
+  unbuilt$data[unbuilt$name == "good_diagnostics_x"] <- NA
+  expect_false("good_mcmc_x" %in% stan_fits_health(case$commands, unbuilt, read = case$read)$fit)
+  # Nothing Stan: an empty table of the same columns.
+  none <- stan_fits_health(c(a = "f(1)"), data.frame(name = "a", data = "h"), read = case$read)
+  expect_equal(nrow(none), 0)
+  expect_equal(names(none), names(health))
+})
+
+test_that("a fit's health is read once per build of its targets", {
+  case <- health_case()
+  local_mocked_bindings(stan_health_cache = new.env(parent = emptyenv()))
+  stan_fits_health(case$commands, case$meta, read = case$read)
+  n <- length(case$reads())
+  stan_fits_health(case$commands, case$meta, read = case$read)
+  expect_equal(length(case$reads()), n) # cached
+  rebuilt <- case$meta
+  rebuilt$data[rebuilt$name == "bad_summary_x"] <- "new_hash"
+  stan_fits_health(case$commands, rebuilt, read = case$read)
+  expect_gt(length(case$reads()), n)
+})
+
+test_that("the Problems pane lists a fit that fails Stan's checks, in Stan's words", {
+  case <- health_case()
+  stan <- stan_fits_health(case$commands, case$meta, read = case$read)
+  table <- problems_table(data.frame(name = "other", error = "no data", warnings = NA), stan = stan)
+  expect_equal(table$name, c("other", "bad_mcmc_x")) # errors first
+  row <- table[table$name == "bad_mcmc_x", ]
+  expect_equal(row$problem, "Stan")
+  expect_match(row$message, "^2 divergent transitions after warmup")
+  expect_match(row$message, "And 4 more: tree depth, E-BFMI, R-hat and ESS.", fixed = TRUE)
+  # A healthy fit has no row.
+  expect_false("good_mcmc_x" %in% table$name)
+})
+
+test_that("tar_board_state() names a fit that fails Stan's checks, and prints it", {
+  skip_on_cran()
+  fixtures <- normalizePath(test_path("fixtures", "stan"), winslash = "/") # before local_pipeline() moves
+  local_pipeline()
+  writeLines(c(
+    "library(targets)",
+    "tar_stan_mcmc_run <- function(stan_file) list(",
+    sprintf("  sampler_diagnostics = function() readRDS('%s/bad_diagnostics.rds'),", fixtures),
+    sprintf("  summary = function() readRDS('%s/bad_summary.rds')", fixtures),
+    ")",
+    "list(",
+    "  tar_target(bad_mcmc_funnel, tar_stan_mcmc_run(stan_file = 1)),",
+    "  tar_target(bad_diagnostics_funnel, bad_mcmc_funnel$sampler_diagnostics()),",
+    "  tar_target(bad_summary_funnel, bad_mcmc_funnel$summary())",
+    ")"
+  ), "_targets.R")
+  targets::tar_make(reporter = "silent")
+  state <- tar_board_state()
+  expect_equal(unique(state$stan$fit), "bad_mcmc_funnel")
+  expect_equal(state$stan$check, c("divergences", "treedepth", "ebfmi", "rhat", "ess"))
+  expect_false(any(state$stan$ok))
+  printed <- cli::ansi_strip(paste(capture.output(print(state), type = "message"), collapse = "\n"))
+  expect_match(printed, "Stan's checks failed:", fixed = TRUE)
+  expect_match(printed, "`bad_mcmc_funnel`: 2 divergent transitions", fixed = TRUE)
+})

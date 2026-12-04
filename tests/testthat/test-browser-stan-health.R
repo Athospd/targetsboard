@@ -37,3 +37,32 @@ test_that("the fit's and its summary's Value pane show Stan's checks, with what 
   app$click(selector = ".tb-node-toolbar [data-action='value']")
   app$wait_for_js("document.querySelector('.tb-stan-health .card-header')?.innerText.includes('5 problems')", timeout = preview_timeout)
 })
+
+test_that("the Problems pane lists a fit that fails Stan's checks; its row opens the fit's card (#443, phase 2)", {
+  fixtures <- normalizePath(test_path("fixtures", "stan"), winslash = "/")
+  dir <- local_pipeline()
+  writeLines(c(
+    "library(targets)",
+    "tar_stan_mcmc_run <- function(stan_file) list(",
+    sprintf("  sampler_diagnostics = function() readRDS('%s/bad_diagnostics.rds'),", fixtures),
+    sprintf("  summary = function() readRDS('%s/bad_summary.rds')", fixtures),
+    ")",
+    "list(",
+    "  tar_target(bad_mcmc_funnel, tar_stan_mcmc_run(stan_file = 1)),",
+    "  tar_target(bad_diagnostics_funnel, bad_mcmc_funnel$sampler_diagnostics()),",
+    "  tar_target(bad_summary_funnel, bad_mcmc_funnel$summary())",
+    ")"
+  ), file.path(dir, "_targets.R"))
+  withr::with_dir(dir, targets::tar_make(reporter = "silent"))
+  app <- local_board_app(dir, "stan-health-problems")
+  app$wait_for_js("document.querySelector(\".react-flow__node[data-id='bad_mcmc_funnel']\") !== null", timeout = 30000)
+
+  app$click(selector = "#board-view .nav-link[data-value='problems']")
+  app$wait_for_js("(document.querySelector('#board-problems-table')?.innerText ?? '').includes('bad_mcmc_funnel')", timeout = 30000)
+  row <- app$get_js("document.querySelector('#board-problems-table .rt-tbody .rt-tr-group').innerText")
+  expect_match(row, "Stan", fixed = TRUE)
+  expect_match(row, "2 divergent transitions", fixed = TRUE)
+  app$click(selector = "#board-problems-table .rt-tbody .rt-td") # a cell: reactable sends the row click from one
+  app$wait_for_js("(document.querySelector('.tb-stan-health .card-header')?.innerText ?? '').includes('5 problems')", timeout = preview_timeout)
+  succeed()
+})
