@@ -2,6 +2,14 @@
 
 ## targetsboard (development version)
 
+- A Stan fit’s health (stantargets,
+  [\#443](https://github.com/Athospd/targetsboard/issues/443)): the
+  Value pane of a fit, its summary and its diagnostics shows Stan’s
+  checks, from the stored targets, never by running Stan: divergences,
+  hits of the maximum tree depth, E-BFMI below 0.3, R-hat above 1.01 and
+  an effective sample size below 100 per chain, each with what to try.
+  Only the checks its targets allow are made, and the card names them.
+
 - A Stan model’s `.stan` file (stantargets,
   [\#443](https://github.com/Athospd/targetsboard/issues/443)): its
   preview is coloured as Stan code, Open in editor on its file target

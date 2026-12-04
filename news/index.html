@@ -31,6 +31,9 @@
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Debugging</h6></li>
     <li><a class="dropdown-item" href="../articles/reproduce-and-debug.html">Reproduce and debug a target</a></li>
+    <li><a class="dropdown-item" href="../articles/patterns-and-branches.html">Patterns and branches</a></li>
+    <li><a class="dropdown-item" href="../articles/why-it-reruns.html">Why a target reruns, or doesn't</a></li>
+    <li><a class="dropdown-item" href="../articles/profile-a-slow-target.html">Profile a slow target</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Reference</h6></li>
     <li><a class="dropdown-item" href="../articles/faq.html">FAQ and troubleshooting</a></li>
@@ -60,7 +63,8 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="targetsboard-development-version">targetsboard (development version)<a class="anchor" aria-label="anchor" href="#targetsboard-development-version"></a></h2>
-<ul><li><p>A Stan model’s <code>.stan</code> file (stantargets, <a href="https://github.com/Athospd/targetsboard/issues/443" class="external-link">#443</a>): its preview is coloured as Stan code, Open in editor on its file target opens it, and Why outdated says “Its Stan model, <code>x.stan</code>, changed”. Stan’s blocks and types, and SQL’s types, now have colours of their own in code.</p></li>
+<ul><li><p>A Stan fit’s health (stantargets, <a href="https://github.com/Athospd/targetsboard/issues/443" class="external-link">#443</a>): the Value pane of a fit, its summary and its diagnostics shows Stan’s checks, from the stored targets, never by running Stan: divergences, hits of the maximum tree depth, E-BFMI below 0.3, R-hat above 1.01 and an effective sample size below 100 per chain, each with what to try. Only the checks its targets allow are made, and the card names them.</p></li>
+<li><p>A Stan model’s <code>.stan</code> file (stantargets, <a href="https://github.com/Athospd/targetsboard/issues/443" class="external-link">#443</a>): its preview is coloured as Stan code, Open in editor on its file target opens it, and Why outdated says “Its Stan model, <code>x.stan</code>, changed”. Stan’s blocks and types, and SQL’s types, now have colours of their own in code.</p></li>
 <li><p>Every fold of the board (the Value pane’s code and Debug, Problems, Timeline, hints, file and database sections, list trees) is built one way and looks alike: a pointer on its title, and the same muted title wherever one is secondary (<a href="https://github.com/Athospd/targetsboard/issues/400" class="external-link">#400</a>).</p></li>
 <li><p>Each stantargets call gets a family box, like a <code>tar_map()</code> family, labelled by the call: <code>tar_stan_mcmc(good)</code> around its model file, data, fit, draws, summary and diagnostics (<a href="https://github.com/Athospd/targetsboard/issues/443" class="external-link">#443</a>, phase 1). The box comes from the targets’ commands, so a call in Target Markdown counts too. Folded, a call is one node per Stan model, beside the data its models share.</p></li>
 <li><p>Family boxes no longer overlap (<a href="https://github.com/Athospd/targetsboard/issues/507" class="external-link">#507</a>): families whose boxes would meet get bands of their own across the columns they span, with the targets in no family between them. Families in columns apart, and the columns no box spans, lay out as before.</p></li>

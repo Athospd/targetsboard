@@ -23,6 +23,12 @@
 
 - [Reproduce and debug a
   target](https://athospd.github.io/targetsboard/articles/reproduce-and-debug.md):
+- [Patterns and
+  branches](https://athospd.github.io/targetsboard/articles/patterns-and-branches.md):
+- [Why a target reruns, or
+  doesn't](https://athospd.github.io/targetsboard/articles/why-it-reruns.md):
+- [Profile a slow
+  target](https://athospd.github.io/targetsboard/articles/profile-a-slow-target.md):
 
 ### Reference
 
