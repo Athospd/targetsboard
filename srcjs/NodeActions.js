@@ -67,12 +67,13 @@ export const FocusedNodeToolbar = ({ id, pattern = false, target = true }) => {
 // The unfolded pattern's branches, under it: a small node each, in its
 // status's colours, failing ones first; past the cap, how many more (#147).
 // Each reads as its input when that's short (#479), else as its number.
+// Faded while another target is focused (#525).
 export const UnfoldedBranches = ({ id }) => {
-  const { unfold, onBranch } = useContext(NodeActionsContext);
+  const { focusId, unfold, onBranch } = useContext(NodeActionsContext);
   if (unfold?.pattern !== id) return null;
   const branches = unfold.branches ?? [];
   return (
-    <NodeToolbar isVisible position={Position.Bottom} className="tb-branches">
+    <NodeToolbar isVisible position={Position.Bottom} className={focusId && focusId !== id ? 'tb-branches tb-branches-faded' : 'tb-branches'}>
       {branches.length === 0 && <span className="tb-branches-none">No branches built yet</span>}
       {branches.map((b) => (
         <button

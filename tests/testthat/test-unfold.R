@@ -66,3 +66,35 @@ test_that("a pattern unfolds into its branches, a branch opens its preview, and 
   app$run_js("document.querySelector(\"button[data-action='unfold']\").click()")
   app$wait_for_js("document.querySelector('.tb-branches') === null", timeout = 10000)
 })
+
+test_that("unfolded branches fade while another target is focused, and Escape or a canvas click folds them (#525)", {
+  dir <- local_pipeline()
+  writeLines(c(
+    "library(targets)",
+    "list(tar_target(x, c(1, 2, 3)), tar_target(p, x * 10, pattern = map(x)))"
+  ), file.path(dir, "_targets.R"))
+  withr::with_dir(dir, targets::tar_make(reporter = "silent"))
+  app <- local_board_app(dir, "unfold-fold")
+  app$wait_for_js("document.querySelector(\".react-flow__node[data-id='p']\") !== null", timeout = 30000)
+  unfold <- function() {
+    mouse_event(app, "p", "click")
+    app$wait_for_js("document.querySelector(\"button[data-action='unfold']\") !== null", timeout = 10000)
+    app$run_js("document.querySelector(\"button[data-action='unfold']\").click()")
+    app$wait_for_js("document.querySelectorAll('.tb-branches .tb-branch').length === 3", timeout = 20000)
+  }
+  faded <- "document.querySelector('.tb-branches').classList.contains('tb-branches-faded')"
+
+  unfold()
+  expect_false(app$get_js(faded))
+  # Another target focused: still unfolded, faded.
+  mouse_event(app, "x", "click")
+  app$wait_for_js(faded, timeout = 10000)
+  # Escape folds it.
+  app$run_js("document.querySelector('.react-flow__pane').dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}))")
+  app$wait_for_js("document.querySelector('.tb-branches') === null", timeout = 10000)
+
+  # So does a click on the empty canvas.
+  unfold()
+  app$run_js("document.querySelector('.react-flow__pane').click()")
+  app$wait_for_js("document.querySelector('.tb-branches') === null", timeout = 10000)
+})

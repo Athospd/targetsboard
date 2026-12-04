@@ -158,10 +158,12 @@ graph_server <- function(id, board, progress, running, warned_targets, show, col
     shiny::observeEvent(progress(), if (layout_unsaved) save_layout(), ignoreInit = TRUE)
 
     # One pattern unfolded at a time (#147): its toolbar's Branches button
-    # unfolds it, and folds it again. Its branches follow the run.
+    # unfolds it, and folds it again; Escape and a canvas click fold it
+    # (`fold`, #525). Its branches follow the run.
     unfolded <- shiny::reactiveVal(NULL)
     shiny::observeEvent(input$flow_node_action, {
       action <- input_list(input$flow_node_action)
+      if (identical(action$action, "fold")) return(unfolded(NULL))
       if (!identical(action$action, "unfold")) return()
       unfolded(if (!identical(unfolded(), action$node)) action$node)
     })
