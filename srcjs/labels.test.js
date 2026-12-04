@@ -38,6 +38,23 @@ describe('families', () => {
     expect(out.edges.map((e) => `${e.source}->${e.target}`).sort()).toEqual(['data->fit_a', 'fit_a->report']);
   });
 
+  it('folds a stantargets call into one node per model, leaving what they share (#443)', () => {
+    const call = 'tar_stan_mcmc(ex)';
+    const stan = [
+      { id: 'ex_data', type: 'uptodate', data: { call } },
+      { id: 'ex_mcmc_x', type: 'uptodate', data: { call, model: 'x' } },
+      { id: 'ex_draws_x', type: 'errored', data: { call, model: 'x' } },
+      { id: 'ex_mcmc_y', type: 'uptodate', data: { call, model: 'y' } },
+    ];
+    const out = foldFamilies(stan, [], new Set([call]));
+    const shown = out.nodes.filter((n) => !n.hidden);
+    expect(shown.map((n) => n.id)).toEqual(['ex_data', 'ex_mcmc_x', 'ex_mcmc_y']);
+    expect(shown[1].data.label).toBe('x (2)');
+    expect(shown[1].type).toBe('errored');
+    expect(shown[2].data.label).toBe('y (1)');
+    expect(familyOf(shown[0])).toBe(call); // still in the call's box
+  });
+
   it("draws a family's box around its shown, measured targets", () => {
     const placed = [
       { id: 'a', data: { family: 'f' }, position: { x: 0, y: 0 }, measured: { width: 100, height: 40 } },

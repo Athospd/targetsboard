@@ -122,6 +122,7 @@ graph_data_server <- function(id, backend) {
       after_graph()$manifest, function_definitions(backend$loaded_script())
     ))
     kinds <- shiny::reactive(target_kinds(after_graph()$manifest))
+    stan_calls <- shiny::reactive(stan_families(after_graph()$manifest)) # their boxes (#443)
     commands <- shiny::reactive(target_commands(after_graph()$manifest))
     # The script's targets, NULL until the manifest is read.
     script_targets <- shiny::reactive(after_graph()$manifest$name)
@@ -163,6 +164,7 @@ graph_data_server <- function(id, backend) {
       db_unchecked = db_unchecked_targets,
       db_writes = db_writes_targets,
       kinds = kinds,
+      stan_calls = stan_calls,
       commands = commands,
       script_targets = script_targets,
       settings = settings,

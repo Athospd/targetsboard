@@ -1,3 +1,5 @@
+import { familyOf } from './FamilyBoxes';
+
 // A layered layout for the pipeline graph, after the one tar_visnetwork()
 // gets from vis.js: each target sits in the column of its level, and each
 // column is stacked compactly and centred. Dagre spread dense pipelines (every
@@ -76,13 +78,11 @@ const orderColumns = (columns, edges) => {
   return columns;
 };
 
-// A tar_map() family's targets next to each other in their column, where its
-// first one is, for its box (FamilyBoxes.js); the others keep their order.
+// A family's targets (a tar_map() or a stantargets call) next to each other
+// in their column, where its first one is, for its box (FamilyBoxes.js); the
+// others keep their order.
 const keepFamiliesTogether = (columns, byId) => columns.map((col) => {
-  const family = (id) => {
-    const f = byId.get(id)?.data?.family;
-    return typeof f === 'string' ? f : null;
-  };
+  const family = (id) => (byId.has(id) ? familyOf(byId.get(id)) : null);
   const first = new Map();
   col.forEach((id, i) => { const f = family(id); if (f && !first.has(f)) first.set(f, i); });
   return col

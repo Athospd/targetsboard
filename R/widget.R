@@ -158,6 +158,12 @@ full_id <- function(session, inputId) {
 #' @param writes For `update_targetsboard_status()`: `NULL` leaves the
 #'   targets' database marks as they are; else the ids of every target that
 #'   writes to a database, which shows a database mark at its bottom left.
+#' @param calls For `update_targetsboard_status()`: `NULL` leaves the
+#'   targets' call families as they are; else a data frame with a row per
+#'   target in a stantargets call: `name`, `call` (`"tar_stan_mcmc(fit)"`),
+#'   drawn as a family box like a `tar_map()` family, and `model`, the Stan
+#'   model it belongs to (NA for what the call's models share), which folds
+#'   into one node per model. The others belong to none.
 #' @param costs For `update_targetsboard_status()`: `NULL` leaves the
 #'   targets' time and size badges as they are; else a named list, by
 #'   target, of `list(time, size, title, slow, large)`: the badge's text
@@ -171,7 +177,7 @@ full_id <- function(session, inputId) {
 #' @export
 update_targetsboard_status <- function(session, inputId, statuses = character(), warnings = NULL,
                                        branches = NULL, reasons = NULL, kinds = NULL, costs = NULL,
-                                       queued = NULL, writes = NULL) {
+                                       queued = NULL, writes = NULL, calls = NULL) {
   stopifnot(is.character(statuses), !is.null(names(statuses)) || length(statuses) == 0)
   message <- list(
     id = full_id(session, inputId),
@@ -191,6 +197,12 @@ update_targetsboard_status <- function(session, inputId, statuses = character(),
   }
   if (!is.null(queued)) message$queued <- I(as.character(queued)) # always an array
   if (!is.null(writes)) message$writes <- I(as.character(writes)) # always an array
+  if (!is.null(calls)) {
+    message$calls <- json_object(stats::setNames(
+      Map(function(call, model) list(call = call, model = if (!is.na(model)) model), calls$call, calls$model),
+      calls$name
+    ))
+  }
   if (!is.null(costs)) {
     message$costs <- json_object(costs)
   }

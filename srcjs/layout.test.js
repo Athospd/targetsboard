@@ -46,3 +46,14 @@ describe('layoutGraph', () => {
     expect(layoutGraph(undefined, undefined)).toEqual({ nodes: [], edges: [] });
   });
 });
+
+describe('a stantargets call family (#443)', () => {
+  it('keeps its targets together in their column, like a tar_map() family', () => {
+    const call = { call: 'tar_stan_mcmc(a)' };
+    const nodes = [node('src'), node('a_fit', call), node('other'), node('a_data', call)];
+    const edges = ['a_fit', 'other', 'a_data'].map((target) => ({ source: 'src', target }));
+    const out = layoutGraph(nodes, edges);
+    const order = ['a_fit', 'other', 'a_data'].sort((p, q) => at(out, p).y - at(out, q).y);
+    expect(Math.abs(order.indexOf('a_fit') - order.indexOf('a_data'))).toBe(1);
+  });
+});

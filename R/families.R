@@ -51,16 +51,64 @@ tar_map_templates <- function(script) {
 #' @param found tar_map_templates()'s.
 #' @noRd
 map_families <- function(ids, found) {
+  prefix_families(ids, found$templates, !ids %in% c(found$templates, found$others))
+}
+
+# Each id's family: the longest prefix it is, or starts with followed by
+# `_`, among the `eligible`; a family of one isn't one.
+prefix_families <- function(ids, prefixes, eligible) {
   family <- rep(NA_character_, length(ids))
-  templates <- found$templates[order(-nchar(found$templates))]
-  copies <- !ids %in% c(found$templates, found$others)
-  for (template in templates) {
-    hit <- is.na(family) & copies & startsWith(ids, paste0(template, "_"))
-    family[hit] <- template
+  for (prefix in prefixes[order(-nchar(prefixes))]) {
+    hit <- is.na(family) & eligible & (ids == prefix | startsWith(ids, paste0(prefix, "_")))
+    family[hit] <- prefix
   }
   sizes <- table(family)
   family[family %in% names(sizes)[sizes < 2]] <- NA_character_
   family
+}
+
+#' A family per stantargets call (#443, phase 1b), read from the manifest
+#' so a call in Target Markdown counts too
+#'
+#' Every fit and rep run of a `tar_stan_*()` call reads `<call>_data` and
+#' `<call>_file_<model>`, and the call's Stan targets are `<call>` and
+#' `<call>_*`. A target of another call's fit (`tar_stan_summary()`) or
+#' compiling alone stands outside.
+#' @param manifest `tar_manifest()`: `name`, `command`.
+#' @return A data frame of the Stan targets in a call: `name`, `call`
+#'   (`tar_stan_mcmc(good)`) and `model` (`x`), NA for the targets the
+#'   call's models share (its data, batches and combined results). Folded,
+#'   a call is one node per model.
+#' @noRd
+stan_families <- function(manifest) {
+  none <- data.frame(name = character(), call = character(), model = character())
+  if (is.null(manifest) || !NROW(manifest)) return(none)
+  names <- manifest$name
+  command <- as.character(manifest$command)
+  roles <- stan_roles(names, command)
+  calls <- character()
+  models <- list()
+  for (i in which(grepl("^(fit_|reps$)", roles))) {
+    call <- tryCatch(str2lang(command[[i]]), error = function(e) NULL)
+    data <- if (is.call(call)) call$data
+    if (!is.name(data) || !endsWith(as.character(data), "_data")) next
+    fn <- sub("_run$", "", as.character(call[[1]])[[length(as.character(call[[1]]))]])
+    if (roles[[i]] == "reps") fn <- paste0(fn, "_", call$output_type %||% "summary")
+    prefix <- sub("_data$", "", as.character(data))
+    calls[[prefix]] <- sprintf("%s(%s)", fn, prefix)
+    file <- if (is.name(call$stan_file)) as.character(call$stan_file) else ""
+    if (startsWith(file, paste0(prefix, "_file_"))) {
+      models[[prefix]] <- union(models[[prefix]], substring(file, nchar(prefix) + 7))
+    }
+  }
+  family <- prefix_families(names, names(calls), !is.na(roles))
+  keep <- !is.na(family)
+  model <- mapply(function(name, prefix) {
+    own <- models[[prefix]]
+    own <- own[order(-nchar(own))][endsWith(name, paste0("_", own[order(-nchar(own))]))]
+    if (length(own)) own[[1]] else NA_character_
+  }, names[keep], family[keep], USE.NAMES = FALSE)
+  data.frame(name = names[keep], call = unname(calls[family[keep]]), model = as.character(model))
 }
 
 # The nodes of a graph, with their family.

@@ -42,7 +42,8 @@ update_targetsboard_status(
   kinds = NULL,
   costs = NULL,
   queued = NULL,
-  writes = NULL
+  writes = NULL,
+  calls = NULL
 )
 
 update_targetsboard_focus(session, inputId, node = NULL)
@@ -132,6 +133,13 @@ the run queue, which shows a clock in place of its warning mark.}
 \item{writes}{For \code{update_targetsboard_status()}: \code{NULL} leaves the
 targets' database marks as they are; else the ids of every target that
 writes to a database, which shows a database mark at its bottom left.}
+
+\item{calls}{For \code{update_targetsboard_status()}: \code{NULL} leaves the
+targets' call families as they are; else a data frame with a row per
+target in a stantargets call: \code{name}, \code{call} (\code{"tar_stan_mcmc(fit)"}),
+drawn as a family box like a \code{tar_map()} family, and \code{model}, the Stan
+model it belongs to (NA for what the call's models share), which folds
+into one node per model. The others belong to none.}
 
 \item{node}{For \code{update_targetsboard_focus()}: the id of the target to
 focus and select alone, as a click does, or \code{NULL} to clear the focus

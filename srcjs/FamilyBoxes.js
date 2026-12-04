@@ -10,19 +10,33 @@ const PAD = 10; // between the box and its targets
 // A folded family's node takes the status its targets would worry most about.
 const WORST = ['errored', 'running', 'outdated', 'uptodate'];
 
-export const familyOf = (node) => (typeof node.data?.family === 'string' ? node.data.family : null);
+// A tar_map() family (R's add_families()), else a stantargets call (#443).
+export const familyOf = (node) => {
+  const family = node.data?.family ?? node.data?.call;
+  return typeof family === 'string' ? family : null;
+};
 
-// The graph as shown with the families in `folded` folded: each into its
-// first target, which stands in for all of them, with their edges and their
-// worst status; the others hidden.
+// What a folded family folds into: one node per family, or, for a
+// stantargets call, one per Stan model (#443); what a call's models share
+// (its data, batches, combined results) stays as it is.
+export const foldGroup = (n) => {
+  const family = familyOf(n);
+  if (!n.data?.call || n.data?.family) return family;
+  return n.data.model ? `${family} ${n.data.model}` : null;
+};
+
+// The graph as shown with the families in `folded` folded: each group into
+// its first target, which stands in for all of them, with their edges and
+// their worst status; the others hidden.
 export const foldFamilies = (nodes, edges, folded) => {
   if (!folded.size) return { nodes, edges };
   const members = new Map();
   nodes.forEach((n) => {
     const family = familyOf(n);
-    if (!family || !folded.has(family)) return;
-    if (!members.has(family)) members.set(family, []);
-    members.get(family).push(n);
+    const group = foldGroup(n);
+    if (!family || !folded.has(family) || !group) return;
+    if (!members.has(group)) members.set(group, []);
+    members.get(group).push(n);
   });
   const standIn = new Map();
   members.forEach((list) => list.forEach((n) => standIn.set(n.id, list[0].id)));
@@ -31,9 +45,11 @@ export const foldFamilies = (nodes, edges, folded) => {
     const stand = standIn.get(n.id);
     if (!stand) return n;
     if (stand !== n.id) return { ...n, hidden: true };
-    const list = members.get(familyOf(n));
+    const list = members.get(foldGroup(n));
     const type = WORST.find((status) => list.some((m) => m.type === status)) ?? n.type;
-    return { ...n, type, data: { ...n.data, label: `${familyOf(n)} (${list.length})`, folded: list.length } };
+    // A Stan model's node says its model: its call's box says the rest.
+    const name = n.data?.call && !n.data?.family ? n.data.model : foldGroup(n);
+    return { ...n, type, data: { ...n.data, label: `${name} (${list.length})`, folded: list.length } };
   });
 
   const seen = new Set();

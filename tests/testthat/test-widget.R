@@ -90,6 +90,21 @@ test_that("update_targetsboard_status() sends every target's kind, or leaves the
   expect_null(sent$kinds) # NULL leaves them as they are
 })
 
+test_that("update_targetsboard_status() sends every Stan target's call, or leaves them (#443)", {
+  sent <- NULL
+  session <- list(sendCustomMessage = function(type, message) sent <<- message)
+  calls <- data.frame(name = c("good_data", "good_mcmc_x"), call = "tar_stan_mcmc(good)", model = c(NA, "x"))
+  update_targetsboard_status(session, "dag", calls = calls)
+  expect_equal(sent$calls, list(
+    good_data = list(call = "tar_stan_mcmc(good)", model = NULL),
+    good_mcmc_x = list(call = "tar_stan_mcmc(good)", model = "x")
+  ))
+  update_targetsboard_status(session, "dag", calls = calls[0, ])
+  expect_equal(as.character(jsonlite::toJSON(sent$calls, auto_unbox = TRUE)), "{}")
+  update_targetsboard_status(session, "dag", c(raw = "completed"))
+  expect_null(sent$calls)
+})
+
 test_that("targets and edges can't be deleted from the read-only board", {
   config <- board_configuration("dag", fake_nodes(), fake_edges(), "500px", "100%")
   expect_false(any(vapply(config$nodes, function(n) n$deletable, TRUE)))

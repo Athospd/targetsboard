@@ -29,7 +29,7 @@ import {
 import { NodeActionsContext, GroupToolbar, actionLabel, actionsOn, targetIds } from './NodeActions';
 
 import BaseNode from './BaseNode';
-import FamilyBoxes, { familyOf, foldFamilies } from './FamilyBoxes';
+import FamilyBoxes, { foldFamilies, foldGroup } from './FamilyBoxes';
 
 // One node component per status the board shows. Defined at module scope: a
 // new object on every render makes React Flow re-mount all nodes (and warn
@@ -266,6 +266,9 @@ function Flow({ configuration }) {
   // Report the layout once the new positions are drawn.
   const [reportPending, setReportPending] = useState(false);
   const newIdsRef = useRef(new Set());
+  // Whether the positions are the layout's own, untouched since: then
+  // families that arrive after the graph (Stan calls, #443) lay it out again.
+  const autoLaidOutRef = useRef(false);
 
   const nodesRef = useRef(nodes);
   const edgesRef = useRef(edges);
@@ -401,6 +404,11 @@ function Flow({ configuration }) {
       positions,
     });
   }, [inputId, getNodes, getViewport]);
+  // A moved target: the positions are the author's now.
+  const onNodeDragStop = useCallback(() => {
+    autoLaidOutRef.current = false;
+    reportLayout();
+  }, [reportLayout]);
   // Where the view is, after each pan or zoom.
   const onMoveEnd = useCallback(
     (_, viewport) => {
@@ -428,8 +436,11 @@ function Flow({ configuration }) {
     if (!layoutPending || !allMeasured) return;
     const saved = layoutPending === 'restore' ? savedPositions(savedLayout.current) : null;
     const unsaved = saved && new Set(nodes.filter((n) => !saved.has(n.id)).map((n) => n.id));
-    if (layoutPending === 'all' || unsaved?.size === nodes.length) {
-      setNodes(layoutGraph(nodes, edges, { direction }).nodes);
+    autoLaidOutRef.current = layoutPending === 'all' || unsaved?.size === nodes.length;
+    if (autoLaidOutRef.current) {
+      // From the nodes as they are now: a status patch (a Stan call) that
+      // came with this layout's render must not be lost.
+      setNodes((current) => layoutGraph(current, edges, { direction }).nodes);
       setFitPending(true);
     } else if (saved) {
       // Saved targets where they were; targets the layout doesn't know (new
@@ -639,6 +650,16 @@ function Flow({ configuration }) {
       const inQueue = Array.isArray(message.queued) ? new Set(message.queued) : null;
       // `writes`, when sent, lists every target that writes to a database (#299).
       const writers = Array.isArray(message.writes) ? new Set(message.writes) : null;
+      // `calls`, when sent, has every Stan target's tar_stan_*() call and
+      // model, by id: a family box that folds by model (#443); the others
+      // belong to none.
+      const calls = message.calls == null ? null
+        : (Array.isArray(message.calls) ? {} : message.calls);
+      // New Stan calls on positions the layout made, untouched: lay out again.
+      if (calls && autoLaidOutRef.current &&
+        nodesRef.current.some((n) => (calls[n.id]?.call ?? null) !== (n.data?.call ?? null))) {
+        setLayoutPending((pending) => pending ?? 'all');
+      }
       setNodes((current) =>
         current.map((node) => {
           const update = updates.get(node.id);
@@ -651,9 +672,12 @@ function Flow({ configuration }) {
           const sameCost = JSON.stringify(cost) === JSON.stringify(node.data?.cost ?? null);
           const isQueued = inQueue ? inQueue.has(node.id) : Boolean(node.data?.queued);
           const writes = writers ? writers.has(node.id) : Boolean(node.data?.writes);
+          const call = calls ? (calls[node.id]?.call ?? null) : (node.data?.call ?? null);
+          const model = calls ? (calls[node.id]?.model ?? null) : (node.data?.model ?? null);
           if (!update && warning === node.data?.warning && sameBranches && why === (node.data?.why ?? null) &&
             kind === (node.data?.kind ?? null) && sameCost && isQueued === Boolean(node.data?.queued) &&
-            writes === Boolean(node.data?.writes)) return node;
+            writes === Boolean(node.data?.writes) && call === (node.data?.call ?? null) &&
+            model === (node.data?.model ?? null)) return node;
           return {
             ...node,
             type: update ? update.type : node.type,
@@ -667,6 +691,8 @@ function Flow({ configuration }) {
               cost,
               queued: isQueued,
               writes,
+              call,
+              model,
             },
           };
         }),
@@ -751,12 +777,12 @@ function Flow({ configuration }) {
   const markedKey = searchKey !== null ? `search:${searchKey}` : group ? selectedKey : focusId;
   const { markedIds, near } = useMemo(() => {
     if (searchIds) {
-      const shownOf = new Map(view.nodes.filter((n) => !n.hidden).map((n) => [familyOf(n) ?? n.id, n.id]));
+      const shownOf = new Map(view.nodes.filter((n) => !n.hidden).map((n) => [foldGroup(n) ?? n.id, n.id]));
       const lit = new Set(
         searchIds.flatMap((id) => {
           const node = view.nodes.find((n) => n.id === id);
           if (!node) return [];
-          return [node.hidden ? shownOf.get(familyOf(node)) : id].filter(Boolean);
+          return [node.hidden ? shownOf.get(foldGroup(node)) : id].filter(Boolean);
         }),
       );
       return { markedIds: lit, near: lit };
@@ -818,7 +844,7 @@ function Flow({ configuration }) {
         onPaneContextMenu={closeMenu}
         onMoveStart={onMoveStart}
         onMoveEnd={onMoveEnd}
-        onNodeDragStop={reportLayout}
+        onNodeDragStop={onNodeDragStop}
         zoomOnDoubleClick={false} // a double-click is for the target
         nodesConnectable={false}
         deleteKeyCode={null} // read-only: Backspace and Delete remove nothing
