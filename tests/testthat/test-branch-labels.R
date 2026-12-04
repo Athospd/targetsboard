@@ -69,6 +69,11 @@ test_that("branches over files, strings and file branches read as their input; a
   expect_equal(labeller("by_species"), c("setosa", "virginica"))
   expect_equal(reads, 1)
   expect_null(labeller("species"))
+  expect_false(isTRUE(attr(labeller, "pending")))
+  # Before the board has read the script, no labels yet: said, not just absent (#527).
+  early <- branch_labeller(NULL, meta, new.env(), counting)
+  expect_true(attr(early, "pending"))
+  expect_null(early("by_species"))
 })
 
 test_that("the canvas, the branch picker and a problem's branches show the labels", {

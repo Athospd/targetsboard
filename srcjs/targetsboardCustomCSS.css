@@ -431,6 +431,14 @@
   cursor: pointer;
 }
 
+/* Labels are on their way (#527): a muted line under the numbers. */
+.tb-branches-pending {
+  flex-basis: 100%;
+  padding: 0 0.25rem;
+  color: var(--bs-secondary-color);
+  font-style: italic;
+}
+
 .tb-branches-more,
 .tb-branches-none {
   align-self: center;

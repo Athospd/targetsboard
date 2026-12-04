@@ -170,8 +170,10 @@ graph_server <- function(id, board, progress, running, warned_targets, show, col
     shiny::observe({
       pattern <- unfolded()
       if (is.null(pattern)) return(send_command(session, "flow", "unfold"))
-      shown <- pattern_branches(pattern, tar_meta(), progress()$data, labels = branch_labels()(pattern))
-      send_command(session, "flow", "unfold", pattern = shown$pattern, branches = I(shown$branches), more = shown$more)
+      labeller <- branch_labels()
+      shown <- pattern_branches(pattern, tar_meta(), progress()$data, labels = labeller(pattern))
+      send_command(session, "flow", "unfold", pattern = shown$pattern, branches = I(shown$branches), more = shown$more,
+                   pending = isTRUE(attr(labeller, "pending")))
     })
 
     list(
