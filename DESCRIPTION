@@ -62,6 +62,7 @@ Suggests:
     duckdb,
     future,
     ggplot2,
+    gt,
     later,
     parsermd,
     paws.storage,

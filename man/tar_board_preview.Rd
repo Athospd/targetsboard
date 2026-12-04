@@ -12,6 +12,7 @@
 \alias{tar_board_preview.ggplot}
 \alias{tar_board_preview.gg}
 \alias{tar_board_preview.htmlwidget}
+\alias{tar_board_preview.gt_tbl}
 \alias{tar_board_preview.character}
 \alias{tar_board_preview.shiny.tag}
 \alias{tar_board_preview.shiny.tag.list}
@@ -42,6 +43,8 @@ tar_board_preview(x, target, ...)
 \method{tar_board_preview}{gg}(x, target, ...)
 
 \method{tar_board_preview}{htmlwidget}(x, target, ...)
+
+\method{tar_board_preview}{gt_tbl}(x, target, ...)
 
 \method{tar_board_preview}{character}(x, target, ...)
 
