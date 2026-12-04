@@ -142,9 +142,10 @@ target's inputs, the globals and its seed. targets saves one:
 The **Script** tab shows where the store's workspaces are.
 
 **A workspace outlives the error.** targets keeps it after you fix the
-target and it builds again, and Reproduce loads a workspace whenever there
-is one: for a fixed target, that is the failed build's inputs and seed, not
-today's (#512). Clear the old ones when that matters:
+target and it builds again: it holds the failed build's inputs and seed,
+not today's. The board spots it, a workspace older than the target's last
+good build, and Reproduce skips it: it loads today's inputs and says so
+(#512). The old files stay in the store until you clear them:
 
 ```{r}
 targets::tar_destroy(destroy = "workspaces") # every workspace in the store
