@@ -70,6 +70,7 @@ articles:
   contents:
   - articles/reproduce-and-debug
   - articles/patterns-and-branches
+  - articles/why-it-reruns
   - articles/profile-a-slow-target
 - title: Reference
   navbar: Reference
