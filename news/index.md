@@ -2,6 +2,14 @@
 
 ## targetsboard (development version)
 
+- The board recognises stantargets pipelines
+  ([\#443](https://github.com/Athospd/targetsboard/issues/443), phase
+  1): each `tar_stan_*()` target gets an icon and a line in the Value
+  pane for its role (the Stan model, its data, a fit, its draws, summary
+  or sampler diagnostics, a rep study’s batches and results). A fit’s
+  line names the targets to read instead of its CmdStan output files,
+  which a stored fit doesn’t keep.
+
 - A sqltargets `tar_sql()` target can be glimpsed in its database too
   ([\#299](https://github.com/Athospd/targetsboard/issues/299), item 2):
   “Glimpse in the database” and “Count rows” run its `.sql` query again,
