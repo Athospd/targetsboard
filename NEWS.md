@@ -11,6 +11,11 @@
   targets' commands, so a call in Target Markdown counts too. Folded, a
   call is one node per Stan model, beside the data its models share.
 
+* Family boxes no longer overlap (#507): families whose boxes would meet
+  get bands of their own across the columns they span, with the targets
+  in no family between them. Families in columns apart, and the columns
+  no box spans, lay out as before.
+
 * On BigQuery, a glimpse's dialog shows what its query would process,
   from BigQuery's dry run, which isn't billed: "BigQuery estimates it
   processes 1.5 GB" (#299, item 2). A failed or slow dry run says so, and

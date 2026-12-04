@@ -78,18 +78,67 @@ const orderColumns = (columns, edges) => {
   return columns;
 };
 
-// A family's targets (a tar_map() or a stantargets call) next to each other
-// in their column, where its first one is, for its box (FamilyBoxes.js); the
-// others keep their order.
-const keepFamiliesTogether = (columns, byId) => columns.map((col) => {
+// Where each target sits across the flow, when family boxes (FamilyBoxes.js)
+// could meet (#507): each family's box spans its first to its last column,
+// so families whose spans overlap get bands of their own, shared by those
+// columns; families in columns apart share one. Bands follow their members'
+// mean place after the sweeps; the targets in no family fill the stretches
+// between them, each column centred in its stretch. A column no box spans
+// is centred on its own, as without families. Null when there are none.
+const FAMILY_GAP = 40; // above a band: its box's padding and header
+const familyBands = (columns, byId, extent) => {
   const family = (id) => (byId.has(id) ? familyOf(byId.get(id)) : null);
-  const first = new Map();
-  col.forEach((id, i) => { const f = family(id); if (f && !first.has(f)) first.set(f, i); });
-  return col
-    .map((id, i) => [id, family(id) ? first.get(family(id)) : i, i])
-    .sort((a, b) => a[1] - b[1] || a[2] - b[2])
-    .map(([id]) => id);
-});
+  const place = new Map();
+  const columnOf = new Map();
+  columns.forEach((col, c) => col.forEach((id, i) => { place.set(id, (i + 0.5) / col.length); columnOf.set(id, c); }));
+  const members = new Map();
+  columns.flat().forEach((id) => {
+    const f = family(id);
+    if (f) members.set(f, [...(members.get(f) ?? []), id]);
+  });
+  if (!members.size) return null;
+  const mean = (ids) => ids.reduce((sum, id) => sum + place.get(id), 0) / ids.length;
+  const span = (ids) => [Math.min(...ids.map((id) => columnOf.get(id))), Math.max(...ids.map((id) => columnOf.get(id)))];
+
+  // Families in order, each joining the last band unless its span meets one there.
+  const bands = [];
+  [...members.keys()].sort((a, b) => mean(members.get(a)) - mean(members.get(b))).forEach((f) => {
+    const [lo, hi] = span(members.get(f));
+    const last = bands[bands.length - 1];
+    if (last && last.spans.every(([l, h]) => hi < l || lo > h)) {
+      last.ids.push(...members.get(f));
+      last.spans.push([lo, hi]);
+    } else bands.push({ ids: [...members.get(f)], spans: [[lo, hi]] });
+  });
+  const spanned = (c) => bands.some((b) => b.spans.some(([lo, hi]) => c >= lo && c <= hi));
+  const bandOf = new Map();
+  bands.forEach((b, i) => b.ids.forEach((id) => bandOf.set(id, i)));
+  const ranks = bands.map((b) => mean(b.ids));
+
+  // The blocks, in order: the loners before the first band, the band, the
+  // loners after it...; each a list of ids per column.
+  const blockOf = (id) => (bandOf.has(id) ? 2 * bandOf.get(id) + 1 : 2 * ranks.filter((r) => r < place.get(id)).length);
+  const blocks = Array.from({ length: 2 * bands.length + 1 }, () => columns.map(() => []));
+  columns.forEach((col, c) => { if (spanned(c)) col.forEach((id) => blocks[blockOf(id)][c].push(id)); });
+  const stack = (ids) => ids.reduce((sum, id) => sum + extent(id), 0) + SIBLING_GAP * Math.max(0, ids.length - 1);
+
+  const across = new Map();
+  let cursor = 0;
+  let first = true;
+  blocks.forEach((block, b) => {
+    const height = Math.max(...block.map(stack));
+    if (height <= 0) return;
+    if (!first) cursor += b % 2 === 1 ? FAMILY_GAP : SIBLING_GAP;
+    first = false;
+    block.forEach((ids) => {
+      let at = cursor + (height - stack(ids)) / 2; // centred in its stretch
+      ids.forEach((id) => { across.set(id, at); at += extent(id) + SIBLING_GAP; });
+    });
+    cursor += height;
+  });
+  across.forEach((at, id) => across.set(id, at - cursor / 2)); // centred on the flow's axis
+  return across;
+};
 
 // Lay out the whole graph. `direction` is 'LR' (columns left to right) or
 // 'TB' (rows top to bottom). Nodes need their measured size; one not
@@ -109,18 +158,20 @@ export const layoutGraph = (nodes, edges, { direction = 'LR' } = {}) => {
   const byLevel = new Map(levels.map((l) => [l, []]));
   nodes.forEach((n) => byLevel.get(level.get(n.id)).push(n.id)); // keeps R's order to start
   const byId = new Map(nodes.map((n) => [n.id, n]));
-  const columns = keepFamiliesTogether(orderColumns(levels.map((l) => byLevel.get(l)), edges), byId);
+  const columns = orderColumns(levels.map((l) => byLevel.get(l)), edges);
 
   // Along the flow: one step per column, as wide as the widest target.
   const step = Math.max(0, ...nodes.map((n) => (horizontal ? size(n).w : size(n).h))) + LEVEL_GAP;
   const position = new Map();
+  const extent = (id) => (horizontal ? size(byId.get(id)).h : size(byId.get(id)).w);
+  const bands = familyBands(columns, byId, extent);
   columns.forEach((col, c) => {
-    const extent = (id) => (horizontal ? size(byId.get(id)).h : size(byId.get(id)).w);
     const total = col.reduce((sum, id) => sum + extent(id), 0) + SIBLING_GAP * (col.length - 1);
     let across = -total / 2; // centred on the flow's axis
     col.forEach((id) => {
       const along = c * step;
-      position.set(id, horizontal ? { x: along, y: across } : { x: across, y: along });
+      const at = bands?.has(id) ? bands.get(id) : across; // a column no box spans: centred alone
+      position.set(id, horizontal ? { x: along, y: at } : { x: at, y: along });
       across += extent(id) + SIBLING_GAP;
     });
   });
