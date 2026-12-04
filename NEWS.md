@@ -3,8 +3,8 @@
 * Each stantargets call gets a family box, like a `tar_map()` family, labelled
   by the call: `tar_stan_mcmc(good)` around its model file, data, fit,
   draws, summary and diagnostics (#443, phase 1). The box comes from the
-  targets' commands, so a call in Target Markdown counts too, and folds
-  the call into one node.
+  targets' commands, so a call in Target Markdown counts too. Folded, a
+  call is one node per Stan model, beside the data its models share.
 
 * On BigQuery, a glimpse's dialog shows what its query would process,
   from BigQuery's dry run, which isn't billed: "BigQuery estimates it

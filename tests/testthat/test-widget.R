@@ -93,9 +93,13 @@ test_that("update_targetsboard_status() sends every target's kind, or leaves the
 test_that("update_targetsboard_status() sends every Stan target's call, or leaves them (#443)", {
   sent <- NULL
   session <- list(sendCustomMessage = function(type, message) sent <<- message)
-  update_targetsboard_status(session, "dag", calls = c(good_data = "tar_stan_mcmc(good)"))
-  expect_equal(sent$calls, list(good_data = "tar_stan_mcmc(good)"))
-  update_targetsboard_status(session, "dag", calls = character())
+  calls <- data.frame(name = c("good_data", "good_mcmc_x"), call = "tar_stan_mcmc(good)", model = c(NA, "x"))
+  update_targetsboard_status(session, "dag", calls = calls)
+  expect_equal(sent$calls, list(
+    good_data = list(call = "tar_stan_mcmc(good)", model = NULL),
+    good_mcmc_x = list(call = "tar_stan_mcmc(good)", model = "x")
+  ))
+  update_targetsboard_status(session, "dag", calls = calls[0, ])
   expect_equal(as.character(jsonlite::toJSON(sent$calls, auto_unbox = TRUE)), "{}")
   update_targetsboard_status(session, "dag", c(raw = "completed"))
   expect_null(sent$calls)

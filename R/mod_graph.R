@@ -52,7 +52,7 @@ graph_server <- function(id, board, progress, running, warned_targets, show, col
                          search = shiny::reactive(NULL),
                          branch_labels = shiny::reactive(function(name) NULL),
                          db_writes = shiny::reactive(list()),
-                         stan_calls = shiny::reactive(character())) {
+                         stan_calls = shiny::reactive(stan_families(NULL))) {
   stopifnot(
     shiny::is.reactive(board), shiny::is.reactive(progress), shiny::is.reactive(running),
     shiny::is.reactive(warned_targets), shiny::is.reactive(show), shiny::is.reactive(color_mode),

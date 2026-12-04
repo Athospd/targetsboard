@@ -70,18 +70,24 @@ prefix_families <- function(ids, prefixes, eligible) {
 #' A family per stantargets call (#443, phase 1b), read from the manifest
 #' so a call in Target Markdown counts too
 #'
-#' Every fit and rep run of a `tar_stan_*()` call reads `<call>_data`, and
-#' the call's Stan targets are `<call>` and `<call>_*`. A target of another
-#' call's fit (`tar_stan_summary()`) or compiling alone stands outside.
+#' Every fit and rep run of a `tar_stan_*()` call reads `<call>_data` and
+#' `<call>_file_<model>`, and the call's Stan targets are `<call>` and
+#' `<call>_*`. A target of another call's fit (`tar_stan_summary()`) or
+#' compiling alone stands outside.
 #' @param manifest `tar_manifest()`: `name`, `command`.
-#' @return The Stan targets' families, by name: `tar_stan_mcmc(good)`.
+#' @return A data frame of the Stan targets in a call: `name`, `call`
+#'   (`tar_stan_mcmc(good)`) and `model` (`x`), NA for the targets the
+#'   call's models share (its data, batches and combined results). Folded,
+#'   a call is one node per model.
 #' @noRd
 stan_families <- function(manifest) {
-  if (is.null(manifest) || !NROW(manifest)) return(character())
+  none <- data.frame(name = character(), call = character(), model = character())
+  if (is.null(manifest) || !NROW(manifest)) return(none)
   names <- manifest$name
   command <- as.character(manifest$command)
   roles <- stan_roles(names, command)
   calls <- character()
+  models <- list()
   for (i in which(grepl("^(fit_|reps$)", roles))) {
     call <- tryCatch(str2lang(command[[i]]), error = function(e) NULL)
     data <- if (is.call(call)) call$data
@@ -90,10 +96,19 @@ stan_families <- function(manifest) {
     if (roles[[i]] == "reps") fn <- paste0(fn, "_", call$output_type %||% "summary")
     prefix <- sub("_data$", "", as.character(data))
     calls[[prefix]] <- sprintf("%s(%s)", fn, prefix)
+    file <- if (is.name(call$stan_file)) as.character(call$stan_file) else ""
+    if (startsWith(file, paste0(prefix, "_file_"))) {
+      models[[prefix]] <- union(models[[prefix]], substring(file, nchar(prefix) + 7))
+    }
   }
   family <- prefix_families(names, names(calls), !is.na(roles))
   keep <- !is.na(family)
-  stats::setNames(unname(calls[family[keep]]), names[keep])
+  model <- mapply(function(name, prefix) {
+    own <- models[[prefix]]
+    own <- own[order(-nchar(own))][endsWith(name, paste0("_", own[order(-nchar(own))]))]
+    if (length(own)) own[[1]] else NA_character_
+  }, names[keep], family[keep], USE.NAMES = FALSE)
+  data.frame(name = names[keep], call = unname(calls[family[keep]]), model = as.character(model))
 }
 
 # The nodes of a graph, with their family.

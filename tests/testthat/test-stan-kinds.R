@@ -52,7 +52,7 @@ test_that("a Stan target's hint says what it is and names its fit's other target
 test_that("each tar_stan_*() call's targets form one family, labelled by the call", {
   m <- stan_manifest()
   families <- stan_families(m)
-  members <- function(label) sort(names(families)[families == label])
+  members <- function(label) sort(families$name[families$call == label])
   expect_equal(members("tar_stan_mcmc(good)"),
                sort(c("good_file_x", "good_data", "good_mcmc_x", "good_draws_x", "good_summary_x", "good_diagnostics_x")))
   expect_equal(members("tar_stan_vb(vb)"), sort(c("vb_file_x", "vb_data", "vb_vb_x", "vb_draws_x", "vb_summary_x")))
@@ -64,10 +64,22 @@ test_that("each tar_stan_*() call's targets form one family, labelled by the cal
   expect_true("postpred_gen" %in% members("tar_stan_gq_rep_summary(postpred)"))
   expect_true("default_sum" %in% members("tar_stan_mcmc_rep_summary(default_sum)"))
   # A summary of another call's fit, and compiling alone, stand outside.
-  expect_false(any(c("custom_summary", "comp") %in% names(families)))
+  expect_false(any(c("custom_summary", "comp") %in% families$name))
+})
+
+test_that("each target of a call has its model; what the models share has none", {
+  families <- stan_families(stan_manifest())
+  model <- function(name) families$model[families$name == name]
+  expect_equal(model("example_mcmc_x"), "x")
+  expect_equal(model("example_summary_y"), "y")
+  expect_equal(model("example_file_y"), "y")
+  expect_equal(model("good_draws_x"), "x")
+  expect_equal(model("quant_y"), "y")
+  expect_equal(model("postpred_gen"), "gen")
+  for (shared in c("example_data", "sim_batch", "sim_data", "quant")) expect_true(is.na(model(shared)), info = shared)
 })
 
 test_that("a pipeline without stantargets has no call families", {
   manifest <- data.frame(name = c("a_data", "a"), command = c("list()", "f(data = a_data)"))
-  expect_length(stan_families(manifest), 0)
+  expect_equal(nrow(stan_families(manifest)), 0)
 })

@@ -29,7 +29,7 @@ import {
 import { NodeActionsContext, GroupToolbar, actionLabel, actionsOn, targetIds } from './NodeActions';
 
 import BaseNode from './BaseNode';
-import FamilyBoxes, { familyOf, foldFamilies } from './FamilyBoxes';
+import FamilyBoxes, { foldFamilies, foldGroup } from './FamilyBoxes';
 
 // One node component per status the board shows. Defined at module scope: a
 // new object on every render makes React Flow re-mount all nodes (and warn
@@ -639,8 +639,9 @@ function Flow({ configuration }) {
       const inQueue = Array.isArray(message.queued) ? new Set(message.queued) : null;
       // `writes`, when sent, lists every target that writes to a database (#299).
       const writers = Array.isArray(message.writes) ? new Set(message.writes) : null;
-      // `calls`, when sent, has every Stan target's tar_stan_*() call, by id,
-      // drawn as a family box (#443); the others belong to none.
+      // `calls`, when sent, has every Stan target's tar_stan_*() call and
+      // model, by id: a family box that folds by model (#443); the others
+      // belong to none.
       const calls = message.calls == null ? null
         : (Array.isArray(message.calls) ? {} : message.calls);
       setNodes((current) =>
@@ -655,10 +656,12 @@ function Flow({ configuration }) {
           const sameCost = JSON.stringify(cost) === JSON.stringify(node.data?.cost ?? null);
           const isQueued = inQueue ? inQueue.has(node.id) : Boolean(node.data?.queued);
           const writes = writers ? writers.has(node.id) : Boolean(node.data?.writes);
-          const call = calls ? (calls[node.id] ?? null) : (node.data?.call ?? null);
+          const call = calls ? (calls[node.id]?.call ?? null) : (node.data?.call ?? null);
+          const model = calls ? (calls[node.id]?.model ?? null) : (node.data?.model ?? null);
           if (!update && warning === node.data?.warning && sameBranches && why === (node.data?.why ?? null) &&
             kind === (node.data?.kind ?? null) && sameCost && isQueued === Boolean(node.data?.queued) &&
-            writes === Boolean(node.data?.writes) && call === (node.data?.call ?? null)) return node;
+            writes === Boolean(node.data?.writes) && call === (node.data?.call ?? null) &&
+            model === (node.data?.model ?? null)) return node;
           return {
             ...node,
             type: update ? update.type : node.type,
@@ -673,6 +676,7 @@ function Flow({ configuration }) {
               queued: isQueued,
               writes,
               call,
+              model,
             },
           };
         }),
@@ -757,12 +761,12 @@ function Flow({ configuration }) {
   const markedKey = searchKey !== null ? `search:${searchKey}` : group ? selectedKey : focusId;
   const { markedIds, near } = useMemo(() => {
     if (searchIds) {
-      const shownOf = new Map(view.nodes.filter((n) => !n.hidden).map((n) => [familyOf(n) ?? n.id, n.id]));
+      const shownOf = new Map(view.nodes.filter((n) => !n.hidden).map((n) => [foldGroup(n) ?? n.id, n.id]));
       const lit = new Set(
         searchIds.flatMap((id) => {
           const node = view.nodes.find((n) => n.id === id);
           if (!node) return [];
-          return [node.hidden ? shownOf.get(familyOf(node)) : id].filter(Boolean);
+          return [node.hidden ? shownOf.get(foldGroup(node)) : id].filter(Boolean);
         }),
       );
       return { markedIds: lit, near: lit };

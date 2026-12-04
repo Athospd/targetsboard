@@ -19,8 +19,11 @@ test_that("a tar_stan_mcmc() call's targets sit in one box labelled by the call"
   label <- "Array.from(document.querySelectorAll('.tb-family-label')).map((x) => x.textContent)"
   app$wait_for_js(sprintf("%s.includes('tar_stan_mcmc(good)')", label), timeout = 60000)
   expect_equal(app$get_js(sprintf("%s.length", label)), 1)
-  # Folded, the call is one node.
+  # Folded, the call is one node per model, beside the data its models share.
   app$click(selector = ".tb-family button")
   app$wait_for_js("document.querySelector('.tb-family-folded') !== null", timeout = 30000)
   expect_match(app$get_js("document.querySelector('.tb-family-folded .tb-family-label').textContent"), "tar_stan_mcmc(good)", fixed = TRUE)
+  shown <- "Array.from(document.querySelectorAll('.react-flow__node')).filter((n) => n.style.visibility !== 'hidden' && n.offsetParent !== null).map((n) => n.textContent)"
+  app$wait_for_js(sprintf("%s.some((t) => t.includes('x (3)'))", shown), timeout = 30000)
+  expect_true(app$get_js(sprintf("%s.some((t) => t.includes('good_data'))", shown)))
 })
