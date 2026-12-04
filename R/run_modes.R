@@ -18,7 +18,9 @@ NULL
 # must look. A new version of targets that changes them disables the modes.
 run_modes_supported <- function() {
   target <- tryCatch(targets::tar_target_raw("probe", quote(1)), error = function(e) NULL)
-  is.environment(target) &&
+  runtime <- tryCatch(targets::tar_runtime_object(), error = function(e) NULL)
+  is.environment(runtime) && "script" %in% names(runtime) && !bindingIsActive("script", runtime) &&
+    is.environment(target) &&
     is.environment(target$settings) && rlang::is_string(target$settings$error) &&
     is.environment(target$cue) && rlang::is_string(target$cue$mode) &&
     is.environment(target$command) && is.expression(target$command$expr) &&
@@ -81,13 +83,16 @@ warnings_as_errors <- function(expr) {
 #' @noRd
 write_run_wrapper <- function(script, keep_going = FALSE, stop_at_warnings = FALSE, debug = NULL,
                               path = tempfile("targetsboard_run_", fileext = ".R")) {
+  script <- deparse(normalizePath(script, winslash = "/", mustWork = TRUE))
   writeLines(c(
     "# Written by targetsboard for one run: it loads the pipeline's own script",
     "# and changes how its targets run. The script itself is not changed.",
+    # For the run, the author's script is the script: tar_path_script() in it
+    # answers as under a plain tar_make(), not with this file's path (#539).
+    sprintf("local({ runtime <- targets::tar_runtime_object(); runtime$script <- %s })", script),
     sprintf(
       "targetsboard:::apply_run_modes(source(%s)$value, keep_going = %s, stop_at_warnings = %s, debug = %s)",
-      deparse(normalizePath(script, winslash = "/", mustWork = TRUE)),
-      keep_going, stop_at_warnings, deparse(debug)
+      script, keep_going, stop_at_warnings, deparse(debug)
     )
   ), path)
   path

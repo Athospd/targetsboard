@@ -41,6 +41,19 @@ test_that("the wrapper sources the script by its full path, with the modes", {
   expect_true(any_run_mode(list(keep_going = TRUE, stop_at_warnings = FALSE)))
 })
 
+test_that("a run through the wrapper sees the author's script as its script (#539)", {
+  withr::local_dir(withr::local_tempdir())
+  dir.create("sub")
+  writeLines(c(
+    "library(targets)",
+    "here <- dirname(tar_path_script())", # as the example pipelines find their files
+    "list(tar_target(where, here))"
+  ), "sub/pipe.R")
+  wrapper <- write_run_wrapper("sub/pipe.R", keep_going = TRUE)
+  targets::tar_make(script = wrapper, callr_function = NULL, reporter = "silent")
+  expect_equal(normalizePath(targets::tar_read(where)), normalizePath("sub"))
+})
+
 # A pipeline with one target that errors, one that warns, and others.
 local_problem_pipeline <- function(.env = parent.frame()) {
   dir <- withr::local_tempdir(.local_envir = .env)
