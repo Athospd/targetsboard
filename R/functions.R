@@ -66,14 +66,14 @@ global_ui <- function(def, name, users = character(), hash = NULL, value = NULL,
   value_part <- if (!is.null(value$error)) {
     shiny::tags$p(class = "text-muted", paste0("Its value couldn't be printed: ", value$error))
   } else if (!is.null(value$printed)) {
-    shiny::tags$details(
-      class = "tb-command tb-global-value", open = NA,
-      shiny::tags$summary(
+    fold(
+      shiny::tagList(
         "Its value ",
         shiny::tags$span(class = "tb-function-where", paste0("(a ", value$class, ", ", format_bytes(value$bytes), ")"))
       ),
       shiny::tags$pre(class = "tb-preview-printed", value$printed),
-      shiny::tags$p(class = "text-muted small", "As the script made it, when the board last read the script.")
+      shiny::tags$p(class = "text-muted small", "As the script made it, when the board last read the script."),
+      class = "tb-command tb-fold-muted tb-global-value", open = TRUE
     )
   }
   facts <- shiny::tagList(
@@ -90,11 +90,11 @@ global_ui <- function(def, name, users = character(), hash = NULL, value = NULL,
   }
   shiny::tagList(
     dead,
-    shiny::tags$details(
-      class = "tb-command tb-function tb-global", `data-global` = name, open = NA,
-      shiny::tags$summary(shiny::tags$code(name), " ", shiny::tags$span(class = "tb-function-where", sprintf("%s:%d", def$file, def$line))),
+    fold(
+      shiny::tagList(shiny::tags$code(name), " ", shiny::tags$span(class = "tb-function-where", sprintf("%s:%d", def$file, def$line))),
       code_block("As written", "global", def$code,
-                 open = if (!is.null(editor_input)) list(input = editor_input, name = name))
+                 open = if (!is.null(editor_input)) list(input = editor_input, name = name)),
+      class = "tb-command tb-fold-muted tb-function tb-global", `data-global` = name, open = TRUE
     ),
     value_part,
     facts
@@ -111,11 +111,11 @@ global_ui <- function(def, name, users = character(), hash = NULL, value = NULL,
 function_ui <- function(fn, open = FALSE, editor_input = NULL) {
   if (is.null(fn) || nrow(fn) != 1) return(NULL)
   where <- sprintf("%s:%d", fn$file, fn$line)
-  shiny::tags$details(
-    class = "tb-command tb-function", `data-function` = fn$name, open = if (open) NA,
-    shiny::tags$summary(shiny::tags$code(fn$name), " ", shiny::tags$span(class = "tb-function-where", where)),
+  fold(
+    shiny::tagList(shiny::tags$code(fn$name), " ", shiny::tags$span(class = "tb-function-where", where)),
     code_block("As written", "function", fn$code,
-               open = if (!is.null(editor_input)) list(input = editor_input, name = fn$name))
+               open = if (!is.null(editor_input)) list(input = editor_input, name = fn$name)),
+    class = "tb-command tb-fold-muted tb-function", `data-function` = fn$name, open = open
   )
 }
 

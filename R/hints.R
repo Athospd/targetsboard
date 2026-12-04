@@ -120,12 +120,12 @@ hints_ui <- function(hints, names = FALSE, input_id = NULL) {
   hidden <- if ("hidden" %in% names(hints)) hints$hidden else rep(FALSE, nrow(hints))
   shown <- hints[!hidden, , drop = FALSE]
   folds <- lapply(seq_len(nrow(shown)), function(i) {
-    shiny::tags$details(
-      class = "tb-hint",
-      shiny::tags$summary(
+    fold(
+      shiny::tagList(
         if (names) shiny::tags$code(class = "me-1", shown$name[[i]]),
         hint_titles[[shown$rule[[i]]]]
       ),
+      class = "tb-hint",
       shiny::tags$p(shown$why[[i]]),
       code_block("Code", "hint", shown$code[[i]]),
       shiny::tags$div(
@@ -152,11 +152,7 @@ hints_ui <- function(hints, names = FALSE, input_id = NULL) {
   }
   if (names) return(shiny::tags$div(class = "tb-hints", folds, more))
   if (!nrow(shown) && is.null(more)) return(NULL)
-  shiny::tags$details(
-    class = "tb-hints",
-    shiny::tags$summary(sprintf("Hints (%d)", nrow(shown))),
-    folds, more
-  )
+  fold(sprintf("Hints (%d)", nrow(shown)), folds, more, class = "tb-hints")
 }
 
 # A hint's header: what its target could do.

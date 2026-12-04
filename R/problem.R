@@ -253,10 +253,10 @@ problem_ui <- function(problem, inputs = character(), running = FALSE, script = 
         class = "tb-problem-branches",
         shiny::tags$h6(sprintf("Branches with problems: %d", length(problem$branches))),
         lapply(problem$branches, function(branch) {
-          shiny::tags$details(
+          fold(
             class = "tb-problem-branch", `data-branch` = branch$name,
-            open = if (identical(branch, problem$branches[[1]])) NA,
-            shiny::tags$summary(
+            open = identical(branch, problem$branches[[1]]),
+            shiny::tagList(
               if (isTRUE(!is.na(labels[branch$position]))) shiny::tags$span(class = "tb-branch-input me-2", labels[[branch$position]]),
               shiny::tags$code(branch$name),
               if (!is.na(branch$position)) {
@@ -310,11 +310,7 @@ traceback_ui <- function(segments) {
       if (segment$own) {
         shiny::tags$div(class = "tb-traceback-own", lines)
       } else {
-        shiny::tags$details(
-          class = "tb-traceback-packages",
-          shiny::tags$summary(paste(count_label(length(segment$calls), "call"), "in packages")),
-          lines
-        )
+        fold(paste(count_label(length(segment$calls), "call"), "in packages"), lines, class = "tb-fold-muted small")
       }
     })
   )

@@ -30,13 +30,6 @@ local_preview_pipeline <- function(.env = parent.frame()) {
   dir
 }
 
-# Opens target `id`'s value preview, with its toolbar's Value.
-open_preview <- function(app, id) {
-  app$click(selector = sprintf(".react-flow__node[data-id='%s']", id))
-  app$wait_for_js("document.querySelector(\".tb-node-toolbar [data-action='value']\") !== null")
-  app$click(selector = ".tb-node-toolbar [data-action='value']")
-}
-
 # Replaces the page's clipboard with one that keeps what's copied.
 stub_clipboard <- function(app) {
   app$run_js(

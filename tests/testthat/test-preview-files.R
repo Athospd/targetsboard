@@ -73,7 +73,7 @@ test_that("files show as sections, 50 at a time, only the first built", {
   expect_equal(lengths(regmatches(many, gregexpr("<details", many))), 120)
   expect_equal(lengths(regmatches(many, gregexpr("<details[^>]* hidden[ >]", many))), 70)
   expect_equal(lengths(regmatches(many, gregexpr('class="shiny-html-output', many))), 1) # the first only
-  expect_match(many, '<details class="tb-preview-file" data-index="1" open>', fixed = TRUE)
+  expect_match(many, '<details class="tb-fold tb-preview-file" open data-index="1">', fixed = TRUE)
   expect_match(many, "Show 50 more", fixed = TRUE)
 })
 

@@ -774,9 +774,9 @@ debug_ui <- function(name, run = name, command = NULL, inputs = character(), see
                      store = NULL, dir = NULL, run_block = NULL, profile_block = NULL,
                      open = FALSE, toggle_input = NULL) {
   if (length(command) != 1 || is.na(command)) command <- NULL
-  details <- shiny::tags$details(
-    class = "tb-command tb-debug", open = if (isTRUE(open)) NA,
-    shiny::tags$summary("Debug"),
+  details <- fold(
+    "Debug",
+    class = "tb-command tb-fold-muted tb-debug", open = open,
     if (!is.null(note)) {
       shiny::tags$p(class = "tb-preview-note", note)
     } else if (!branch || workspace || !is.null(slices)) {

@@ -172,10 +172,10 @@ export_server <- function(id, board, selected, running, tar_meta, script, start 
         )[c(TRUE, picked > 0)]),
         shiny::numericInput(ns("max_mb"), "Leave out a value larger than (MB)", value = 10, min = 0, step = 1, width = "18rem"),
         # Static, so it stays open while the list under it updates.
-        shiny::conditionalPanel("output.left_n > 0", ns = ns, shiny::tags$details(
-          class = "tb-export-left-out small mb-3",
-          shiny::tags$summary(class = "text-body-secondary", shiny::textOutput(ns("left_label"), inline = TRUE)),
-          shiny::uiOutput(ns("left_out"))
+        shiny::conditionalPanel("output.left_n > 0", ns = ns, fold(
+          shiny::textOutput(ns("left_label"), inline = TRUE),
+          shiny::uiOutput(ns("left_out")),
+          class = "tb-fold-muted tb-export-left-out small mb-3"
         )),
         shiny::uiOutput(ns("summary")),
         footer = shiny::uiOutput(ns("footer"), inline = TRUE),

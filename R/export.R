@@ -303,16 +303,16 @@ static_files <- function(paths, target, max_bytes = Inf) {
     } else {
       page_add(file_section_view(path, target))
     }
-    shiny::tags$details(class = "tb-preview-file", open = if (i == 1) NA, shiny::tags$summary(shiny::tags$code(labels[[i]])), body)
+    fold(shiny::tags$code(labels[[i]]), body, class = "tb-preview-file", open = i == 1)
   })
   rest <- setdiff(seq_along(paths), shown)
   shiny::tagList(
     shiny::tags$div(class = "tb-preview-files", sections),
     if (length(rest)) {
-      shiny::tags$details(
-        class = "tb-preview-file",
-        shiny::tags$summary(sprintf("%d more files, not included", length(rest))),
-        shiny::tags$ul(class = "tb-export-files", lapply(labels[rest], function(p) shiny::tags$li(shiny::tags$code(p))))
+      fold(
+        sprintf("%d more files, not included", length(rest)),
+        shiny::tags$ul(class = "tb-export-files", lapply(labels[rest], function(p) shiny::tags$li(shiny::tags$code(p)))),
+        class = "tb-preview-file"
       )
     }
   )

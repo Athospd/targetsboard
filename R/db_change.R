@@ -104,8 +104,8 @@ db_change_ui <- function(name, built = NA, command = NULL) {
         class = "text-muted small",
         "A cheap check: max() of a modified-at column, a log table's last change, a row count with max() of a key, or a table hash where the database has one."
       ),
-      shiny::tags$details(
-        shiny::tags$summary("Add a change check"),
+      fold(
+        "Add a change check",
         unname(Map(function(title, code) code_block(title, "snippet", code), names(snippets), unname(snippets)))
       )
     )

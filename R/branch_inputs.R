@@ -109,9 +109,6 @@ branch_inputs_ui <- function(inputs, iterations = character(), store = NULL, rea
 #' @noRd
 branch_inputs_section <- function(branch, ns = identity) {
   if (is.null(branch)) return(NULL)
-  shiny::tags$details(
-    class = "tb-command tb-branch-inputs", `data-tb-output` = ns("inputs"),
-    shiny::tags$summary("Inputs")
-  ) |>
+  fold("Inputs", class = "tb-command tb-fold-muted tb-branch-inputs", `data-tb-output` = ns("inputs")) |>
     send_on_click(ns("inputs_open"), branch)
 }

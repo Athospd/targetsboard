@@ -186,7 +186,7 @@ run_server <- function(id, backend, board, running, action, log = function(code)
             "If nothing is running there now, unblock the store and run."
           ),
           run = list(names = scope()),
-          details = shiny::tags$details(shiny::tags$summary("targets' message"), shiny::tags$code(error))
+          details = fold("targets' message", shiny::tags$code(error))
         )
       } else if (is.null(error) && length(errored) == 0) {
         shiny::showNotification("Run finished.", type = "message", id = outcome)

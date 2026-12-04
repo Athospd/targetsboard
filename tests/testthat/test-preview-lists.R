@@ -10,7 +10,7 @@ test_that("a list previews as a tree, two levels deep", {
   expect_match(html, '<code class="tb-tree-name">[[4]]</code>', fixed = TRUE) # unnamed
   expect_match(html, '<span class="tb-tree-type">NULL</span>', fixed = TRUE)
   # A list at the first level opens on its items; one at the second is a line.
-  expect_match(html, '<details class="tb-tree-node">[[:space:]]*<summary>[[:space:]]*<code class="tb-tree-name">nested</code>')
+  expect_match(html, '<details class="tb-fold tb-tree-node">[[:space:]]*<summary>[[:space:]]*<code class="tb-tree-name">nested</code>')
   expect_match(html, '<code class="tb-tree-name">deep</code>[[:space:]]*<span class="tb-tree-type">list \\[1\\]</span>')
   expect_no_match(html, "deeper", fixed = TRUE)
   expect_match(html, "data.frame 2 \u00d7 1", fixed = TRUE)
