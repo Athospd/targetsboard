@@ -4,6 +4,10 @@
   graph, and when a file target tracks the database it writes to, its
   Value pane says that every write reruns that file's readers once more
   (#299, item 9). `update_targetsboard_status()` gains `writes`.
+* A gt table previews as the table gt draws, with its formatting, in the
+  Value pane and full-screen (#472). Its CSS is inline, so none of it
+  reaches the board's page; a wide or long one scrolls in its box. gt joins
+  Suggests.
 
 * The board recognises stantargets pipelines (#443, phase 1): each
   `tar_stan_*()` target gets an icon and a line in the Value pane for its

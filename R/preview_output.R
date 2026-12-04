@@ -203,6 +203,15 @@ tar_board_preview.htmlwidget <- function(x, target, ...) x
 
 #' @rdname tar_board_preview
 #' @export
+tar_board_preview.gt_tbl <- function(x, target, ...) {
+  if (!rlang::is_installed("gt")) return(NULL)
+  # Its CSS inline (as_raw_html()'s default), so none leaks into the board's
+  # page; a wide or long table scrolls in its box (#472).
+  shiny::div(class = "tb-preview-gt", style = "overflow: auto; max-height: 70vh;", shiny::HTML(gt::as_raw_html(x)))
+}
+
+#' @rdname tar_board_preview
+#' @export
 tar_board_preview.character <- function(x, target, ...) {
   if (!is_html_file_path(x)) {
     if (!is_plain_vector(x) || !length(x)) return(NULL)
