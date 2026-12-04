@@ -73,7 +73,8 @@ test_that("a fixed target's old workspace is stale: Reproduce skips it, and says
   withr::local_dir(dir)
   script(1)
   try(targets::tar_make(reporter = "silent", callr_function = NULL), silent = TRUE)
-  expect_equal(workspaces_now()$current, "b") # failed: its workspace is current
+  # Failed: its workspace is current. (c may have built before b failed: order isn't fixed.)
+  expect_true("b" %in% workspaces_now()$current)
   Sys.sleep(2.2) # past the second of slack
   script(2)
   targets::tar_make(reporter = "silent", callr_function = NULL)
