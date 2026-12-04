@@ -1,5 +1,11 @@
 # targetsboard (development version)
 
+* Keep going after errors, Stop at warnings and debug runs work on scripts
+  that find their files with `targets::tar_path_script()`, as the example
+  pipelines do (#539). Those runs go through a wrapper script, and
+  `tar_path_script()` used to name the wrapper, in a temp folder: the
+  judicial example's `pdf_file` failed with "cannot open the connection".
+
 * The example pipelines run from the installed package, from any folder:
   `targets::tar_make(script = system.file("examples", "pipelines",
   "targets_<name>.R", package = "targetsboard"), store = )`, and the board
