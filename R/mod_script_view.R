@@ -87,7 +87,7 @@ script_view_state <- function(script) {
 where_things_are <- function(script) {
   full <- function(path) unname(vapply(path, absolute_path, ""))
   store <- targets::tar_config_get("store")
-  config <- Sys.getenv("TAR_CONFIG", "_targets.yaml")
+  config <- user_config()
   rows <- data.frame(
     label = c(
       "Script", "Folder", "Data store",

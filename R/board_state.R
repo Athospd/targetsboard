@@ -52,10 +52,10 @@
 #' }
 #' @export
 tar_board_state <- function(script = targets::tar_config_get("script", project = project),
-                            project = Sys.getenv("TAR_PROJECT", "main")) {
+                            project = Sys.getenv("TAR_PROJECT", "main"), store = NULL) {
   if (!nzchar(project)) project <- "main"
   check_project(project)
-  with_project(project, {
+  with_config(board_config(store, project), with_project(project, {
     store <- targets::tar_config_get("store")
     found <- read_pipeline(script)
     targets <- found$reasons$vertices
@@ -82,7 +82,7 @@ tar_board_state <- function(script = targets::tar_config_get("script", project =
       timeline = last_run_timeline(),
       errors = found$errors
     ), class = "tar_board_state")
-  })
+  }))
 }
 
 #' R code for a target, as the board gives it to copy
@@ -104,12 +104,12 @@ tar_board_state <- function(script = targets::tar_config_get("script", project =
 #' @export
 tar_board_code <- function(name, what = c("reproduce", "debug_run", "read"),
                            script = targets::tar_config_get("script", project = project),
-                           project = Sys.getenv("TAR_PROJECT", "main")) {
+                           project = Sys.getenv("TAR_PROJECT", "main"), store = NULL) {
   what <- match.arg(what)
   if (!rlang::is_string(name) || !nzchar(name)) cli::cli_abort("{.arg name} must be one target's name.")
   if (!nzchar(project)) project <- "main"
   check_project(project)
-  with_project(project, {
+  with_config(board_config(store, project), with_project(project, {
     store <- targets::tar_config_get("store")
     meta <- read_meta(c("parent", "seed"))
     row <- if (!is.null(meta)) meta[meta$name == name, , drop = FALSE]
@@ -147,7 +147,7 @@ tar_board_code <- function(name, what = c("reproduce", "debug_run", "read"),
     reproduce_code(name, command[[1]], workspace, inputs, if (!is.null(row) && nrow(row)) na_null(row$seed[1]),
                    script = script, store = store, dir = board_dir(), slices = slices,
                    stale = name %in% workspaces$stale)
-  })
+  }))
 }
 
 #' @export

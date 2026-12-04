@@ -69,6 +69,37 @@ set_active_project <- function(project) {
   invisible(project)
 }
 
+#' A config for a store given as an argument (#531)
+#'
+#' A copy of the author's `_targets.yaml` (`TAR_CONFIG`), if there is one,
+#' with `store` set for `project`. With `TAR_CONFIG` pointed at it, every
+#' part of the board, and every process it starts, reads that store, as
+#' targets' own functions do with `store =`. The author's file isn't touched.
+#' @return The copy's path, or NULL without a store.
+#' @noRd
+board_config <- function(store, project) {
+  if (is.null(store)) return(NULL)
+  if (!rlang::is_string(store) || !nzchar(store)) stop("`store` must be the store's path, a string.", call. = FALSE)
+  config <- tempfile("targetsboard_config_", fileext = ".yaml")
+  own <- Sys.getenv("TAR_CONFIG", "_targets.yaml")
+  if (file.exists(own)) file.copy(own, config)
+  targets::tar_config_set(store = store, config = config, project = project)
+  config
+}
+
+# Runs `code` with TAR_CONFIG at `config` (board_config()), then puts it
+# back; a NULL config changes nothing.
+with_config <- function(config, code) {
+  if (is.null(config)) return(force(code))
+  old <- Sys.getenv("TAR_CONFIG", NA)
+  Sys.setenv(TAR_CONFIG = config)
+  on.exit(if (is.na(old)) Sys.unsetenv("TAR_CONFIG") else Sys.setenv(TAR_CONFIG = old), add = TRUE)
+  force(code)
+}
+
+# The author's config file, for the Script tab: not the board's copy.
+user_config <- function() getOption("targetsboard.config", Sys.getenv("TAR_CONFIG", "_targets.yaml"))
+
 # Runs `code` on `project`, then puts TAR_PROJECT back as it was: for what
 # tar_board() computes in the author's session.
 with_project <- function(project, code) {

@@ -120,10 +120,14 @@
 #'   them as you type; only these can be chosen. Pick one and press Load.
 #' @param project The project of `_targets.yaml` to start on. Defaults to
 #'   the `TAR_PROJECT` environment variable, or `"main"`.
+#' @param store Path to the data store, as `targets::tar_make(store = )`
+#'   takes it. Defaults to the project's, from `_targets.yaml`. Every part
+#'   of the board reads it, and the runs it starts write to it (#531).
 #' @param ... Passed on to [targets::tar_visnetwork()] on every redraw of
 #'   `script`'s graph, e.g. `names = starts_with("model")`, `allow`,
 #'   `exclude`, `shortcut = TRUE`, `degree_from`. tidyselect expressions are
 #'   kept as written. Another script loaded from the board is drawn whole.
+#'   Anything `tar_visnetwork()` doesn't take is an error.
 #'
 #' @return `tar_board()`: the background process, a [callr::r_bg()] object,
 #'   invisibly. Use `$is_alive()` and `$kill()` on it, read the board's log
@@ -150,9 +154,10 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
                       targets_only = NULL, metadata = NULL,
                       host = getOption("shiny.host", "127.0.0.1"),
                       browse = TRUE, verbose = TRUE, scripts = NULL,
-                      project = Sys.getenv("TAR_PROJECT", "main"), ...) {
+                      project = Sys.getenv("TAR_PROJECT", "main"), store = NULL, ...) {
   if (!nzchar(project)) project <- "main"
   check_project(project) # in your session, before anything starts
+  config <- board_config(store, project) # what this session reads below
   # A pipeline written as a document: through a script that tangles it (#136).
   if (is_tangle_document(script)) script <- tangle_script(script)
   script_choices(script, scripts) # check them in your session
@@ -170,8 +175,8 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
   }
   # Computed here, so that a broken script errors in your session at once.
   filters <- visnetwork_filters(...)
-  targets_only <- targets_only %||% saved_targets_only(script, project)
-  if (is.null(metadata)) metadata <- with_project(project, initial_metadata(script, targets_only, filters))
+  targets_only <- targets_only %||% with_config(config, saved_targets_only(script, project))
+  if (is.null(metadata)) metadata <- with_config(config, with_project(project, initial_metadata(script, targets_only, filters)))
   board_theme_option() # an unknown theme errors here, not in the board
 
   log_file <- tempfile("targetsboard_", fileext = ".log")
@@ -181,8 +186,8 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
     tempfile("targetsboard_editor_", fileext = ".rds")
   }
   start_board <- function(port) callr::r_bg(
-    \(metadata, script, scripts, project, host, port, targets_only, dev, confirm_nodes, preview_bytes, theme, profile,
-      workers, hints, filters, editor, url) {
+    \(metadata, script, scripts, project, store, host, port, targets_only, dev, confirm_nodes, preview_bytes, theme,
+      profile, workers, hints, filters, editor, url) {
       options(
         targetsboard.url = url,
         targetsboard.dev = dev, targetsboard.confirm_nodes = confirm_nodes,
@@ -195,6 +200,7 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
         script = script,
         scripts = scripts,
         project = project,
+        store = store,
         targets_only = targets_only,
         metadata = metadata,
         options = list(host = host, port = port)
@@ -205,6 +211,7 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
       script = script,
       scripts = scripts,
       project = project,
+      store = store,
       host = host,
       port = port,
       targets_only = targets_only,
@@ -231,7 +238,9 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
     url <- board_url(host, port)
     attr(bg_process, "url") <- url
     # Where tar_board_state() finds it, from any R process (#286).
-    with_project(project, write_board_session(bg_process$get_pid(), url, script, project, targets::tar_config_get("store")))
+    with_config(config, with_project(project, {
+      write_board_session(bg_process$get_pid(), url, script, project, targets::tar_config_get("store"))
+    }))
     # Always: the url it prints must answer, with or without a browser (#391).
     up <- tryCatch(wait_for_board(bg_process, host, port, log_file, verbose), error = identity)
     if (!inherits(up, "error")) break
@@ -360,6 +369,14 @@ initial_metadata <- function(script, targets_only = TRUE, filters = list()) {
 # - The others (`shortcut = TRUE`, `degree_from = n`) are their values.
 visnetwork_filters <- function(...) {
   quos <- rlang::enquos(...)
+  # Not dropped without a word: `store` once went here, and the board read
+  # another store than the one asked for (#531).
+  given <- names(quos) %||% rep("", length(quos))
+  if (any(!nzchar(given))) stop("The board's `...` take named arguments of targets::tar_visnetwork().", call. = FALSE)
+  unknown <- setdiff(given, names(formals(targets::tar_visnetwork)))
+  if (length(unknown)) {
+    stop("`", unknown[1], "` isn't an argument of the board, nor of targets::tar_visnetwork().", call. = FALSE)
+  }
   filters <- lapply(names(quos), function(arg) {
     quo <- quos[[arg]]
     expr <- rlang::quo_get_expr(quo)
@@ -418,13 +435,14 @@ port_in_use <- function(port, host = "127.0.0.1") {
 #' @export
 tar_board_app <- function(script = targets::tar_config_get("script", project = project), targets_only = NULL,
                           metadata = NULL, options = list(), scripts = NULL,
-                          project = Sys.getenv("TAR_PROJECT", "main"), ...) {
+                          project = Sys.getenv("TAR_PROJECT", "main"), store = NULL, ...) {
   if (!nzchar(project)) project <- "main"
   check_project(project)
+  config <- board_config(store, project)
   script_choices(script, scripts)
   filters <- visnetwork_filters(...)
-  targets_only <- targets_only %||% saved_targets_only(script, project)
-  if (is.null(metadata)) metadata <- with_project(project, initial_metadata(script, targets_only, filters))
+  targets_only <- targets_only %||% with_config(config, saved_targets_only(script, project))
+  if (is.null(metadata)) metadata <- with_config(config, with_project(project, initial_metadata(script, targets_only, filters)))
 
   shiny::shinyApp(
     # A function of the request: each page load opens the board with the
@@ -436,11 +454,22 @@ tar_board_app <- function(script = targets::tar_config_get("script", project = p
     onStart = function() {
       old <- Sys.getenv("TAR_PROJECT", NA)
       set_active_project(project)
+      # A store given as an argument: the board's config copy, for as long as
+      # it serves; the Script tab still shows the author's file (#531).
+      old_config <- Sys.getenv("TAR_CONFIG", NA)
+      if (!is.null(config)) {
+        options(targetsboard.config = user_config())
+        Sys.setenv(TAR_CONFIG = config)
+      }
       # Started by tar_board(): record the board once the store exists (#362).
       url <- getOption("targetsboard.url")
       if (!is.null(url)) record_board_later(url, script, project)
       shiny::onStop(function() {
         if (is.na(old)) Sys.unsetenv("TAR_PROJECT") else Sys.setenv(TAR_PROJECT = old)
+        if (!is.null(config)) {
+          options(targetsboard.config = NULL)
+          if (is.na(old_config)) Sys.unsetenv("TAR_CONFIG") else Sys.setenv(TAR_CONFIG = old_config)
+        }
       })
     },
     options = options
