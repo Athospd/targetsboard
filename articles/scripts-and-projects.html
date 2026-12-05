@@ -161,6 +161,30 @@ follow, and code the board gives you (a <code>tar_read()</code>, a debug
 run) names the project’s store.</p>
 </div>
 <div class="section level2">
+<h2 id="running-a-project-from-the-console">Running a project from the console<a class="anchor" aria-label="anchor" href="#running-a-project-from-the-console"></a>
+</h2>
+<p>A project is its script <strong>and</strong> its store.
+<code>tar_make(script = "stan.R")</code> alone changes the script only:
+with <code>TAR_PROJECT</code> unset, targets uses the project
+<code>"main"</code>, or its own defaults when <code>_targets.yaml</code>
+has no <code>"main"</code>, and builds into <code>_targets/</code>, not
+into the project’s store. The board, watching the project’s store, stays
+still.</p>
+<p>To run the project the board shows, either:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Sys.setenv.html" class="external-link">Sys.setenv</a></span><span class="op">(</span>TAR_PROJECT <span class="op">=</span> <span class="st">"stan"</span><span class="op">)</span></span>
+<span><span class="fu">targets</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/targets/reference/tar_make.html" class="external-link">tar_make</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>or give both:
+<code>targets::tar_make(script = "stan.R", store = "_targets_stan")</code>.</p>
+<p>Off <code>"main"</code>, the board shows the first line under the
+script bar, to copy (hide it with its cross; the board remembers). When
+a run goes into another store of the folder (<code>_targets/</code>, or
+another project’s), the Control Panel says so, with the line above. If
+that run’s targets are the loaded script’s, <strong>Follow this
+run</strong> points the board at that store, with the same script. The
+board never changes your session’s <code>TAR_PROJECT</code>.</p>
+</div>
+<div class="section level2">
 <h2 id="the-script-tab">The Script tab<a class="anchor" aria-label="anchor" href="#the-script-tab"></a>
 </h2>
 <p>The script the board has loaded, as it is on disk, with a Copy
