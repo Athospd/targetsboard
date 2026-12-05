@@ -53,3 +53,21 @@ test_that("the notice names the store and gives this project's console line; the
   write_project_hint_hidden(path)
   expect_true(read_project_hint_hidden(path))
 })
+
+test_that("after Follow, the board still reads the author's _targets.yaml, not its copy (#580)", {
+  dir <- withr::local_tempdir()
+  withr::local_dir(dir)
+  withr::local_envvar(TAR_PROJECT = "stan", TAR_CONFIG = NA)
+  withr::local_options(targetsboard.config = NULL)
+  writeLines(c("stan:", "  store: _targets_stan"), "_targets.yaml")
+  # Follow: the board's own copy, as the observer does.
+  options(targetsboard.config = user_config())
+  Sys.setenv(TAR_CONFIG = board_config("_targets", "stan"))
+  expect_identical(targets::tar_config_get("store"), "_targets")
+  expect_identical(listed_projects(), "stan")
+  # The author adds a project to their file: the board sees it.
+  writeLines(c("stan:", "  store: _targets_stan", "judicial:", "  store: _targets_judicial"), "_targets.yaml")
+  expect_setequal(listed_projects(), c("stan", "judicial"))
+  dir.create("_targets_judicial")
+  expect_true("_targets_judicial" %in% other_stores("_targets"))
+})

@@ -8,9 +8,11 @@
 # The stores in this folder other than the board's: targets' default and
 # each project's in _targets.yaml, those that exist.
 other_stores <- function(store = targets::tar_config_get("store")) {
-  listed <- tryCatch(targets::tar_config_projects(), error = function(e) character())
+  # The author's file, not the board's copy (user_config()).
+  config <- user_config()
+  listed <- tryCatch(targets::tar_config_projects(config = config), error = function(e) character())
   stores <- vapply(listed, function(project) {
-    tryCatch(targets::tar_config_get("store", project = project), error = function(e) NA_character_)
+    tryCatch(targets::tar_config_get("store", config = config, project = project), error = function(e) NA_character_)
   }, character(1))
   stores <- unique(c("_targets", stores[!is.na(stores)]))
   stores <- stores[dir.exists(stores)]

@@ -26,8 +26,10 @@ board_projects <- function(active = active_project(), listed = listed_projects()
 }
 
 # The projects _targets.yaml (TAR_CONFIG) defines: none without the file.
+# The author's file (user_config()): with a store given or a run followed,
+# TAR_CONFIG is the board's copy, which their edits don't reach (#580).
 listed_projects <- function() {
-  tryCatch(targets::tar_config_projects(), error = function(e) NULL)
+  tryCatch(targets::tar_config_projects(config = user_config()), error = function(e) NULL)
 }
 
 # Whether the board shows its projects: when there is a choice, or the
