@@ -2,6 +2,13 @@
 
 ## targetsboard (development version)
 
+- The search box’s list looks like the board’s other menus, from the
+  theme’s colours
+  ([\#576](https://github.com/Athospd/targetsboard/issues/576)):
+  rounded, with room around each hit, a badge for where it matched and
+  the theme’s highlight. A target shows once, by its best match, with
+  “+N” for where else it matched.
+
 - A `_targets.yaml` that stops parsing while the board is open (a
   duplicate key, a tab) no longer closes the board
   ([\#579](https://github.com/Athospd/targetsboard/issues/579)). The
