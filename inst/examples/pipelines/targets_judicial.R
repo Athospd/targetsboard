@@ -22,15 +22,15 @@
 #   script <- system.file("examples", "pipelines", "targets_judicial.R", package = "targetsboard")
 #   targets::tar_make(script = script, store = "_targets_judicial")
 #
-# What fails, by design:
+# By design:
 # - pdf_file's branch for 9162248-09.2024.8.19.0001 times out. With
 #   error = "null", the other branches and everything after build; that one
 #   is red in Problems, labelled by its CNJ number.
 #   An errored branch stays outdated, so pdf_file and what follows it
 #   show as outdated after each run, until that download answers.
-# - 6238410-32.2023.8.13.0702 is a scanned PDF: pdf_text's branch warns
-#   "no text layer: needs OCR". Turn on Stop at warnings, run it again, and
-#   reproduce it from its workspace.
+# - 6238410-32.2023.8.13.0702 is a scanned PDF: pdf_text's branch builds,
+#   with 0 characters and a note, "no text layer: needs OCR", in its value.
+#   Not a warning: the document is a scan, nothing went wrong.
 #
 # Try: change chunk_size. Only chunks and what follows rerun: not the search,
 # not the downloads, not the text.
