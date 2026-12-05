@@ -213,8 +213,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     })
 
     # The slices a pattern's branch ran on (#142), worked out when its
-    # Inputs section opens: tar_branches() runs the script, a second or so.
-    # shortcut: it blocks the session meanwhile; an ExtendedTask if it grows slow.
+    # Inputs section opens: tar_branches() on its pattern reads the store.
     output$branch_inputs <- shiny::renderUI({
       shiny::req(is_open(), focused())
       target <- labelled_target(focused(), branch())
@@ -226,12 +225,9 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     pattern_branches <- function(name, branch) {
       known <- branches_of[[name]]
       if (is.null(known) || !branch %in% known[[1]]) {
-        known <- tryCatch(
-          as.data.frame(do.call(targets::tar_branches, list(
-            name = as.symbol(name), script = backend$poller$script, store = store()
-          ))),
-          error = function(e) NULL
-        )
+        all <- shiny::isolate(settings())
+        pattern <- if (!is.null(all) && "pattern" %in% names(all)) all$pattern[match(name, all$name)] else NA
+        known <- pattern_grid(name, pattern, script = backend$poller$script, store = store())
         branches_of[[name]] <- known
       }
       known
@@ -323,7 +319,8 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       }
       unbuilt <- setdiff(inputs, meta$name)
       c(debug, list(
-        problem = has_problem(problem), error = !is.null(problem$error),
+        # A pattern's own record has no error: its failed branch's has (#573).
+        problem = has_problem(problem), error = !is.null(problem$error) || !is.null(field("error")),
         command = focused_command(), inputs = inputs, seconds = field("seconds"),
         # Unrecorded: the seed targets gives it, from its name and the
         # pipeline's global seed, which tar_load_globals() sets.

@@ -1,3 +1,24 @@
+#' A pattern's branches and what each mapped: `targets::tar_branches()`
+#'
+#' Given the pattern (the manifest's, as text), targets reads only the store.
+#' Without it, targets runs the script to find the pattern, in a process
+#' where `tar_path_script()` isn't this script: one that finds its files from
+#' there fails (#570).
+#' @param name The pattern's name.
+#' @param pattern Its pattern as text, as `tar_manifest()` gives it, or NA.
+#' @return A data frame, or NULL if targets can't tell.
+#' @noRd
+pattern_grid <- function(name, pattern = NA, script = targets::tar_config_get("script"),
+                         store = targets::tar_config_get("store")) {
+  args <- list(name = as.symbol(name), store = store)
+  if (length(pattern) == 1 && !is.na(pattern) && nzchar(pattern)) {
+    args$pattern <- str2lang(pattern)
+  } else {
+    args$script <- script
+  }
+  tryCatch(as.data.frame(do.call(targets::tar_branches, args)), error = function(e) NULL)
+}
+
 #' Which slices of which upstream targets a branch ran on
 #'
 #' `tar_branches()` names, for each branch of a pattern, the branch or slice
@@ -85,7 +106,7 @@ branch_slices <- function(branches, branch, meta, store = NULL) {
 #' @noRd
 branch_inputs_ui <- function(inputs, iterations = character(), store = NULL, read = NULL,
                              limit = preview_bytes_limit()) {
-  if (is.null(inputs)) return(shiny::p(class = "tb-preview-note", "Its inputs aren't known: the pipeline changed since it ran."))
+  if (is.null(inputs)) return(shiny::p(class = "tb-preview-note", "Its inputs aren't known: targets can't tell which slices it ran on, as when its pattern changed since it ran."))
   if (!length(inputs)) return(shiny::p(class = "tb-preview-note", "It maps no other target."))
   shiny::tagList(lapply(inputs, function(input) {
     what <- if (identical(input$type, "pattern")) "branch" else "slice"

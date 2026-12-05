@@ -127,8 +127,7 @@ tar_board_code <- function(name, what = c("reproduce", "debug_run", "read"),
     # A branch without a workspace: its slices of what it maps (#332).
     slices <- if (!is.null(parent) && !workspace) {
       branch_slices(
-        tryCatch(as.data.frame(do.call(targets::tar_branches, list(name = as.symbol(parent), script = script))),
-                 error = function(e) NULL),
+        pattern_grid(parent, found$manifest$pattern[match(parent, found$manifest$name)], script = script),
         name,
         read_meta(c("type", "children", "bytes", "iteration")),
         store
