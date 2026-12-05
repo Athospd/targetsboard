@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* The judicial example tracks `judicial/processes.csv` as a file target
+  (#589): in a copy, editing it fixes the red branch on purpose. Give the
+  process a PDF, or delete its row, and run again.
+
 * A lazy table's summary in the Value pane reads `? × 3` rather than
   `NA × 3`: its rows live in the database until **Count rows** (#585).
 

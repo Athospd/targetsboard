@@ -5,11 +5,11 @@
 # ---- Search and download --------------------------------------------------
 
 # The processes found for some search terms: CNJ number, court, date, theme
-# and the URL of the decision's PDF. Offline, from processes.csv: eight
-# fictitious decisions and one process whose download times out.
-search_processes <- function(terms, dir) {
+# and the URL of the decision's PDF. Offline, from processes.csv (`file`):
+# eight fictitious decisions and one process whose download times out.
+search_processes <- function(terms, file) {
   if (identical(Sys.getenv("JUDICIAL_LIVE"), "true")) return(search_processes_live(terms))
-  found <- utils::read.csv(file.path(dir, "processes.csv"), encoding = "UTF-8", colClasses = "character")
+  found <- utils::read.csv(file, encoding = "UTF-8", colClasses = "character")
   found <- found[found$theme %in% terms, , drop = FALSE]
   found$url <- sprintf("https://tribunal.example/processos/%s.pdf", found$cnj)
   rownames(found) <- NULL
