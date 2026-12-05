@@ -49,6 +49,9 @@ test_that("an errored pattern: branches without code, one Reproduce and Debug ru
   app$wait_for_js("document.querySelector('.tb-debug .tb-code-debug_run') !== null", timeout = preview_timeout)
   expect_equal(count(app, ".tb-code-reproduce"), 1)
   expect_equal(count(app, ".tb-code-debug_run"), 1)
+  # Profile is an output of its own: it may follow Debug's switch from
+  # branch 1 a flush later.
+  app$wait_for_js("document.querySelectorAll('.tb-profile').length === 0", timeout = preview_timeout)
   expect_equal(count(app, ".tb-profile"), 0)
 
   # Debug this branch: the second.
