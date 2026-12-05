@@ -79,13 +79,15 @@ search_prefixes <- c(
 #' The hits of a query in the search index
 #'
 #' Plain text searches every field, ignoring case; a prefix such as `code:`,
-#' `error:` or `format:` searches its fields only. A target is listed once
-#' per field it matches, its name first.
+#' `error:` or `format:` searches its fields only. A target is listed
+#' once, by its best match: its name, then its inputs or outputs, command,
+#' a function's code, an error, the rest.
 #' @param index search_index().
 #' @param query What was typed.
 #' @param width Characters of context around a match in `snippet`.
 #' @return A data frame: `name`, `field` and `snippet`, the text around the
-#'   match on one line; no rows for an empty query.
+#'   match on one line, and `also`, the other fields it matched ("" if none);
+#'   no rows for an empty query.
 #' @noRd
 search_hits <- function(index, query, width = 60) {
   none <- data.frame(name = character(), field = character(), snippet = character())
@@ -111,7 +113,16 @@ search_hits <- function(index, query, width = 60) {
   }, character(1))
   out <- data.frame(name = hits$name, field = hits$field, snippet = snippet)
   out <- out[!duplicated(out[c("name", "field")]), , drop = FALSE]
-  out <- out[order(out$field != "name", match(out$name, unique(out$name))), , drop = FALSE]
+  # One row per target (#576): its best match, then where else it matched.
+  rank <- c(name = 1, inputs = 2, outputs = 2, command = 3, "function" = 4, error = 5)[sub(" .*", "", out$field)]
+  rank[is.na(rank)] <- 6
+  by <- order(match(out$name, unique(out$name)), rank)
+  out <- out[by, , drop = FALSE]
+  rank <- rank[by]
+  also <- vapply(split(out$field, factor(out$name, unique(out$name))), function(f) paste(f[-1], collapse = ", "), character(1))
+  first <- !duplicated(out$name)
+  out <- data.frame(out[first, , drop = FALSE], also = unname(also), rank = rank[first])
+  out <- out[order(out$rank, seq_len(nrow(out))), c("name", "field", "snippet", "also"), drop = FALSE]
   rownames(out) <- NULL
   out
 }

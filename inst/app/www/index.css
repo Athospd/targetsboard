@@ -1124,7 +1124,9 @@ html .Reactable .rt-page-size-select {
 }
 
 /* The search box (#381), at the end of the address bar: each hit is the
-   target, then where it matched, on one line. */
+   target, a badge for where it matched, the snippet and "+N" for where
+   else, on one line. The menu looks like a Bootstrap dropdown, from the
+   theme's tokens (#576). */
 .tb-search {
   flex: 0 1 22rem;
   min-width: 12rem;
@@ -1132,6 +1134,33 @@ html .Reactable .rt-page-size-select {
 }
 .tb-search .form-group {
   margin-bottom: 0;
+}
+.tb-search .selectize-dropdown {
+  margin-top: 0.25rem;
+  padding: 0.25rem 0;
+  color: var(--bs-body-color);
+  background: var(--bs-body-bg);
+  border: var(--bs-border-width) solid var(--bs-border-color-translucent);
+  border-radius: var(--bs-border-radius);
+  box-shadow: var(--bs-box-shadow);
+}
+.tb-search .selectize-dropdown-content {
+  max-height: 22rem;
+}
+/* A hit's own div is the option: selectize adds no .option class. */
+.tb-search .selectize-dropdown .tb-search-hit {
+  padding: 0.375rem 0.75rem;
+  color: var(--bs-body-color);
+}
+.tb-search .selectize-dropdown .tb-search-hit.active {
+  color: var(--bs-body-color);
+  background: var(--bs-tertiary-bg);
+}
+.tb-search .selectize-dropdown .highlight {
+  font-weight: inherit;
+  color: inherit;
+  background: var(--bs-highlight-bg);
+  border-radius: 0.125rem;
 }
 .tb-search-hit {
   display: flex;
@@ -1141,14 +1170,24 @@ html .Reactable .rt-page-size-select {
 }
 .tb-search-name {
   flex: none;
-  font-weight: 600;
+}
+.tb-search-field {
+  flex: none;
+  font-weight: 400;
 }
 .tb-search-where {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--bs-secondary-color);
   font-family: var(--bs-font-monospace);
+  font-size: 0.8em;
+}
+.tb-search-more {
+  flex: none;
+  color: var(--bs-secondary-color);
   font-size: 0.8em;
 }
 

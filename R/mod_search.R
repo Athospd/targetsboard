@@ -1,8 +1,8 @@
 #' The search box: targets by anything the board knows (#381)
 #'
 #' A selectize in the address bar. Typing sends the query (srcjs/actions.js,
-#' `data-tb-search`); the server answers with its hits, one per target and
-#' field it matched (search_hits()), which the box lists as they come: its
+#' `data-tb-search`); the server answers with its hits, one per target, by its
+#' best match (search_hits(), #576), which the box lists as they come: its
 #' own filter is off. Picking one sends `<id>_picked`, the target's name; the
 #' query stays, and Enter again steps to the next target. `/` or Ctrl+F jumps
 #' to it.
@@ -40,7 +40,7 @@ search_server <- function(id, index) {
       if (is.null(found)) return()
       rows <- lapply(seq_len(nrow(found)), function(i) list(
         value = paste(found$name[i], found$field[i], sep = "\n"), label = found$name[i],
-        name = found$name[i], field = found$field[i], snippet = found$snippet[i]
+        name = found$name[i], field = found$field[i], snippet = found$snippet[i], also = found$also[i]
       ))
       session$sendCustomMessage("tb-search-hits", list(id = session$ns("box"), hits = rows))
     })
