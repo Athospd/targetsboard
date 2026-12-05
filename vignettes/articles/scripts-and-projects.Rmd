@@ -19,7 +19,7 @@ script's path, and **Load**.
 
 - **Refresh** draws the graph again now, and sources `_targetsboard.R`
   again. You rarely need it: the board redraws on its own when the script,
-  or a function in a file it sources, changes.
+  a function in a file it sources, or a file target's file changes.
 - **Load** draws another script. Type its path, or
   pick it from the list: `tar_board(scripts = )` names the scripts to
   offer.

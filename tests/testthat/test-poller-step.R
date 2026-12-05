@@ -113,3 +113,28 @@ test_that("poller_why() gives each target's resources as text: none, or crew wit
   expect_true(is.na(resources[["a"]]))
   expect_equal(resources[["b"]], "crew (controller big)")
 })
+
+test_that("a file target's file changing draws the graph again, but not during a run (#559)", {
+  skip_on_cran()
+  local_pipeline()
+  writeLines("x", "data.csv")
+  writeLines(c(
+    "library(targets)",
+    "list(tar_target(data_file, \"data.csv\", format = \"file\"), tar_target(n, length(readLines(data_file))))"
+  ), "_targets.R")
+  targets::tar_make(reporter = "silent")
+  s <- local_step()
+  state <- suppressMessages(s$step())
+  expect_false(attr(s$step(state), "recomputed"))
+  # The data file is edited: targets says data_file is outdated, and so does
+  # the board's next check.
+  writeLines(c("x", "y"), "data.csv")
+  touch("data.csv")
+  expect_true("data_file" %in% targets::tar_outdated())
+  state <- suppressMessages(s$step(state))
+  expect_true(attr(state, "recomputed"))
+  expect_false(attr(s$step(state), "recomputed"))
+  # During a run, targets writes its files: no redraw until the run ends.
+  touch("data.csv", Sys.time() + 10)
+  expect_false(attr(s$step(state, running = TRUE), "recomputed"))
+})

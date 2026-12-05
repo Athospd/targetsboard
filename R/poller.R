@@ -96,7 +96,8 @@ poller_step <- function(state, script, tar_vis_path, refresh_path, settle, filte
       seen_since = Sys.time()
     )
   }
-  progress_file <- file.path(targets::tar_config_get("store"), "meta", "progress")
+  store <- targets::tar_config_get("store")
+  progress_file <- file.path(store, "meta", "progress")
 
   mtime <- file.mtime(script)
   if (!identical(mtime, state$sourced$mtime)) state$sourced <- list(mtime = mtime, paths = sourced_paths(script))
@@ -105,9 +106,24 @@ poller_step <- function(state, script, tar_vis_path, refresh_path, settle, filte
     else if (file.exists(path)) path
   })
   files <- c(script, sort(unique(unlist(listed))))
+  # The files of file targets (#559), from the metadata, read again only
+  # when it changes. During a run they count as last drawn: targets writes
+  # them then, and the run's end draws the graph anyway.
+  meta_mtime <- file.mtime(file.path(store, "meta", "meta"))
+  if (!identical(meta_mtime, state$file_targets$mtime)) {
+    # A folder target's mtime doesn't change when a file inside it does:
+    # only its own entry counts. Inline: this runs in the poller (baseenv).
+    meta <- tryCatch(targets::tar_meta(fields = c("format", "path"), store = store), error = function(e) NULL)
+    paths <- if (NROW(meta) && all(c("format", "path") %in% names(meta))) {
+      unlist(meta$path[meta$format %in% c("file", "file_fast")], use.names = FALSE)
+    }
+    state$file_targets <- list(mtime = meta_mtime, paths = sort(unique(paths[!is.na(paths) & nzchar(paths)])))
+  }
+  data <- state$file_targets$paths
   code <- list(
     files = files,
     mtimes = file.mtime(files),
+    data = if (length(data) && is.null(active_run())) file.mtime(data) else state$computed_code$data,
     refresh = if (file.exists(refresh_path)) readLines(refresh_path, warn = FALSE)
   )
 
@@ -559,4 +575,3 @@ sourced_paths <- function(script, unfollowed = FALSE) {
 }
 # Base R, and walk_calls(): it runs in the poller.
 environment(sourced_paths) <- list2env(list(walk_calls = walk_calls), parent = baseenv())
-
