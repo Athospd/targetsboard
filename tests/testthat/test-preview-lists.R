@@ -61,3 +61,11 @@ test_that("an object broom doesn't know previews as its summary(), else as a tre
   expect_match(as.character(tree), '<div class="tb-tree">', fixed = TRUE)
   expect_null(tar_board_preview(quote(a + b), list(name = "x")))
 })
+
+test_that("a dimension that isn't known, such as a lazy table's rows, reads ? (#585)", {
+  registerS3method("dim", "tb_fake_lazy", function(x) c(NA_integer_, 3L))
+  lazy <- structure(list(), class = c("tb_fake_lazy", "tbl"))
+  expect_equal(value_facts(lazy)$shape, "? \u00d7 3")
+  expect_equal(type_label(lazy), "tb_fake_lazy ? \u00d7 3")
+  expect_equal(value_facts(data.frame(a = 1:2000))$shape, "2,000 \u00d7 1")
+})

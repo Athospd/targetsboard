@@ -177,7 +177,7 @@ format_bytes <- function(bytes) {
 # Class and shape, for the frame's header: "data.frame, 200,000 x 2".
 value_facts <- function(x) {
   shape <- if (!is.null(dim(x))) {
-    paste(format(dim(x), big.mark = ",", trim = TRUE), collapse = " \u00d7 ")
+    dims_label(x)
   } else if (is.atomic(x) || is.list(x)) {
     paste("length", format(length(x), big.mark = ","))
   }
