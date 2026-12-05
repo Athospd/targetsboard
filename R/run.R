@@ -6,10 +6,13 @@
 #' (`targets::tar_process()`), whoever started it: the board, the R console or
 #' a scheduler. This finds that process if it is still running.
 #'
+#' @param store A store, or NULL for the one the config gives; another
+#'   store's run is a run elsewhere (#580).
 #' @return A [ps::ps_handle()], or `NULL` when no run is going.
 #' @noRd
-active_run <- function() {
-  info <- tryCatch(targets::tar_process(), error = function(e) NULL)
+active_run <- function(store = NULL) {
+  info <- tryCatch(if (is.null(store)) targets::tar_process() else targets::tar_process(store = store),
+                   error = function(e) NULL)
   if (is.null(info) || !all(c("pid", "created") %in% info$name)) return(NULL)
   pid <- suppressWarnings(as.integer(info$value[info$name == "pid"]))
   created <- as.POSIXct(info$value[info$name == "created"], tz = "UTC")
@@ -26,7 +29,8 @@ active_run <- function() {
   # that ended without targets recording it, left with Q in the debugger:
   # its session lives on. mark_run_ended() now removes its lock (#279); a
   # store it marked before, with this file, still counts as ended (#257).
-  marker <- file.path(targets::tar_config_get("store"), "user", "targetsboard_ended")
+  if (is.null(store)) store <- targets::tar_config_get("store")
+  marker <- file.path(store, "user", "targetsboard_ended")
   ended <- if (file.exists(marker)) tryCatch(readLines(marker, warn = FALSE), error = function(e) NULL)
   if (identical(ended, info$value[match(c("pid", "created"), info$name)])) return(NULL)
   handle
