@@ -55,10 +55,10 @@ tar_board_example()
 #> [25] "torch"               
 dir <- tempfile()
 script <- tar_board_example("airquality", dir)
-#> ✔ Copied the "airquality" example to /tmp/RtmpgZgiYd/file1ef07b1bd171: 1 file.
+#> ✔ Copied the "airquality" example to /tmp/RtmpBRfRE3/file1faee34de9e: 1 file.
 #> ℹ Open the board, then run it, both with `script =
-#>   "/tmp/RtmpgZgiYd/file1ef07b1bd171/_targets.R", store =
-#>   "/tmp/RtmpgZgiYd/file1ef07b1bd171/_targets"`: `targetsboard::tar_board()`,
+#>   "/tmp/RtmpBRfRE3/file1faee34de9e/_targets.R", store =
+#>   "/tmp/RtmpBRfRE3/file1faee34de9e/_targets"`: `targetsboard::tar_board()`,
 #>   then `targets::tar_make()`.
 list.files(dir, recursive = TRUE)
 #> [1] "_targets.R"
