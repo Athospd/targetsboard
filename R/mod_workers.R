@@ -38,7 +38,16 @@ workers_server <- function(id, progress, manifest, controllers, crew) {
           built = reactable::colDef(name = "Built"),
           errored = reactable::colDef(name = "Errored"),
           targets = reactable::colDef(name = "Last run: targets", na = "\u2014"),
-          seconds = reactable::colDef(name = "Last run: seconds", na = "\u2014", format = reactable::colFormat(digits = 1))
+          # tar_crew()'s seconds: summed over the controller's workers, so
+          # not the run's length, which the run summary gives (#591).
+          seconds = reactable::colDef(
+            name = "Last run: worker time", na = "\u2014",
+            header = shiny::tags$span(
+              title = "The time this controller's workers spent on targets in the last run, summed over workers (tar_crew()). The run's own length is in the run summary.",
+              "Last run: worker time"
+            ),
+            cell = function(value) if (is.na(value)) "\u2014" else format_elapsed(value)
+          )
         )
       )
     })
