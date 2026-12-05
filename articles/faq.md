@@ -39,10 +39,11 @@ project’s folder; the board draws it as soon as it exists.
 
 ## The graph looks old
 
-The board redraws when the script, or a file it sources, changes, and
-when a run ends. It doesn’t see other changes: a package updated, an
-environment variable, a data file changed on disk. **Refresh**, left of
-the script’s path, recomputes the graph now.
+The board redraws when the script, a file it sources, or a file target’s
+file (`format = "file"`) changes, and when a run ends. It doesn’t see
+other changes: a package updated, an environment variable, a data file
+read without a file target, or a file inside a folder target.
+**Refresh**, left of the script’s path, recomputes the graph now.
 
 While a run goes, statuses come from targets’ progress file and are
 live, but a value or a time can lag a few seconds: targets writes its

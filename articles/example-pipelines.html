@@ -108,29 +108,12 @@ each exercise one thing. They are in the installed package, and run from
 any folder.</p>
 <p><img src="https://raw.githubusercontent.com/Athospd/targetsboard/media/demo/judicial.gif" alt="The judicial example on the board: a run with a branch per court process, one red branch whose download timed out, a decision's PDF in the Value pane, its text in chunks, a glimpse of the database, and the searches by meaning and by words" width="100%"></p>
 <div class="section level2">
-<h2 id="run-one">Run one<a class="anchor" aria-label="anchor" href="#run-one"></a>
-</h2>
-<p>Give targets and the board the same <code>script</code> and
-<code>store</code>:</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">script</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"pipelines"</span>, <span class="st">"targets_judicial.R"</span>, package <span class="op">=</span> <span class="st">"targetsboard"</span><span class="op">)</span></span>
-<span><span class="fu">targetsboard</span><span class="fu">::</span><span class="fu"><a href="../reference/tar_board.html">tar_board</a></span><span class="op">(</span>script <span class="op">=</span> <span class="va">script</span>, store <span class="op">=</span> <span class="st">"_targets_judicial"</span><span class="op">)</span></span>
-<span><span class="fu">targets</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/targets/reference/tar_make.html" class="external-link">tar_make</a></span><span class="op">(</span>script <span class="op">=</span> <span class="va">script</span>, store <span class="op">=</span> <span class="st">"_targets_judicial"</span><span class="op">)</span></span></code></pre></div>
-<p>Or open the board first and press <strong>Run all</strong>. The store
-goes where <code>store</code> says, relative to the working folder, and
-so do the files an example writes beside it (a database, copies of its
-models): nothing is written into the package.
-<code>targets::tar_destroy(store = "_targets_judicial")</code> removes
-the store; the files beside it stay until you delete them.</p>
-<p>Each example needs the packages its script loads, listed at its top.
-Open it with <code>file.edit(script)</code>.</p>
-</div>
-<div class="section level2">
 <h2 id="make-it-yours">Make it yours<a class="anchor" aria-label="anchor" href="#make-it-yours"></a>
 </h2>
-<p>Run from the package, an example’s files can’t be changed. To change
-its functions, data or models, and watch what reruns, copy it first:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<p>To try one, copy it: run from the package, an example’s files can’t
+be changed. A copy’s functions, data and models are yours to change, and
+the board shows what reruns:</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">targetsboard</span><span class="fu">::</span><span class="fu"><a href="../reference/tar_board_example.html">tar_board_example</a></span><span class="op">(</span><span class="st">"judicial"</span><span class="op">)</span></span>
 <span><span class="fu">targetsboard</span><span class="fu">::</span><span class="fu"><a href="../reference/tar_board.html">tar_board</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu">targets</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/targets/reference/tar_make.html" class="external-link">tar_make</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
@@ -148,6 +131,47 @@ outdated.</p>
 store. <code><a href="../reference/tar_board_example.html">tar_board_example()</a></code> lists the examples. Only
 <code>randomly_breaking</code> can’t be copied: it reads a file outside
 its folder.</p>
+<div class="section level3">
+<h3 id="fix-what-breaks">Fix what breaks<a class="anchor" aria-label="anchor" href="#fix-what-breaks"></a>
+</h3>
+<p>The judicial example fails on purpose: the download of process
+9162248-09.2024.8.19.0001 times out, so its <code>pdf_file</code> branch
+is red, labelled by its case number, and everything else builds. (One
+PDF is a scan: its text is empty, and its value carries a note rather
+than a warning.) To fix it:</p>
+<ol style="list-style-type: decimal">
+<li>Reproduce it: <strong>Debug this branch</strong> in its Value
+pane.</li>
+<li>Give its row in <code>judicial/processes.csv</code> a PDF (a file
+name in <code>judicial/pdfs/</code>), or delete the row.</li>
+<li>targets doesn’t watch that file, only the script and its functions,
+so invalidate <code>process_list</code>: <strong>Invalidate</strong> on
+the board, or <code>targets::tar_invalidate(process_list)</code>.</li>
+<li>Run again. Every download reruns (each reads the list of processes),
+but only the new PDF is read, chunked and embedded again, and what
+follows rebuilds.</li>
+</ol>
+<p>Or change <code>chunk_size</code> in <code>_targets.R</code>: only
+the chunks and what follows rerun.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="run-one-from-the-package">Run one from the package<a class="anchor" aria-label="anchor" href="#run-one-from-the-package"></a>
+</h2>
+<p>To look without copying, give targets and the board the example’s
+<code>script</code> in the package, and a <code>store</code>:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">script</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"pipelines"</span>, <span class="st">"targets_judicial.R"</span>, package <span class="op">=</span> <span class="st">"targetsboard"</span><span class="op">)</span></span>
+<span><span class="fu">targetsboard</span><span class="fu">::</span><span class="fu"><a href="../reference/tar_board.html">tar_board</a></span><span class="op">(</span>script <span class="op">=</span> <span class="va">script</span>, store <span class="op">=</span> <span class="st">"_targets_judicial"</span><span class="op">)</span></span>
+<span><span class="fu">targets</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/targets/reference/tar_make.html" class="external-link">tar_make</a></span><span class="op">(</span>script <span class="op">=</span> <span class="va">script</span>, store <span class="op">=</span> <span class="st">"_targets_judicial"</span><span class="op">)</span></span></code></pre></div>
+<p>Or open the board first and press <strong>Run all</strong>. The store
+goes where <code>store</code> says, relative to the working folder, and
+so do the files an example writes beside it (a database, copies of its
+models): nothing is written into the package.
+<code>targets::tar_destroy(store = "_targets_judicial")</code> removes
+the store; the files beside it stay until you delete them.</p>
+<p>Each example needs the packages its script loads, listed at its top.
+Open it with <code>file.edit(script)</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="the-showcases">The showcases<a class="anchor" aria-label="anchor" href="#the-showcases"></a>

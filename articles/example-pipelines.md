@@ -11,31 +11,11 @@ the Value pane, its text in chunks, a glimpse of the database, and the
 searches by meaning and by
 words](https://raw.githubusercontent.com/Athospd/targetsboard/media/demo/judicial.gif)
 
-## Run one
-
-Give targets and the board the same `script` and `store`:
-
-``` r
-
-script <- system.file("examples", "pipelines", "targets_judicial.R", package = "targetsboard")
-targetsboard::tar_board(script = script, store = "_targets_judicial")
-targets::tar_make(script = script, store = "_targets_judicial")
-```
-
-Or open the board first and press **Run all**. The store goes where
-`store` says, relative to the working folder, and so do the files an
-example writes beside it (a database, copies of its models): nothing is
-written into the package.
-`targets::tar_destroy(store = "_targets_judicial")` removes the store;
-the files beside it stay until you delete them.
-
-Each example needs the packages its script loads, listed at its top.
-Open it with `file.edit(script)`.
-
 ## Make it yours
 
-Run from the package, an example’s files can’t be changed. To change its
-functions, data or models, and watch what reruns, copy it first:
+To try one, copy it: run from the package, an example’s files can’t be
+changed. A copy’s functions, data and models are yours to change, and
+the board shows what reruns:
 
 ``` r
 
@@ -59,6 +39,49 @@ script and a store.
 [`tar_board_example()`](https://athospd.github.io/targetsboard/reference/tar_board_example.md)
 lists the examples. Only `randomly_breaking` can’t be copied: it reads a
 file outside its folder.
+
+### Fix what breaks
+
+The judicial example fails on purpose: the download of process
+9162248-09.2024.8.19.0001 times out, so its `pdf_file` branch is red,
+labelled by its case number, and everything else builds. (One PDF is a
+scan: its text is empty, and its value carries a note rather than a
+warning.) To fix it:
+
+1.  Reproduce it: **Debug this branch** in its Value pane.
+2.  Give its row in `judicial/processes.csv` a PDF (a file name in
+    `judicial/pdfs/`), or delete the row.
+3.  targets doesn’t watch that file, only the script and its functions,
+    so invalidate `process_list`: **Invalidate** on the board, or
+    `targets::tar_invalidate(process_list)`.
+4.  Run again. Every download reruns (each reads the list of processes),
+    but only the new PDF is read, chunked and embedded again, and what
+    follows rebuilds.
+
+Or change `chunk_size` in `_targets.R`: only the chunks and what follows
+rerun.
+
+## Run one from the package
+
+To look without copying, give targets and the board the example’s
+`script` in the package, and a `store`:
+
+``` r
+
+script <- system.file("examples", "pipelines", "targets_judicial.R", package = "targetsboard")
+targetsboard::tar_board(script = script, store = "_targets_judicial")
+targets::tar_make(script = script, store = "_targets_judicial")
+```
+
+Or open the board first and press **Run all**. The store goes where
+`store` says, relative to the working folder, and so do the files an
+example writes beside it (a database, copies of its models): nothing is
+written into the package.
+`targets::tar_destroy(store = "_targets_judicial")` removes the store;
+the files beside it stay until you delete them.
+
+Each example needs the packages its script loads, listed at its top.
+Open it with `file.edit(script)`.
 
 ## The showcases
 

@@ -142,11 +142,12 @@ from the project’s folder; the board draws it as soon as it exists.</p>
 <div class="section level2">
 <h2 id="the-graph-looks-old">The graph looks old<a class="anchor" aria-label="anchor" href="#the-graph-looks-old"></a>
 </h2>
-<p>The board redraws when the script, or a file it sources, changes, and
-when a run ends. It doesn’t see other changes: a package updated, an
-environment variable, a data file changed on disk.
-<strong>Refresh</strong>, left of the script’s path, recomputes the
-graph now.</p>
+<p>The board redraws when the script, a file it sources, or a file
+target’s file (<code>format = "file"</code>) changes, and when a run
+ends. It doesn’t see other changes: a package updated, an environment
+variable, a data file read without a file target, or a file inside a
+folder target. <strong>Refresh</strong>, left of the script’s path,
+recomputes the graph now.</p>
 <p>While a run goes, statuses come from targets’ progress file and are
 live, but a value or a time can lag a few seconds: targets writes its
 records in batches. They catch up when the run ends.</p>
