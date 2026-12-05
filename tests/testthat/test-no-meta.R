@@ -1,10 +1,12 @@
 # A project that hasn't run: the board doesn't print targets' "No local
 # metadata. Did you remember to run tar_meta_download()?" (#562).
 
-test_that("read_meta() is silent, and NULL, on a store with no metadata", {
+test_that("read_meta() is silent, and an empty table, on a store with no metadata", {
   dir <- withr::local_tempdir()
   expect_silent(meta <- read_meta(store = file.path(dir, "_targets")))
-  expect_null(meta)
+  # Empty, not NULL: the run summary's time left is there from a run's start.
+  expect_equal(nrow(meta), 0)
+  expect_false(is.null(time_left(data.frame(name = character(), type = character(), progress = character()), "a", meta)))
   dir.create(file.path(dir, "_targets", "meta"), recursive = TRUE) # a store, still without its records
   expect_silent(read_meta(targets_only = TRUE, store = file.path(dir, "_targets")))
 })
