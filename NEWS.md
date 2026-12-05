@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* `tar_board_code(branch, "debug_run")` runs the branch's pattern when the
+  branch has no metadata, as after `tar_invalidate()` (#575). It gave the
+  branch's own name to `tar_make(names = )`, which fails.
+
 * A branch's Inputs section, and Reproduce for a branch, work for scripts
   that find their files through `tar_path_script()`, such as the `judicial`
   example run from the installed package (#570). The board gives
