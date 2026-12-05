@@ -144,12 +144,14 @@ recorded_handle <- function(store = targets::tar_config_get("store")) {
 #' The store's records, as the board reads them (#400)
 #'
 #' `targets::tar_meta()` with its colour codes stripped (plain_meta()), or
-#' NULL when it can't be read (no store yet, a store being written). Every
+#' NULL when it can't be read (no metadata yet, a store being written). Every
 #' read of the store's records but the poller's goes through it; the poller
 #' runs on base R only.
 #' @param fields Character: the fields, or NULL for all.
 #' @noRd
 read_meta <- function(fields = NULL, targets_only = FALSE, store = targets::tar_config_get("store")) {
+  # No metadata yet: tar_meta() would print targets' "No local metadata" (#562).
+  if (!file.exists(file.path(store, "meta", "meta"))) return(NULL)
   tryCatch(
     plain_meta(rlang::inject(targets::tar_meta(fields = !!fields, targets_only = targets_only, store = store))),
     error = function(e) NULL
