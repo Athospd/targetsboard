@@ -2,6 +2,12 @@
 
 ## targetsboard (development version)
 
+- An errored pattern’s failed branch no longer shows Profile in its
+  Debug section
+  ([\#573](https://github.com/Athospd/targetsboard/issues/573)). The
+  board read the error from the pattern’s own record, which has none; it
+  now reads the branch’s too.
+
 - A run with Keep going or Stop at warnings no longer rebuilds targets
   that depend on `tar_path_script()`, and no longer leaves them outdated
   for a plain `tar_make()`
