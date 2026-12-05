@@ -44,6 +44,8 @@ test_that("the Value pane of any target can reproduce and debug it; one with a p
     app$wait_for_js(".tb-node-toolbar [data-action='value']" |> sprintf(fmt = "document.querySelector(\"%s\") !== null"))
     app$click(selector = ".tb-node-toolbar [data-action='value']")
   }
+  app$wait_for_js("document.querySelector(\".react-flow__node[data-id='b']\") !== null", timeout = 30000)
+  wait_script_read(app) # the command comes with the poller's manifest (#554)
   open_value("b")
   # The command comes with the poller's manifest.
   app$wait_for_js("(document.querySelector('.tb-debug .tb-code-reproduce .tb-copy') || {dataset: {}}).dataset.copy?.endsWith('a + 1')",
