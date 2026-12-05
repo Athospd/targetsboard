@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* The README and the Example pipelines article lead with
+  `tar_board_example("judicial")`, a copy you can change, and say how to
+  fix its red branch on purpose (#587). Running an example from the
+  package follows, for a look without copying.
+
 * The search box's list looks like the board's other menus, from the
   theme's colours (#576): rounded, with room around each hit, a badge for
   where it matched and the theme's highlight. A target shows once, by its
