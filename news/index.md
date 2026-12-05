@@ -2,6 +2,17 @@
 
 ## targetsboard (development version)
 
+- An errored target’s Value pane shows Reproduce and Debug run once, in
+  its Debug section
+  ([\#565](https://github.com/Athospd/targetsboard/issues/565)). The
+  problem part keeps the error, traceback, inputs and failed branches,
+  and each failed branch has a “Debug this branch” link that points
+  Debug at it, opens it and scrolls to it. Debug’s title names the
+  branch, and an errored pattern opens on its first failed branch.
+  Debug’s open or closed is now one choice for every target, kept in the
+  board’s settings: close it once and it stays closed, across targets
+  and page reloads, until you open it again.
+
 - On a project that hasn’t run yet,
   [`tar_board()`](https://athospd.github.io/targetsboard/reference/tar_board.md)
   and
