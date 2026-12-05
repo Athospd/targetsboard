@@ -28,7 +28,7 @@ returns.
 
 ## What maps to what
 
-| `tar_watch()` | The board |
+| `tar_watch()` | [`tar_board()`](https://athospd.github.io/targetsboard/reference/tar_board.md) |
 |----|----|
 | The graph, redrawn every `seconds` | The graph, redrawn when the script or a file it sources changes, and when a run ends; statuses follow a run live, without redrawing. **Refresh** redraws now |
 | `targets_only` | the same argument, and a **Functions and globals** switch, remembered per script |

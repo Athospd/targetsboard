@@ -131,7 +131,17 @@ to offer.</li>
 </h2>
 <p>A <a href="https://books.ropensci.org/targets/projects.html" class="external-link">targets
 project</a> is an entry of <code>_targets.yaml</code> with its own
-script and store. The board follows them:</p>
+script and store. The GIF’s folder has two:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">main</span><span class="kw">:</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span><span class="at"> _targets.R</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="at">  </span><span class="fu">store</span><span class="kw">:</span><span class="at"> _targets</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">chain</span><span class="kw">:</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span><span class="at"> chain.R</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="at">  </span><span class="fu">store</span><span class="kw">:</span><span class="at"> _targets_chain</span></span></code></pre></div>
+<p>targets writes each entry for you:
+<code>targets::tar_config_set(script = "chain.R", store = "_targets_chain", project = "chain")</code>.</p>
+<p>The board follows them:</p>
 <ul>
 <li>it starts on the project <code>TAR_PROJECT</code> names,
 <code>"main"</code> if unset, or on
