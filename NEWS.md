@@ -4,6 +4,9 @@
   `tar_board_example("judicial")`, a copy you can change, and say how to
   fix its red branch on purpose (#587). Running an example from the
   package follows, for a look without copying.
+* The judicial example tracks `judicial/processes.csv` as a file target
+  (#589): in a copy, editing it fixes the red branch on purpose. Give the
+  process a PDF, or delete its row, and run again.
 
 * A lazy table's summary in the Value pane reads `? × 3` rather than
   `NA × 3`: its rows live in the database until **Count rows** (#585).
