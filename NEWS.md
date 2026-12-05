@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* A stored arrow Dataset's Value pane shows its stored-value card, not
+  "Error: Invalid <FileSystemDataset>, external pointer to null" (#592):
+  a value whose shape can't be read gets its class without one.
+
 * The board notices a file target's file changing (#559): edit a data
   file, a `.sql` file or a `.stan` model read with `format = "file"`, and
   its target and what follows go outdated within seconds, as
