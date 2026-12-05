@@ -1,5 +1,14 @@
 # targetsboard (development version)
 
+* An errored target's Value pane shows Reproduce and Debug run once, in its
+  Debug section (#565). The problem part keeps the error, traceback, inputs
+  and failed branches, and each failed branch has a "Debug this branch"
+  link that points Debug at it, opens it and scrolls to it. Debug's title
+  names the branch, and an errored pattern opens on its first failed
+  branch. Debug's open or closed is now one choice for every target, kept
+  in the board's settings: close it once and it stays closed, across
+  targets and page reloads, until you open it again.
+
 * A function's Value pane shows its code in more cases (#551). The board
   follows a file sourced through a path built from literals
   (`file.path()`, `paste0()`, `here::here()`), from a variable set to one,

@@ -22,7 +22,7 @@ test_that("the board's buttons and links have no JavaScript of their own", {
     as.character(copy_code_button("x")),
     as.character(problem_ui(
       list(name = "t", type = "stem", error = "boom", workspace = TRUE, command = "f(a)", functions = "f", branches = list()),
-      inputs = "a", script = "_targets.R"
+      inputs = "a"
     )),
     as.character(debug_ui("t", toggle_input = "debug_toggle"))
   )
