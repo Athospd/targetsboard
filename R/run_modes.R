@@ -83,13 +83,16 @@ warnings_as_errors <- function(expr) {
 #' @noRd
 write_run_wrapper <- function(script, keep_going = FALSE, stop_at_warnings = FALSE, debug = NULL,
                               path = tempfile("targetsboard_run_", fileext = ".R")) {
+  given <- deparse(script)
   script <- deparse(normalizePath(script, winslash = "/", mustWork = TRUE))
   writeLines(c(
     "# Written by targetsboard for one run: it loads the pipeline's own script",
     "# and changes how its targets run. The script itself is not changed.",
     # For the run, the author's script is the script: tar_path_script() in it
-    # answers as under a plain tar_make(), not with this file's path (#539).
-    sprintf("local({ runtime <- targets::tar_runtime_object(); runtime$script <- %s })", script),
+    # answers as under a plain tar_make(), not with this file's path (#539),
+    # and with the same path: normalized, it changes what the script makes of
+    # it, and the next plain run rebuilds (#567).
+    sprintf("local({ runtime <- targets::tar_runtime_object(); runtime$script <- %s })", given),
     sprintf(
       "targetsboard:::apply_run_modes(source(%s)$value, keep_going = %s, stop_at_warnings = %s, debug = %s)",
       script, keep_going, stop_at_warnings, deparse(debug)

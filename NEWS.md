@@ -3,6 +3,18 @@
 * The `judicial` example's scanned PDF no longer raises a warning (#569).
   Its `pdf_text` branch builds with 0 characters and a note in its value,
   "A scan with no text layer: needs OCR", so the node has no warning mark.
+* A run with Keep going or Stop at warnings no longer rebuilds targets that
+  depend on `tar_path_script()`, and no longer leaves them outdated for a
+  plain `tar_make()` (#567). The run gave the script's absolute path where a
+  plain run gives the path as passed.
+* An errored target's Value pane shows Reproduce and Debug run once, in its
+  Debug section (#565). The problem part keeps the error, traceback, inputs
+  and failed branches, and each failed branch has a "Debug this branch"
+  link that points Debug at it, opens it and scrolls to it. Debug's title
+  names the branch, and an errored pattern opens on its first failed
+  branch. Debug's open or closed is now one choice for every target, kept
+  in the board's settings: close it once and it stays closed, across
+  targets and page reloads, until you open it again.
 
 * On a project that hasn't run yet, `tar_board()` and `tar_board_state()`
   no longer print targets' "No local metadata. Did you remember to run
