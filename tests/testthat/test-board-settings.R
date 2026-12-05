@@ -76,3 +76,19 @@ test_that("the switch set before the store exists is saved once a run makes it (
   backend$save_pending()
   expect_false(read_functions_shown("_targets.R"))
 })
+
+test_that("the Debug section's open or closed is one choice, kept in the board's settings (#565)", {
+  dir <- withr::local_tempdir()
+  path <- file.path(dir, "_targets", "user", "targetsboard_settings.json")
+  dir.create(file.path(dir, "_targets"))
+  expect_null(read_debug_open(path))
+  write_debug_open(FALSE, path)
+  expect_false(read_debug_open(path))
+  write_debug_open(TRUE, path)
+  expect_true(read_debug_open(path))
+  # Beside the others: the hidden hints stay.
+  write_hidden_hints("big:format", path)
+  write_debug_open(FALSE, path)
+  expect_equal(read_hidden_hints(path), "big:format")
+  expect_false(read_debug_open(path))
+})
