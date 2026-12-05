@@ -56,6 +56,7 @@ board_ui <- function(id, metadata, script, scripts = NULL, layout = NULL) {
   ns <- shiny::NS(id)
   shiny::tagList(
     script_ui(ns("script"), script, scripts, search_ui(ns("search"))),
+    shiny::uiOutput(ns("config_broken")),
     board_tabs_ui(ns, metadata, layout)
   )
 }
@@ -114,13 +115,29 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
     # What changes on the graph, polled from the store and the poller's files.
     data <- graph_data_server("graph_data", backend)
     output$script_reading <- shiny::renderUI(script_reading_ui(data$script_read(), data$script_error()))
+    # A _targets.yaml that stops parsing (#579): the board keeps its last
+    # state (config_get()), greyed, says why, and holds back Run, Invalidate
+    # and the project switch until the file parses again.
+    config_error <- watch_changes(config_problem)
+    shiny::observeEvent(config_error(), ignoreNULL = FALSE, {
+      problem <- config_error()
+      if (is.null(problem)) {
+        shiny::removeNotification("config_error", session)
+      } else {
+        shiny::showNotification(config_error_text(problem), id = "config_error", duration = NULL,
+                                type = "error", session = session)
+      }
+    })
+    output$config_broken <- shiny::renderUI({
+      if (!is.null(config_error())) shiny::tags$style(".react-flow { opacity: 0.5; pointer-events: none; }")
+    })
 
     # The script the board draws, Load and Refresh: the accepted graph, and
     # when the preview methods load again.
     loaded <- script_server(
       "script", backend, metadata, script, scripts,
       poller_board = data$poller_board, script_error = data$script_error,
-      running = data$running
+      running = data$running, config_error = config_error
     )
     board <- loaded$board
 
@@ -204,7 +221,7 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
 
     # Run all, Stop, Invalidate all, and the graph's Run and Invalidate.
     run <- run_server("run", backend, board, data$running, action = graph$node_action, log = console$add,
-                      tar_meta = data$tar_meta)
+                      tar_meta = data$tar_meta, config_error = config_error)
     # Export: the board as one HTML page (#309).
     export_server("export", board, graph$selected, data$running, data$tar_meta, backend$loaded_script)
     # Under the run buttons: the run going, or the last one.

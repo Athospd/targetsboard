@@ -187,7 +187,7 @@ graph_data_server <- function(id, backend) {
 
 # A file in the targets store's meta folder, e.g. "progress" or "meta".
 store_file <- function(name) {
-  file.path(targets::tar_config_get("store"), "meta", name)
+  file.path(config_get("store"), "meta", name)
 }
 
 progress_mtime <- function() file.mtime(store_file("progress"))

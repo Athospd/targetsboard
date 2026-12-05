@@ -240,8 +240,10 @@ record_board_later <- function(url, script, project, every = 2) {
   shiny::onStop(function() running <<- FALSE)
   check <- function() {
     if (!running) return(invisible())
-    store <- targets::tar_config_get("store")
-    if (dir.exists(store) && is.null(open_board(store))) {
+    # A later() callback runs outside any session: an error here would stop
+    # the app, so a _targets.yaml that doesn't parse skips this check (#579).
+    store <- tryCatch(config_get("store"), error = function(e) NULL)
+    if (!is.null(store) && dir.exists(store) && is.null(open_board(store))) {
       write_board_session(Sys.getpid(), url, script, project, store)
     }
     later::later(check, every)

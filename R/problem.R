@@ -132,7 +132,7 @@ fold_traceback <- function(calls, functions = character()) {
 #' @param store The store.
 #' @return A list: `current` and `stale`, target or branch names.
 #' @noRd
-workspaces_now <- function(store = targets::tar_config_get("store")) {
+workspaces_now <- function(store = config_get("store")) {
   all <- tryCatch(targets::tar_workspaces(store = store), error = function(e) character())
   meta <- if (length(all)) read_meta(c("time", "seconds", "error"), store = store)
   if (is.null(meta)) return(list(current = all, stale = character()))

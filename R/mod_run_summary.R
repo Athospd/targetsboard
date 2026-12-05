@@ -125,7 +125,7 @@ run_summary_server <- function(id, board, running, progress, tar_meta = shiny::r
     # The code that profiles a whole run, to copy (#476): the board runs nothing.
     shiny::observeEvent(input$profile, {
       profiler <- if (!rlang::is_installed("profvis") && rlang::is_installed("proffer")) "proffer" else "profvis"
-      code <- profile_run_code(profiler, script(), targets::tar_config_get("store"), board_dir())
+      code <- profile_run_code(profiler, script(), config_get("store"), board_dir())
       shiny::showModal(shiny::modalDialog(
         title = "Profile the whole run",
         shiny::tags$p("Run it in your console: it shows where a run's time goes, targets' own overhead included."),

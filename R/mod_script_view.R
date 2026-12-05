@@ -86,7 +86,7 @@ script_view_state <- function(script) {
 #' @noRd
 where_things_are <- function(script) {
   full <- function(path) unname(vapply(path, absolute_path, ""))
-  store <- targets::tar_config_get("store")
+  store <- config_get("store")
   config <- user_config()
   rows <- data.frame(
     label = c(

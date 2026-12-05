@@ -81,12 +81,15 @@ script_loading_ui <- function(id) {
 #' @param script_error Reactive: why the script doesn't load, or `NULL`.
 #' @param running Reactive: whether a run is going. The project can't change
 #'   then.
+#' @param config_error Reactive: why _targets.yaml doesn't parse, or `NULL`
+#'   (#579). The project can't change then either.
 #' @return A list of reactives: `board`, the graph the board draws, once
 #'   accepted, and `methods`, which changes when the project's preview
 #'   methods are loaded again.
 #' @noRd
 script_server <- function(id, backend, metadata, script, scripts = NULL,
-                          poller_board, script_error, running = shiny::reactive(FALSE)) {
+                          poller_board, script_error, running = shiny::reactive(FALSE),
+                          config_error = shiny::reactive(NULL)) {
   stopifnot(
     !shiny::is.reactive(backend), !shiny::is.reactive(metadata), !shiny::is.reactive(script),
     !shiny::is.reactive(scripts),
@@ -310,9 +313,10 @@ script_server <- function(id, backend, metadata, script, scripts = NULL,
       shiny::updateSelectInput(session, "project", choices = project_choices(active, listed()), selected = active)
     })
     shiny::observe({
+      broken <- !is.null(config_error())
       session$sendCustomMessage("tb-disable", list(
-        id = session$ns("project"), disabled = running(),
-        title = if (running()) "Switch project after the run"
+        id = session$ns("project"), disabled = running() || broken,
+        title = if (broken) "Fix _targets.yaml first" else if (running()) "Switch project after the run"
       ))
     })
     shiny::observeEvent(listed(), ignoreNULL = FALSE, {
@@ -324,6 +328,7 @@ script_server <- function(id, backend, metadata, script, scripts = NULL,
       if (is.null(new_project) || !new_project %in% board_projects()) return()
       if (identical(new_project, shiny::isolate(backend$project()))) return()
       if (shiny::isolate(running())) return() # disabled meanwhile: a race
+      if (!is.null(shiny::isolate(config_error()))) return()
       start_loading()
       others(remember_script(new_project, project_script(new_project)))
       backend$switch_project(new_project)
