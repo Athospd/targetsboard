@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* The Stan example pipelines copy their models to `stan_files/` next to the
+  store and compile them there (#541). Run from the installed package, they
+  compiled into it: a read-only library failed, and updating targetsboard
+  deleted the executables, which made their targets outdated.
 * `tar_board_example()` copies an example pipeline to edit (#552): its
   script as `_targets.R`, with the files it reads, into the working folder
   (or `path`), so a plain `tar_board()`, then `targets::tar_make()`, run it,
