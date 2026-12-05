@@ -9,13 +9,20 @@ tree_items <- 50
 # "data.frame 32 x 12", "lm".
 type_label <- function(x) {
   if (is.null(x)) return("NULL")
-  if (is.data.frame(x)) return(paste(class(x)[1], paste(format(dim(x), big.mark = ","), collapse = " \u00d7 ")))
+  if (is.data.frame(x)) return(paste(class(x)[1], dims_label(x)))
   if (is.function(x)) return("function")
   if (is.environment(x)) return("environment")
   if (is.list(x) && !is.object(x)) return(sprintf("list [%s]", format(length(x), big.mark = ",")))
   if (is.atomic(x) && is.null(dim(x))) return(sprintf("%s [%s]", type_abbr(x), format(length(x), big.mark = ",")))
-  if (!is.null(dim(x))) return(paste(class(x)[1], paste(format(dim(x), big.mark = ","), collapse = " \u00d7 ")))
+  if (!is.null(dim(x))) return(paste(class(x)[1], dims_label(x)))
   class(x)[1]
+}
+
+# "32 \u00d7 12"; a dimension that isn't known, such as a lazy table's rows,
+# reads "?" (#585).
+dims_label <- function(x) {
+  d <- dim(x)
+  paste(ifelse(is.na(d), "?", format(d, big.mark = ",", trim = TRUE)), collapse = " \u00d7 ")
 }
 
 # The first few values of an atomic item, on one line.
