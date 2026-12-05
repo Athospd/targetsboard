@@ -1,5 +1,8 @@
 # targetsboard (development version)
 
+* A lazy table's summary in the Value pane reads `? × 3` rather than
+  `NA × 3`: its rows live in the database until **Count rows** (#585).
+
 * A `_targets.yaml` that stops parsing while the board is open (a duplicate
   key, a tab) no longer closes the board (#579). The board keeps what it
   last read, greyed, says why, and holds back Run, Invalidate and the
