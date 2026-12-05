@@ -13,6 +13,7 @@ test_that("Export opens its dialog, builds the page, and offers it to save", {
   targets::tar_make(reporter = "silent")
   app <- local_board_app(dir, "export")
   app$wait_for_js("document.querySelectorAll('.react-flow__node').length > 0", timeout = 60000)
+  wait_script_read(app) # the panel redraws when the read lands: a click then hits a stale node (#554)
   app$click(selector = "[id$='export-open']")
   app$wait_for_js("document.querySelector('.modal [id$=export-summary]')?.textContent.includes('2 targets')", timeout = 30000)
   text <- app$get_js("document.querySelector('.modal').textContent")

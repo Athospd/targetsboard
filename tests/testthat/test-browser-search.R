@@ -17,6 +17,7 @@ test_that("a query lights its targets, lists where it matched, and a pick shows 
   hits <- sprintf("Array.from(%s.$dropdown_content[0].querySelectorAll('.tb-search-hit'), (h) => h.textContent).join('|')", box)
   node_class <- function(id) app$get_js(sprintf("document.querySelector(\".react-flow__node[data-id='%s']\").className", id))
   app$wait_for_js("document.querySelectorAll('.react-flow__node').length === 3 && !!document.querySelector('[data-tb-search]')", timeout = 60000)
+  wait_script_read(app) # functions come with the poller's network (#554)
 
   # The function's code counts for the target that uses it.
   type("is.na")
