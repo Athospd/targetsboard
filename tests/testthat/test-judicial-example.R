@@ -75,3 +75,28 @@ test_that("a scanned decision gets a note, not a warning (#569)", {
   expect_gt(text$chars, 0)
   expect_true(is.na(text$note))
 })
+
+test_that("a copy's red branch is fixed by editing processes.csv and running again (#589)", {
+  skip_on_cran()
+  for (pkg in c("pdftools", "DBI", "duckdb", "dplyr", "dbplyr", "glue")) skip_if_not_installed(pkg)
+  withr::local_dir(withr::local_tempdir())
+  withr::local_envvar(JUDICIAL_LIVE = NA, PGHOST = NA, TAR_CONFIG = NA, TAR_PROJECT = NA)
+  suppressMessages(tar_board_example("judicial"))
+  suppressMessages(try(targets::tar_make(reporter = "silent"), silent = TRUE)) # the timeout, by design
+  errored <- function() {
+    meta <- targets::tar_meta(fields = "error")
+    meta$name[!is.na(meta$error)]
+  }
+  expect_length(errored(), 1)
+  # Give the process that times out a PDF.
+  csv <- file.path("judicial", "processes.csv")
+  rows <- utils::read.csv(csv, encoding = "UTF-8", colClasses = "character")
+  late <- !nzchar(rows$file)
+  rows$file[late] <- paste0(rows$cnj[late], ".pdf")
+  file.copy(file.path("judicial", "pdfs", rows$file[1]), file.path("judicial", "pdfs", rows$file[late]))
+  utils::write.csv(rows, csv, row.names = FALSE, fileEncoding = "UTF-8")
+  expect_true("process_list" %in% targets::tar_outdated())
+  suppressMessages(targets::tar_make(reporter = "silent"))
+  expect_length(errored(), 0)
+  expect_length(targets::tar_outdated(), 0)
+})

@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* The judicial example tracks `judicial/processes.csv` as a file target
+  (#589): in a copy, editing it fixes the red branch on purpose. Give the
+  process a PDF, or delete its row, and run again.
+
 * The search box's list looks like the board's other menus, from the
   theme's colours (#576): rounded, with room around each hit, a badge for
   where it matched and the theme's highlight. A target shows once, by its
