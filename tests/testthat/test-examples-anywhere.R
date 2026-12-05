@@ -18,17 +18,28 @@ test_that("each showcase reads from outside the repository", {
 })
 
 test_that("the Stan examples copy their models next to the store, not into the package (#541)", {
-  skip_on_cran()
-  skip_if_not_installed("stantargets")
+  # Without stantargets (not on CRAN, so not in CI): the scripts' own stan()
+  # and stan_dir, evaluated alone, with tar_path_script() naming the script.
   withr::local_dir(withr::local_tempdir())
   withr::local_envvar(TAR_CONFIG = NA, TAR_PROJECT = NA)
-  script <- system.file("examples", "pipelines", "targets_stan_demo.R", package = "targetsboard")
-  manifest <- targets::tar_manifest(script = script, callr_function = NULL)
-  copy <- file.path("stan_files", "schools_noncentered.stan")
-  expect_true(file.exists(copy))
-  expect_true(any(grepl("stan_files/schools_noncentered.stan", manifest$command, fixed = TRUE)))
-  # An edit to the copy sticks; the source, older, doesn't overwrite it.
-  write("// edited", copy, append = TRUE)
-  targets::tar_manifest(script = script, callr_function = NULL)
-  expect_match(paste(readLines(copy), collapse = "\n"), "// edited", fixed = TRUE)
+  models <- c(targets_stan.R = "x.stan", targets_stan_demo.R = "schools_centered.stan")
+  for (name in names(models)) {
+    model <- models[[name]]
+    script <- system.file("examples", "pipelines", name, package = "targetsboard")
+    env <- new.env(parent = asNamespace("targets"))
+    env$tar_path_script <- function() script
+    for (expr in as.list(parse(script))) {
+      if (is.call(expr) && identical(expr[[1]], as.name("<-")) && as.character(expr[[2]]) %in% c("stan_dir", "stan")) eval(expr, env)
+    }
+    expect_true(is.function(env$stan), info = name)
+    copy <- env$stan(model)
+    expect_equal(normalizePath(copy), normalizePath(file.path("stan_files", model)), info = name)
+    expect_true(file.exists(copy), info = name)
+    # An edit to the copy sticks; the source, older, doesn't overwrite it.
+    write("// edited", copy, append = TRUE)
+    env$stan(model)
+    expect_match(paste(readLines(copy), collapse = "
+"), "// edited", fixed = TRUE, info = name)
+    unlink("stan_files", recursive = TRUE)
+  }
 })
