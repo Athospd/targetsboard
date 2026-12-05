@@ -49,6 +49,14 @@ While a run goes, statuses come from targets' progress file and are live,
 but a value or a time can lag a few seconds: targets writes its records in
 batches. They catch up when the run ends.
 
+## The board doesn't follow my run
+
+A console run that builds into another store than the board's: most often
+`tar_make(script = )` on a project, which builds into `_targets/` (see
+[Running a project from the console](scripts-and-projects.html#running-a-project-from-the-console)).
+The Control Panel names the store the run went to, and gives the line that
+runs the board's project, or **Follow this run**.
+
 ## A run is stuck on the store's lock
 
 > Process ID ... is already running a {targets} pipeline

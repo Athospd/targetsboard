@@ -1,5 +1,14 @@
 # targetsboard (development version)
 
+* A console run that builds into another store of the folder, such as
+  `tar_make(script = )` on a project, which goes into `_targets/`, no
+  longer leaves the board still without a word (#580). The Control Panel
+  names the store the run is going in, gives the line that runs the
+  board's project (`Sys.setenv(TAR_PROJECT = )`), and, when the run's
+  targets are the loaded script's, offers Follow this run. Off `"main"`,
+  the script bar shows that line too, until hidden. The
+  scripts-and-projects article and the FAQ explain it.
+
 * A copy button inside a dialog (Profile the whole run, a hint, a glimpse)
   copies in an IDE's Viewer, such as Positron's (#577). Where the Clipboard
   API is refused, the fallback's text box went outside the dialog, and the

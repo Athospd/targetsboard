@@ -64,6 +64,30 @@ changes. The Script tab gives the `Sys.setenv(TAR_PROJECT = )` line to make
 your console follow, and code the board gives you (a `tar_read()`, a debug
 run) names the project's store.
 
+## Running a project from the console
+
+A project is its script **and** its store. `tar_make(script = "stan.R")`
+alone changes the script only: with `TAR_PROJECT` unset, targets uses the
+project `"main"`, or its own defaults when `_targets.yaml` has no `"main"`,
+and builds into `_targets/`, not into the project's store. The board,
+watching the project's store, stays still.
+
+To run the project the board shows, either:
+
+```r
+Sys.setenv(TAR_PROJECT = "stan")
+targets::tar_make()
+```
+
+or give both: `targets::tar_make(script = "stan.R", store = "_targets_stan")`.
+
+Off `"main"`, the board shows the first line under the script bar, to copy
+(hide it with its cross; the board remembers). When a run goes into
+another store of the folder (`_targets/`, or another project's), the
+Control Panel says so, with the line above. If that run's targets are the
+loaded script's, **Follow this run** points the board at that store, with
+the same script. The board never changes your session's `TAR_PROJECT`.
+
 ## The Script tab
 
 The script the board has loaded, as it is on disk, with a Copy button, and
