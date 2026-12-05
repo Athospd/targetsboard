@@ -9,7 +9,7 @@ test_that("sourced_paths() reads the script's literal tar_source() and source() 
     "source('utils.R')",
     "if (TRUE) base::source(file = 'more.R', local = TRUE)",
     "tar_source(files = 'lib')",
-    "source(file.path('built', 'at_run_time.R'))",
+    "source(file.path(built, 'at_run_time.R'))",
     "x <- function() source('inside.R')",
     "list(tar_target(a, 1))"
   ), script)
@@ -84,4 +84,33 @@ test_that("Open in editor and the Script tab find a target defined in a folder s
   where <- definition_location("clean_data", "_targets.R")
   expect_equal(basename(where$file), "01-pipe_data.R")
   expect_equal(where$line, 3)
+})
+
+test_that("sourced_paths() follows paths built from literals, variables and the script's folder (#551)", {
+  dir <- withr::local_tempdir()
+  script <- file.path(dir, "_targets.R")
+  writeLines(c(
+    "library(targets)",
+    "judicial <- file.path(dirname(tar_path_script()), 'judicial')",
+    "source(file.path(judicial, 'functions.R'))",
+    "tar_source(file.path(dirname(targets::tar_path_script()), 'R'))",
+    "source(paste0('lib', '/', 'a.R'))",
+    "tar_source(file.path('C:/elsewhere', 'R'))",
+    "source(here::here('x', 'b.R'))",
+    "source(file.path(unknown, 'c.R'))",
+    "source(file.path(Sys.getenv('HOME'), 'd.R'))",
+    "list(tar_target(a, 1))"
+  ), script)
+  expect_equal(
+    sourced_paths(script),
+    c("R", file.path(dirname(script), "judicial", "functions.R"), file.path(dirname(script), "R"), "lib/a.R", "C:/elsewhere/R", "x/b.R")
+  )
+  # The ones it can't follow, for the Value pane's word why.
+  expect_equal(
+    sourced_paths(script, unfollowed = TRUE),
+    c("source(file.path(unknown, \"c.R\"))", "source(file.path(Sys.getenv(\"HOME\"), \"d.R\"))")
+  )
+  expect_equal(callr::r(function(f, script) f(script), list(sourced_paths, script)), sourced_paths(script))
+  # A script in the working folder: its folder is ".", left out.
+  withr::with_dir(dir, expect_equal(sourced_paths("_targets.R")[1:3], c("R", "judicial/functions.R", "lib/a.R")))
 })

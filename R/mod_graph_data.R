@@ -139,6 +139,7 @@ graph_data_server <- function(id, backend) {
     # The manual's performance advice, applied to these targets (#475).
     hints <- shiny::reactive(performance_hints(tar_meta_data(), manifest(), crew = length(controllers()) > 0))
     globals <- shiny::reactive(after_graph()$globals) # their values, for their pane (#305)
+    function_code <- shiny::reactive(after_graph()$functions) # as R kept them (#551)
     pipeline_settings <- shiny::reactive(after_graph()$settings) # the pipeline-wide ones (#477)
     # The whole network, functions and globals included, for the search (#381).
     network <- shiny::reactive(after_graph()[c("vertices", "edges")])
@@ -175,6 +176,7 @@ graph_data_server <- function(id, backend) {
       controllers = controllers,
       hints = hints,
       globals = globals,
+      function_code = function_code,
       pipeline_settings = pipeline_settings,
       network = network,
       dead = dead,

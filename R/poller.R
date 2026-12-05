@@ -167,6 +167,7 @@ poller_step <- function(state, script, tar_vis_path, refresh_path, settle, filte
     reasons$cloud <- found$cloud
     reasons$controllers <- found$controllers
     reasons$globals <- found$globals
+    reasons$functions <- found$functions
     reasons$settings <- found$settings
     reasons$dead <- found$dead
     tmp <- paste0(reasons_path, ".tmp")
@@ -216,6 +217,9 @@ poller_why <- function(script, known = NULL, dead_kind = NULL) {
     tryCatch(targets::tar_option_get(name), error = function(e) NULL)
   })
   errors <- character()
+  # Functions keep their source, for one the board can't find as written (#551).
+  old_source <- options(keep.source = TRUE)
+  on.exit(options(old_source), add = TRUE)
   reasons <- tryCatch({
     network <- targets::tar_network(script = script, targets_only = FALSE, callr_function = NULL, envir = fresh())
     meta <- targets::tar_meta(fields = "parent", targets_only = TRUE)
@@ -272,11 +276,26 @@ poller_why <- function(script, known = NULL, dead_kind = NULL) {
     if (is.function(dead_kind)) out$dead <- tryCatch(dead_kind(value), error = function(e) NA_character_)
     out
   }
-  objects <- reasons$vertices$name[reasons$vertices$type %in% "object"]
+  objects <- reasons$vertices$name[reasons$vertices$type %in% c("object", "function")]
   globals <- list()
+  # Each function's code as R kept it: its source, file and line, or else its
+  # deparse and its package (#551).
+  functions <- list()
   for (name in objects[vapply(objects, exists, logical(1), envir = globalenv(), inherits = FALSE)]) {
     value <- get(name, envir = globalenv(), inherits = FALSE)
-    if (is.function(value)) next
+    if (is.function(value)) {
+      functions[[name]] <- tryCatch({
+        ref <- attr(value, "srcref")
+        if (!is.null(ref)) {
+          list(code = paste(as.character(ref), collapse = "\n"), file = utils::getSrcFilename(value, full.names = TRUE),
+               line = as.integer(utils::getSrcLocation(value, "line")))
+        } else {
+          package <- if (is.environment(environment(value))) environmentName(environment(value)) else "base"
+          list(code = paste(deparse(value), collapse = "\n"), package = package)
+        }
+      }, error = function(e) NULL)
+      next
+    }
     globals[[name]] <- tryCatch(show(value), error = function(e) list(error = conditionMessage(e)))
   }
   # The script's options, set when tar_manifest() ran it above.
@@ -359,7 +378,7 @@ poller_why <- function(script, known = NULL, dead_kind = NULL) {
     NULL
   })
   list(reasons = reasons, manifest = manifest, cloud = cloud, controllers = controllers, globals = globals,
-       dead = dead, settings = settings, errors = errors)
+       functions = functions, dead = dead, settings = settings, errors = errors)
 }
 environment(poller_why) <- baseenv()
 
@@ -399,23 +418,51 @@ script_error_text <- function(script, message) {
 #' file in them changes. Also a folder sourced in a loop over a listing of
 #' it (#423), as `lapply(fs::dir_ls("pipelines/"), tar_source)` or
 #' `for (f in list.files("x", full.names = TRUE)) source(f)`: the folder,
-#' whatever the listing's pattern. A path built at run time
-#' (`file.path(dir, "f.R")`) isn't read. Base R only, in `baseenv()`: it runs in the poller, another
-#' process, where this package's internals aren't loaded.
+#' whatever the listing's pattern. A path built from literals is followed
+#' (#551): `file.path()`, `paste0()`, `paste()`, `dirname()` and
+#' `here::here()` of literals, `tar_path_script()`, and a variable the script
+#' sets to one at its top level. One built from anything else
+#' (`file.path(Sys.getenv("HOME"), "f.R")`) isn't read. Base R only, in
+#' `baseenv()`: it runs in the poller, another process, where this package's
+#' internals aren't loaded.
 #' @param script Path to the targets script.
+#' @param unfollowed Give instead the sourcing calls whose path it can't
+#'   follow, deparsed.
 #' @return A character vector of paths, `"R"` first.
 #' @noRd
-sourced_paths <- function(script) {
+sourced_paths <- function(script, unfollowed = FALSE) {
   exprs <- tryCatch(parse(script, keep.source = FALSE), error = function(e) expression(), warning = function(w) expression())
   found <- character()
-  # The literal strings of an argument: "a", or c("a", "b").
+  missed <- character()
+  vars <- list()
+  # The strings an argument stands for: "a", c("a", "b"), file.path() and
+  # the like of those, a variable set to one, or nothing.
   literal <- function(arg) {
     if (is.character(arg)) return(arg)
-    if (is.call(arg) && identical(arg[[1]], as.name("c"))) {
-      parts <- as.list(arg)[-1]
-      if (length(parts) && all(vapply(parts, is.character, logical(1)))) return(unlist(parts))
+    if (is.name(arg)) return(if (is.null(vars[[as.character(arg)]])) character() else vars[[as.character(arg)]])
+    if (!is.call(arg)) return(character())
+    head <- arg[[1]]
+    name <- if (is.name(head)) {
+      as.character(head)
+    } else if (is.call(head) && length(head) == 3 && is.name(head[[3]])) {
+      as.character(head[[3]])
+    } else {
+      ""
     }
-    character()
+    parts <- as.list(arg)[-1]
+    if (name == "tar_path_script" && !length(parts)) return(script)
+    if (!name %in% c("c", "file.path", "paste0", "paste", "dirname", "here") || !length(parts)) return(character())
+    values <- lapply(parts, literal)
+    if (!all(lengths(values))) return(character())
+    do.call(if (name == "here") file.path else get(name, baseenv()), values)
+  }
+  # Variables set to a path at the top level, in order, as
+  # `judicial <- file.path(dirname(tar_path_script()), "judicial")`.
+  for (x in exprs) {
+    if (is.call(x) && length(x) == 3 && is.name(x[[2]]) && as.character(x[[1]]) %in% c("<-", "=")) {
+      value <- literal(x[[3]])
+      if (length(value)) vars[[as.character(x[[2]])]] <- value
+    }
   }
   sourcers <- c("tar_source", "source", "sys.source")
   # Whether some code names a sourcing function: `tar_source`, as a
@@ -482,10 +529,14 @@ sourced_paths <- function(script) {
       } else if (length(args) && !nzchar(named[[1]])) {
         args[[1]]
       }
-      found <<- c(found, if (is.null(arg) && name == "tar_source") "R" else if (!is.null(arg)) literal(arg))
+      paths <- if (is.null(arg) && name == "tar_source") "R" else if (!is.null(arg)) literal(arg)
+      paths <- sub("^[.]/+", "", paths) # dirname("_targets.R") is "."
+      if (!is.null(arg) && !length(paths)) missed <<- c(missed, paste(deparse(x), collapse = " "))
+      found <<- c(found, paths)
     }
   }
   walk_calls(exprs, visit)
+  if (unfollowed) return(unique(missed))
   unique(c("R", found))
 }
 # Base R, and walk_calls(): it runs in the poller.

@@ -71,7 +71,8 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
                            outdated = shiny::reactive(list()), commands = shiny::reactive(character()),
                            rules = shiny::reactive(NULL), skipped = shiny::reactive(list()),
                            settings = shiny::reactive(NULL), kinds = shiny::reactive(character()),
-                           globals = shiny::reactive(NULL), branch_request = shiny::reactive(NULL),
+                           globals = shiny::reactive(NULL), function_code = shiny::reactive(NULL),
+                           branch_request = shiny::reactive(NULL),
                            db_unchecked = shiny::reactive(character()), db_writes = shiny::reactive(list()),
                            log = function(code) NULL, branch_labels = shiny::reactive(function(name) NULL),
                            hints = shiny::reactive(NULL), hint_input = NULL) {
@@ -80,7 +81,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     shiny::is.reactive(board), shiny::is.reactive(running), shiny::is.reactive(tar_meta),
     shiny::is.reactive(methods), shiny::is.reactive(outdated), shiny::is.reactive(commands),
     shiny::is.reactive(rules), shiny::is.reactive(skipped), shiny::is.reactive(settings),
-    shiny::is.reactive(kinds), shiny::is.reactive(globals), shiny::is.reactive(branch_request),
+    shiny::is.reactive(kinds), shiny::is.reactive(globals), shiny::is.reactive(function_code), shiny::is.reactive(branch_request),
     shiny::is.reactive(db_unchecked), shiny::is.reactive(db_writes), shiny::is.reactive(branch_labels), shiny::is.reactive(hints)
   )
   shiny::moduleServer(id, function(input, output, session) {
@@ -474,17 +475,19 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       name <- focused_target()
       marker(FALSE)
       if (is_function(name)) {
-        all <- functions()
-        return(function_ui(all[all$name == name, , drop = FALSE], open = TRUE,
-                           editor_input = if (editor_here()) session$ns("open_editor")) %||%
-          shiny::p("This function's code wasn't found in the script or the files it sources."))
+        script <- backend$poller$script
+        found <- function_found(name, functions(), function_code(), function_definitions(script, functions = FALSE))
+        return(function_ui(found, open = TRUE, editor_input = if (editor_here()) session$ns("open_editor")) %||%
+          shiny::p(code_missing_message(script)))
       }
       if (is_type(name, "object")) {
         graph <- shiny::isolate(board())$x
         meta <- read_meta("data", store = store())
         defs <- function_definitions(backend$poller$script, functions = FALSE)
+        def <- defs[defs$name == name, , drop = FALSE]
+        if (!nrow(def)) attr(def, "missing") <- code_missing_message(backend$poller$script, "Its definition")
         return(global_ui(
-          defs[defs$name == name, , drop = FALSE], name,
+          def, name,
           users = graph$edges$to[graph$edges$from == name],
           hash = meta$data[meta$name == name],
           value = globals()[[name]],

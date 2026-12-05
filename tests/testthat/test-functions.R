@@ -114,3 +114,76 @@ test_that("a global on the canvas shows its definition and what uses it in the V
   # Its value, once the poller has read the script.
   app$wait_for_js("document.querySelector('.tb-global-value pre')?.innerText === '[1] 3'", timeout = 60000)
 })
+
+test_that("function_definitions() reads a file sourced through a path built from the script's folder (#551)", {
+  dir <- withr::local_tempdir()
+  dir.create(file.path(dir, "lib"))
+  writeLines("half <- function(x) x / 2", file.path(dir, "lib", "f.R"))
+  script <- file.path(dir, "_targets.R")
+  writeLines(c(
+    "library(targets)",
+    "lib <- file.path(dirname(tar_path_script()), 'lib')",
+    "source(file.path(lib, 'f.R'))",
+    "list(tar_target(a, half(1)))"
+  ), script)
+  defs <- function_definitions(script)
+  expect_equal(defs$name, "half")
+  expect_equal(normalizePath(defs$file), normalizePath(file.path(dir, "lib", "f.R")))
+})
+
+test_that("poller_why() gives the code of a function that isn't a plain definition (#551)", {
+  skip_on_cran()
+  dir <- withr::local_tempdir()
+  writeLines(c(
+    "library(targets)",
+    "plus_one <- local({",
+    "  function(x) x + 1",
+    "})",
+    "not_null <- Negate(is.null)",
+    "list(tar_target(a, plus_one(1)), tar_target(b, not_null(a)))"
+  ), file.path(dir, "_targets.R"))
+  found <- withr::with_dir(dir, callr::r(poller_why, list(script = "_targets.R")))
+  expect_equal(found$functions$plus_one$code, "function(x) x + 1")
+  expect_equal(basename(found$functions$plus_one$file), "_targets.R")
+  expect_equal(found$functions$plus_one$line, 3L)
+  expect_null(found$functions$not_null$line) # no source: deparsed
+  expect_match(found$functions$not_null$code, "!f(...)", fixed = TRUE)
+  expect_false(any(c("plus_one", "not_null") %in% names(found$globals)))
+})
+
+test_that("function_found() falls back to the poller's code, and says how R printed it (#551)", {
+  defs <- data.frame(name = "half", file = "_targets.R", line = 2L, code = "half <- function(x) x / 2")
+  others <- data.frame(name = "not_null", file = "_targets.R", line = 5L, code = "not_null <- Negate(is.null)")
+  ran <- list(
+    half = list(code = "function(x) x / 2", file = "_targets.R", line = 2L),
+    plus_one = list(code = "function(x) x + 1", file = "_targets.R", line = 3L),
+    not_null = list(code = "function (...) \n!is.null(...)", package = ""),
+    tidy = list(code = "function (x) x", package = "somepkg")
+  )
+  expect_equal(function_found("half", defs, ran, others), defs)
+  expect_equal(function_found("plus_one", defs, ran, others)$line, 3L)
+  made <- function_found("not_null", defs, ran, others)
+  expect_true(is.na(made$line))
+  expect_equal(made$file, "made by Negate()")
+  expect_equal(function_found("tidy", defs, ran, others)$file, "from the somepkg package")
+  expect_null(function_found("nothing", defs, ran, others))
+  html <- as.character(function_ui(made))
+  expect_match(html, "As R prints it, not as written", fixed = TRUE)
+  expect_match(html, "made by Negate()", fixed = TRUE)
+  expect_no_match(as.character(function_ui(defs)), "As R prints it", fixed = TRUE)
+})
+
+test_that("a function whose code isn't found says why: a file that doesn't parse, a path it can't follow (#551)", {
+  dir <- withr::local_tempdir()
+  dir.create(file.path(dir, "R"))
+  writeLines("broken <- function(x) {", file.path(dir, "R", "bad.R"))
+  script <- file.path(dir, "_targets.R")
+  writeLines(c("library(targets)", "tar_source(file.path(dirname(tar_path_script()), 'R'))",
+               "source(file.path(Sys.getenv('HOME'), 'f.R'))", "list(tar_target(a, 1))"), script)
+  message <- code_missing_message(script)
+  expect_match(message, "bad.R", fixed = TRUE)
+  expect_match(message, "doesn't parse", fixed = TRUE)
+  expect_match(message, "source(file.path(Sys.getenv(\"HOME\"), \"f.R\"))", fixed = TRUE)
+  writeLines(c("library(targets)", "list(tar_target(a, 1))"), script)
+  expect_match(code_missing_message(script), "wasn't found in the script or the files it sources", fixed = TRUE)
+})
