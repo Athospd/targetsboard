@@ -5,6 +5,12 @@
   API is refused, the fallback's text box went outside the dialog, and the
   dialog took focus back before the copy: nothing was copied, though the
   button said it was.
+* `tar_board_code(branch, "debug_run")` runs the branch's pattern when the
+  branch has no metadata, as after `tar_invalidate()` (#575). It gave the
+  branch's own name to `tar_make(names = )`, which fails.
+* The `judicial` example's scanned PDF no longer raises a warning (#569).
+  Its `pdf_text` branch builds with 0 characters and a note in its value,
+  "A scan with no text layer: needs OCR", so the node has no warning mark.
 
 * A branch's Inputs section, and Reproduce for a branch, work for scripts
   that find their files through `tar_path_script()`, such as the `judicial`
@@ -13,6 +19,7 @@
   isn't run again, which also opens the section faster. Before, it said
   "Its inputs aren't known: the pipeline changed since it ran" on a green
   pipeline.
+
 * An errored pattern's failed branch no longer shows Profile in its Debug
   section (#573). The board read the error from the pattern's own record,
   which has none; it now reads the branch's too.
