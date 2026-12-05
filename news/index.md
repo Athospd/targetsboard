@@ -2,6 +2,11 @@
 
 ## targetsboard (development version)
 
+- The `judicial` example’s scanned PDF no longer raises a warning
+  ([\#569](https://github.com/Athospd/targetsboard/issues/569)). Its
+  `pdf_text` branch builds with 0 characters and a note in its value, “A
+  scan with no text layer: needs OCR”, so the node has no warning mark.
+
 - A branch’s Inputs section, and Reproduce for a branch, work for
   scripts that find their files through `tar_path_script()`, such as the
   `judicial` example run from the installed package
