@@ -32,7 +32,7 @@ included. Stop it with the power button in the board's header, or
 
 | `tar_watch()` | `tar_board()` |
 |---|---|
-| The graph, redrawn every `seconds` | The graph, redrawn when the script or a file it sources changes, and when a run ends; statuses follow a run live, without redrawing. **Refresh** redraws now |
+| The graph, redrawn every `seconds` | The graph, redrawn when the script, a file it sources or a file target's file changes, and when a run ends; statuses follow a run live, without redrawing. **Refresh** redraws now |
 | `targets_only` | the same argument, and a **Functions and globals** switch, remembered per script |
 | `exclude` | the same, and `tar_visnetwork()`'s other filters (`names`, `allow`, `shortcut`), passed on through `...` |
 | `outdated = FALSE`, to go faster | not needed: the slow part runs in a separate process, so the board stays responsive while it works |

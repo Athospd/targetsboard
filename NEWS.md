@@ -1,5 +1,11 @@
 # targetsboard (development version)
 
+* The board notices a file target's file changing (#559): edit a data
+  file, a `.sql` file or a `.stan` model read with `format = "file"`, and
+  its target and what follows go outdated within seconds, as
+  `tar_outdated()` says, without **Refresh**. Not during a run, whose end
+  redraws anyway, and not a file inside a folder target.
+
 * The search box's list looks like the board's other menus, from the
   theme's colours (#576): rounded, with room around each hit, a badge for
   where it matched and the theme's highlight. A target shows once, by its
