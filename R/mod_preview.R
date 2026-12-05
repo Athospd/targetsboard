@@ -319,7 +319,8 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       }
       unbuilt <- setdiff(inputs, meta$name)
       c(debug, list(
-        problem = has_problem(problem), error = !is.null(problem$error),
+        # A pattern's own record has no error: its failed branch's has (#573).
+        problem = has_problem(problem), error = !is.null(problem$error) || !is.null(field("error")),
         command = focused_command(), inputs = inputs, seconds = field("seconds"),
         # Unrecorded: the seed targets gives it, from its name and the
         # pipeline's global seed, which tar_load_globals() sets.

@@ -7,6 +7,9 @@
   isn't run again, which also opens the section faster. Before, it said
   "Its inputs aren't known: the pipeline changed since it ran" on a green
   pipeline.
+* An errored pattern's failed branch no longer shows Profile in its Debug
+  section (#573). The board read the error from the pattern's own record,
+  which has none; it now reads the branch's too.
 
 * A run with Keep going or Stop at warnings no longer rebuilds targets that
   depend on `tar_path_script()`, and no longer leaves them outdated for a
