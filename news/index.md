@@ -2,6 +2,20 @@
 
 ## targetsboard (development version)
 
+- A function’s Value pane shows its code in more cases
+  ([\#551](https://github.com/Athospd/targetsboard/issues/551)). The
+  board follows a file sourced through a path built from literals
+  ([`file.path()`](https://rdrr.io/r/base/file.path.html),
+  [`paste0()`](https://rdrr.io/r/base/paste.html),
+  [`here::here()`](https://here.r-lib.org/reference/here.html)), from a
+  variable set to one, or from `dirname(tar_path_script())`, as the
+  judicial example does. A function that isn’t a plain
+  `name <- function()` (made in `local({})`, or by a call such as
+  [`purrr::partial()`](https://purrr.tidyverse.org/reference/partial.html))
+  shows its code as R kept it, or as R prints it, labelled. When the
+  code still isn’t found, the pane says why: a file that doesn’t parse,
+  or a path the board can’t follow.
+
 - The Stan example pipelines copy their models to `stan_files/` next to
   the store and compile them there
   ([\#541](https://github.com/Athospd/targetsboard/issues/541)). Run
