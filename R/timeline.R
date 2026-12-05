@@ -110,7 +110,7 @@ timeline_labels <- function(rows, meta, labels = NULL) {
 #' @return run_timeline()'s bars, with `wall` and `outside` as attributes,
 #'   or NULL.
 #' @noRd
-last_run_timeline <- function(store = targets::tar_config_get("store")) {
+last_run_timeline <- function(store = config_get("store")) {
   created <- tryCatch(targets::tar_process(names = "created", store = store)$value[[1]], error = function(e) NULL)
   progress <- tryCatch(targets::tar_progress(store = store), error = function(e) NULL)
   timeline <- run_timeline(read_meta(targets_only = TRUE, store = store), progress, created)

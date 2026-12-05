@@ -50,7 +50,9 @@ tar_visnetwork_bg <- function(script, interval = 0.5, settle = 1, filters = list
       # nocov start: in the background process, which covr doesn't trace.
       state <- NULL
       while (TRUE) {
-        state <- do.call(step, c(list(state = state), args))
+        # A step that errors (a _targets.yaml that doesn't parse, #579) is
+        # skipped: the next one tries again, and the poller lives on.
+        state <- tryCatch(do.call(step, c(list(state = state), args)), error = function(e) state)
         Sys.sleep(interval)
       }
       # nocov end

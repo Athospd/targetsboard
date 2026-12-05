@@ -9,7 +9,7 @@
 #' @param scripts Other scripts the Script field offers.
 #' @param project The project of `_targets.yaml` the board starts on.
 #' @noRd
-app_server <- function(metadata, script = targets::tar_config_get("script"), targets_only = TRUE,
+app_server <- function(metadata, script = config_get("script"), targets_only = TRUE,
                        scripts = NULL, project = active_project(), filters = list()) {
   # One backend per app: the poller, the board's run and the value
   # previews, shared by every browser session (board_backend()).

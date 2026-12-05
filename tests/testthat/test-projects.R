@@ -150,3 +150,30 @@ test_that("the Project field shows only with projects, and follows _targets.yaml
     expect_equal(listed(), c("a", "c"))
   })
 })
+
+test_that("a _targets.yaml that stops parsing: the board keeps its last read, and says why (#579)", {
+  dir <- withr::local_tempdir()
+  withr::local_dir(dir)
+  withr::local_envvar(TAR_PROJECT = NA, TAR_CONFIG = NA)
+  # Empty: valid, targets' defaults.
+  writeLines(character(), "_targets.yaml")
+  expect_null(config_problem())
+  writeLines(c("main:", "  store: kept"), "_targets.yaml")
+  expect_null(config_problem())
+  expect_identical(config_get("store"), "kept")
+  # A duplicate key, then a bare tab: config_get() keeps "kept".
+  writeLines(c("main:", "  store: a", "main:", "  store: b"), "_targets.yaml")
+  expect_match(config_problem(), "Duplicate", fixed = TRUE)
+  expect_identical(config_get("store"), "kept")
+  expect_match(config_error_text(config_problem()), "^_targets.yaml doesn't parse: .*[.] The board keeps")
+  writeLines(c("main:", "\tstore: a"), "_targets.yaml")
+  expect_false(is.null(config_problem()))
+  expect_identical(config_get("store"), "kept")
+  # Nothing read before: targets' error stands, and a board doesn't start.
+  expect_error(config_get("script", project = "other"))
+  expect_error(check_project("main"), "doesn't parse")
+  # Fixed: read again.
+  writeLines(c("main:", "  store: fixed"), "_targets.yaml")
+  expect_null(config_problem())
+  expect_identical(config_get("store"), "fixed")
+})
