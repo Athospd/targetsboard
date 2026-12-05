@@ -2,6 +2,17 @@
 
 ## targetsboard (development version)
 
+- On a project that hasn’t run yet,
+  [`tar_board()`](https://athospd.github.io/targetsboard/reference/tar_board.md)
+  and
+  [`tar_board_state()`](https://athospd.github.io/targetsboard/reference/tar_board_state.md)
+  no longer print targets’ “No local metadata. Did you remember to run
+  tar_meta_download()?”
+  ([\#562](https://github.com/Athospd/targetsboard/issues/562)). The
+  board doesn’t read metadata that isn’t there, and keeps only that one
+  message from `tar_sitrep()`; targets’ other messages and warnings
+  still show.
+
 - A function’s Value pane shows its code in more cases
   ([\#551](https://github.com/Athospd/targetsboard/issues/551)). The
   board follows a file sourced through a path built from literals
