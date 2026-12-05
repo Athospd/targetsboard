@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* The `judicial` example's scanned PDF no longer raises a warning (#569).
+  Its `pdf_text` branch builds with 0 characters and a note in its value,
+  "A scan with no text layer: needs OCR", so the node has no warning mark.
+
 * On a project that hasn't run yet, `tar_board()` and `tar_board_state()`
   no longer print targets' "No local metadata. Did you remember to run
   tar_meta_download()?" (#562). The board doesn't read metadata that isn't
