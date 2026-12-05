@@ -176,11 +176,16 @@ format_bytes <- function(bytes) {
 
 # Class and shape, for the frame's header: "data.frame, 200,000 x 2".
 value_facts <- function(x) {
-  shape <- if (!is.null(dim(x))) {
-    dims_label(x)
-  } else if (is.atomic(x) || is.list(x)) {
-    paste("length", format(length(x), big.mark = ","))
-  }
+  # A dead object, such as a stored arrow Dataset, can't say its shape: its
+  # dim() reads a null pointer (#592). Then there is none.
+  shape <- tryCatch(
+    if (!is.null(dim(x))) {
+      dims_label(x)
+    } else if (is.atomic(x) || is.list(x)) {
+      paste("length", format(length(x), big.mark = ","))
+    },
+    error = function(e) NULL
+  )
   list(class = class(x)[1], shape = shape)
 }
 

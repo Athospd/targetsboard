@@ -98,28 +98,26 @@ use the Shiny app object: `shiny::runApp(tar_board_app())`.
 
 ### Example pipelines
 
-Copy one, run it, and fix what breaks:
+Copy one into an empty folder, open the board, and run it:
 
 ```{r examples, eval = FALSE}
-targetsboard::tar_board_example("judicial")
+targetsboard::tar_board_example("airquality")
 targetsboard::tar_board()
 targets::tar_make()
 ```
 
-It copies the script into the working folder as `_targets.R`, with its
-files in `judicial/`, and never overwrites a file: start in an empty
-folder, or give `path =`. It searches court decisions, downloads a PDF per
-process (a branch each), reads, chunks and embeds them into a database,
-and searches it. Offline; it needs pdftools, DBI, duckdb, dplyr, dbplyr
-and glue.
-
-One download times out on purpose: its branch is red. Reproduce it from
-its Value pane, give its row in `judicial/processes.csv` a PDF or delete
-the row, then invalidate `process_list` (targets doesn't watch that file)
-and run again: only the new PDF is read, and what follows rebuilds.
+It copies the example into the working folder as `_targets.R`, and never
+overwrites a file: start in an empty folder, or give `path =`. It's a
+small study of ozone in New York, the pipeline the
+[Get started](https://athospd.github.io/targetsboard/articles/get-started.html)
+article uses: about 20 targets in about 20 s, a pattern over months and a
+`tar_map()` over the weather variables. It needs tarchetypes, ggplot2 and
+broom. `clean` warns, on purpose: it drops the days with no ozone
+reading. Then change `fit_ozone()`'s formula in `_targets.R`, and watch
+`model` and what follows go outdated and rerun.
 `tar_board_example()` lists the other examples, and the
 [Example pipelines](https://athospd.github.io/targetsboard/articles/example-pipelines.html)
-article says what each needs, and how to run one without copying it.
+article says what each one shows and needs.
 
 ### The DAG widget in your own Shiny app
 

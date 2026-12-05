@@ -69,3 +69,15 @@ test_that("a dimension that isn't known, such as a lazy table's rows, reads ? (#
   expect_equal(type_label(lazy), "tb_fake_lazy ? \u00d7 3")
   expect_equal(value_facts(data.frame(a = 1:2000))$shape, "2,000 \u00d7 1")
 })
+
+test_that("a value whose shape can't be read, such as a stored arrow Dataset, still gets its facts (#592)", {
+  registerS3method("dim", "tb_fake_dead", function(x) stop("Invalid <FileSystemDataset>, external pointer to null"))
+  registerS3method("length", "tb_fake_dead", function(x) stop("Invalid <FileSystemDataset>, external pointer to null"))
+  dead <- structure(list(), class = c("tb_fake_dead", "ArrowObject"))
+  facts <- value_facts(dead)
+  expect_equal(facts$class, "tb_fake_dead")
+  expect_null(facts$shape)
+  # The Value pane's preview: the stored-value note, no error.
+  preview <- build_preview(dead, list(name = "cars_dataset"))
+  expect_match(paste(unlist(preview$note), collapse = " "), "cars_dataset is an arrow object")
+})
