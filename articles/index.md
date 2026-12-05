@@ -18,6 +18,8 @@
   editor](https://athospd.github.io/targetsboard/articles/scripts-and-projects.md):
 - [Sharing a
   board](https://athospd.github.io/targetsboard/articles/sharing.md):
+- [Example
+  pipelines](https://athospd.github.io/targetsboard/articles/example-pipelines.md):
 
 ### Data and models
 

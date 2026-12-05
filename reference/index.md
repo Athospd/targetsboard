@@ -10,6 +10,8 @@ page.
   : Launch the targets board
 - [`tar_board_export()`](https://athospd.github.io/targetsboard/reference/tar_board_export.md)
   : Export the board as a standalone HTML page
+- [`tar_board_example()`](https://athospd.github.io/targetsboard/reference/tar_board_example.md)
+  : Copy an example pipeline to edit
 
 ## Previews
 

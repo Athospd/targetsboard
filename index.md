@@ -118,6 +118,10 @@ The showcases: `judicial` (court decisions into a searchable database),
 clone, `inst/examples/pipelines/_targets.yaml` has them all as targets
 projects:
 `Sys.setenv(TAR_CONFIG = "inst/examples/pipelines/_targets.yaml", TAR_PROJECT = "bootstrap")`.
+To change one, copy it first: `tar_board_example("judicial")` puts it in
+the working folder as `_targets.R`, with its files. The [Example
+pipelines](https://athospd.github.io/targetsboard/articles/example-pipelines.html)
+article says what each one shows and needs.
 
 ### The DAG widget in your own Shiny app
 

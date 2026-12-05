@@ -50,6 +50,7 @@
     <li><a class="dropdown-item" href="articles/large-graph.html">Finding your way in a large graph</a></li>
     <li><a class="dropdown-item" href="articles/scripts-and-projects.html">Scripts, projects and your editor</a></li>
     <li><a class="dropdown-item" href="articles/sharing.html">Sharing a board</a></li>
+    <li><a class="dropdown-item" href="articles/example-pipelines.html">Example pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Data and models</h6></li>
     <li><a class="dropdown-item" href="articles/databases.html">Pipelines that use a database</a></li>
@@ -155,7 +156,7 @@
 <code class="sourceCode R"><span><span class="va">script</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"pipelines"</span>, <span class="st">"targets_judicial.R"</span>, package <span class="op">=</span> <span class="st">"targetsboard"</span><span class="op">)</span></span>
 <span><span class="fu">targetsboard</span><span class="fu">::</span><span class="fu"><a href="reference/tar_board.html">tar_board</a></span><span class="op">(</span>script <span class="op">=</span> <span class="va">script</span>, store <span class="op">=</span> <span class="st">"_targets_judicial"</span><span class="op">)</span></span>
 <span><span class="fu">targets</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/targets/reference/tar_make.html" class="external-link">tar_make</a></span><span class="op">(</span>script <span class="op">=</span> <span class="va">script</span>, store <span class="op">=</span> <span class="st">"_targets_judicial"</span><span class="op">)</span></span></code></pre></div>
-<p>The showcases: <code>judicial</code> (court decisions into a searchable database), <code>stan_demo</code>, <code>airquality</code>, <code>preview_gallery</code>, <code>database</code> and <code>and_tidymodels</code>; each needs the packages its script loads. From a clone, <code>inst/examples/pipelines/_targets.yaml</code> has them all as targets projects: <code>Sys.setenv(TAR_CONFIG = "inst/examples/pipelines/_targets.yaml", TAR_PROJECT = "bootstrap")</code>.</p>
+<p>The showcases: <code>judicial</code> (court decisions into a searchable database), <code>stan_demo</code>, <code>airquality</code>, <code>preview_gallery</code>, <code>database</code> and <code>and_tidymodels</code>; each needs the packages its script loads. From a clone, <code>inst/examples/pipelines/_targets.yaml</code> has them all as targets projects: <code>Sys.setenv(TAR_CONFIG = "inst/examples/pipelines/_targets.yaml", TAR_PROJECT = "bootstrap")</code>. To change one, copy it first: <code>tar_board_example("judicial")</code> puts it in the working folder as <code>_targets.R</code>, with its files. The <a href="https://athospd.github.io/targetsboard/articles/example-pipelines.html">Example pipelines</a> article says what each one shows and needs.</p>
 </div>
 <div class="section level3">
 <h3 id="the-dag-widget-in-your-own-shiny-app">The DAG widget in your own Shiny app<a class="anchor" aria-label="anchor" href="#the-dag-widget-in-your-own-shiny-app"></a>
