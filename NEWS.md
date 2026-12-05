@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* A run with Keep going or Stop at warnings no longer rebuilds targets that
+  depend on `tar_path_script()`, and no longer leaves them outdated for a
+  plain `tar_make()` (#567). The run gave the script's absolute path where a
+  plain run gives the path as passed.
+
 * A function's Value pane shows its code in more cases (#551). The board
   follows a file sourced through a path built from literals
   (`file.path()`, `paste0()`, `here::here()`), from a variable set to one,

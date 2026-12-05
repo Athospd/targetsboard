@@ -54,6 +54,24 @@ test_that("a run through the wrapper sees the author's script as its script (#53
   expect_equal(normalizePath(targets::tar_read(where)), normalizePath("sub"))
 })
 
+test_that("a run through the wrapper leaves the pipeline up to date for a plain tar_make() (#567)", {
+  skip_on_cran() # runs in callr processes, as the board's runs do: in this one, targets misses the change
+  withr::local_dir(withr::local_tempdir())
+  dir.create("sub")
+  writeLines(c(
+    "library(targets)",
+    "here <- dirname(tar_path_script())",
+    "list(tar_target(where, here), tar_target(after, where))"
+  ), "sub/pipe.R")
+  targets::tar_make(script = "sub/pipe.R", reporter = "silent")
+  plain <- targets::tar_read(where)
+  wrapper <- write_run_wrapper("sub/pipe.R", stop_at_warnings = TRUE)
+  targets::tar_make(script = wrapper, reporter = "silent")
+  # tar_path_script() answered as under the plain run: nothing rebuilt or outdated.
+  expect_identical(targets::tar_read(where), plain)
+  expect_equal(targets::tar_outdated(script = "sub/pipe.R"), character())
+})
+
 # A pipeline with one target that errors, one that warns, and others.
 local_problem_pipeline <- function(.env = parent.frame()) {
   dir <- withr::local_tempdir(.local_envir = .env)
