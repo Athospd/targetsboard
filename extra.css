@@ -1,0 +1,13 @@
+/* The Pulse mark left of the package name: a mask, so it takes the navbar's
+   text colour and follows the light switch. */
+.navbar-brand::before {
+  content: "";
+  display: inline-block;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-right: 0.4rem;
+  vertical-align: -0.35rem;
+  background-color: currentColor;
+  -webkit-mask: url("pulse-mark.svg") center / contain no-repeat;
+          mask: url("pulse-mark.svg") center / contain no-repeat;
+}
