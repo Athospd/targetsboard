@@ -275,6 +275,13 @@ Then `tar_board(script = script, store = "_targets_airquality")`. Others:
 `stan_demo` (each needs the packages its script loads). Their stores, and
 the files they write beside them, go where `store` says.
 
+To change an example (its functions, data or models), copy it first:
+`targetsboard::tar_board_example("judicial")` puts it in the working
+folder as `_targets.R` with its files, so a plain `tar_board()`, then
+`tar_make()`, run it: the board, opened first, follows the run live. It never overwrites a file: in a folder with a
+pipeline already, ask, and use `path =` for another folder. With no name it
+lists the examples.
+
 ## Running the user's code
 
 `tar_make()`, the reproduce code and a target's function all run the
