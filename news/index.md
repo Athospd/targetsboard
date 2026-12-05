@@ -2,6 +2,15 @@
 
 ## targetsboard (development version)
 
+- A `_targets.yaml` that stops parsing while the board is open (a
+  duplicate key, a tab) no longer closes the board
+  ([\#579](https://github.com/Athospd/targetsboard/issues/579)). The
+  board keeps what it last read, greyed, says why, and holds back Run,
+  Invalidate and the project switch until the file parses again; then it
+  carries on.
+  [`tar_board()`](https://athospd.github.io/targetsboard/reference/tar_board.md)
+  started on such a file stops at once and says why.
+
 - A console run that builds into another store of the folder, such as
   `tar_make(script = )` on a project, which goes into `_targets/`, no
   longer leaves the board still without a word
