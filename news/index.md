@@ -2,6 +2,13 @@
 
 ## targetsboard (development version)
 
+- The Stan example pipelines copy their models to `stan_files/` next to
+  the store and compile them there
+  ([\#541](https://github.com/Athospd/targetsboard/issues/541)). Run
+  from the installed package, they compiled into it: a read-only library
+  failed, and updating targetsboard deleted the executables, which made
+  their targets outdated.
+
 - [`tar_board_example()`](https://athospd.github.io/targetsboard/reference/tar_board_example.md)
   copies an example pipeline to edit
   ([\#552](https://github.com/Athospd/targetsboard/issues/552)): its
