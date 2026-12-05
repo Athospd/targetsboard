@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* A Stan summary's Convergence tab says it assumes 4 chains, since a
+  summary doesn't say, and that the fit's own Value pane counts its chains
+  (#588). It pointed to "Stan's checks above", which aren't on that pane.
+
 * The board notices a file target's file changing (#559): edit a data
   file, a `.sql` file or a `.stan` model read with `format = "file"`, and
   its target and what follows go outdated within seconds, as
