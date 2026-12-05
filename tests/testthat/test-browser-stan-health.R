@@ -20,6 +20,7 @@ test_that("the fit's and its summary's Value pane show Stan's checks, with what 
   withr::with_dir(dir, targets::tar_make(reporter = "silent"))
   app <- local_board_app(dir, "stan-health")
   app$wait_for_js("document.querySelector(\".react-flow__node[data-id='bad_mcmc_funnel']\") !== null", timeout = 30000)
+  wait_script_read(app) # the checks card needs the targets' kinds (#554)
 
   for (name in c("bad_mcmc_funnel", "bad_summary_funnel")) {
     app$click(selector = sprintf(".react-flow__node[data-id='%s']", name))
