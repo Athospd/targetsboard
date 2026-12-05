@@ -181,10 +181,11 @@ config_get <- function(name, project = Sys.getenv("TAR_PROJECT", "main"), ...) {
 }
 
 # Why _targets.yaml (TAR_CONFIG) doesn't parse, or NULL when it does or
-# there is none (#579).
+# there is none (#579). The author's file (user_config()), not a copy the
+# board made for a store given (#531).
 config_problem <- function() {
   tryCatch({
-    targets::tar_config_projects()
+    targets::tar_config_projects(config = user_config())
     NULL
   }, error = function(e) conditionMessage(e))
 }
