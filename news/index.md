@@ -2,6 +2,13 @@
 
 ## targetsboard (development version)
 
+- A run with Keep going or Stop at warnings no longer rebuilds targets
+  that depend on `tar_path_script()`, and no longer leaves them outdated
+  for a plain `tar_make()`
+  ([\#567](https://github.com/Athospd/targetsboard/issues/567)). The run
+  gave the script’s absolute path where a plain run gives the path as
+  passed.
+
 - An errored target’s Value pane shows Reproduce and Debug run once, in
   its Debug section
   ([\#565](https://github.com/Athospd/targetsboard/issues/565)). The
