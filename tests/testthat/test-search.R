@@ -55,3 +55,21 @@ test_that("a snippet is one line, with an ellipsis where it's cut", {
   expect_match(snippet, "^\\.\\.\\..*needle.*\\.\\.\\.$")
   expect_false(grepl("\n", snippet))
 })
+
+test_that("a target is one hit: its best match, and where else it matched (#576)", {
+  # "clean" is clean's name, model's inputs and command, and raw's outputs.
+  hits <- search_hits(index_fixture(), "clean")
+  expect_equal(anyDuplicated(hits$name), 0)
+  expect_equal(hits$name, c("clean", "model", "raw")) # a tie: the index order
+  expect_equal(hits$field[hits$name == "clean"], "name")
+  expect_equal(hits$also[hits$name == "clean"], "")
+  expect_equal(hits$field[hits$name == "model"], "inputs")
+  expect_equal(hits$also[hits$name == "model"], "command")
+  expect_equal(hits$also[hits$name == "raw"], "")
+  # Inputs rank above the command, and the command above a function's code.
+  index <- index_fixture()
+  index <- rbind(index, data.frame(name = "clean", field = "error", group = "error", text = "tidy_rows failed"))
+  hits <- search_hits(index, "tidy_rows")
+  expect_equal(hits$field[hits$name == "clean"], "inputs")
+  expect_equal(hits$also[hits$name == "clean"], "command, function tidy_rows, error")
+})

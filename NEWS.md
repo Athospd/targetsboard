@@ -3,11 +3,17 @@
 * A lazy table's summary in the Value pane reads `? × 3` rather than
   `NA × 3`: its rows live in the database until **Count rows** (#585).
 
+* The search box's list looks like the board's other menus, from the
+  theme's colours (#576): rounded, with room around each hit, a badge for
+  where it matched and the theme's highlight. A target shows once, by its
+  best match, with "+N" for where else it matched.
+
 * A `_targets.yaml` that stops parsing while the board is open (a duplicate
   key, a tab) no longer closes the board (#579). The board keeps what it
   last read, greyed, says why, and holds back Run, Invalidate and the
   project switch until the file parses again; then it carries on.
   `tar_board()` started on such a file stops at once and says why.
+
 * A console run that builds into another store of the folder, such as
   `tar_make(script = )` on a project, which goes into `_targets/`, no
   longer leaves the board still without a word (#580). The Control Panel

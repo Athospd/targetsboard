@@ -19,13 +19,24 @@ test_that("a query lights its targets, lists where it matched, and a pick shows 
   app$wait_for_js("document.querySelectorAll('.react-flow__node').length === 3 && !!document.querySelector('[data-tb-search]')", timeout = 60000)
   wait_script_read(app) # functions come with the poller's network (#554)
 
-  # The function's code counts for the target that uses it.
+  # The function's code counts for the target that uses it: a "function"
+  # badge, its full field as the tooltip.
   type("is.na")
-  app$wait_for_js(sprintf("%s.includes('function tidy_rows')", hits), timeout = 20000)
+  badge <- sprintf("%s.$dropdown_content[0].querySelector('.tb-search-field')", box)
+  app$wait_for_js(sprintf("%s?.title === 'function tidy_rows'", badge), timeout = 20000)
   expect_match(app$get_js(hits), "^clean")
+  expect_equal(app$get_js(sprintf("%s.textContent", badge)), "function")
   app$wait_for_js("document.querySelectorAll('.react-flow__node.tb-dimmed').length === 2", timeout = 20000)
   expect_match(node_class("clean"), "tb-focused")
   expect_match(node_class("total"), "tb-dimmed")
+
+  # One row per target (#576): clean is its name, total's inputs and command,
+  # raw's outputs; total's command shows as "+1".
+  type("clean")
+  app$wait_for_js(sprintf("%s.split('|').length === 3", hits), timeout = 20000)
+  expect_match(app$get_js(hits), "^clean")
+  more <- sprintf("Array.from(%s.$dropdown_content[0].querySelectorAll('.tb-search-more'), (m) => m.textContent + ' ' + m.title).join('|')", box)
+  expect_equal(app$get_js(more), "+1 Also in: command")
 
   # A prefix narrows it: sum( is code in total's command only.
   type("code: sum(")
