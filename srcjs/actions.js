@@ -60,7 +60,7 @@ function copied(button, ok) {
 // The clipboard API, or the older route where IDE viewers refuse it
 // (clipboard.js).
 function copy(button) {
-  copyText(button.dataset.copy).then(
+  copyText(button.dataset.copy, button).then(
     () => copied(button, true),
     () => copied(button, false)
   );
