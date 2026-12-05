@@ -144,14 +144,19 @@ recorded_handle <- function(store = targets::tar_config_get("store")) {
 #' The store's records, as the board reads them (#400)
 #'
 #' `targets::tar_meta()` with its colour codes stripped (plain_meta()), or
-#' NULL when it can't be read (no store yet, a store being written). Every
+#' NULL when it can't be read (a store being written). With no metadata yet,
+#' tar_meta()'s empty table, without targets' message about it (#562). Every
 #' read of the store's records but the poller's goes through it; the poller
 #' runs on base R only.
 #' @param fields Character: the fields, or NULL for all.
 #' @noRd
 read_meta <- function(fields = NULL, targets_only = FALSE, store = targets::tar_config_get("store")) {
   tryCatch(
-    plain_meta(rlang::inject(targets::tar_meta(fields = !!fields, targets_only = targets_only, store = store))),
+    plain_meta(withCallingHandlers(
+      rlang::inject(targets::tar_meta(fields = !!fields, targets_only = targets_only, store = store)),
+      # Its empty table is the answer; the run summary's time left counts on it.
+      message = function(m) if (grepl("No local metadata", conditionMessage(m), fixed = TRUE)) invokeRestart("muffleMessage")
+    )),
     error = function(e) NULL
   )
 }
