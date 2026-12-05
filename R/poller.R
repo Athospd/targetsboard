@@ -459,7 +459,8 @@ sourced_paths <- function(script, unfollowed = FALSE) {
   # Variables set to a path at the top level, in order, as
   # `judicial <- file.path(dirname(tar_path_script()), "judicial")`.
   for (x in exprs) {
-    if (is.call(x) && length(x) == 3 && is.name(x[[2]]) && as.character(x[[1]]) %in% c("<-", "=")) {
+    if (is.call(x) && length(x) == 3 && (identical(x[[1]], as.name("<-")) || identical(x[[1]], as.name("="))) &&
+        is.name(x[[2]]) && nzchar(as.character(x[[2]]))) {
       value <- literal(x[[3]])
       if (length(value)) vars[[as.character(x[[2]])]] <- value
     }
