@@ -26,7 +26,7 @@ active_run <- function() {
   # that ended without targets recording it, left with Q in the debugger:
   # its session lives on. mark_run_ended() now removes its lock (#279); a
   # store it marked before, with this file, still counts as ended (#257).
-  marker <- file.path(config_get("store"), "user", "targetsboard_ended")
+  marker <- file.path(targets::tar_config_get("store"), "user", "targetsboard_ended")
   ended <- if (file.exists(marker)) tryCatch(readLines(marker, warn = FALSE), error = function(e) NULL)
   if (identical(ended, info$value[match(c("pid", "created"), info$name)])) return(NULL)
   handle
