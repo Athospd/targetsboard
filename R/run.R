@@ -26,7 +26,7 @@ active_run <- function() {
   # that ended without targets recording it, left with Q in the debugger:
   # its session lives on. mark_run_ended() now removes its lock (#279); a
   # store it marked before, with this file, still counts as ended (#257).
-  marker <- file.path(targets::tar_config_get("store"), "user", "targetsboard_ended")
+  marker <- file.path(config_get("store"), "user", "targetsboard_ended")
   ended <- if (file.exists(marker)) tryCatch(readLines(marker, warn = FALSE), error = function(e) NULL)
   if (identical(ended, info$value[match(c("pid", "created"), info$name)])) return(NULL)
   handle
@@ -124,7 +124,7 @@ run_error <- function(process) {
 #' @return The session's pid, or `NULL` when the error is another, or the
 #'   lock is a pipeline process's, which may well be running.
 #' @noRd
-session_lock <- function(error, store = targets::tar_config_get("store")) {
+session_lock <- function(error, store = config_get("store")) {
   if (is.null(error) || !grepl("is already running a {targets} pipeline", error, fixed = TRUE)) return(NULL)
   handle <- recorded_handle(store)
   if (is.null(handle) || !interactive_r(handle)) return(NULL)
@@ -132,7 +132,7 @@ session_lock <- function(error, store = targets::tar_config_get("store")) {
 }
 
 # The live process tar_process() records, or NULL.
-recorded_handle <- function(store = targets::tar_config_get("store")) {
+recorded_handle <- function(store = config_get("store")) {
   info <- tryCatch(targets::tar_process(store = store), error = function(e) NULL)
   pid <- if (!is.null(info)) suppressWarnings(as.integer(info$value[info$name == "pid"]))
   if (length(pid) != 1 || is.na(pid)) return(NULL)
@@ -150,7 +150,7 @@ recorded_handle <- function(store = targets::tar_config_get("store")) {
 #' runs on base R only.
 #' @param fields Character: the fields, or NULL for all.
 #' @noRd
-read_meta <- function(fields = NULL, targets_only = FALSE, store = targets::tar_config_get("store")) {
+read_meta <- function(fields = NULL, targets_only = FALSE, store = config_get("store")) {
   tryCatch(
     plain_meta(withCallingHandlers(
       rlang::inject(targets::tar_meta(fields = !!fields, targets_only = targets_only, store = store)),

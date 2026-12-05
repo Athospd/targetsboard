@@ -26,12 +26,15 @@ run_ui <- function(id) {
 #' @param log `function(code)`: logs an action's R code (console_log()).
 #' @param tar_meta Reactive: the metadata the board polls, to invalidate
 #'   only targets with a record (#252); `NULL` leaves the names as asked.
+#' @param config_error Reactive: why _targets.yaml doesn't parse, or `NULL`:
+#'   Run and Invalidate wait for it to parse (#579).
 #' @return A list of reactives: `show_problem`, the target whose problem a
 #'   run's notification asks to show; `stopped`, when Stop ended the last
 #'   run, or NULL (#348); `queued`, the targets waiting for the
 #'   run going to end (#106).
 #' @noRd
-run_server <- function(id, backend, board, running, action, log = function(code) NULL, tar_meta = NULL) {
+run_server <- function(id, backend, board, running, action, log = function(code) NULL, tar_meta = NULL,
+                       config_error = shiny::reactive(NULL)) {
   stopifnot(
     !shiny::is.reactive(backend), shiny::is.reactive(board), shiny::is.reactive(running),
     shiny::is.reactive(action), is.null(tar_meta) || shiny::is.reactive(tar_meta)
@@ -42,11 +45,12 @@ run_server <- function(id, backend, board, running, action, log = function(code)
 
     shiny::observe({
       is_running <- running()
-      shiny::updateActionButton(session, "all", disabled = is_running)
+      broken <- !is.null(config_error())
+      shiny::updateActionButton(session, "all", disabled = is_running || broken)
       shiny::updateActionButton(session, "stop", disabled = !is_running)
       shiny::updateActionButton(
         session, "invalidate_all",
-        disabled = is_running || length(board_targets(board()$x$nodes)) == 0
+        disabled = is_running || broken || length(board_targets(board()$x$nodes)) == 0
       )
     })
 
@@ -100,7 +104,7 @@ run_server <- function(id, backend, board, running, action, log = function(code)
       runner$stopped <- FALSE
       stopped_at(NULL)
     }
-    shiny::observeEvent(input$all, launch_run())
+    shiny::observeEvent(input$all, if (is.null(config_error())) launch_run())
 
     # Stops the run going, whoever started it.
     stopped_at <- shiny::reactiveVal(NULL)
@@ -225,6 +229,7 @@ run_server <- function(id, backend, board, running, action, log = function(code)
       shiny::showModal(invalidate_modal(recorded, session$ns, skipped = length(names) - length(recorded)))
     }
     shiny::observeEvent(input$invalidate_all, {
+      shiny::req(is.null(config_error()))
       names <- board_targets(board()$x$nodes)
       shiny::req(length(names) > 0)
       attr(names, "all") <- TRUE # for the Console: tar_invalidate(everything())
@@ -253,6 +258,7 @@ run_server <- function(id, backend, board, running, action, log = function(code)
     shiny::observeEvent(action(), {
       chosen <- action()
       shiny::req(input_name(chosen$action))
+      if (chosen$action %in% c("run", "invalidate")) shiny::req(is.null(config_error()))
       nodes <- as.character(unlist(chosen$nodes %||% chosen$node))
       # Run and Invalidate are for targets: a function or a global in a
       # selected group is left out (#305).

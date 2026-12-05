@@ -86,7 +86,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
   )
   shiny::moduleServer(id, function(input, output, session) {
     previews <- backend$previews
-    store <- function() targets::tar_config_get("store")
+    store <- function() config_get("store")
     # The target, its branch named by its input when that's short (#479).
     # The labels change with the metadata, which these renders follow anyway.
     labels_of <- function(name) shiny::isolate(branch_labels())(name)

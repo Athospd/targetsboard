@@ -1,5 +1,11 @@
 # targetsboard (development version)
 
+* A `_targets.yaml` that stops parsing while the board is open (a duplicate
+  key, a tab) no longer closes the board (#579). The board keeps what it
+  last read, greyed, says why, and holds back Run, Invalidate and the
+  project switch until the file parses again; then it carries on.
+  `tar_board()` started on such a file stops at once and says why.
+
 * A branch's Inputs section, and Reproduce for a branch, work for scripts
   that find their files through `tar_path_script()`, such as the `judicial`
   example run from the installed package (#570). The board gives

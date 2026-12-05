@@ -161,7 +161,7 @@ stan_fit_health <- function(name, commands, meta, read = stan_read()) {
 }
 
 # Reads a target's value from the store.
-stan_read <- function(store = targets::tar_config_get("store")) {
+stan_read <- function(store = config_get("store")) {
   function(name) targets::tar_read_raw(name, store = store)
 }
 

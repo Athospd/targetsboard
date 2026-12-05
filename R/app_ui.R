@@ -11,7 +11,7 @@
 #' @param layout The board's saved layout, from `read_board_layout()`, or NULL.
 #' @import shiny bslib
 #' @noRd
-app_ui <- function(metadata, script = targets::tar_config_get("script"), layout = NULL,
+app_ui <- function(metadata, script = config_get("script"), layout = NULL,
                    scripts = NULL) {
   shiny::tagList(
     add_external_resources(),

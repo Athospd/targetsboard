@@ -10,7 +10,7 @@
 # The widget reports it as `input$<inputId>_layout` and draws one given to
 # targetsboard(layout = ).
 
-board_layout_path <- function(store = targets::tar_config_get("store")) {
+board_layout_path <- function(store = config_get("store")) {
   file.path(store, "user", "targetsboard_layout.json")
 }
 
@@ -60,7 +60,7 @@ write_user_json <- function(x, path) {
 # whether the board drew the script with its functions and globals when
 # last left. A script is keyed by its path from the working directory, so
 # the store's folder can move with the project.
-board_settings_path <- function(store = targets::tar_config_get("store")) {
+board_settings_path <- function(store = config_get("store")) {
   file.path(store, "user", "targetsboard_settings.json")
 }
 

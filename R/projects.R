@@ -37,8 +37,8 @@ shows_projects <- function(projects = board_projects(active), active = active_pr
 }
 
 # A project's script and store, as targets resolves them (inherits too).
-project_script <- function(project = active_project()) targets::tar_config_get("script", project = project)
-project_store <- function(project = active_project()) targets::tar_config_get("store", project = project)
+project_script <- function(project = active_project()) config_get("script", project = project)
+project_store <- function(project = active_project()) config_get("store", project = project)
 
 # The scripts of the projects, for the script bar's suggestions: none when
 # the board doesn't show projects.
@@ -115,6 +115,13 @@ check_project <- function(project) {
   if (!rlang::is_string(project) || !nzchar(project)) {
     stop("`project` must be the name of a project, a string.", call. = FALSE)
   }
+  # A file that doesn't parse: say so before anything starts (#579). An
+  # open board instead keeps its last state (config_get()).
+  problem <- config_problem()
+  if (!is.null(problem)) {
+    stop(Sys.getenv("TAR_CONFIG", "_targets.yaml"), " doesn't parse, so the board can't tell the script and store: ",
+         cli::ansi_strip(problem), call. = FALSE)
+  }
   known <- board_projects("main")
   if (!project %in% known) {
     stop(
@@ -156,4 +163,39 @@ project_picker <- function(id, show, active = active_project(), listed = listed_
 # The line that makes the author's console follow a project.
 project_env_code <- function(project) {
   sprintf("Sys.setenv(TAR_PROJECT = %s)", deparse(project))
+}
+
+# targets::tar_config_get(), for the board: a _targets.yaml that stops
+# parsing while the board is open (a duplicate key, a tab) makes every read
+# error (#579). The board then keeps the last value read, and
+# config_problem() says why; with none read yet, targets' error stands.
+config_cache <- new.env(parent = emptyenv())
+config_get <- function(name, project = Sys.getenv("TAR_PROJECT", "main"), ...) {
+  key <- paste(name, project, Sys.getenv("TAR_CONFIG", "_targets.yaml"), getwd(), sep = "\r")
+  value <- tryCatch(targets::tar_config_get(name, project = project, ...), error = function(e) {
+    if (!exists(key, envir = config_cache, inherits = FALSE)) stop(e)
+    get(key, envir = config_cache, inherits = FALSE)
+  })
+  assign(key, value, envir = config_cache)
+  value
+}
+
+# Why _targets.yaml (TAR_CONFIG) doesn't parse, or NULL when it does or
+# there is none (#579).
+config_problem <- function() {
+  tryCatch({
+    targets::tar_config_projects()
+    NULL
+  }, error = function(e) conditionMessage(e))
+}
+
+# The notice for a _targets.yaml that doesn't parse (#579).
+config_error_text <- function(problem) {
+  message <- cli::ansi_strip(paste(problem, collapse = " "))
+  if (nchar(message) > 300) message <- paste0(substr(message, 1, 297), "...")
+  if (!grepl("[.!?]$", message)) message <- paste0(message, ".")
+  paste0(
+    "_targets.yaml doesn't parse: ", message, " The board keeps what it last read, and Run, Invalidate ",
+    "and the project switch wait until the file parses again."
+  )
 }

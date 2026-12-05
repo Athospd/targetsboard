@@ -8,8 +8,8 @@
 #' @param pattern Its pattern as text, as `tar_manifest()` gives it, or NA.
 #' @return A data frame, or NULL if targets can't tell.
 #' @noRd
-pattern_grid <- function(name, pattern = NA, script = targets::tar_config_get("script"),
-                         store = targets::tar_config_get("store")) {
+pattern_grid <- function(name, pattern = NA, script = config_get("script"),
+                         store = config_get("store")) {
   args <- list(name = as.symbol(name), store = store)
   if (length(pattern) == 1 && !is.na(pattern) && nzchar(pattern)) {
     args$pattern <- str2lang(pattern)
