@@ -1,7 +1,7 @@
 # A showcase for court data (#522): search court decisions, download one PDF
 # per process, read its text, chunk and embed it, load it all into a
-# database, and search it by meaning and by words. 14 targets; a branch per
-# process, labelled by its CNJ number.
+# database, and search it by meaning and by words. 16 targets (15 without
+# the report); a branch per process, labelled by its CNJ number.
 #
 # Offline, free and with no personal data by default:
 # - the "search" reads judicial/processes.csv, and the "downloads" copy
@@ -28,6 +28,10 @@
 #   is red in Problems, labelled by its CNJ number.
 #   An errored branch stays outdated, so pdf_file and what follows it
 #   show as outdated after each run, until that download answers.
+#   To fix it, in a copy (tar_board_example("judicial")): give its row in
+#   judicial/processes.csv a file in judicial/pdfs/, or delete the row, and
+#   run again. processes_csv is a file target, so the search reruns, then
+#   the downloads; only the new PDF is read and chunked again.
 # - 6238410-32.2023.8.13.0702 is a scanned PDF: pdf_text's branch builds,
 #   with 0 characters and a note, "no text layer: needs OCR", in its value.
 #   Not a warning: the document is a scan, nothing went wrong.
@@ -78,7 +82,9 @@ judicial_report <- function() {
 
 Filter(Negate(is.null), list(
   tar_target(search_terms, c("plano de sa\u00fade", "dano moral", "consumidor")),
-  tar_target(process_list, search_processes(search_terms, judicial)),
+  # A file target: edit processes.csv, and the search reruns (#589).
+  tar_target(processes_csv, file.path(judicial, "processes.csv"), format = "file"),
+  tar_target(process_list, search_processes(search_terms, processes_csv)),
   tar_target(cnj, process_list$cnj),
   tar_target(
     pdf_file, fetch_pdf(cnj, process_list, file.path(judicial, "pdfs"), file.path(db_dir, "pdfs")),
