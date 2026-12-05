@@ -2,6 +2,16 @@
 
 ## targetsboard (development version)
 
+- The Claude skill (`inst/skills/targetsboard`) knows 0.5.0
+  ([\#546](https://github.com/Athospd/targetsboard/issues/546)): give
+  the helpers the same `script` and `store` as `tar_make()`; read
+  [`tar_board_state()`](https://athospd.github.io/targetsboard/reference/tar_board_state.md)’s
+  timeline, hints, settings and Stan checks; treat a disagreement
+  between the board and targets as the board’s bug; the database cases
+  (dead stored or global connections, table changes targets can’t see,
+  lazy tables and `_targetsboard.R`, asking before querying); and the
+  example pipelines.
+
 - Stan previews
   ([\#443](https://github.com/Athospd/targetsboard/issues/443), phase
   3): a summary with R-hat or ESS opens on a Convergence tab, worst
