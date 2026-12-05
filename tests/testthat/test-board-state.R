@@ -160,6 +160,9 @@ test_that("a branch reproduces from its workspace, or from its slice (#332)", {
   # Its pattern stopped with the run, unrecorded: its slices can't be known.
   expect_error(tar_board_code(ok), "its pattern didn't finish")
   expect_match(tar_board_code(ok, "debug_run"), "names = \"y\"", fixed = TRUE)
+  # Invalidated, it has no metadata row: its pattern comes from progress (#575).
+  targets::tar_invalidate(targets::all_of(failed))
+  expect_match(tar_board_code(failed, "debug_run"), "names = \"y\"", fixed = TRUE)
 
   # A pattern that finished: a branch without a workspace reproduces from
   # its slice (#332), and as pasted gives the branch's value.

@@ -114,6 +114,12 @@ tar_board_code <- function(name, what = c("reproduce", "debug_run", "read"),
     meta <- read_meta(c("parent", "seed"))
     row <- if (!is.null(meta)) meta[meta$name == name, , drop = FALSE]
     parent <- if (!is.null(row) && nrow(row)) na_null(row$parent[1])
+    # No metadata row (an invalidated branch): progress keeps its pattern (#575).
+    if (is.null(parent)) {
+      progress <- tryCatch(targets::tar_progress(fields = "parent", store = store), error = function(e) NULL)
+      parent <- if (!is.null(progress)) na_null(progress$parent[progress$name == name][1])
+      if (identical(parent, name)) parent <- NULL # a target is its own parent there
+    }
     if (what == "read") return(read_code(name, store))
     if (what == "debug_run") {
       return(debug_run_code(name, script, run = parent %||% name, store = store, dir = board_dir()))
