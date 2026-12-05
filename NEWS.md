@@ -1,5 +1,11 @@
 # targetsboard (development version)
 
+* A copy button inside a dialog (Profile the whole run, a hint, a glimpse)
+  copies in an IDE's Viewer, such as Positron's (#577). Where the Clipboard
+  API is refused, the fallback's text box went outside the dialog, and the
+  dialog took focus back before the copy: nothing was copied, though the
+  button said it was.
+
 * A branch's Inputs section, and Reproduce for a branch, work for scripts
   that find their files through `tar_path_script()`, such as the `judicial`
   example run from the installed package (#570). The board gives

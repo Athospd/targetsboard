@@ -43,6 +43,19 @@ describe('copyText', () => {
     await expect(copyText('c')).resolves.toBeUndefined();
   });
 
+  it('puts the textarea inside the dialog of the button clicked (#577)', async () => {
+    vi.stubGlobal('navigator', {});
+    page(true);
+    const modal = { appendChild: vi.fn() };
+    const button = { closest: (sel) => (sel === '.modal' ? modal : null) };
+    await expect(copyText('e', button)).resolves.toBeUndefined();
+    expect(modal.appendChild).toHaveBeenCalled();
+    const outside = { closest: () => null };
+    const body = vi.spyOn(document.body, 'appendChild');
+    await expect(copyText('f', outside)).resolves.toBeUndefined();
+    expect(body).toHaveBeenCalled();
+  });
+
   it('rejects when neither route copies', async () => {
     vi.stubGlobal('navigator', {});
     page(false);
