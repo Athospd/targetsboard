@@ -19,10 +19,7 @@ one typo: in `forecast`'s command, change `Wind = 8` to `wind = 8`, then
 `tar_option_set(error = "continue")`.
 
 ```{r}
-file.copy(
-  system.file("examples", "pipelines", "targets_airquality.R", package = "targetsboard"),
-  "_targets.R"
-)
+targetsboard::tar_board_example("airquality")
 writeLines(sub("Wind = 8", "wind = 8", readLines("_targets.R"), fixed = TRUE), "_targets.R")
 targetsboard::tar_board()
 ```

@@ -19,10 +19,7 @@ The GIF uses the airquality example of [Get started](get-started.html), as
 it is. Its `clean` target warns: "37 days with no ozone reading dropped".
 
 ```{r}
-file.copy(
-  system.file("examples", "pipelines", "targets_airquality.R", package = "targetsboard"),
-  "_targets.R"
-)
+targetsboard::tar_board_example("airquality")
 targetsboard::tar_board()
 ```
 
