@@ -135,11 +135,11 @@ board's connection for a glimpse in its database, comes along.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [25] "torch"               </span>
 <span class="r-in"><span><span class="va">dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">script</span> <span class="op">&lt;-</span> <span class="fu">tar_board_example</span><span class="op">(</span><span class="st">"airquality"</span>, <span class="va">dir</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Copied the <span style="color: #0000BB;">"airquality"</span> example to <span style="color: #0000BB;">/tmp/RtmpATfhNG/file1ef8cfa19b</span>: 1 file.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Copied the <span style="color: #0000BB;">"airquality"</span> example to <span style="color: #0000BB;">/tmp/Rtmp4hZmqD/file1fb720e9acd8</span>: 1 file.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Open the board, then run it, both with `script =</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   "/tmp/RtmpATfhNG/file1ef8cfa19b/_targets.R", store =</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   "/tmp/RtmpATfhNG/file1ef8cfa19b/_targets"`: `targetsboard::tar_board()`, then</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   `targets::tar_make()`.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   "/tmp/Rtmp4hZmqD/file1fb720e9acd8/_targets.R", store =</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   "/tmp/Rtmp4hZmqD/file1fb720e9acd8/_targets"`: `targetsboard::tar_board()`,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   then `targets::tar_make()`.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">dir</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "_targets.R"</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">dir</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
