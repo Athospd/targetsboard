@@ -98,25 +98,28 @@ use the Shiny app object: `shiny::runApp(tar_board_app())`.
 
 ### Example pipelines
 
-The package comes with pipelines to try the board with. Run one from any
-folder: its store goes where `store` says, and nothing is written into the
-package.
+Copy one, run it, and fix what breaks:
 
 ```{r examples, eval = FALSE}
-script <- system.file("examples", "pipelines", "targets_judicial.R", package = "targetsboard")
-targetsboard::tar_board(script = script, store = "_targets_judicial")
-targets::tar_make(script = script, store = "_targets_judicial")
+targetsboard::tar_board_example("judicial")
+targetsboard::tar_board()
+targets::tar_make()
 ```
 
-The showcases: `judicial` (court decisions into a searchable database),
-`stan_demo`, `airquality`, `preview_gallery`, `database` and
-`and_tidymodels`; each needs the packages its script loads. From a clone,
-`inst/examples/pipelines/_targets.yaml` has them all as targets projects:
-`Sys.setenv(TAR_CONFIG = "inst/examples/pipelines/_targets.yaml", TAR_PROJECT = "bootstrap")`.
-To change one, copy it first: `tar_board_example("judicial")` puts it in
-the working folder as `_targets.R`, with its files. The
+It copies the script into the working folder as `_targets.R`, with its
+files in `judicial/`, and never overwrites a file: start in an empty
+folder, or give `path =`. It searches court decisions, downloads a PDF per
+process (a branch each), reads, chunks and embeds them into a database,
+and searches it. Offline; it needs pdftools, DBI, duckdb, dplyr, dbplyr
+and glue.
+
+One download times out on purpose: its branch is red. Reproduce it from
+its Value pane, give its row in `judicial/processes.csv` a PDF or delete
+the row, then invalidate `process_list` (targets doesn't watch that file)
+and run again: only the new PDF is read, and what follows rebuilds.
+`tar_board_example()` lists the other examples, and the
 [Example pipelines](https://athospd.github.io/targetsboard/articles/example-pipelines.html)
-article says what each one shows and needs.
+article says what each needs, and how to run one without copying it.
 
 ### The DAG widget in your own Shiny app
 
