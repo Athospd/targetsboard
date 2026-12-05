@@ -220,14 +220,29 @@ poller_why <- function(script, known = NULL, dead_kind = NULL) {
   # Functions keep their source, for one the board can't find as written (#551).
   old_source <- options(keep.source = TRUE)
   on.exit(options(old_source), add = TRUE)
+  # A project that hasn't run has no metadata: tar_meta() and tar_sitrep()
+  # then print targets' "No local metadata" message, so the board doesn't
+  # read it, and keeps that one message from tar_sitrep() (#562). Every other
+  # message from targets still shows.
+  has_meta <- file.exists(file.path(targets::tar_config_get("store"), "meta", "meta"))
   reasons <- tryCatch({
     network <- targets::tar_network(script = script, targets_only = FALSE, callr_function = NULL, envir = fresh())
-    meta <- targets::tar_meta(fields = "parent", targets_only = TRUE)
+    meta <- if (has_meta) targets::tar_meta(fields = "parent", targets_only = TRUE)
+    sitrep <- withCallingHandlers(
+      targets::tar_sitrep(script = script, callr_function = NULL, envir = fresh()),
+      message = function(m) {
+        if (!has_meta && startsWith(conditionMessage(m), "No local metadata")) invokeRestart("muffleMessage")
+      }
+    )
     list(
-      sitrep = as.data.frame(targets::tar_sitrep(script = script, callr_function = NULL, envir = fresh())),
+      sitrep = as.data.frame(sitrep),
       vertices = as.data.frame(network$vertices[, c("name", "type", "status")]),
       edges = as.data.frame(network$edges),
-      parents = as.data.frame(meta[!is.na(meta$parent), c("name", "parent")])
+      parents = if (has_meta) {
+        as.data.frame(meta[!is.na(meta$parent), c("name", "parent")])
+      } else {
+        data.frame(name = character(), parent = character())
+      }
     )
   }, error = function(e) {
     errors <<- c(errors, paste("Why outdated failed:", conditionMessage(e)))
@@ -332,7 +347,7 @@ poller_why <- function(script, known = NULL, dead_kind = NULL) {
   # Only small ones are read, a value of 64 KB at most in a local rds or qs
   # file (a duckdb connection takes 3 KB), and each once: `known` has the
   # last check's, by data hash. Nothing connects: dead_kind() reads classes.
-  dead <- if (is.function(dead_kind)) tryCatch({
+  dead <- if (is.function(dead_kind) && has_meta) tryCatch({
     meta <- targets::tar_meta(fields = c("type", "parent", "format", "repository", "bytes", "data"), targets_only = TRUE)
     small <- meta[meta$type %in% c("stem", "branch") & meta$format %in% c("rds", "qs", "qs2") &
                     meta$repository %in% "local" & !is.na(meta$data) & !is.na(meta$bytes) & meta$bytes <= 65536, ]

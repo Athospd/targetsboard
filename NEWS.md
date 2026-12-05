@@ -4,6 +4,11 @@
   depend on `tar_path_script()`, and no longer leaves them outdated for a
   plain `tar_make()` (#567). The run gave the script's absolute path where a
   plain run gives the path as passed.
+* On a project that hasn't run yet, `tar_board()` and `tar_board_state()`
+  no longer print targets' "No local metadata. Did you remember to run
+  tar_meta_download()?" (#562). The board doesn't read metadata that isn't
+  there, and keeps only that one message from `tar_sitrep()`; targets'
+  other messages and warnings still show.
 
 * A function's Value pane shows its code in more cases (#551). The board
   follows a file sourced through a path built from literals
