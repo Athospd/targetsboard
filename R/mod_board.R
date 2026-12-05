@@ -213,7 +213,17 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
                                 branch_labels = data$branch_labels)
     # Workers shows only when the pipeline uses crew (#137).
     uses_crew <- workers_server("workers", data$progress, data$manifest, data$controllers, data$crew)
-    shiny::observe(if (uses_crew()) bslib::nav_show("view", "workers") else bslib::nav_hide("view", "workers"))
+    first_hide <- TRUE
+    shiny::observe({
+      if (uses_crew()) return(bslib::nav_show("view", "workers"))
+      # Hidden while open, its pane would stay inactive and the board blank,
+      # even once shown again (#597): open Board first. The first hide comes
+      # at start, when a click in the page's first moment may not have
+      # reached input$view yet: Board, the default, opens then anyway.
+      if (first_hide || identical(shiny::isolate(input$view), "workers")) bslib::nav_select("view", "board")
+      first_hide <<- FALSE
+      bslib::nav_hide("view", "workers")
+    })
     internals_server("internals", board, shiny::reactive(shiny::reactiveValuesToList(input)))
 
     # The value preview: opened by a double-click on a target, its Value, or

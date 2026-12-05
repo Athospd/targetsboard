@@ -119,3 +119,21 @@ test_that("a manifest without resources sends every target to the default", {
   manifest <- data.frame(name = c("x", "z"), deployment = c("worker", "main"))
   expect_equal(target_controllers(manifest, "a"), c(x = "a", z = "main"))
 })
+
+test_that("the Workers tab hidden while it's open leaves the Board open, not a blank page (#597)", {
+  dir <- local_pipeline()
+  app <- local_board_app(dir, "workers-hidden-open")
+  app$wait_for_js("document.querySelector('.react-flow__node') !== null", timeout = 30000)
+  wait_script_read(app)
+  # As a click on Workers before the poller's first read: the tab is shown
+  # in the page's first moment, then hidden (no crew here).
+  link <- "document.querySelector(\".nav-link[data-value='workers']\")"
+  app$run_js(sprintf("%s.parentElement.style.display = ''; %s.click();", link, link))
+  app$wait_for_js(sprintf("%s.classList.contains('active')", link))
+  # The poller reads again: no crew, so the tab hides, and Board opens.
+  app$click(selector = "#board-script-refresh")
+  active <- "document.querySelector('.nav-link.active')?.dataset.value"
+  app$wait_for_js(sprintf("%s === 'board'", active), timeout = 30000)
+  pane <- "document.querySelector(\".tab-pane[data-value='board']\")"
+  expect_true(app$get_js(sprintf("getComputedStyle(%s).display !== 'none'", pane)))
+})
