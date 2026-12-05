@@ -23,6 +23,7 @@ board_sidebar_ui <- function(id) {
     functions_switch(shiny::NS(shiny::NS(id, "script"), "functions")),
     export_ui(shiny::NS(id, "export")),
     run_summary_ui(shiny::NS(id, "run_summary")),
+    shiny::uiOutput(shiny::NS(id, "other_run")),
     shiny::uiOutput(shiny::NS(id, "script_reading"), class = "tb-script-reading-output"),
     run_queue_ui(shiny::NS(shiny::NS(id, "run"), "queue"))
   )
@@ -56,6 +57,7 @@ board_ui <- function(id, metadata, script, scripts = NULL, layout = NULL) {
   ns <- shiny::NS(id)
   shiny::tagList(
     script_ui(ns("script"), script, scripts, search_ui(ns("search"))),
+    shiny::uiOutput(ns("project_hint")),
     board_tabs_ui(ns, metadata, layout)
   )
 }
@@ -123,6 +125,40 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
       running = data$running
     )
     board <- loaded$board
+
+    # A run in another store (#580): where it goes, the console line for
+    # this project, and Follow this run, which points the board at that
+    # store with the same script (board_config(), as tar_board(store = )).
+    current_store <- function() tryCatch(targets::tar_config_get("store"), error = function(e) NULL)
+    other <- watch_changes(function() {
+      store <- current_store()
+      if (is.null(store)) return(NULL)
+      other_runs(store, board_targets(board()$x$nodes))
+    }, ms = 2000)
+    output$other_run <- shiny::renderUI({
+      other_run_ui(other(), backend$project(), current_store(), session$ns("follow_run"))
+    })
+    shiny::observeEvent(input$follow_run, {
+      store <- input_name(input$follow_run)
+      shiny::req(store, store %in% other()$store)
+      if (is.null(getOption("targetsboard.config"))) options(targetsboard.config = user_config())
+      Sys.setenv(TAR_CONFIG = board_config(store, backend$project()))
+      backend$switch_project(backend$project(), backend$poller$script)
+    })
+    # Off main, the console line that runs this project, until hidden.
+    hint_hidden <- shiny::reactiveVal(FALSE)
+    shiny::observeEvent(backend$project(), {
+      store <- current_store()
+      hint_hidden(!is.null(store) && read_project_hint_hidden(board_settings_path(store)))
+    })
+    output$project_hint <- shiny::renderUI({
+      if (!hint_hidden()) project_hint_ui(backend$project(), session$ns("hide_project_hint"))
+    })
+    shiny::observeEvent(input$hide_project_hint, {
+      hint_hidden(TRUE)
+      store <- current_store()
+      if (!is.null(store)) write_project_hint_hidden(board_settings_path(store))
+    })
 
     # A target to show on the graph: from a table, a problem's links, or a
     # run's notification.
