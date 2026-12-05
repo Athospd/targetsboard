@@ -129,8 +129,10 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
         asked <<- NULL
       }
     })
+    picked <- FALSE # whether this focus asked for its branch (the canvas, Debug this branch)
     shiny::observeEvent(focused(), {
-      branch(if (identical(asked$pattern, focused())) as.integer(asked$position) else 1L)
+      picked <<- identical(asked$pattern, focused())
+      branch(if (picked) as.integer(asked$position) else 1L)
       asked <<- NULL
     }, priority = 10, ignoreNULL = FALSE)
     shiny::observeEvent(input$branch, branch(shiny::req(input_index(input$branch))))
@@ -295,7 +297,8 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       # A pattern: the branch picked, if one is (not all of them, branch 0).
       own <- target$pattern$branch_name %||% if (is.null(target$pattern)) name
       if (is.null(own)) return(NULL)
-      list(name = name, own = own, branch = !is.null(target$pattern), recorded = TRUE, pattern = FALSE)
+      list(name = name, own = own, branch = !is.null(target$pattern), recorded = TRUE, pattern = FALSE,
+           label = target$pattern$label %||% own)
     })
     # What the Debug section's code needs: its seed and workspace too.
     debug_details <- shiny::reactive({
@@ -325,24 +328,38 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
         workspace = workspace, stale = debug$own %in% workspaces$stale, slices = slices
       ))
     })
-    # Debug's open or closed, as the user left it, by target or branch: a
-    # rebuild keeps it, so one collapsed stays so (#242, #387).
-    debug_open <- list()
+    # Debug's open or closed: one choice for every target, kept in the board's
+    # settings (#565). Before any, it opens for a problem (#387). `shown` is
+    # what the last render drew: a <details> drawn open reports a toggle too,
+    # which isn't the user's.
+    debug_choice <- NULL # this session's, before the settings file: a store not made yet keeps none
+    shown <- NULL
     shiny::observeEvent(input$debug_toggle, {
-      debug_open[[input$debug_toggle$value]] <<- isTRUE(input$debug_toggle$open)
+      open <- isTRUE(input$debug_toggle$open)
+      if (identical(open, shown)) return()
+      shown <<- open
+      debug_choice <<- open
+      write_debug_open(open, board_settings_path(store()))
     })
     output$debug <- shiny::renderUI({
+      debug_poke()
       debug <- debug_details()
       if (is.null(debug)) return(NULL)
-      debug_ui(
+      open <- debug_choice %||% read_debug_open(board_settings_path(store())) %||% debug$problem
+      shown <<- open
+      scroll <- scroll_debug
+      scroll_debug <<- FALSE
+      shiny::tagList(debug_ui(
+        title = if (debug$branch) paste("Debug", intToUtf8(183), debug$label),
         debug$own, run = debug$name, command = debug$command, inputs = debug$inputs,
         seed = debug$seed, workspace = debug$workspace, stale = debug$stale, note = debug$note, slices = debug$slices,
         branch = debug$branch, script = backend$poller$script,
         store = store(), dir = normalizePath(getwd(), winslash = "/"),
         run_block = shiny::uiOutput(session$ns("debug_run")),
         profile_block = profile_ui(session$ns("profile")),
-        open = debug_open[[debug$own]] %||% debug$problem, toggle_input = session$ns("debug_toggle")
-      )
+        open = open, toggle_input = session$ns("debug_toggle")
+      ),
+      if (scroll) shiny::tags$script("document.querySelector('.tb-debug')?.scrollIntoView({block: 'start', behavior: 'smooth'});"))
     })
     # Profile it (#141): what Reproduce gives, under profvis. Not one that
     # errored: its profile would stop at the error.
@@ -444,11 +461,26 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       if (!has_problem(problem)) return(NULL)
       graph <- shiny::isolate(board())$x
       inputs <- intersect(graph$edges$from[graph$edges$to == name], board_targets(graph$nodes))
-      problem_ui(
-        problem, inputs, running = running(), script = backend$poller$script,
-        store = store(), dir = normalizePath(getwd(), winslash = "/"), ns = session$ns,
-        labels = labels_of(name)
-      )
+      problem_ui(problem, inputs, ns = session$ns, labels = labels_of(name))
+    })
+    # A pattern with failed branches opens on the first, unless the user
+    # asked for a branch (#565).
+    shiny::observeEvent(focused_problem(), {
+      positions <- vapply(focused_problem()$branches, function(b) as.integer(b$position %||% NA), integer(1))
+      positions <- positions[!is.na(positions)]
+      if (!picked && length(positions)) branch(positions[[1]])
+      picked <<- TRUE # once per focus: a new record doesn't move it
+    })
+    # "Debug this branch": Debug follows that branch, open, scrolled to.
+    scroll_debug <- FALSE
+    debug_poke <- shiny::reactiveVal(0) # draws Debug again for the branch it already shows
+    shiny::observeEvent(input$debug_branch, {
+      branch(as.integer(input$debug_branch))
+      picked <<- TRUE
+      debug_choice <<- TRUE
+      write_debug_open(TRUE, board_settings_path(store()))
+      scroll_debug <<- TRUE
+      debug_poke(debug_poke() + 1)
     })
 
     # The pane hides an empty block (index.css), and Shiny doesn't render a
@@ -792,15 +824,17 @@ settings_ui <- function(row) {
 #' @param toggle_input An input that gets `list(value = name, open)` when
 #'   the user opens or closes it (send_on_toggle()), to keep that through a
 #'   rebuild.
+#' @param title Its title: "Debug", or for a branch "Debug" and the branch's
+#'   label (#565).
 #' @noRd
 debug_ui <- function(name, run = name, command = NULL, inputs = character(), seed = NULL,
                      workspace = FALSE, stale = FALSE, branch = FALSE, note = NULL, slices = NULL, running = FALSE,
                      script = NULL,
                      store = NULL, dir = NULL, run_block = NULL, profile_block = NULL,
-                     open = FALSE, toggle_input = NULL) {
+                     open = FALSE, toggle_input = NULL, title = NULL) {
   if (length(command) != 1 || is.na(command)) command <- NULL
   details <- fold(
-    "Debug",
+    title %||% "Debug",
     class = "tb-command tb-fold-muted tb-debug", open = open,
     if (!is.null(note)) {
       shiny::tags$p(class = "tb-preview-note", note)

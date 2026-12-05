@@ -248,17 +248,17 @@ profile_run_code <- function(profiler = c("profvis", "proffer"), script = NULL, 
 #' The pane of a target's problem
 #'
 #' @param problem `target_problem()`.
+#' Its messages, traceback and inputs, and a pattern's failed branches with
+#' theirs; no code to copy: that is the Debug section's (debug_ui(), #565).
+#' Each failed branch has a "Debug this branch" link, which sends its
+#' position as `debug_branch`.
 #' @param inputs The ids of the targets it depends on directly.
-#' @param running Whether a run is going: no debug run then.
-#' @param script,store The board's script and store, and `dir` its folder:
-#'   for the code to copy.
 #' @param labels branch_labels() for a pattern: a branch by its input
 #'   (#479), or NULL.
 #' @param ns The preview module's namespace: its inputs' links send
 #'   `target_link` in it.
 #' @noRd
-problem_ui <- function(problem, inputs = character(), running = FALSE, script = NULL,
-                       store = NULL, dir = NULL, ns = identity, labels = NULL) {
+problem_ui <- function(problem, inputs = character(), ns = identity, labels = NULL) {
   shiny::tags$div(
     class = "tb-problem",
     `data-target` = problem$name,
@@ -295,14 +295,12 @@ problem_ui <- function(problem, inputs = character(), running = FALSE, script = 
             ),
             problem_details(branch, problem$functions),
             branch_inputs_section(branch$name, ns = ns), # the slices it failed on (#227)
-            if (branch$workspace) {
-              code_block(
-                "Reproduce", "reproduce",
-                reproduce_code(branch$name, problem$command, TRUE,
-                               script = script, store = store, dir = dir)
-              )
-            },
-            debug_run_block(branch$name, running, script, run = problem$name, store = store, dir = dir)
+            if (!is.na(branch$position)) {
+              shiny::tags$button(
+                type = "button", class = "tb-debug-branch btn btn-link btn-sm p-0", "Debug this branch"
+              ) |>
+                send_on_click(ns("debug_branch"), branch$position)
+            }
           )
         })
       )
