@@ -40,15 +40,14 @@ fetch_pdf <- function(cnj, processes, from, dir) {
 
 # ---- Text and chunks ---------------------------------------------------------
 
-# A PDF's text, one row. A scanned PDF has no text layer: it warns, and its
-# text is empty, so its chunks are none.
+# A PDF's text, one row. A scanned PDF has no text layer: its text is empty,
+# so its chunks are none, and its note says why. A note, not a warning:
+# nothing went wrong, the document is a scan (#569).
 read_decision <- function(cnj, pdf) {
   text <- paste(pdftools::pdf_text(pdf), collapse = "\n")
   text <- gsub("\u2212", "-", text, fixed = TRUE) # R's PDF device writes "-" as a minus sign
-  if (!nzchar(trimws(text))) {
-    warning(sprintf("%s has no text layer: needs OCR (e.g. tesseract::ocr()).", basename(pdf)), call. = FALSE)
-  }
-  data.frame(cnj = cnj, pages = pdftools::pdf_info(pdf)$pages, chars = nchar(text), text = text)
+  note <- if (!nzchar(trimws(text))) "A scan with no text layer: needs OCR (e.g. tesseract::ocr())." else NA_character_
+  data.frame(cnj = cnj, pages = pdftools::pdf_info(pdf)$pages, chars = nchar(text), note = note, text = text)
 }
 
 # Splits a decision's text into chunks of size characters, each starting

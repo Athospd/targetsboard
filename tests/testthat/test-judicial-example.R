@@ -59,5 +59,19 @@ test_that("the example runs from the installed package, anywhere, on the store i
   meta <- targets::tar_meta(store = "_targets_judicial", fields = "error")
   # Only the branch that fails by design: nothing for want of a path or store.
   expect_true(all(grepl("^pdf_file_", meta$name[!is.na(meta$error)])))
+  # The scan is a note in its value, not a warning (#569).
+  expect_true(all(is.na(targets::tar_meta(store = "_targets_judicial", fields = "warnings")$warnings)))
   expect_false(dir.exists("_targets"))
+})
+
+test_that("a scanned decision gets a note, not a warning (#569)", {
+  skip_if_not_installed("pdftools")
+  f <- judicial_functions()
+  pdfs <- system.file("examples", "pipelines", "judicial", "pdfs", package = "targetsboard")
+  expect_no_warning(scan <- f$read_decision("6238410-32.2023.8.13.0702", file.path(pdfs, "6238410-32.2023.8.13.0702.pdf")))
+  expect_equal(scan$chars, 0)
+  expect_match(scan$note, "no text layer: needs OCR", fixed = TRUE)
+  text <- f$read_decision("1023456-50.2023.8.26.0100", file.path(pdfs, "1023456-50.2023.8.26.0100.pdf"))
+  expect_gt(text$chars, 0)
+  expect_true(is.na(text$note))
 })
