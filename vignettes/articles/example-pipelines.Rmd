@@ -31,6 +31,28 @@ removes the store; the files beside it stay until you delete them.
 Each example needs the packages its script loads, listed at its top.
 Open it with `file.edit(script)`.
 
+## Make it yours
+
+Run from the package, an example's files can't be changed. To change its
+functions, data or models, and watch what reruns, copy it first:
+
+```{r}
+targetsboard::tar_board_example("judicial")
+targets::tar_make()
+targetsboard::tar_board()
+```
+
+It copies the script into the working folder as `_targets.R`, with the
+files it reads (here `judicial/`, with `functions.R`), so a plain
+`tar_make()` and `tar_board()` run it: no `setwd()`, no arguments. Edit
+`judicial/functions.R`, and the board shows the targets that use what you
+changed go outdated.
+
+It never overwrites a file: in a folder that has a `_targets.R`, give it
+another folder with `path =`, then give targets and the board that
+script and a store. `tar_board_example()` lists the examples. Only
+`randomly_breaking` can't be copied: it reads a file outside its folder.
+
 ## The showcases
 
 | Name | What it is | Needs |

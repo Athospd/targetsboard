@@ -29,6 +29,7 @@ reference:
   - tar_board
   - tar_board_app
   - tar_board_export
+  - tar_board_example
 - title: Previews
   desc: How a target's value shows in the Value pane, and your own methods in `_targetsboard.R`.
   contents:
