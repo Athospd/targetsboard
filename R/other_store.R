@@ -53,7 +53,7 @@ other_run_ui <- function(runs, project, store, follow_input) {
         )),
         if (runs$follow[i]) {
           shiny::tags$button(
-            type = "button", class = "btn btn-sm btn-outline-secondary ms-1 tb-follow-run",
+            type = "button", class = "btn btn-sm btn-warning ms-1 tb-follow-run",
             "Follow this run"
           ) |> send_on_click(follow_input, runs$store[i])
         }
