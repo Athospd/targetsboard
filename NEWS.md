@@ -8,6 +8,11 @@
   "Its inputs aren't known: the pipeline changed since it ran" on a green
   pipeline.
 
+* A run with Keep going or Stop at warnings no longer rebuilds targets that
+  depend on `tar_path_script()`, and no longer leaves them outdated for a
+  plain `tar_make()` (#567). The run gave the script's absolute path where a
+  plain run gives the path as passed.
+
 * An errored target's Value pane shows Reproduce and Debug run once, in its
   Debug section (#565). The problem part keeps the error, traceback, inputs
   and failed branches, and each failed branch has a "Debug this branch"
@@ -36,6 +41,7 @@
   store and compile them there (#541). Run from the installed package, they
   compiled into it: a read-only library failed, and updating targetsboard
   deleted the executables, which made their targets outdated.
+
 * `tar_board_example()` copies an example pipeline to edit (#552): its
   script as `_targets.R`, with the files it reads, into the working folder
   (or `path`), so a plain `tar_board()`, then `targets::tar_make()`, run it,
@@ -124,6 +130,7 @@
   `PGHOST` is set. One download times out and one PDF is a scan, by design.
   Its GIF shows the run, the red branch, a PDF, the chunks, a glimpse of
   the database and the searches (#522).
+
 * Stan's checks reach the Problems pane and `tar_board_state()` (#443,
   phase 2): a fit that fails one gets a "Stan" row with its first problem
   and the other checks it failed, and a click opens its card with what to
@@ -163,6 +170,7 @@
   from BigQuery's dry run, which isn't billed: "BigQuery estimates it
   processes 1.5 GB" (#299, item 2). A failed or slow dry run says so, and
   the read can still run. bigrquery joins Suggests.
+
 * The board reads `_targetsboard.R` again whenever it changes, as it
   follows `_targets.R` (#473): a preview method written or edited while the
   board is open shows within a second, with no Refresh. A file that doesn't
@@ -173,6 +181,7 @@
   graph, and when a file target tracks the database it writes to, its
   Value pane says that every write reruns that file's readers once more
   (#299, item 9). `update_targetsboard_status()` gains `writes`.
+
 * A gt table previews as the table gt draws, with its formatting, in the
   Value pane and full-screen (#472). Its CSS is inline, so none of it
   reaches the board's page; a wide or long one scrolls in its box. gt joins
@@ -196,6 +205,7 @@
   `dbAppendTable()`, `dbCreateTable()`, `copy_to()`, and `dbExecute()` with
   a statement that writes. When the stored value is only `TRUE`, `NULL` or
   a row count, a hint says that targets tracks the value, not the table.
+
 * A lazy table can be glimpsed in its database (#299, item 2). Define
   `tar_board_connect(target, backend)` in `_targetsboard.R`, and the Value
   pane offers "Glimpse in the database" (its first 100 rows) and "Count
@@ -204,6 +214,7 @@
   to 30 s (`options(targetsboard.glimpse_timeout)`), with Cancel, and keeps
   the result for the session only, under a "Live from ..." banner. Without
   the function, the buttons are disabled beside a snippet to copy.
+
 * SQL files and sqltargets queries, offline (#299, item 3). A `.sql` file
   target shows its connection, from sqltargets' `-- !preview conn=` line,
   and the targets it reads, from its `-- tar_load()` comments, above the
@@ -231,6 +242,7 @@
 * The Log tab's timeline keeps one target after another on one lane when
   their times disagree by a few milliseconds, as they can on a busy
   machine (#492).
+
 * The performance hints look tidier and can be put away (#489). The run
   summary shows them as a small "3 hints" button whose tooltip says what
   they are; each hint is a fold, closed, that opens to its numbers, its code
@@ -251,6 +263,7 @@
   one line in the run summary after a run, and in `tar_board_state()$hints`.
   They read only the metadata and the manifest; a hint already applied
   never shows (#475).
+
 * The Log tab opens on a timeline of the last run: a bar per target it
   built, from its start to its end (`tar_meta()`'s `time` less its `seconds`), on lanes
   that keep overlapping targets apart, so a crew run shows how parallel it
@@ -259,6 +272,7 @@
   named as the canvas names them; a click shows the target on the board.
   The same rows are in `tar_board_state()$timeline`, for a script to plot.
   Lanes aren't workers: crew's own logs (#395) will tell those (#478).
+
 * A pattern's branches read as what they ran on: unfolded on the canvas,
   `map(post_files)`'s branches show as `404.rmd`, `about.rmd`, not as
   numbers, and the Value pane names a branch by its input next to its hash
@@ -267,19 +281,23 @@
   the metadata, or from the value when it's small and stored as rds or qs.
   Otherwise, as for a data frame's rows or a `cross()`, branches keep their
   numbers. The hash name stays in tooltips and in every piece of code (#479).
+
 * "Why it is outdated" still names the function that changed after a run
   that built only some of its targets: the ones left outdated said
   "Something it depends on changed." The board remembers it while it's open
   (targets keeps no older version of a function to compare with) (#457).
+
 * On Windows, the board no longer misses a change to the script now and
   then: reading the graph at the moment it was rewritten could fail, and the
   board kept the old graph until the next change (#466).
+
 * After a run, the run summary offers "Profile the whole run": the
   manual's profiling example, to copy into your console. It runs
   `tar_make()` in your session under profvis (its flame graph printed with
   `aggregate = TRUE`), or proffer without profvis, and tells the board when
   it ends, as a debug run does. It finds the time no single target shows:
   targets' own overhead, loading the store (#476).
+
 * The Script tab shows the pipeline-wide settings under "Where things are":
   `memory`, `garbage_collection`, `trust_timestamps`, the default `format`,
   `storage`, `retrieval`, `deployment` and `controller`, and `tar_make()`'s
@@ -287,6 +305,7 @@
   `_targets.yaml`. Each links to its help, and a value that isn't targets'
   default is marked. They're read in the script's process, and are in
   `tar_board_state()` too (#477).
+
 * Files a script sources in a loop over a folder, as
   `lapply(fs::dir_ls("pipelines/", glob = "*.R"), tar_source)` or
   `for (f in list.files("x", full.names = TRUE)) source(f)`, are found:
@@ -295,27 +314,33 @@
   `vapply()`, `Map()`, `purrr::walk()`, `purrr::map()` and `for`, over
   `list.files()`, `dir()`, `fs::dir_ls()` or `Sys.glob()` of a literal
   folder (#423).
+
 * `options(targetsboard.workers = )` set before `tar_board()` reaches the
   board: it was read in the board's own process, which never got it, so a
   `tar_make_future()` or `tar_make_clustermq()` run used the `plan()`'s
   workers, or 1 (#468).
+
 * `tar_board()` serves the board on port 8765 by default, not a random one,
   so the browser keeps its settings (theme, mode, sidebar, legend) from one
   start to the next, and its url can be bookmarked. When 8765 is in use,
   often by a board already running, it takes the next free port and says
   so. `port =` and `options(shiny.port = )` still choose (#465).
+
 * An airquality example pipeline, a small study of ozone in New York, for
   the website's articles: copy it with `system.file("examples", "pipelines",
   "targets_airquality.R", package = "targetsboard")`. The site gets its first
   article, "Get started" (#434).
+
 * The value's card opens on its first tab (its preview) again after a
   target with no value yet: that card's Command tab was kept as if picked,
   so every later card opened on Command (#453).
+
 * A stantargets example pipeline, the `stan` project of the examples'
   `_targets.yaml`: healthy and unhealthy fits, simulation studies, SBC
   ranks, several models in one call, a fit read by another call, and a
   model that doesn't compile. It's the ground for Stan support on the
   board (#443).
+
 * A short stantargets showcase, the `stan_demo` project of the examples'
   `_targets.yaml`: the eight schools model, centred and non-centred, fitted
   in one `tar_stan_mcmc()` call, with a plot of tau from both fits. Its GIF
@@ -335,10 +360,12 @@
   United and Zephyr (#437). A board that remembers one in the browser opens
   in the default theme; `options(targetsboard.theme = )` naming one is an
   unknown theme now, as for themes taken out before.
+
 * Until it has read the script once, the board says "Reading the script..."
   in the sidebar: why targets are outdated, their kinds and crew's workers
   come with that first read, seconds after the graph on a large script
   (#436).
+
 * A target that reads a database (DBI, dbplyr's `tbl(con, ...)`, sqltargets'
   `tar_sql()`, in its command or a function it calls) gets a quiet card in
   its Value pane: targets can't see a table change in the database, so it
@@ -437,14 +464,17 @@
   Code), with an icon next to each file there is: the script, the
   metadata, the progress and `_targets.yaml` (#401). The browser sends the
   row, and the board opens only a file the tab lists.
+
 * The Value pane's Debug section is there for a target with no record too:
   one never built, or invalidated. Its debug run builds it; its Reproduce
   takes its seed from its name, or says which inputs must be built first; a
   pattern with no branches yet gets its debug run (#277).
+
 * In the preview gallery example, `report_html` writes `page.html`: it and
   `report_qmd` both wrote `report.html`, so `report_qmd`'s Preview could
   show the other page (#350). The gallery's test no longer fails when the
   `cran_page` download does (#329).
+
 * An exported page has no full-screen buttons on its graph and value cards,
   whose tooltips logged errors without Shiny: opened from disk, its console
   is clean (#351).
