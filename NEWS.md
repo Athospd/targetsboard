@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* The Log's timeline draws a run without crew workers on one lane (#563):
+  a plain `tar_make()` builds one target at a time, so two bars whose
+  clocks overlap by more than a few milliseconds no longer open a second
+  lane. With crew, bars still pack into lanes.
+
 * The board notices a file target's file changing (#559): edit a data
   file, a `.sql` file or a `.stan` model read with `format = "file"`, and
   its target and what follows go outdated within seconds, as
