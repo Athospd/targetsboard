@@ -5,14 +5,17 @@
   last read, greyed, says why, and holds back Run, Invalidate and the
   project switch until the file parses again; then it carries on.
   `tar_board()` started on such a file stops at once and says why.
+
 * A copy button inside a dialog (Profile the whole run, a hint, a glimpse)
   copies in an IDE's Viewer, such as Positron's (#577). Where the Clipboard
   API is refused, the fallback's text box went outside the dialog, and the
   dialog took focus back before the copy: nothing was copied, though the
   button said it was.
+
 * `tar_board_code(branch, "debug_run")` runs the branch's pattern when the
   branch has no metadata, as after `tar_invalidate()` (#575). It gave the
   branch's own name to `tar_make(names = )`, which fails.
+
 * The `judicial` example's scanned PDF no longer raises a warning (#569).
   Its `pdf_text` branch builds with 0 characters and a note in its value,
   "A scan with no text layer: needs OCR", so the node has no warning mark.
