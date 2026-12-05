@@ -313,7 +313,10 @@ is_plain_vector <- function(x) is.null(dim(x)) && is.atomic(x)
 #' @rdname tar_board_preview
 #' @export
 tar_board_preview.data.frame <- function(x, target, ...) {
-  list(Rows = rows_view(x), Columns = columns_view(x))
+  views <- list(Rows = rows_view(x), Columns = columns_view(x))
+  # A Stan summary opens on its convergence (#443).
+  if (is_stan_summary(x)) views <- c(list(Convergence = stan_summary_view(x)), views)
+  views
 }
 
 #' @rdname tar_board_preview
