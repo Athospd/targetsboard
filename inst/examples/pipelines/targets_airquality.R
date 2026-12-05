@@ -3,10 +3,14 @@
 # weather variables, a slow model, plots and descriptions. Needs tarchetypes,
 # ggplot2 and broom.
 #
-# To try it in a folder of its own, copy it there as _targets.R:
+# To try it, copy it into an empty folder as _targets.R:
 #
-#   file.copy(system.file("examples", "pipelines", "targets_airquality.R", package = "targetsboard"), "_targets.R")
+#   targetsboard::tar_board_example("airquality")
 #   targetsboard::tar_board()
+#   targets::tar_make()
+#
+# clean warns on purpose: it drops the days with no ozone reading. Then
+# change fit_ozone()'s formula: only model and what follows rerun.
 #
 # Or, from a clone of this repository, as the "airquality" project:
 #
