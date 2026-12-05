@@ -335,9 +335,18 @@ function setUpSearch(box, spec) {
   if (box._tbSearch) return;
   box._tbSearch = true;
   box.settings.score = () => () => 1;
-  box.settings.render.option = (item, escape) =>
-    `<div class="tb-search-hit"><span class="tb-search-name">${escape(item.name)}</span>` +
-    `<span class="tb-search-where">${escape(item.field)}: ${escape(item.snippet)}</span></div>`;
+  // The target, a badge for where it matched (its full field as the
+  // tooltip: "function clean_rows"), the snippet, and "+N" for where else.
+  box.settings.render.option = (item, escape) => {
+    const also = item.also ? item.also.split(', ') : [];
+    const more = also.length
+      ? `<span class="tb-search-more" title="Also in: ${escape(item.also)}">+${also.length}</span>`
+      : '';
+    return `<div class="tb-search-hit"><span class="tb-search-name">${escape(item.name)}</span>` +
+      `<span class="badge rounded-pill text-body-secondary bg-body-tertiary border tb-search-field" title="${escape(item.field)}">` +
+      `${escape(item.field.split(' ')[0])}</span>` +
+      `<span class="tb-search-where">${escape(item.snippet)}</span>${more}</div>`;
+  };
   let query = '';
   box.on('type', (typed) => {
     query = typed;
