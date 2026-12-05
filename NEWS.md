@@ -4,6 +4,15 @@
   summary doesn't say, and that the fit's own Value pane counts its chains
   (#588). It pointed to "Stan's checks above", which aren't on that pane.
 
+* The Workers tab's last-run time is "worker time", in minutes and
+  seconds, with a tooltip (#591): it's `tar_crew()`'s seconds, summed over
+  a controller's workers, so it reads apart from the run's own length in
+  the run summary.
+
+* A stored arrow Dataset's Value pane shows its stored-value card, not
+  "Error: Invalid <FileSystemDataset>, external pointer to null" (#592):
+  a value whose shape can't be read gets its class without one.
+
 * The board notices a file target's file changing (#559): edit a data
   file, a `.sql` file or a `.stan` model read with `format = "file"`, and
   its target and what follows go outdated within seconds, as
