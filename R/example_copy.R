@@ -5,7 +5,8 @@
 #' one into a folder, as `_targets.R` with the files it reads (its
 #' functions, data, models, SQL), so you can change them and watch what
 #' reruns. Copied to the working folder, the default, it runs with no
-#' arguments: `targets::tar_make()`, then [tar_board()].
+#' arguments: [tar_board()] first, to watch the run live, then
+#' `targets::tar_make()`.
 #'
 #' It never overwrites a file: if one it would write is already there, it
 #' copies nothing and says which. An example's `_targetsboard.R`, the
@@ -14,8 +15,8 @@
 #' @param name The example, such as `"judicial"`, `"airquality"` or
 #'   `"database"`. Leave it out to list them.
 #' @param path The folder to copy it into, created if needed. In another
-#'   folder than the working one, give targets and the board its script and
-#'   a store: `tar_make(script = , store = )`.
+#'   folder than the working one, give the board and targets its script and
+#'   a store: `tar_board(script = , store = )`, `tar_make(script = , store = )`.
 #' @return The copied script's path, invisibly; with no `name`, the
 #'   examples' names.
 #' @examples
@@ -59,9 +60,9 @@ tar_board_example <- function(name, path = ".") {
   for (d in unique(dirname(to))) dir.create(d, recursive = TRUE, showWarnings = FALSE)
   file.copy(from, to, copy.date = TRUE)
   run <- if (normalizePath(path, mustWork = FALSE) == normalizePath(".", mustWork = FALSE)) {
-    "Run it: {.code targets::tar_make()}, then {.code targetsboard::tar_board()}."
+    "Open the board, then run it: {.code targetsboard::tar_board()}, then {.code targets::tar_make()}."
   } else {
-    "Run it: {.code targets::tar_make(script = \"{to[[1]]}\", store = \"{file.path(path, '_targets')}\")}, and the board with the same two."
+    "Open the board, then run it, both with {.code script = \"{to[[1]]}\", store = \"{file.path(path, '_targets')}\"}: {.code targetsboard::tar_board()}, then {.code targets::tar_make()}."
   }
   cli::cli_inform(c("v" = "Copied the {.val {name}} example to {.path {path}}: {length(to)} file{?s}.", "i" = run))
   invisible(to[[1]])

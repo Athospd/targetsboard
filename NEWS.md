@@ -2,8 +2,8 @@
 
 * `tar_board_example()` copies an example pipeline to edit (#552): its
   script as `_targets.R`, with the files it reads, into the working folder
-  (or `path`), so a plain `targets::tar_make()` and `tar_board()` run it
-  and its functions can be changed. It never overwrites a file. Run from
+  (or `path`), so a plain `tar_board()`, then `targets::tar_make()`, run it,
+  the board following the run live, and its functions can be changed. It never overwrites a file. Run from
   the installed package, an example couldn't be changed. With no name, it
   lists the examples. A new article, Example pipelines, says what each
   shows and needs.

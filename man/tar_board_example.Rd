@@ -11,8 +11,8 @@ tar_board_example(name, path = ".")
 \code{"database"}. Leave it out to list them.}
 
 \item{path}{The folder to copy it into, created if needed. In another
-folder than the working one, give targets and the board its script and
-a store: \code{tar_make(script = , store = )}.}
+folder than the working one, give the board and targets its script and
+a store: \code{tar_board(script = , store = )}, \code{tar_make(script = , store = )}.}
 }
 \value{
 The copied script's path, invisibly; with no \code{name}, the
@@ -24,7 +24,8 @@ installed package, but their files can't be changed there. This copies
 one into a folder, as \verb{_targets.R} with the files it reads (its
 functions, data, models, SQL), so you can change them and watch what
 reruns. Copied to the working folder, the default, it runs with no
-arguments: \code{targets::tar_make()}, then \code{\link[=tar_board]{tar_board()}}.
+arguments: \code{\link[=tar_board]{tar_board()}} first, to watch the run live, then
+\code{targets::tar_make()}.
 }
 \details{
 It never overwrites a file: if one it would write is already there, it

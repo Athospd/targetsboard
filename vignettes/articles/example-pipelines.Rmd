@@ -38,13 +38,14 @@ functions, data or models, and watch what reruns, copy it first:
 
 ```{r}
 targetsboard::tar_board_example("judicial")
-targets::tar_make()
 targetsboard::tar_board()
+targets::tar_make()
 ```
 
 It copies the script into the working folder as `_targets.R`, with the
 files it reads (here `judicial/`, with `functions.R`), so a plain
-`tar_make()` and `tar_board()` run it: no `setwd()`, no arguments. Edit
+`tar_board()` and `tar_make()` run it: no `setwd()`, no arguments. Open the
+board first, and it follows the run live, target by target. Edit
 `judicial/functions.R`, and the board shows the targets that use what you
 changed go outdated.
 
@@ -104,8 +105,8 @@ them all as targets projects, each with its own store:
 
 ```{r}
 Sys.setenv(TAR_CONFIG = "inst/examples/pipelines/_targets.yaml", TAR_PROJECT = "bootstrap")
-targets::tar_make()
 targetsboard::tar_board()
+targets::tar_make()
 ```
 
 See [Scripts and projects](scripts-and-projects.html) for how the board
