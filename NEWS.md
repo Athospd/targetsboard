@@ -5,10 +5,13 @@
   its target and what follows go outdated within seconds, as
   `tar_outdated()` says, without **Refresh**. Not during a run, whose end
   redraws anyway, and not a file inside a folder target.
-* The README and the Example pipelines article lead with
-  `tar_board_example("judicial")`, a copy you can change, and say how to
-  fix its red branch on purpose (#587). Running an example from the
-  package follows, for a look without copying.
+
+* The README and the articles get an example with
+  `tar_board_example("airquality")`, a copy you can change, and say what
+  to try: change `fit_ozone()`, and only the model and what follows rerun
+  (#587). Running an example from the package follows, for a look without
+  copying.
+
 * The judicial example tracks `judicial/processes.csv` as a file target
   (#589): in a copy, editing it fixes the red branch on purpose. Give the
   process a PDF, or delete its row, and run again.
