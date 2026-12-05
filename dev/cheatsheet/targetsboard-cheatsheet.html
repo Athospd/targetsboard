@@ -132,16 +132,17 @@ app &lt;- <b>tar_board</b>()      <span class="c"># opens in your browser</span>
 targets::tar_make()       <span class="c"># the board follows along</span>
 browseURL(attr(app, "url")) <span class="c"># reopen a closed tab</span>
 app$kill()                <span class="c"># or the ⏻ button</span></pre>
-        <p>Like <code>tar_watch()</code>, it reads the project's script and store (<code>_targets.R</code>, <code>_targets/</code>, or what <code>_targets.yaml</code> says) and serves on port <b>8765</b>, or the next free one.</p>
+        <p>Like <code>tar_watch()</code>, it reads the project's script and store, and serves on port <b>8765</b>, or the next free one.</p>
         <table class="t">
           <tr><td>script =</td><td>the targets script to draw</td></tr>
+          <tr><td>store =</td><td>its store, as <code>tar_make(store = )</code> takes it</td></tr>
           <tr><td>scripts =</td><td>other scripts offered in the Script field</td></tr>
           <tr><td>project =</td><td>a <code>_targets.yaml</code> project (default <code>TAR_PROJECT</code>)</td></tr>
           <tr><td>targets_only =</td><td><code>FALSE</code> also draws functions and globals</td></tr>
           <tr><td>port =, host =</td><td>default <code>8765</code>, <code>127.0.0.1</code></td></tr>
           <tr><td>browse = FALSE</td><td>don't open the browser</td></tr>
         </table>
-        <p class="note">In the foreground, or to deploy: <code>shiny::runApp(<b>tar_board_app</b>())</code>.</p>
+        <p class="note">To deploy: <code>shiny::runApp(<b>tar_board_app</b>())</code>. Pipelines to try: the Example pipelines article.</p>
       </section>
 
       <section>

@@ -39,6 +39,11 @@ It prints a summary, and the object holds:
 - `problems`: `name`, `error`, `warnings`, without colour codes;
 - `outdated`: for each outdated target, the board's sentences saying why
   ("Its command changed.", "Upstream, `a` is outdated.");
+- `timeline`: the last run, a bar per target with its start and end, and
+  `hints`: the targets manual's performance advice that fits these builds.
+  Start here when the user asks why a run is slow;
+- `settings`: the pipeline-wide settings and where each is set;
+- `stan`: for stantargets pipelines, Stan's checks of each built fit;
 - `errors`: anything it couldn't read, such as a script that fails to load.
 
 Quote its sentences to the user rather than guessing: they are what the
@@ -46,9 +51,20 @@ board's tooltips say, so you and the board agree. It reads the script in a
 separate process, as `tar_manifest()` does, so it takes a few seconds and
 runs nothing in the pipeline.
 
+The statuses are targets' own: the board never calls a target up to date
+when targets wouldn't. If the board and targets seem to disagree, read both
+(`targets::tar_outdated()`, `targets::tar_meta()`) and report it as a bug
+in the board, rather than explaining it away.
+
 **Projects.** If the folder has a `_targets.yaml` with several projects, the
 board may show any of them: pass `project = "name"` (or set `TAR_PROJECT`),
 and say which one you read.
+
+**A script or store of its own.** When the pipeline runs with
+`tar_make(script = , store = )`, give every helper the same two:
+`tar_board_state(script = , store = )`, `tar_board_code(..., script = ,
+store = )`, `tar_board(script = , store = )`. Without them they read the
+project's defaults, another store.
 
 ## 2. Find or open the board
 
@@ -217,6 +233,47 @@ If they'd rather keep the current pipeline as the default, don't make the
 new one `main`: say that with no `main`, targets quietly falls back to
 `_targets.R` and `_targets` ("could not find file _targets.R" once the
 script is renamed), and so does a misspelt `TAR_PROJECT`.
+
+## 9. Databases
+
+A pipeline that reads or writes a database has cases targets doesn't see:
+
+- **A stored connection is dead.** A target that returns a DBI connection,
+  a pool or an arrow Dataset builds fine; the targets that read it back
+  error ("Invalid connection"), and `state$problems` lists those, not the
+  one that stored it: look upstream for it. Open the connection
+  inside each target that uses it, with `on.exit(DBI::dbDisconnect(con))`,
+  `withr::with_db_connection()` or `tarchetypes::tar_hook_before()`.
+- **A global connection** (`con <- DBI::dbConnect(...)` at the top of the
+  script) opens on every `tar_make()`, `tar_outdated()` and board refresh,
+  and parallel workers get it dead. Same fix.
+- **A table change isn't a change to targets.** A target that queries a
+  table stays up to date after the table changes. Suggest a change check:
+  `tarchetypes::tar_change()`, `tarchetypes::tar_age()`,
+  `cue = tar_cue(mode = "always")`, or a `format = "file"` target on a
+  database file.
+- **A dbplyr lazy table** stores its query, not its rows:
+  `dbplyr::remote_query()` on `tar_read()`'s value shows the SQL with no
+  connection. To see rows, the board's "Glimpse in the database" uses
+  `tar_board_connect(target, backend)` from `_targetsboard.R`, in the
+  folder the board runs in (usually beside `_targets.R`): that file is the user's, so write or change it only when asked,
+  with a read-only connection and credentials read as the pipeline reads
+  them. Don't query the user's database yourself without asking: on a
+  warehouse it costs money.
+
+## 10. The example pipelines
+
+To try the board, or show a feature, use the pipelines it comes with,
+from any folder:
+
+```sh
+Rscript -e 'script <- system.file("examples", "pipelines", "targets_airquality.R", package = "targetsboard"); targets::tar_make(script = script, store = "_targets_airquality")'
+```
+
+Then `tar_board(script = script, store = "_targets_airquality")`. Others:
+`judicial`, `database`, `preview_gallery`, `and_tidymodels`, `bootstrap`,
+`stan_demo` (each needs the packages its script loads). Their stores, and
+the files they write beside them, go where `store` says.
 
 ## Running the user's code
 
