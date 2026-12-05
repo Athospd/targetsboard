@@ -1,5 +1,13 @@
 # targetsboard (development version)
 
+* A branch's Inputs section, and Reproduce for a branch, work for scripts
+  that find their files through `tar_path_script()`, such as the `judicial`
+  example run from the installed package (#570). The board gives
+  `targets::tar_branches()` the pattern from the manifest, so the script
+  isn't run again, which also opens the section faster. Before, it said
+  "Its inputs aren't known: the pipeline changed since it ran" on a green
+  pipeline.
+
 * On a project that hasn't run yet, `tar_board()` and `tar_board_state()`
   no longer print targets' "No local metadata. Did you remember to run
   tar_meta_download()?" (#562). The board doesn't read metadata that isn't

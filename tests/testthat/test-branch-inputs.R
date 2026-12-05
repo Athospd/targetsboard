@@ -184,3 +184,24 @@ test_that("a branch's Debug section reproduces it from its slices, with no works
   }, args = list(code = code, dir = dir))
   expect_equal(value, targets::tar_read(cr, branches = 1, store = file.path(dir, "_targets")), ignore_attr = TRUE)
 })
+
+test_that("a pattern's branches are read from its pattern, without running a script that finds its files from where it is (#570)", {
+  skip_on_cran()
+  withr::local_dir(withr::local_tempdir())
+  dir.create("sub")
+  writeLines("plus_one <- function(x) x + 1", "sub/f.R")
+  writeLines(c(
+    "library(targets)",
+    "source(file.path(dirname(tar_path_script()), 'f.R'))", # as the judicial example finds its files
+    "list(tar_target(x, 1:2), tar_target(y, plus_one(x), pattern = map(x)))"
+  ), "sub/pipe.R")
+  targets::tar_make(script = "sub/pipe.R", store = "sub/_targets", reporter = "silent")
+  # Run here, the script can't find f.R: targets' own lookup of the pattern fails.
+  expect_null(pattern_grid("y", script = "sub/pipe.R", store = "sub/_targets"))
+  grid <- pattern_grid("y", pattern = "map(x)", script = "sub/pipe.R", store = "sub/_targets")
+  expect_equal(names(grid), c("y", "x"))
+  expect_equal(nrow(grid), 2)
+  meta <- targets::tar_meta(fields = c("type", "children", "bytes"), store = "sub/_targets")
+  inputs <- branch_inputs(grid, grid$y[[2]], meta)
+  expect_equal(inputs[[1]]$index, 2)
+})
