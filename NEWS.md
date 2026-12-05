@@ -1,5 +1,14 @@
 # targetsboard (development version)
 
+* An errored target's Value pane shows Reproduce and Debug run once, in its
+  Debug section (#565). The problem part keeps the error, traceback, inputs
+  and failed branches, and each failed branch has a "Debug this branch"
+  link that points Debug at it, opens it and scrolls to it. Debug's title
+  names the branch, and an errored pattern opens on its first failed
+  branch. Debug's open or closed is now one choice for every target, kept
+  in the board's settings: close it once and it stays closed, across
+  targets and page reloads, until you open it again.
+
 * On a project that hasn't run yet, `tar_board()` and `tar_board_state()`
   no longer print targets' "No local metadata. Did you remember to run
   tar_meta_download()?" (#562). The board doesn't read metadata that isn't

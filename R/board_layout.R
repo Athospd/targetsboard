@@ -89,6 +89,19 @@ write_functions_shown <- function(script, shown, path = board_settings_path()) {
   write_user_json(settings, path)
 }
 
+# The Debug section's one open-or-closed choice, for every target (#565):
+# TRUE or FALSE as the user left it, or NULL before they chose.
+read_debug_open <- function(path = board_settings_path()) {
+  open <- read_board_settings(path)$debug_open
+  if (is.logical(open) && length(open) == 1 && !is.na(open)) open
+}
+
+write_debug_open <- function(open, path = board_settings_path()) {
+  settings <- read_board_settings(path)
+  settings$debug_open <- isTRUE(open)
+  write_user_json(settings, path)
+}
+
 is_board_layout <- function(layout) {
   is.list(layout) && is.list(layout$positions) &&
     all(vapply(layout$positions, \(p) is.numeric(p$x) && is.numeric(p$y), logical(1)))

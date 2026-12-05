@@ -77,10 +77,10 @@ test_that("a pattern's problem lists its failed branches, with their positions",
   expect_match(html, "Branches with problems: 1", fixed = TRUE)
   expect_match(html, "branch 2 of 3", fixed = TRUE)
   expect_no_match(html, ">Warnings<", fixed = TRUE)
-  expect_match(html, paste0("targets::tar_workspace(", branch$name, ")"), fixed = TRUE)
-  expect_match(html, paste0('debug_run_script(&quot;', branch$name), fixed = TRUE)
-  # A branch's debug run builds its pattern.
-  expect_match(html, "names = &quot;branch&quot;", fixed = TRUE)
+  # No code here: it's the Debug section's, which a link points at the branch (#565).
+  expect_no_match(html, "tar_workspace|debug_run_script|>Reproduce<")
+  expect_match(html, 'data-tb-input="debug_branch" data-tb-value="2"', fixed = TRUE)
+  expect_match(html, "Debug this branch", fixed = TRUE)
 })
 
 test_that("a pattern whose run stopped at a branch's error still shows that branch", {
@@ -118,7 +118,7 @@ test_that("the pane shows the problem; its code to copy is in Debug, with no deb
     workspace = TRUE, traceback = c("analyze(data)", "stats::lm(y ~ x)"),
     command = "analyze(data)", functions = "analyze", branches = list()
   )
-  html <- as.character(problem_ui(problem, c("data", "params"), script = "_targets.R"))
+  html <- as.character(problem_ui(problem, c("data", "params")))
   expect_match(html, ">Error<", fixed = TRUE)
   expect_match(html, 'data-target="params"', fixed = TRUE)
   expect_match(html, "1 call in packages", fixed = TRUE)
