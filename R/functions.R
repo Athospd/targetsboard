@@ -13,18 +13,12 @@
 function_definitions <- function(script, functions = TRUE) {
   none <- data.frame(name = character(), file = character(), line = integer(), code = character())
   if (is.null(script) || !file.exists(script)) return(none)
-  files <- unlist(lapply(sourced_paths(script), function(path) {
-    if (dir.exists(path)) {
-      sort(list.files(path, pattern = "\\.[Rr]$", recursive = TRUE, full.names = TRUE))
-    } else if (file.exists(path)) {
-      path
-    }
-  }))
+  files <- definition_files(script)
   is_definition <- function(x) {
     call_name(x) %in% c("<-", "=", "<<-") &&
       is.name(x[[2]]) && identical(is.call(x[[3]]) && identical(x[[3]][[1]], as.name("function")), functions)
   }
-  rows <- lapply(unique(c(files, script)), function(file) {
+  rows <- lapply(files, function(file) {
     exprs <- tryCatch(parse(file, keep.source = TRUE), error = function(e) NULL)
     keep <- vapply(exprs, is_definition, logical(1))
     if (!any(keep)) return(NULL)
@@ -40,6 +34,82 @@ function_definitions <- function(script, functions = TRUE) {
   out <- out[!duplicated(out$name, fromLast = TRUE), , drop = FALSE]
   rownames(out) <- NULL
   out
+}
+
+#' The files function_definitions() reads: the `.R` files of what the script
+#' sources, as tar_source() reads a folder, then the script.
+#' @param script Path to the targets script.
+#' @noRd
+definition_files <- function(script) {
+  files <- unlist(lapply(sourced_paths(script), function(path) {
+    if (dir.exists(path)) {
+      sort(list.files(path, pattern = "\\.[Rr]$", recursive = TRUE, full.names = TRUE))
+    } else if (file.exists(path)) {
+      path
+    }
+  }))
+  unique(c(files, script))
+}
+
+#' A function's code: as written (function_definitions()), else as the
+#' poller found it when it ran the script (#551)
+#'
+#' The poller's code has a file and line when R kept the function's source
+#' (a function made in `local({})` or an `if`). Without one (a function from
+#' a package, or made by a call such as `purrr::partial()`), it is R's
+#' deparse, and `file` says where it came from.
+#' @param name The function.
+#' @param defs function_definitions().
+#' @param ran The poller's `functions` (poller_why()), or NULL.
+#' @param others `function_definitions(script, functions = FALSE)`: the
+#'   assignment that made it, as `f <- purrr::partial(g)`.
+#' @return A row as function_definitions() gives, `line` NA for R's deparse;
+#'   or NULL.
+#' @noRd
+function_found <- function(name, defs, ran = NULL, others = NULL) {
+  row <- defs[defs$name == name, , drop = FALSE]
+  if (nrow(row) == 1) return(row)
+  fn <- ran[[name]]
+  if (is.null(fn$code)) return(NULL)
+  if (!is.null(fn$line)) return(data.frame(name = name, file = fn$file, line = as.integer(fn$line), code = fn$code))
+  made <- if (!is.null(others)) others$code[others$name == name]
+  call <- if (length(made) == 1) tryCatch(parse(text = made)[[1]][[3]], error = function(e) NULL)
+  where <- if (nzchar(fn$package %||% "") && !identical(fn$package, "R_GlobalEnv")) {
+    paste("from the", fn$package, "package")
+  } else if (is.call(call)) {
+    paste0("made by ", paste(deparse(call[[1]]), collapse = ""), "()")
+  } else {
+    "made when the script runs"
+  }
+  data.frame(name = name, file = where, line = NA_integer_, code = fn$code)
+}
+
+#' Why a function's or a global's code wasn't found (#551)
+#'
+#' A file the board reads that doesn't parse, and the sourcing calls whose
+#' path it can't follow; else that it's in neither the script nor what it
+#' sources.
+#' @param script Path to the targets script.
+#' @param what "This function's code" or "Its definition".
+#' @noRd
+code_missing_message <- function(script, what = "This function's code") {
+  files <- if (!is.null(script) && file.exists(script)) definition_files(script) else character()
+  errors <- vapply(files, function(file) {
+    tryCatch({
+      parse(file, keep.source = FALSE)
+      ""
+    }, error = function(e) conditionMessage(e))
+  }, character(1))
+  bad <- files[nzchar(errors)]
+  unfollowed <- if (length(files)) sourced_paths(script, unfollowed = TRUE) else character()
+  if (!length(bad) && !length(unfollowed)) {
+    return(paste(what, "wasn't found in the script or the files it sources."))
+  }
+  paste0(
+    what, " wasn't found. ",
+    if (length(bad)) paste0(paste(sprintf("%s doesn't parse: %s.", bad, sub("\\s+$", "", errors[nzchar(errors)])), collapse = " "), " "),
+    if (length(unfollowed)) paste0("The script sources files through a path the board can't follow: ", paste(unfollowed, collapse = "; "), ".")
+  )
 }
 
 #' A global object, as the script writes it, in a section: where it is, the
@@ -86,7 +156,8 @@ global_ui <- function(def, name, users = character(), hash = NULL, value = NULL,
     )
   )
   if (is.null(def) || nrow(def) != 1) {
-    return(shiny::tagList(dead, value_part, shiny::p("Its definition wasn't found in the script or the files it sources."), facts))
+    missing <- attr(def, "missing") %||% "Its definition wasn't found in the script or the files it sources."
+    return(shiny::tagList(dead, value_part, shiny::p(missing), facts))
   }
   shiny::tagList(
     dead,
@@ -110,11 +181,13 @@ global_ui <- function(def, name, users = character(), hash = NULL, value = NULL,
 #' @noRd
 function_ui <- function(fn, open = FALSE, editor_input = NULL) {
   if (is.null(fn) || nrow(fn) != 1) return(NULL)
-  where <- sprintf("%s:%d", fn$file, fn$line)
+  # Without a line, R's deparse, and where it came from (function_found()).
+  printed <- is.na(fn$line)
+  where <- if (printed) fn$file else sprintf("%s:%d", fn$file, fn$line)
   fold(
     shiny::tagList(shiny::tags$code(fn$name), " ", shiny::tags$span(class = "tb-function-where", where)),
-    code_block("As written", "function", fn$code,
-               open = if (!is.null(editor_input)) list(input = editor_input, name = fn$name)),
+    code_block(if (printed) "As R prints it, not as written" else "As written", "function", fn$code,
+               open = if (!is.null(editor_input) && !printed) list(input = editor_input, name = fn$name)),
     class = "tb-command tb-fold-muted tb-function", `data-function` = fn$name, open = open
   )
 }
