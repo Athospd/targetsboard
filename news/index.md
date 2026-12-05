@@ -2,6 +2,10 @@
 
 ## targetsboard (development version)
 
+- A lazy table’s summary in the Value pane reads `? × 3` rather than
+  `NA × 3`: its rows live in the database until **Count rows**
+  ([\#585](https://github.com/Athospd/targetsboard/issues/585)).
+
 - The search box’s list looks like the board’s other menus, from the
   theme’s colours
   ([\#576](https://github.com/Athospd/targetsboard/issues/576)):
