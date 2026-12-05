@@ -114,10 +114,7 @@ target that only warned; and the workspaces that Reproduce loads.</p>
 started</a>, as it is. Its <code>clean</code> target warns: “37 days
 with no ozone reading dropped”.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.copy</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"pipelines"</span>, <span class="st">"targets_airquality.R"</span>, package <span class="op">=</span> <span class="st">"targetsboard"</span><span class="op">)</span>,</span>
-<span>  <span class="st">"_targets.R"</span></span>
-<span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">targetsboard</span><span class="fu">::</span><span class="fu"><a href="../reference/tar_board_example.html">tar_board_example</a></span><span class="op">(</span><span class="st">"airquality"</span><span class="op">)</span></span>
 <span><span class="fu">targetsboard</span><span class="fu">::</span><span class="fu"><a href="../reference/tar_board.html">tar_board</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">

@@ -130,10 +130,7 @@ process, and opens in your browser. Your session stays free: run
 ozone in New York, copy the package’s example into an empty folder
 first:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.copy</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"pipelines"</span>, <span class="st">"targets_airquality.R"</span>, package <span class="op">=</span> <span class="st">"targetsboard"</span><span class="op">)</span>,</span>
-<span>  <span class="st">"_targets.R"</span></span>
-<span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">targetsboard</span><span class="fu">::</span><span class="fu"><a href="../reference/tar_board_example.html">tar_board_example</a></span><span class="op">(</span><span class="st">"airquality"</span><span class="op">)</span></span>
 <span><span class="fu">targetsboard</span><span class="fu">::</span><span class="fu"><a href="../reference/tar_board.html">tar_board</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>It needs tarchetypes, ggplot2 and broom.</p>
 </div>

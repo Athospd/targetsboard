@@ -40,10 +40,7 @@ in New York, copy the package’s example into an empty folder first:
 
 ``` r
 
-file.copy(
-  system.file("examples", "pipelines", "targets_airquality.R", package = "targetsboard"),
-  "_targets.R"
-)
+targetsboard::tar_board_example("airquality")
 targetsboard::tar_board()
 ```
 
