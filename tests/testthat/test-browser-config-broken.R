@@ -39,3 +39,18 @@ test_that("an empty _targets.yaml is valid: no notice", {
   expect_false(app$get_js("[...document.querySelectorAll('.shiny-notification')].some(n => n.innerText.includes(\"doesn't parse\"))"))
   expect_false(app$get_js("document.getElementById('board-run-all').disabled"))
 })
+
+test_that("a board started by tar_board() lives through a broken _targets.yaml (#579)", {
+  skip_on_cran()
+  dir <- local_pipeline()
+  writeLines(c("main:", "  store: _targets"), file.path(dir, "_targets.yaml"))
+  withr::local_dir(dir)
+  # Its later() check records the board: outside any session, an error there
+  # stopped the app.
+  app <- tar_board(port = parallelly::freePort(), browse = FALSE, verbose = FALSE)
+  withr::defer(if (app$is_alive()) app$kill())
+  Sys.sleep(5)
+  writeLines(c("main:", "  store: a", "main:", "  store: b"), "_targets.yaml")
+  Sys.sleep(6)
+  expect_true(app$is_alive())
+})
