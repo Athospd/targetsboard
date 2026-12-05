@@ -34,8 +34,23 @@ Load asks before drawing a script with more than 500 targets (see
 ## Projects
 
 A [targets project](https://books.ropensci.org/targets/projects.html) is an
-entry of `_targets.yaml` with its own script and store. The board follows
-them:
+entry of `_targets.yaml` with its own script and store. The GIF's folder
+has two:
+
+```yaml
+main:
+  script: _targets.R
+  store: _targets
+
+chain:
+  script: chain.R
+  store: _targets_chain
+```
+
+targets writes each entry for you:
+`targets::tar_config_set(script = "chain.R", store = "_targets_chain", project = "chain")`.
+
+The board follows them:
 
 - it starts on the project `TAR_PROJECT` names, `"main"` if unset, or on
   `tar_board(project = )`;
