@@ -2,6 +2,15 @@
 
 ## targetsboard (development version)
 
+- Stan previews
+  ([\#443](https://github.com/Athospd/targetsboard/issues/443), phase
+  3): a summary with R-hat or ESS opens on a Convergence tab, worst
+  R-hat first, with cells past Stan’s thresholds marked (R-hat above
+  1.01, ESS below 100 per chain); a stored fit shows a card of how it
+  was sampled (method, model, chains and iterations, adapt_delta,
+  max_treedepth, seed, Stan version, time), read from the fit itself,
+  with no cmdstanr needed.
+
 - Keep going after errors, Stop at warnings and debug runs work on
   scripts that find their files with
   [`targets::tar_path_script()`](https://docs.ropensci.org/targets/reference/tar_path_script.html),

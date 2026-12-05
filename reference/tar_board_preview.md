@@ -46,6 +46,9 @@ tar_board_preview(x, target, ...)
 # S3 method for class 'shiny.tag.list'
 tar_board_preview(x, target, ...)
 
+# S3 method for class 'CmdStanFit'
+tar_board_preview(x, target, ...)
+
 # S3 method for class 'data.frame'
 tar_board_preview(x, target, ...)
 
