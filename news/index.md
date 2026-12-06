@@ -2,6 +2,17 @@
 
 ## targetsboard (development version)
 
+- A theme of your own
+  ([\#614](https://github.com/Athospd/targetsboard/issues/614)):
+  `options(targetsboard.theme = )` takes a Bootstrap 5
+  [`bslib::bs_theme()`](https://rstudio.github.io/bslib/reference/bs_theme.html),
+  your project’s `_brand.yml` included
+  (`bs_theme(brand = "_brand.yml")`, with the `brand.yml` package). It
+  comes first in the picker as “Your theme”, and the canvas, statuses,
+  edges and controls take their colours from it, as for a Bootswatch
+  theme. The board warns when its page text reads under 4.5:1 on its
+  background, in either mode, and stops on a Bootstrap 4 theme.
+
 - The Options article has a Themes section
   ([\#434](https://github.com/Athospd/targetsboard/issues/434)): the
   theme picker and the light/dark button, what the browser remembers and

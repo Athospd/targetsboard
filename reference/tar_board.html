@@ -294,6 +294,13 @@ replace it: pick one in the top bar, and the browser remembers it. A dark
 theme, such as Darkly, keeps the page in dark mode and hides the switch.
 To start the board with a theme, whatever the browser remembers, set
 <code>options(targetsboard.theme = )</code> to its name, e.g. <code>"Cosmo"</code>.</p>
+<p>A theme of your own: set the option to a Bootstrap 5
+<code><a href="https://rstudio.github.io/bslib/reference/bs_theme.html" class="external-link">bslib::bs_theme()</a></code>, e.g. <code>bslib::bs_theme(version = 5, primary = "#7b2cbf")</code>, or your project's brand,
+<code>bslib::bs_theme(version = 5, brand = "_brand.yml")</code> (with the <code>brand.yml</code>
+package). It comes first in
+the picker as "Your theme", and the board takes its colours from it. The
+board's own themes are checked for readable text everywhere; yours only
+warns when its page text reads under 4.5:1 on its background.</p>
     </div>
     <div class="section level2">
     <h2 id="files-it-writes">Files it writes<a class="anchor" aria-label="anchor" href="#files-it-writes"></a></h2>

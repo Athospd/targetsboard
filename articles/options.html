@@ -139,7 +139,9 @@ to the board’s own process.</p>
 <td>none: the browser’s last pick, else
 <code>"Targets board"</code>
 </td>
-<td>Starts the board on this theme, whatever the browser remembers.</td>
+<td>Starts the board on this theme, whatever the browser remembers: one
+of the names below, or a <code><a href="https://rstudio.github.io/bslib/reference/bs_theme.html" class="external-link">bslib::bs_theme()</a></code> of your
+own.</td>
 </tr>
 <tr class="even">
 <td><code>targetsboard.preview_bytes</code></td>
@@ -207,11 +209,25 @@ whatever the browser remembers; the mode is still the browser’s.</p>
 tables and the Value pane. A dark-only theme keeps the page dark and
 hides the light/dark button. An unknown name is an error when
 <code><a href="../reference/tar_board.html">tar_board()</a></code> starts.</p>
-<p>There is no theme of your own: the board doesn’t take a
-<code><a href="https://rstudio.github.io/bslib/reference/bs_theme.html" class="external-link">bslib::bs_theme()</a></code> or a <code>_brand.yml</code>. Each of its
-themes is checked for readable text on every part of the board, in light
-and dark mode, which a custom theme couldn’t be. Pick the closest one
-from the list.</p>
+<div class="section level3">
+<h3 id="a-theme-of-your-own">A theme of your own<a class="anchor" aria-label="anchor" href="#a-theme-of-your-own"></a>
+</h3>
+<p><code>targetsboard.theme</code> also takes a Bootstrap 5
+<code><a href="https://rstudio.github.io/bslib/reference/bs_theme.html" class="external-link">bslib::bs_theme()</a></code>:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>targetsboard.theme <span class="op">=</span> <span class="fu">bslib</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/bslib/reference/bs_theme.html" class="external-link">bs_theme</a></span><span class="op">(</span>version <span class="op">=</span> <span class="fl">5</span>, primary <span class="op">=</span> <span class="st">"#7b2cbf"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">targetsboard</span><span class="fu">::</span><span class="fu"><a href="../reference/tar_board.html">tar_board</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>Your project’s brand works the same way, with the
+<code>brand.yml</code> package:
+<code>bslib::bs_theme(version = 5, brand = "_brand.yml")</code>. The
+board doesn’t read a <code>_brand.yml</code> on its own.</p>
+<p>Your theme comes first in the picker as “Your theme”, and the canvas,
+the statuses, the edges and the controls take their colours from it, as
+for a Bootswatch theme. The board’s own themes are each checked for
+readable text on every part of the board; yours isn’t. It warns when
+your page text reads under 4.5:1 on its background, in light or dark
+mode, and a Bootstrap 4 theme is an error.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="where-the-board-listens">Where the board listens<a class="anchor" aria-label="anchor" href="#where-the-board-listens"></a>

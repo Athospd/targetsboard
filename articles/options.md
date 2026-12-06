@@ -17,7 +17,7 @@ targetsboard::tar_board()
 
 | Option | Default | What it does |
 |----|----|----|
-| `targetsboard.theme` | none: the browser’s last pick, else `"Targets board"` | Starts the board on this theme, whatever the browser remembers. |
+| `targetsboard.theme` | none: the browser’s last pick, else `"Targets board"` | Starts the board on this theme, whatever the browser remembers: one of the names below, or a [`bslib::bs_theme()`](https://rstudio.github.io/bslib/reference/bs_theme.html) of your own. |
 | `targetsboard.preview_bytes` | `100e6` (100 MB) | A value larger than this in the store is read only when you ask, from its pane ([Looking at values](https://athospd.github.io/targetsboard/articles/looking-at-values.md)). |
 | `targetsboard.confirm_nodes` | `500` | Load asks before drawing a script with more targets than this, which can use up the browser’s memory ([Finding your way in a large graph](https://athospd.github.io/targetsboard/articles/large-graph.md)). |
 | `targetsboard.workers` | the `plan()`’s literal `workers =`, else 1 | The workers of a run through `tar_make_future()` or `tar_make_clustermq()`, which the board uses when the script sets up future or clustermq. |
@@ -47,11 +47,27 @@ hides the light/dark button. An unknown name is an error when
 [`tar_board()`](https://athospd.github.io/targetsboard/reference/tar_board.md)
 starts.
 
-There is no theme of your own: the board doesn’t take a
-[`bslib::bs_theme()`](https://rstudio.github.io/bslib/reference/bs_theme.html)
-or a `_brand.yml`. Each of its themes is checked for readable text on
-every part of the board, in light and dark mode, which a custom theme
-couldn’t be. Pick the closest one from the list.
+### A theme of your own
+
+`targetsboard.theme` also takes a Bootstrap 5
+[`bslib::bs_theme()`](https://rstudio.github.io/bslib/reference/bs_theme.html):
+
+``` r
+
+options(targetsboard.theme = bslib::bs_theme(version = 5, primary = "#7b2cbf"))
+targetsboard::tar_board()
+```
+
+Your project’s brand works the same way, with the `brand.yml` package:
+`bslib::bs_theme(version = 5, brand = "_brand.yml")`. The board doesn’t
+read a `_brand.yml` on its own.
+
+Your theme comes first in the picker as “Your theme”, and the canvas,
+the statuses, the edges and the controls take their colours from it, as
+for a Bootswatch theme. The board’s own themes are each checked for
+readable text on every part of the board; yours isn’t. It warns when
+your page text reads under 4.5:1 on its background, in light or dark
+mode, and a Bootstrap 4 theme is an error.
 
 ## Where the board listens
 
