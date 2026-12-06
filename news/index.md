@@ -2,6 +2,14 @@
 
 ## targetsboard (development version)
 
+- During a `tar_make()` from the console, the board draws the graph
+  again once, when the run ends, as before
+  [\#608](https://github.com/Athospd/targetsboard/issues/608): it had
+  started to after each target’s record
+  ([\#621](https://github.com/Athospd/targetsboard/issues/621)). Console
+  changes to the store that aren’t a run (`tar_invalidate()`,
+  `tar_delete()`, `tar_prune()`) still show at once.
+
 - A new article, “Pipelines with cloud storage”
   ([\#434](https://github.com/Athospd/targetsboard/issues/434)): values
   in an AWS or Google Cloud bucket and their Download and preview, cloud
