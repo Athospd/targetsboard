@@ -179,7 +179,7 @@ To start the board with a theme, whatever the browser remembers, set
 
 A theme of your own: set the option to a Bootstrap 5
 \code{\link[bslib:bs_theme]{bslib::bs_theme()}}, e.g. \code{bslib::bs_theme(version = 5, primary = "#7b2cbf")}, or your project's brand,
-\code{bslib::bs_theme(version = 5, brand = "_brand.yml")} (with the brand.yml
+\code{bslib::bs_theme(version = 5, brand = "_brand.yml")} (with the \code{brand.yml}
 package). It comes first in
 the picker as "Your theme", and the board takes its colours from it. The
 board's own themes are checked for readable text everywhere; yours only

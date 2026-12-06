@@ -80,7 +80,7 @@
 #' A theme of your own: set the option to a Bootstrap 5
 #' [bslib::bs_theme()], e.g. `bslib::bs_theme(version = 5, primary =
 #' "#7b2cbf")`, or your project's brand,
-#' `bslib::bs_theme(version = 5, brand = "_brand.yml")` (with the brand.yml
+#' `bslib::bs_theme(version = 5, brand = "_brand.yml")` (with the `brand.yml`
 #' package). It comes first in
 #' the picker as "Your theme", and the board takes its colours from it. The
 #' board's own themes are checked for readable text everywhere; yours only
