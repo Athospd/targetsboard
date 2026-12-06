@@ -70,7 +70,11 @@ meta_server <- function(id, tar_meta, script_targets = shiny::reactive(NULL), st
         on_row_click = session$ns("row_clicked")
       )
     })
-    shiny::observeEvent(table_data(), reactable::updateReactable("table", data = table_data()), ignoreInit = TRUE)
+    # New data sends reactable back to page 1: keep the page it was on.
+    shiny::observeEvent(table_data(), {
+      page <- reactable::getReactableState("table", "page")
+      reactable::updateReactable("table", data = table_data(), page = page)
+    }, ignoreInit = TRUE)
 
     shiny::reactive(input_name(input$row_clicked))
   })
