@@ -525,6 +525,11 @@
 
 ## Bug fixes
 
+* The board follows changes to the store made outside it (#608):
+  `tar_invalidate()`, `tar_delete()` or `tar_prune()` in the console draw
+  the graph again, as `tar_visnetwork()` shows it. Before, the board kept
+  its old statuses until the script changed or a run ended.
+
 * A stored arrow Dataset's Value pane shows its stored-value card, not
   "Error: Invalid <FileSystemDataset>, external pointer to null" (#592):
   a value whose shape can't be read gets its class without one.
