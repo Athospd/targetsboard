@@ -10,12 +10,16 @@
   pipeline](https://athospd.github.io/targetsboard/articles/running.md):
 - [Looking at
   values](https://athospd.github.io/targetsboard/articles/looking-at-values.md):
+- [Reports and kinds of
+  target](https://athospd.github.io/targetsboard/articles/reports-and-kinds.md):
 - [When a target
   fails](https://athospd.github.io/targetsboard/articles/when-a-target-fails.md):
 - [Finding your way in a large
   graph](https://athospd.github.io/targetsboard/articles/large-graph.md):
 - [Scripts, projects and your
   editor](https://athospd.github.io/targetsboard/articles/scripts-and-projects.md):
+- [Functions and
+  globals](https://athospd.github.io/targetsboard/articles/functions-and-globals.md):
 - [Sharing a
   board](https://athospd.github.io/targetsboard/articles/sharing.md):
 - [Example
