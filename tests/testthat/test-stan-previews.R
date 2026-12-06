@@ -53,3 +53,11 @@ test_that("a fit's card says how it was sampled, from its metadata", {
   broken$metadata <- function() stop("no")
   expect_null(tar_board_preview(structure(broken, class = c("CmdStanMCMC", "CmdStanFit", "R6")), list()))
 })
+
+test_that("the Convergence caption says it assumes 4 chains, and where the fit's own checks are (#588)", {
+  summary <- data.frame(variable = c("mu", "tau"), rhat = c(1.002, 1.09), ess_bulk = c(900, 22), ess_tail = c(800, 25))
+  caption <- as.character(stan_summary_view(summary)[[1]])
+  expect_match(caption, "assuming 4 chains", fixed = TRUE)
+  expect_match(caption, "the fit's own Value pane count its chains", fixed = TRUE)
+  expect_false(grepl("checks above", caption, fixed = TRUE))
+})

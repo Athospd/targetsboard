@@ -19,8 +19,8 @@ is_stan_summary <- function(x) {
 #' thresholds marked
 #'
 #' A summary doesn't say how many chains ran: ESS is marked below 400, 100
-#' per chain for stantargets' default of 4. The Value pane's "Stan's checks"
-#' count them from the diagnostics.
+#' per chain for stantargets' default of 4, and the caption says so. The fit's
+#' Value pane's "Stan's checks" count them from the diagnostics (#588).
 #' @noRd
 stan_summary_view <- function(x) {
   shown <- as.data.frame(x)[, intersect(stan_summary_columns, names(x)), drop = FALSE]
@@ -40,7 +40,8 @@ stan_summary_view <- function(x) {
   htmltools::tagList(
     htmltools::tags$p(class = "tb-table-caption", paste(
       "Worst R-hat first. Marked: R-hat above 1.01, and ESS below 400",
-      "(100 per chain, for 4 chains: Stan's checks above count the fit's own)."
+      "(100 per chain, assuming 4 chains, stantargets' default: a summary doesn't say).",
+      "Stan's checks on the fit's own Value pane count its chains." # #588
     )),
     preview_table(shown, columns = columns[intersect(names(shown), names(columns))],
                   searchable = TRUE, sortable = TRUE, defaultPageSize = 25)

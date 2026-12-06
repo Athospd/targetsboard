@@ -79,7 +79,7 @@ tar_board_state <- function(script = targets::tar_config_get("script", project =
         performance_hints(read_meta(targets_only = TRUE), found$manifest, crew = length(found$controllers) > 0),
         read_hidden_hints(board_settings_path(store))
       ),
-      timeline = last_run_timeline(),
+      timeline = last_run_timeline(crew = length(found$controllers) > 0),
       errors = found$errors
     ), class = "tar_board_state")
   }))
