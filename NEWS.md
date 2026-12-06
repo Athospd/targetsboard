@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* Two new articles (#434): "Keyboard and mouse shortcuts", every key and
+  gesture the board answers to; and "What the board runs and writes", what
+  it reads on its own, what it runs only when asked, the files it writes
+  (in the store's `user/` folder and the session's temporary folder), and
+  who can reach it.
 * A new article, "Watching a run" (#434): the run summary, the legend and
   Times and Sizes, the Log tab's timeline and output, the Console tab, and
   the Workers tab for crew.
