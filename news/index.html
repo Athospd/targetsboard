@@ -33,6 +33,9 @@
     <li><h6 class="dropdown-header" data-toc-skip>Data and models</h6></li>
     <li><a class="dropdown-item" href="../articles/databases.html">Pipelines that use a database</a></li>
     <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Monitoring</h6></li>
+    <li><a class="dropdown-item" href="../articles/watching-a-run.html">Watching a run</a></li>
+    <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Debugging</h6></li>
     <li><a class="dropdown-item" href="../articles/reproduce-and-debug.html">Reproduce and debug a target</a></li>
     <li><a class="dropdown-item" href="../articles/patterns-and-branches.html">Patterns and branches</a></li>
@@ -43,6 +46,8 @@
     <li><a class="dropdown-item" href="../articles/faq.html">FAQ and troubleshooting</a></li>
     <li><a class="dropdown-item" href="../articles/claude-code.html">Working with Claude Code</a></li>
     <li><a class="dropdown-item" href="../articles/options.html">Options reference</a></li>
+    <li><a class="dropdown-item" href="../articles/keyboard-shortcuts.html">Keyboard and mouse shortcuts</a></li>
+    <li><a class="dropdown-item" href="../articles/what-the-board-does.html">What the board runs and writes</a></li>
     <li><a class="dropdown-item" href="../articles/board-file.html">Set up _targetsboard.R</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../GLOSSARY.html">Glossary</a></li>
@@ -69,7 +74,11 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="targetsboard-development-version">targetsboard (development version)<a class="anchor" aria-label="anchor" href="#targetsboard-development-version"></a></h2>
-<ul><li><p>The Workers tab no longer leaves the board blank (<a href="https://github.com/Athospd/targetsboard/issues/597" class="external-link">#597</a>). It starts hidden, until the board finds crew, so it can’t be opened in the page’s first moment; and if it hides while open (Refresh on a pipeline without crew), Board opens.</p></li>
+<ul><li><p>Two new articles (<a href="https://github.com/Athospd/targetsboard/issues/434" class="external-link">#434</a>): “Keyboard and mouse shortcuts”, every key and gesture the board answers to; and “What the board runs and writes”, what it reads on its own, what it runs only when asked, the files it writes (in the store’s <code>user/</code> folder and the session’s temporary folder), and who can reach it.</p></li>
+<li><p>A new article, “Watching a run” (<a href="https://github.com/Athospd/targetsboard/issues/434" class="external-link">#434</a>): the run summary, the legend and Times and Sizes, the Log tab’s timeline and output, the Console tab, and the Workers tab for crew.</p></li>
+<li><p>A Stan summary’s Convergence tab says it assumes 4 chains, since a summary doesn’t say, and that the fit’s own Value pane counts its chains (<a href="https://github.com/Athospd/targetsboard/issues/588" class="external-link">#588</a>). It pointed to “Stan’s checks above”, which aren’t on that pane.</p></li>
+<li><p>The Log’s timeline draws a run without crew workers on one lane (<a href="https://github.com/Athospd/targetsboard/issues/563" class="external-link">#563</a>): a plain <code>tar_make()</code> builds one target at a time, so two bars whose clocks overlap by more than a few milliseconds no longer open a second lane. With crew, bars still pack into lanes.</p></li>
+<li><p>The Workers tab no longer leaves the board blank (<a href="https://github.com/Athospd/targetsboard/issues/597" class="external-link">#597</a>). It starts hidden, until the board finds crew, so it can’t be opened in the page’s first moment; and if it hides while open (Refresh on a pipeline without crew), Board opens.</p></li>
 <li><p>A new article, “Set up _targetsboard.R” (<a href="https://github.com/Athospd/targetsboard/issues/434" class="external-link">#434</a>): what the file holds, where it goes (the folder the board runs in), when the board reads it, and what to keep out of it. Looking at values and the databases article now say it’s read again whenever it changes, not only on Refresh.</p></li>
 <li><p>The Workers tab’s last-run time is “worker time”, in minutes and seconds, with a tooltip (<a href="https://github.com/Athospd/targetsboard/issues/591" class="external-link">#591</a>): it’s <code>tar_crew()</code>’s seconds, summed over a controller’s workers, so it reads apart from the run’s own length in the run summary.</p></li>
 <li><p>A stored arrow Dataset’s Value pane shows its stored-value card, not “Error: Invalid <filesystemdataset>, external pointer to null” (<a href="https://github.com/Athospd/targetsboard/issues/592" class="external-link">#592</a>): a value whose shape can’t be read gets its class without one.</filesystemdataset></p></li>

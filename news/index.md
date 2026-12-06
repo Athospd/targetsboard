@@ -2,6 +2,30 @@
 
 ## targetsboard (development version)
 
+- Two new articles
+  ([\#434](https://github.com/Athospd/targetsboard/issues/434)):
+  “Keyboard and mouse shortcuts”, every key and gesture the board
+  answers to; and “What the board runs and writes”, what it reads on its
+  own, what it runs only when asked, the files it writes (in the store’s
+  `user/` folder and the session’s temporary folder), and who can reach
+  it.
+
+- A new article, “Watching a run”
+  ([\#434](https://github.com/Athospd/targetsboard/issues/434)): the run
+  summary, the legend and Times and Sizes, the Log tab’s timeline and
+  output, the Console tab, and the Workers tab for crew.
+
+- A Stan summary’s Convergence tab says it assumes 4 chains, since a
+  summary doesn’t say, and that the fit’s own Value pane counts its
+  chains ([\#588](https://github.com/Athospd/targetsboard/issues/588)).
+  It pointed to “Stan’s checks above”, which aren’t on that pane.
+
+- The Log’s timeline draws a run without crew workers on one lane
+  ([\#563](https://github.com/Athospd/targetsboard/issues/563)): a plain
+  `tar_make()` builds one target at a time, so two bars whose clocks
+  overlap by more than a few milliseconds no longer open a second lane.
+  With crew, bars still pack into lanes.
+
 - The Workers tab no longer leaves the board blank
   ([\#597](https://github.com/Athospd/targetsboard/issues/597)). It
   starts hidden, until the board finds crew, so it can’t be opened in

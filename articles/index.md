@@ -26,6 +26,11 @@
 - [Pipelines that use a
   database](https://athospd.github.io/targetsboard/articles/databases.md):
 
+### Monitoring
+
+- [Watching a
+  run](https://athospd.github.io/targetsboard/articles/watching-a-run.md):
+
 ### Debugging
 
 - [Reproduce and debug a
@@ -45,5 +50,9 @@
   Code](https://athospd.github.io/targetsboard/articles/claude-code.md):
 - [Options
   reference](https://athospd.github.io/targetsboard/articles/options.md):
+- [Keyboard and mouse
+  shortcuts](https://athospd.github.io/targetsboard/articles/keyboard-shortcuts.md):
+- [What the board runs and
+  writes](https://athospd.github.io/targetsboard/articles/what-the-board-does.md):
 - [Set up
   \_targetsboard.R](https://athospd.github.io/targetsboard/articles/board-file.md):

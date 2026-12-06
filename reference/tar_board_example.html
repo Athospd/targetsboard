@@ -45,6 +45,9 @@ targets::tar_make()."><meta property="og:image" content="https://athospd.github.
     <li><h6 class="dropdown-header" data-toc-skip>Data and models</h6></li>
     <li><a class="dropdown-item" href="../articles/databases.html">Pipelines that use a database</a></li>
     <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Monitoring</h6></li>
+    <li><a class="dropdown-item" href="../articles/watching-a-run.html">Watching a run</a></li>
+    <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Debugging</h6></li>
     <li><a class="dropdown-item" href="../articles/reproduce-and-debug.html">Reproduce and debug a target</a></li>
     <li><a class="dropdown-item" href="../articles/patterns-and-branches.html">Patterns and branches</a></li>
@@ -55,6 +58,8 @@ targets::tar_make()."><meta property="og:image" content="https://athospd.github.
     <li><a class="dropdown-item" href="../articles/faq.html">FAQ and troubleshooting</a></li>
     <li><a class="dropdown-item" href="../articles/claude-code.html">Working with Claude Code</a></li>
     <li><a class="dropdown-item" href="../articles/options.html">Options reference</a></li>
+    <li><a class="dropdown-item" href="../articles/keyboard-shortcuts.html">Keyboard and mouse shortcuts</a></li>
+    <li><a class="dropdown-item" href="../articles/what-the-board-does.html">What the board runs and writes</a></li>
     <li><a class="dropdown-item" href="../articles/board-file.html">Set up _targetsboard.R</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../GLOSSARY.html">Glossary</a></li>
@@ -136,10 +141,10 @@ board's connection for a glimpse in its database, comes along.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [25] "torch"               </span>
 <span class="r-in"><span><span class="va">dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">script</span> <span class="op">&lt;-</span> <span class="fu">tar_board_example</span><span class="op">(</span><span class="st">"airquality"</span>, <span class="va">dir</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Copied the <span style="color: #0000BB;">"airquality"</span> example to <span style="color: #0000BB;">/tmp/RtmpfVKtOu/file1fbf3adbf841</span>: 1 file.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Copied the <span style="color: #0000BB;">"airquality"</span> example to <span style="color: #0000BB;">/tmp/RtmpIJfuk4/file1eed369a350</span>: 1 file.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Open the board, then run it, both with `script =</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   "/tmp/RtmpfVKtOu/file1fbf3adbf841/_targets.R", store =</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   "/tmp/RtmpfVKtOu/file1fbf3adbf841/_targets"`: `targetsboard::tar_board()`,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   "/tmp/RtmpIJfuk4/file1eed369a350/_targets.R", store =</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   "/tmp/RtmpIJfuk4/file1eed369a350/_targets"`: `targetsboard::tar_board()`,</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   then `targets::tar_make()`.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">dir</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "_targets.R"</span>
