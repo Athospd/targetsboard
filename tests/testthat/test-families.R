@@ -157,3 +157,49 @@ test_that("a folded family's node acts on all its targets, two folded families a
   app$wait_for_value(input = "board-graph-flow_focused_node", ignore = list("fit_b"))
   expect_equal(app$get_value(input = "board-graph-flow_focused_node"), "fit_a")
 })
+
+test_that("a focused target's toolbar clears its family box's header and fold button (#610)", {
+  skip_if_not_installed("tarchetypes")
+  dir <- local_pipeline()
+  writeLines(c(
+    "library(targets)",
+    "library(tarchetypes)",
+    "mapped <- tar_map(values = list(k = c('a', 'b', 'c')), tar_target(fit, paste(data, k)))",
+    "list(tar_target(data, 1), mapped, tar_combine(all, mapped))"
+  ), file.path(dir, "_targets.R"))
+  app <- local_board_app(dir, "familyheader")
+  app$wait_for_js(sprintf("%s !== null", node_js("fit_c")), timeout = 30000)
+  app$wait_for_js("document.querySelector('.tb-family-header') !== null", timeout = 20000)
+  # Whether the shown toolbar overlaps the family's header.
+  overlaps <- paste0(
+    "(() => { const t = document.querySelector('.tb-node-toolbar').getBoundingClientRect();",
+    " const h = document.querySelector('.tb-family-header').getBoundingClientRect();",
+    " return !(t.right <= h.left || h.right <= t.left || t.bottom <= h.top || h.bottom <= t.top); })()"
+  )
+  # Every target in the box's top row: one at a time, focused.
+  top <- unlist(app$get_js(paste0(
+    "(() => { const y = (id) => document.querySelector(\".react-flow__node[data-id='\" + id + \"']\").getBoundingClientRect().top;",
+    " const ids = ['fit_a', 'fit_b', 'fit_c']; const m = Math.min(...ids.map(y)); return ids.filter((id) => Math.abs(y(id) - m) < 2); })()"
+  )))
+  expect_true(length(top) >= 1)
+  for (id in top) {
+    app$click(selector = sprintf(".react-flow__node[data-id='%s']", id))
+    app$wait_for_js("document.querySelector('.tb-node-toolbar') !== null")
+    expect_false(app$get_js(overlaps), label = paste(id, "toolbar over the header"))
+  }
+  # Zoomed in, the header grows with the canvas and the toolbar doesn't:
+  # it still clears it.
+  for (i in 1:3) app$click(selector = ".react-flow__controls-zoomin")
+  app$click(selector = sprintf(".react-flow__node[data-id='%s']", top[[1]]))
+  app$wait_for_js("document.querySelector('.tb-node-toolbar') !== null")
+  Sys.sleep(0.5) # the zoom's animation
+  expect_false(app$get_js(overlaps), label = "zoomed in, toolbar over the header")
+
+  # The fold button still takes the click while a toolbar shows.
+  app$click(selector = ".tb-family-toggle")
+  app$wait_for_js(sprintf("%s === null", node_js("fit_b")), timeout = 20000)
+  # The folded node, clicked: its group toolbar clears the header too.
+  app$click(selector = ".react-flow__node[data-id='fit_a']")
+  app$wait_for_js("document.querySelector('.tb-group-toolbar') !== null")
+  expect_false(app$get_js(overlaps))
+})

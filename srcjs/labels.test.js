@@ -1,6 +1,6 @@
 // Small pure helpers: families, action labels, target kinds.
 import { describe, expect, it } from 'vitest';
-import { familyOf, foldFamilies, familyBoxes, foldedMembers, standIns, expandFolded } from './FamilyBoxes';
+import { familyOf, foldFamilies, familyBoxes, foldedMembers, standIns, expandFolded, topOfFamilies } from './FamilyBoxes';
 import { groupLabel, actionLabel, targetIds } from './NodeActions';
 import { nodeFormat, targetKind } from './TypeIcon';
 
@@ -71,6 +71,18 @@ describe('families', () => {
     expect(stand.get('fit_b')).toBe('fit_a');
     expect(stand.get('map_z')).toBe('map_x');
     expect(stand.has('report')).toBe(false);
+  });
+
+  it("knows the targets in a family box's top row, under its header (#610)", () => {
+    const placed = [
+      { id: 'a', data: { family: 'f' }, position: { x: 0, y: 0 } },
+      { id: 'b', data: { family: 'f' }, position: { x: 200, y: 0 } },
+      { id: 'c', data: { family: 'f' }, position: { x: 0, y: 60 } },
+      { id: 'h', data: { family: 'f' }, position: { x: 0, y: -50 }, hidden: true },
+      { id: 'g', data: { family: 'g' }, position: { x: 0, y: 300 } },
+      { id: 'd', data: {}, position: { x: 0, y: -100 } },
+    ];
+    expect([...topOfFamilies(placed)].sort()).toEqual(['a', 'b', 'g']);
   });
 
   it("draws a family's box around its shown, measured targets", () => {
