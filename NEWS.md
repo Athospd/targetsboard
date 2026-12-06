@@ -4,23 +4,32 @@
   fold button (#610): for a target in the box's top row, or a folded
   family's node, the toolbar sits above the header, at any zoom.
 
+* A new article, "Pipelines with cloud storage" (#434): values in an AWS or
+  Google Cloud bucket and their Download and preview, cloud file targets,
+  metadata in the cloud and the download button, and what an exported page
+  leaves out.
+
 * A new article, "A board on another machine" (#434): the board next to a
   pipeline on a server, opened through an SSH tunnel or an editor's port
   forwarding, `tar_board_app()` in the foreground, what changes there, and
   why not to serve it on a shared network.
+
 * A new article, "Reports and kinds of target" (#434): what a node's icon
   and subtitle say, the kinds the board tells apart and the line each gets
   in the Value pane, a Quarto or R Markdown report and a Quarto project in
   the pane, and how other file targets preview.
+
 * A new article, "Functions and globals" (#434): the Functions and globals
   switch, what the graph draws for them, a function's code and where the
   board looks for it, a global's pane and value, and opening either in
   your editor.
+
 * The Metadata table shows 50 rows, with a choice of 25 to 200, as the
   Problems and Workers tables now do too, and has a filter on every column
   (#607). A branch is found by its label or its hash name; seconds and
   bytes keep rows of at least the number typed, in s and MB. A filter, the
   sort and the page stay while a run updates the table.
+
 * The board follows changes to the store made outside it (#608):
   `tar_invalidate()`, `tar_delete()` or `tar_prune()` in the console draw
   the graph again, as `tar_visnetwork()` shows it. Before, the board kept
