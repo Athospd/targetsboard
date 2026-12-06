@@ -29,7 +29,7 @@ import {
 import { NodeActionsContext, GroupToolbar, actionLabel, actionsOn, targetIds } from './NodeActions';
 
 import BaseNode from './BaseNode';
-import FamilyBoxes, { foldFamilies, foldGroup, familyOf, foldedMembers, standIns, expandFolded, topOfFamilies } from './FamilyBoxes';
+import FamilyBoxes, { foldFamilies, foldGroup, familyOf, foldedMembers, standIns, expandFolded } from './FamilyBoxes';
 
 // One node component per status the board shows. Defined at module scope: a
 // new object on every render makes React Flow re-mount all nodes (and warn
@@ -814,13 +814,34 @@ function Flow({ configuration }) {
   }, [selectedKey, members]);
   const shownGroup = useMemo(() => group && [...new Set(group.map((id) => standIn.get(id) ?? id))], [group, standIn]);
   const toolbarFocus = group ? null : focusId;
-  // The targets right under a family box's header: their toolbar clears it
-  // (#610). Keyed on the ids, so drag frames keep the same set.
-  const underHeaderKey = sortedKey(topOfFamilies(view.nodes));
-  const underHeader = useMemo(() => new Set(underHeaderKey ? underHeaderKey.split('|') : []), [underHeaderKey]);
+  // The shown toolbar, its targets and its size on screen: their family box
+  // takes it in (#610). Measured as drawn, and again when its labels change.
+  // Its kind too: a folded node's group toolbar replaces its single one over the same id.
+  const toolbarIds = group ? shownGroup : toolbarFocus ? [toolbarFocus] : [];
+  const toolbarKey = toolbarIds.length ? `${group ? 'group' : 'one'}:${toolbarIds.join('|')}` : '';
+  const [toolbarSize, setToolbarSize] = useState(null);
+  useLayoutEffect(() => {
+    const el = toolbarKey ? wrapperRef.current?.querySelector('.tb-node-toolbar') : null;
+    if (!el) {
+      setToolbarSize(null);
+      return undefined;
+    }
+    const measure = () => {
+      const { offsetWidth: width, offsetHeight: height } = el;
+      setToolbarSize((size) => (size?.width === width && size?.height === height ? size : { width, height }));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [toolbarKey]);
+  const shownToolbar = useMemo(
+    () => (toolbarKey && toolbarSize ? { ids: toolbarKey.slice(toolbarKey.indexOf(':') + 1).split('|'), ...toolbarSize } : null),
+    [toolbarKey, toolbarSize],
+  );
   const nodeActions = useMemo(
-    () => ({ focusId: toolbarFocus, actions: options.toolbar_actions, onAction: onMenuAction, unfold, onBranch, queued, underHeader }),
-    [toolbarFocus, options.toolbar_actions, onMenuAction, unfold, onBranch, queued, underHeader],
+    () => ({ focusId: toolbarFocus, actions: options.toolbar_actions, onAction: onMenuAction, unfold, onBranch, queued }),
+    [toolbarFocus, options.toolbar_actions, onMenuAction, unfold, onBranch, queued],
   );
 
   // Highlighting is derived, never stored: the selected group, or else the
@@ -942,11 +963,10 @@ function Flow({ configuration }) {
             />
           )}
         </Panel>
-        <FamilyBoxes nodes={view.nodes} onToggle={toggleFamily} />
+        <FamilyBoxes nodes={view.nodes} onToggle={toggleFamily} toolbar={shownToolbar} />
         <GroupToolbar
           ids={group}
           at={shownGroup}
-          underHeader={!!shownGroup?.some((id) => underHeader.has(id))}
           targets={targetIds(byId(group))}
           node={group?.includes(focusId) ? focusId : group?.[0]}
           actions={actionsOn(options.toolbar_group_actions, byId(group))}

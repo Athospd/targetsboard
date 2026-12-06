@@ -1,8 +1,9 @@
 # targetsboard (development version)
 
 * A focused target's toolbar no longer covers its family box's name and
-  fold button (#610): for a target in the box's top row, or a folded
-  family's node, the toolbar sits above the header, at any zoom.
+  fold button (#610): the box takes the toolbar in as part of its target,
+  so the header sits above it, at any zoom. A folded family's node does
+  the same.
 
 * A new article, "Pipelines with cloud storage" (#434): values in an AWS or
   Google Cloud bucket and their Download and preview, cloud file targets,

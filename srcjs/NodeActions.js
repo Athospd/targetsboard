@@ -1,18 +1,5 @@
 import React, { createContext, useContext } from 'react';
-import { NodeToolbar, Position, useStore } from '@xyflow/react';
-import { headerClearance } from './FamilyBoxes';
-
-const zoomOf = (s) => s.transform[2];
-
-// A toolbar above targets; above their family box's header too when it's
-// right there (#610), at a distance that follows the zoom. Only that one
-// reads the zoom: the others don't draw again on every zoom frame (#352).
-const ClearOfHeader = (props) => {
-  const zoom = useStore(zoomOf);
-  return <NodeToolbar isVisible position={Position.Top} offset={headerClearance(zoom)} {...props} />;
-};
-const TopToolbar = ({ clearHeader = false, ...props }) =>
-  clearHeader ? <ClearOfHeader {...props} /> : <NodeToolbar isVisible position={Position.Top} {...props} />;
+import { NodeToolbar, Position } from '@xyflow/react';
 
 // What every node needs to draw the toolbar of the focused target: which one
 // is focused (null while a group is selected: the group has its own
@@ -56,13 +43,13 @@ export const actionsOn = (actions, nodes) =>
 // Buttons over the focused target. Shown only when there are actions.
 // A pattern's toolbar also unfolds it into its branches, or folds it.
 export const FocusedNodeToolbar = ({ id, pattern = false, target = true }) => {
-  const { focusId, actions: all, onAction, unfold, queued, underHeader } = useContext(NodeActionsContext);
+  const { focusId, actions: all, onAction, unfold, queued } = useContext(NodeActionsContext);
   const actions = target ? all : actionsOn(all, []);
   // Mounted on the focused target only: a NodeToolbar follows the viewport
   // even hidden, so one per target re-rendered them all on each pan (#352).
   if (!actions.length || focusId !== id) return null;
   return (
-    <TopToolbar clearHeader={!!underHeader?.has(id)} className="tb-node-toolbar">
+    <NodeToolbar isVisible position={Position.Top} className="tb-node-toolbar">
       {actions.map((action) => (
         <button key={action.id} data-action={action.id} onClick={() => onAction(action.id, id, [id])}>
           {actionLabel(action, [id], queued)}
@@ -73,7 +60,7 @@ export const FocusedNodeToolbar = ({ id, pattern = false, target = true }) => {
           {unfold?.pattern === id ? 'Fold' : 'Branches'}
         </button>
       )}
-    </TopToolbar>
+    </NodeToolbar>
   );
 };
 
@@ -112,15 +99,15 @@ export const UnfoldedBranches = ({ id }) => {
 // `node` is the one the action is reported on: the focused target, if in
 // the group.
 // `at`: the nodes it sits over, a folded family's node for its targets (#606).
-export const GroupToolbar = ({ ids, at = ids, targets, node, actions, onAction, queued, underHeader = false }) => {
+export const GroupToolbar = ({ ids, at = ids, targets, node, actions, onAction, queued }) => {
   if (!ids || !actions.length) return null;
   return (
-    <TopToolbar clearHeader={underHeader} nodeId={at} className="tb-node-toolbar tb-group-toolbar">
+    <NodeToolbar nodeId={at} isVisible position={Position.Top} className="tb-node-toolbar tb-group-toolbar">
       {actions.map((action) => (
         <button key={action.id} data-action={action.id} onClick={() => onAction(action.id, node, ids)}>
           {actionLabel(action, ids, queued, targets)}
         </button>
       ))}
-    </TopToolbar>
+    </NodeToolbar>
   );
 };
