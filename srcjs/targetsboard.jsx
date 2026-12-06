@@ -814,6 +814,31 @@ function Flow({ configuration }) {
   }, [selectedKey, members]);
   const shownGroup = useMemo(() => group && [...new Set(group.map((id) => standIn.get(id) ?? id))], [group, standIn]);
   const toolbarFocus = group ? null : focusId;
+  // The shown toolbar, its targets and its size on screen: their family box
+  // takes it in (#610). Measured as drawn, and again when its labels change.
+  // Its kind too: a folded node's group toolbar replaces its single one over the same id.
+  const toolbarIds = group ? shownGroup : toolbarFocus ? [toolbarFocus] : [];
+  const toolbarKey = toolbarIds.length ? `${group ? 'group' : 'one'}:${toolbarIds.join('|')}` : '';
+  const [toolbarSize, setToolbarSize] = useState(null);
+  useLayoutEffect(() => {
+    const el = toolbarKey ? wrapperRef.current?.querySelector('.tb-node-toolbar') : null;
+    if (!el) {
+      setToolbarSize(null);
+      return undefined;
+    }
+    const measure = () => {
+      const { offsetWidth: width, offsetHeight: height } = el;
+      setToolbarSize((size) => (size?.width === width && size?.height === height ? size : { width, height }));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [toolbarKey]);
+  const shownToolbar = useMemo(
+    () => (toolbarKey && toolbarSize ? { ids: toolbarKey.slice(toolbarKey.indexOf(':') + 1).split('|'), ...toolbarSize } : null),
+    [toolbarKey, toolbarSize],
+  );
   const nodeActions = useMemo(
     () => ({ focusId: toolbarFocus, actions: options.toolbar_actions, onAction: onMenuAction, unfold, onBranch, queued }),
     [toolbarFocus, options.toolbar_actions, onMenuAction, unfold, onBranch, queued],
@@ -938,7 +963,7 @@ function Flow({ configuration }) {
             />
           )}
         </Panel>
-        <FamilyBoxes nodes={view.nodes} onToggle={toggleFamily} />
+        <FamilyBoxes nodes={view.nodes} onToggle={toggleFamily} toolbar={shownToolbar} />
         <GroupToolbar
           ids={group}
           at={shownGroup}
