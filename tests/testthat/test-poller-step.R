@@ -138,3 +138,22 @@ test_that("a file target's file changing draws the graph again, but not during a
   touch("data.csv", Sys.time() + 10)
   expect_false(attr(s$step(state, running = TRUE), "recomputed"))
 })
+
+test_that("the store changed in the console draws the graph again, as tar_visnetwork() shows it, but not during a run (#608)", {
+  skip_on_cran()
+  local_pipeline(make = TRUE)
+  s <- local_step()
+  state <- suppressMessages(s$step())
+  expect_false(attr(s$step(state), "recomputed"))
+  # tar_invalidate() writes the metadata alone: no script, file or progress change.
+  targets::tar_invalidate(names = targets::everything())
+  touch(file.path("_targets", "meta", "meta"))
+  state <- suppressMessages(s$step(state))
+  expect_true(attr(state, "recomputed"))
+  statuses <- readRDS(s$paths$vis)$x$nodes$status
+  expect_true(all(statuses == "outdated"))
+  expect_false(attr(s$step(state), "recomputed"))
+  # During a run, targets writes the metadata all the time: the run's end draws it.
+  touch(file.path("_targets", "meta", "meta"), Sys.time() + 10)
+  expect_false(attr(s$step(state, running = TRUE), "recomputed"))
+})

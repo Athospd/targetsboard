@@ -124,6 +124,10 @@ poller_step <- function(state, script, tar_vis_path, refresh_path, settle, filte
     files = files,
     mtimes = file.mtime(files),
     data = if (length(data) && is.null(active_run())) file.mtime(data) else state$computed_code$data,
+    # The store changed outside a run: tar_invalidate(), tar_delete(),
+    # tar_prune() in the console (#608). A run writes it all the time; its
+    # end draws the graph anyway.
+    meta = if (is.null(active_run())) meta_mtime else state$computed_code$meta,
     refresh = if (file.exists(refresh_path)) readLines(refresh_path, warn = FALSE)
   )
 
