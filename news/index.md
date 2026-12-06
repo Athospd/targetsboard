@@ -2,6 +2,12 @@
 
 ## targetsboard (development version)
 
+- A new article, “Pipelines with cloud storage”
+  ([\#434](https://github.com/Athospd/targetsboard/issues/434)): values
+  in an AWS or Google Cloud bucket and their Download and preview, cloud
+  file targets, metadata in the cloud and the download button, and what
+  an exported page leaves out.
+
 - A new article, “A board on another machine”
   ([\#434](https://github.com/Athospd/targetsboard/issues/434)): the
   board next to a pipeline on a server, opened through an SSH tunnel or

@@ -31,6 +31,8 @@
 
 - [Pipelines that use a
   database](https://athospd.github.io/targetsboard/articles/databases.md):
+- [Pipelines with cloud
+  storage](https://athospd.github.io/targetsboard/articles/cloud-storage.md):
 
 ### Monitoring
 
