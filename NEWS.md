@@ -1,5 +1,12 @@
 # targetsboard (development version)
 
+* A folded family's node acts on all its targets (#606): its toolbar and
+  menu are theirs ("Run 3", "Copy 3 names"), and in a selection it counts
+  as all of them, so two folded families of 3 and 2 run 5. Its Value pane
+  is its first target's and says so, with links to the others. Showing a
+  target folded out of sight unfolds its family; folding one moves the
+  focus from a target it hides to its node.
+
 * Two new articles (#434): "Keyboard and mouse shortcuts", every key and
   gesture the board answers to; and "What the board runs and writes", what
   it reads on its own, what it runs only when asked, the files it writes

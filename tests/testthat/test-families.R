@@ -89,3 +89,71 @@ test_that("on the board, a family has a box that folds it into one node and back
   app$wait_for_js(sprintf("%s !== null && %s !== null", node("fit_b"), node("fit_c")), timeout = 20000)
   expect_no_match(app$get_js(sprintf("%s.innerText", node("fit_a"))), "(3)", fixed = TRUE)
 })
+
+test_that("a folded family's node says, in its Value pane, that it is 1 of the family (#606)", {
+  folded <- list(fit_a = list(name = "fit", members = list("fit_a", "fit_b", "fit_c")))
+  note <- as.character(folded_ui("fit_a", folded))
+  expect_match(note, "fit_a is 1 of fit's 3 targets, folded into one node on the graph. The others:", fixed = TRUE)
+  expect_match(note, "data-target=\"fit_b\"", fixed = TRUE)
+  expect_match(note, "data-target=\"fit_c\"", fixed = TRUE)
+  expect_null(folded_ui("data", folded))
+  expect_null(folded_ui("fit_a", NULL))
+})
+
+test_that("a folded family's node acts on all its targets, two folded families adding up (#606)", {
+  skip_if_not_installed("tarchetypes")
+  dir <- local_pipeline()
+  writeLines(c(
+    "library(targets)",
+    "library(tarchetypes)",
+    "mapped <- tar_map(values = list(k = c('a', 'b', 'c')), tar_target(fit, paste(data, k)))",
+    "other <- tar_map(values = list(j = 1:2), tar_target(x, j))",
+    "list(tar_target(data, 1), mapped, other, tar_combine(all, mapped))"
+  ), file.path(dir, "_targets.R"))
+  app <- local_board_app(dir, "foldedacts")
+  app$wait_for_js(sprintf("%s !== null && %s !== null", node_js("fit_c"), node_js("x_2")), timeout = 30000)
+  app$wait_for_js("document.querySelectorAll('.tb-family-toggle').length === 2", timeout = 20000)
+  app$run_js("document.querySelectorAll('.tb-family-toggle').forEach((b) => b.click())")
+  app$wait_for_js(sprintf("%s === null && %s === null", node_js("fit_b"), node_js("x_2")), timeout = 20000)
+  # The commands it sends, caught before they reach the server.
+  app$run_js(
+    "window.tbSent = []; const set = Shiny.setInputValue;
+     Shiny.setInputValue = (name, value, opts) => /_node_action$/.test(name) ? window.tbSent.push(value) : set(name, value, opts);"
+  )
+  toolbar <- "Array.from(document.querySelectorAll('.tb-group-toolbar button')).map(b => b.innerText.trim()).join(',')"
+
+  # One folded node, clicked: its toolbar is its 3 targets'.
+  app$click(selector = ".react-flow__node[data-id='fit_a']")
+  app$wait_for_js("document.querySelector('.tb-group-toolbar') !== null")
+  expect_equal(app$get_js(toolbar), "Run 3,Invalidate 3")
+  app$click(selector = ".tb-group-toolbar [data-action='run']")
+  expect_equal(sort(unlist(app$get_js("window.tbSent[0].nodes"))), c("fit_a", "fit_b", "fit_c"))
+
+  # Two folded nodes selected: 3 and 2, 5 targets, in the toolbar and the menu.
+  send_widget_message(app, "targetsboard:command",
+                      list(id = "board-graph-flow", command = "select", nodes = c("fit_a", "x_1")))
+  app$wait_for_js(sprintf("document.querySelector('.tb-group-toolbar') !== null && (%s) === 'Run 5,Invalidate 5'", toolbar))
+  app$click(selector = ".tb-group-toolbar [data-action='invalidate']")
+  expect_equal(sort(unlist(app$get_js("window.tbSent[1].nodes"))), c("fit_a", "fit_b", "fit_c", "x_1", "x_2"))
+  mouse_event(app, "x_1", "contextmenu")
+  app$wait_for_js("document.querySelector('.tb-node-menu') !== null")
+  expect_match(app$get_text(".tb-node-menu"), "Copy 5 names", fixed = TRUE)
+  press_key(app, "Escape")
+
+  # Its Value pane is its first target's, and says so; a link to another
+  # unfolds the family and focuses it.
+  mouse_event(app, "fit_a", "dblclick")
+  app$wait_for_js(
+    "document.querySelector('.tb-folded-note')?.innerText.includes(\"fit_a is 1 of fit's 3 targets\")",
+    timeout = preview_timeout
+  )
+  app$click(selector = ".tb-folded-note [data-target='fit_b']")
+  app$wait_for_js(paste0(node_js("fit_b"), " !== null && ", node_js("fit_b"), ".classList.contains('tb-focused')"), timeout = 20000)
+  expect_equal(app$get_value(input = "board-graph-flow_focused_node"), "fit_b")
+
+  # Folding it again moves the focus to its node.
+  app$run_js("[...document.querySelectorAll('.tb-family')].find((b) => b.querySelector('.tb-family-label').textContent === 'fit').querySelector('.tb-family-toggle').click()")
+  app$wait_for_js(sprintf("%s === null", node_js("fit_b")), timeout = 20000)
+  app$wait_for_value(input = "board-graph-flow_focused_node", ignore = list("fit_b"))
+  expect_equal(app$get_value(input = "board-graph-flow_focused_node"), "fit_a")
+})

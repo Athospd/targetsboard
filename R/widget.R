@@ -30,7 +30,10 @@
 #'   action of a right-click menu or of a toolbar is chosen (see
 #'   `node_actions`, `toolbar_actions` and their group versions in
 #'   [targetsboard_options()]): `node` is the target it was chosen on, `nodes`
-#'   every target it covers, `node` alone or the selected group;
+#'   every target it covers, `node` alone or the selected group, a folded
+#'   family's node counting as all its targets;
+#' - `input$<inputId>_folded_nodes`: what each folded family's node stands
+#'   for, by its id (its first target's): `list(name, members)`, or `NULL`;
 #' - `input$<inputId>_viewport`: `list(x, y, zoom)`, after each pan or zoom;
 #' - `input$<inputId>_image`: `list(format, data_url)`, the image asked for by
 #'   [targetsboard_export_image()], or `list(format, error)`;
