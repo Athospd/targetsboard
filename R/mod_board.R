@@ -64,7 +64,7 @@ board_ui <- function(id, metadata, script, scripts = NULL, layout = NULL) {
 }
 
 board_tabs_ui <- function(ns, metadata, layout) {
-  bslib::navset_card_underline(
+  tabs <- bslib::navset_card_underline(
     id = ns("view"),
     full_screen = TRUE,
     bslib::nav_panel(
@@ -104,6 +104,13 @@ board_tabs_ui <- function(ns, metadata, layout) {
       bslib::nav_panel("Internals", value = "internals", internals_ui(ns("internals")))
     }
   )
+  # Workers starts hidden, as nav_hide() leaves it, until the poller finds
+  # crew: shown from the page's first moment, it could be opened before the
+  # first hide, which left the board blank (#597). Run as the page parses.
+  htmltools::tagList(tabs, shiny::tags$script(shiny::HTML(sprintf(
+    "(function () { var a = document.querySelector('#%s .nav-link[data-value=\"workers\"]'); if (a) a.parentElement.style.display = 'none'; })();",
+    ns("view")
+  ))))
 }
 
 #' @param backend The board's backend (board_backend()).
@@ -203,7 +210,11 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
     stan <- shiny::reactive(stan_fits_health(data$commands(), data$tar_meta()))
     problem_clicked <- problems_server("problems", board, data$tar_meta, data$dead, stan = stan)
     log_server("log", backend)
-    timeline_clicked <- timeline_server("timeline", data$tar_meta, data$progress, data$running, data$branch_labels)
+    timeline_clicked <- timeline_server(
+      "timeline", data$tar_meta, data$progress, data$running, data$branch_labels,
+      # Unknown until the script is read (no manifest yet): pack, as with crew.
+      crew = shiny::reactive(is.null(data$manifest()) || length(data$controllers()) > 0)
+    )
     console_server("console", console$entries)
     script_view_server("script_view", backend$loaded_script, settings = data$pipeline_settings)
     no_script_server("no_script", backend$loaded_script)
@@ -213,7 +224,13 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
                                 branch_labels = data$branch_labels)
     # Workers shows only when the pipeline uses crew (#137).
     uses_crew <- workers_server("workers", data$progress, data$manifest, data$controllers, data$crew)
-    shiny::observe(if (uses_crew()) bslib::nav_show("view", "workers") else bslib::nav_hide("view", "workers"))
+    shiny::observe({
+      if (uses_crew()) return(bslib::nav_show("view", "workers"))
+      # Hidden while open (Refresh, or Load of a script without crew), its
+      # pane would stay inactive and the board blank (#597): open Board first.
+      if (identical(shiny::isolate(input$view), "workers")) bslib::nav_select("view", "board")
+      bslib::nav_hide("view", "workers")
+    })
     internals_server("internals", board, shiny::reactive(shiny::reactiveValuesToList(input)))
 
     # The value preview: opened by a double-click on a target, its Value, or

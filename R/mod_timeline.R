@@ -14,13 +14,15 @@ timeline_ui <- function(id) {
 #' @param running Reactive: whether a run goes.
 #' @param branch_labels Reactive: branch_labeller(), a branch by its input
 #'   (#479).
+#' @param crew Reactive: whether the pipeline runs on crew workers; without,
+#'   one lane (#563).
 #' @return A reactive: the name of the target whose bar was clicked.
 #' @noRd
 timeline_server <- function(id, tar_meta, progress, running = shiny::reactive(FALSE),
-                            branch_labels = shiny::reactive(NULL)) {
+                            branch_labels = shiny::reactive(NULL), crew = shiny::reactive(TRUE)) {
   stopifnot(
     shiny::is.reactive(tar_meta), shiny::is.reactive(progress), shiny::is.reactive(running),
-    shiny::is.reactive(branch_labels)
+    shiny::is.reactive(branch_labels), shiny::is.reactive(crew)
   )
   shiny::moduleServer(id, function(input, output, session) {
     timeline <- shiny::reactive({
@@ -28,7 +30,7 @@ timeline_server <- function(id, tar_meta, progress, running = shiny::reactive(FA
         process <- targets::tar_process(names = "created")
         process$value[[1]]
       }, error = function(e) NULL)
-      run_timeline(tar_meta(), progress()$data, created, labels = branch_labels())
+      run_timeline(tar_meta(), progress()$data, created, labels = branch_labels(), crew = crew())
     })
     output$timeline <- shiny::renderUI(timeline_tags(timeline(), running(), session$ns("bar")))
     shiny::reactive(input$bar)

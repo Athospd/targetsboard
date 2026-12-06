@@ -71,6 +71,10 @@ articles:
   navbar: Data and models
   contents:
   - articles/databases
+- title: Monitoring
+  navbar: Monitoring
+  contents:
+  - articles/watching-a-run
 - title: Debugging
   navbar: Debugging
   contents:
@@ -84,3 +88,6 @@ articles:
   - articles/faq
   - articles/claude-code
   - articles/options
+  - articles/keyboard-shortcuts
+  - articles/what-the-board-does
+  - articles/board-file

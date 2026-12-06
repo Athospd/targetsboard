@@ -78,6 +78,11 @@
   come with that first read, seconds after the graph on a large script
   (#436).
 
+* The Log's timeline draws a run without crew workers on one lane (#563):
+  a plain `tar_make()` builds one target at a time, so two bars whose
+  clocks overlap by more than a few milliseconds no longer open a second
+  lane. With crew, bars still pack into lanes.
+
 ## Databases (#299)
 
 * A dbplyr lazy table's Value pane shows its query, offline (#299): the
@@ -215,6 +220,10 @@
   in one `tar_stan_mcmc()` call, with a plot of tau from both fits. Its GIF
   shows a typo in a model found, fixed and rebuilt, the other fit left alone
   (#452).
+
+* A Stan summary's Convergence tab says it assumes 4 chains, since a
+  summary doesn't say, and that the fit's own Value pane counts its chains
+  (#588). It pointed to "Stan's checks above", which aren't on that pane.
 
 ## The Value pane
 
@@ -490,6 +499,23 @@
   projects' paths, `TAR_PROJECT`'s silent fallback and new stores in
   `.gitignore`.
 
+## Documentation
+
+* A new article, "Watching a run" (#434): the run summary, the legend and
+  Times and Sizes, the Log tab's timeline and output, the Console tab, and
+  the Workers tab for crew.
+
+* A new article, "Set up _targetsboard.R" (#434): what the file holds,
+  where it goes (the folder the board runs in), when the board reads it,
+  and what to keep out of it. Looking at values and the databases article
+  now say it's read again whenever it changes, not only on Refresh.
+
+* Two new articles (#434): "Keyboard and mouse shortcuts", every key and
+  gesture the board answers to; and "What the board runs and writes", what
+  it reads on its own, what it runs only when asked, the files it writes
+  (in the store's `user/` folder and the session's temporary folder), and
+  who can reach it.
+
 ## Bug fixes
 
 * A stored arrow Dataset's Value pane shows its stored-value card, not
@@ -626,6 +652,11 @@
     `aria-hidden`.
   - Time left without records says "no record of its last build".
   - The power button asks first while the board's own run is going.
+
+* The Workers tab no longer leaves the board blank (#597). It starts
+  hidden, until the board finds crew, so it can't be opened in the page's
+  first moment; and if it hides while open (Refresh on a pipeline without
+  crew), Board opens.
 
 # targetsboard 0.4.0
 
