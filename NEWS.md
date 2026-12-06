@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* A new article, "Reports and kinds of target" (#434): what a node's icon
+  and subtitle say, the kinds the board tells apart and the line each gets
+  in the Value pane, a Quarto or R Markdown report and a Quarto project in
+  the pane, and how other file targets preview.
+
 * A folded family's node acts on all its targets (#606): its toolbar and
   menu are theirs ("Run 3", "Copy 3 names"), and in a selection it counts
   as all of them, so two folded families of 3 and 2 run 5. Its Value pane
