@@ -268,7 +268,7 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
       methods = loaded$methods, outdated = data$outdated, commands = data$commands,
       rules = data$rules, skipped = data$skipped, settings = data$settings, kinds = data$kinds,
       globals = data$globals, function_code = data$function_code, branch_request = graph$branch_clicked, db_unchecked = data$db_unchecked,
-      db_writes = data$db_writes,
+      db_writes = data$db_writes, folded = graph$folded,
       log = console$add
     )
 

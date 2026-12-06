@@ -98,10 +98,11 @@ export const UnfoldedBranches = ({ id }) => {
 // Buttons over a selected group of targets, centred over all of them.
 // `node` is the one the action is reported on: the focused target, if in
 // the group.
-export const GroupToolbar = ({ ids, targets, node, actions, onAction, queued }) => {
+// `at`: the nodes it sits over, a folded family's node for its targets (#606).
+export const GroupToolbar = ({ ids, at = ids, targets, node, actions, onAction, queued }) => {
   if (!ids || !actions.length) return null;
   return (
-    <NodeToolbar nodeId={ids} isVisible position={Position.Top} className="tb-node-toolbar tb-group-toolbar">
+    <NodeToolbar nodeId={at} isVisible position={Position.Top} className="tb-node-toolbar tb-group-toolbar">
       {actions.map((action) => (
         <button key={action.id} data-action={action.id} onClick={() => onAction(action.id, node, ids)}>
           {actionLabel(action, ids, queued, targets)}
