@@ -4,6 +4,10 @@
   Google Cloud bucket and their Download and preview, cloud file targets,
   metadata in the cloud and the download button, and what an exported page
   leaves out.
+* A new article, "A board on another machine" (#434): the board next to a
+  pipeline on a server, opened through an SSH tunnel or an editor's port
+  forwarding, `tar_board_app()` in the foreground, what changes there, and
+  why not to serve it on a shared network.
 * A new article, "Reports and kinds of target" (#434): what a node's icon
   and subtitle say, the kinds the board tells apart and the line each gets
   in the Value pane, a Quarto or R Markdown report and a Quarto project in
