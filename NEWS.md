@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* The board follows changes to the store made outside it (#608):
+  `tar_invalidate()`, `tar_delete()` or `tar_prune()` in the console draw
+  the graph again, as `tar_visnetwork()` shows it. Before, the board kept
+  its old statuses until the script changed or a run ended.
+
 * A folded family's node acts on all its targets (#606): its toolbar and
   menu are theirs ("Run 3", "Copy 3 names"), and in a selection it counts
   as all of them, so two folded families of 3 and 2 run 5. Its Value pane
@@ -12,20 +17,25 @@
   it reads on its own, what it runs only when asked, the files it writes
   (in the store's `user/` folder and the session's temporary folder), and
   who can reach it.
+
 * A new article, "Watching a run" (#434): the run summary, the legend and
   Times and Sizes, the Log tab's timeline and output, the Console tab, and
   the Workers tab for crew.
+
 * A Stan summary's Convergence tab says it assumes 4 chains, since a
   summary doesn't say, and that the fit's own Value pane counts its chains
   (#588). It pointed to "Stan's checks above", which aren't on that pane.
+
 * The Log's timeline draws a run without crew workers on one lane (#563):
   a plain `tar_make()` builds one target at a time, so two bars whose
   clocks overlap by more than a few milliseconds no longer open a second
   lane. With crew, bars still pack into lanes.
+
 * The Workers tab no longer leaves the board blank (#597). It starts
   hidden, until the board finds crew, so it can't be opened in the page's
   first moment; and if it hides while open (Refresh on a pipeline without
   crew), Board opens.
+
 * A new article, "Set up _targetsboard.R" (#434): what the file holds,
   where it goes (the folder the board runs in), when the board reads it,
   and what to keep out of it. Looking at values and the databases article
