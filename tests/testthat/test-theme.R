@@ -115,7 +115,9 @@ test_that("a theme of your own: a bs_theme() comes first as Your theme, its colo
   expect_true(bslib::is_bs_theme(theme))
   expect_equal(tolower(bslib::bs_get_variables(theme, "primary")[["primary"]]), "#7b2cbf")
   # The board's colours come from it, as a Bootswatch preset's.
-  css <- as.character(sass::sass(theme))
+  dep <- Filter(function(d) d$name == "bootstrap", bslib::bs_theme_dependencies(theme))[[1]]
+  css <- paste(readLines(file.path(dep$src$file, dep$stylesheet), warn = FALSE), collapse = "
+")
   expect_match(css, "--tb-theme-canvas-bg", fixed = TRUE)
   expect_match(css, "#7b2cbf", ignore.case = TRUE)
 })
