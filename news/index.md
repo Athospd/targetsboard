@@ -2,6 +2,12 @@
 
 ## targetsboard (development version)
 
+- The Workers tab no longer leaves the board blank
+  ([\#597](https://github.com/Athospd/targetsboard/issues/597)). It
+  starts hidden, until the board finds crew, so it can’t be opened in
+  the page’s first moment; and if it hides while open (Refresh on a
+  pipeline without crew), Board opens.
+
 - A new article, “Set up \_targetsboard.R”
   ([\#434](https://github.com/Athospd/targetsboard/issues/434)): what
   the file holds, where it goes (the folder the board runs in), when the
