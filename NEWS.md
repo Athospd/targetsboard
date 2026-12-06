@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* A new article, "Pipelines with cloud storage" (#434): values in an AWS or
+  Google Cloud bucket and their Download and preview, cloud file targets,
+  metadata in the cloud and the download button, and what an exported page
+  leaves out.
+
 * A folded family's node acts on all its targets (#606): its toolbar and
   menu are theirs ("Run 3", "Copy 3 names"), and in a selection it counts
   as all of them, so two folded families of 3 and 2 run 5. Its Value pane

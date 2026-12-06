@@ -71,6 +71,7 @@ articles:
   navbar: Data and models
   contents:
   - articles/databases
+  - articles/cloud-storage
 - title: Monitoring
   navbar: Monitoring
   contents:
