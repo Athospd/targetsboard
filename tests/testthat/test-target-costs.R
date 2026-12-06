@@ -95,14 +95,21 @@ test_that("the run summary says the time left while running, not after", {
   expect_no_match(as.character(run_summary_tags(done)), "left")
 })
 
-test_that("the Metadata table shows times and sizes readably, slowest first", {
-  meta <- data.frame(name = c("a", "b"), seconds = c(1.5, 90), bytes = c(1500, NA))
+test_that("the Metadata table shows times and sizes readably, slowest first, and filters them as at least (#607)", {
+  meta <- meta_table_data(data.frame(name = c("a", "b"), seconds = c(90, NA), bytes = c(1500, NA)))
+  expect_equal(meta$.seconds, c("1m 30s", ""))
+  expect_equal(meta$.bytes, c("1.5 kB", ""))
   columns <- meta_columns(meta)
-  expect_equal(columns$seconds$cell(90), "1m 30s")
-  expect_equal(columns$seconds$cell(NA), "")
-  expect_equal(columns$bytes$cell(1500), "1.5 kB")
-  expect_equal(columns$bytes$cell(NA), "")
-  expect_null(meta_columns(data.frame(name = "a")))
+  expect_match(columns$seconds$cell, "cell.row['.seconds']", fixed = TRUE)
+  expect_true(columns$seconds$defaultSortDesc)
+  expect_false(columns$.seconds$show)
+  # At least N: seconds in seconds, bytes in MB.
+  expect_match(columns$seconds$filterMethod, "v >= n * 1;", fixed = TRUE)
+  expect_match(columns$bytes$filterMethod, "v >= n * 1e6;", fixed = TRUE)
+  expect_match(columns$seconds$filterInput, "placeholder: '\u2265 s'", fixed = TRUE)
+  expect_match(columns$bytes$filterInput, "placeholder: '\u2265 MB'", fixed = TRUE)
+  # A plain table: only the name's filter, which also reads labels.
+  expect_named(meta_columns(meta_table_data(data.frame(name = "a"))), "name")
 })
 
 test_that("update_targetsboard_status() sends every built target's badge, or leaves them", {
