@@ -244,7 +244,11 @@ The widget reports to the server, as Shiny inputs:
   `node_actions`, `toolbar_actions` and their group versions in
   [`targetsboard_options()`](https://athospd.github.io/targetsboard/reference/targetsboard_options.md)):
   `node` is the target it was chosen on, `nodes` every target it covers,
-  `node` alone or the selected group;
+  `node` alone or the selected group, a folded family's node counting as
+  all its targets;
+
+- `input$<inputId>_folded_nodes`: what each folded family's node stands
+  for, by its id (its first target's): `list(name, members)`, or `NULL`;
 
 - `input$<inputId>_viewport`: `list(x, y, zoom)`, after each pan or
   zoom;

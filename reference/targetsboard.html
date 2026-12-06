@@ -310,7 +310,10 @@ also focuses it;</p></li>
 action of a right-click menu or of a toolbar is chosen (see
 <code>node_actions</code>, <code>toolbar_actions</code> and their group versions in
 <code><a href="targetsboard_options.html">targetsboard_options()</a></code>): <code>node</code> is the target it was chosen on, <code>nodes</code>
-every target it covers, <code>node</code> alone or the selected group;</p></li>
+every target it covers, <code>node</code> alone or the selected group, a folded
+family's node counting as all its targets;</p></li>
+<li><p><code>input$&lt;inputId&gt;_folded_nodes</code>: what each folded family's node stands
+for, by its id (its first target's): <code>list(name, members)</code>, or <code>NULL</code>;</p></li>
 <li><p><code>input$&lt;inputId&gt;_viewport</code>: <code>list(x, y, zoom)</code>, after each pan or zoom;</p></li>
 <li><p><code>input$&lt;inputId&gt;_image</code>: <code>list(format, data_url)</code>, the image asked for by
 <code><a href="targetsboard_export_image.html">targetsboard_export_image()</a></code>, or <code>list(format, error)</code>;</p></li>
