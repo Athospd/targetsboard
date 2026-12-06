@@ -63,6 +63,9 @@ test_that("the Metadata table keeps its sort and page while the metadata changes
   app$wait_for_js(sprintf("Reactable.getState('%s').sorted[0].id === 'name'", id))
   app$run_js(sprintf("document.querySelector('#%s .rt-next-button').click()", id))
   app$wait_for_js(sprintf("Reactable.getState('%s').pageIndex === 1", id))
+  # And the server knows it (getReactableState()), before the metadata
+  # changes (#621): the browser's page reaches it a moment later.
+  app$wait_for_value(input = paste0(id, "__reactable__page"), ignore = list(NULL, 1L, 1))
 
   targets::tar_invalidate(names = "t30")
   app$wait_for_js(sprintf("Reactable.getState('%s').data.length === 59", id), timeout = preview_timeout)
