@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* A new article, "Reports and kinds of target" (#434): what a node's icon
+  and subtitle say, the kinds the board tells apart and the line each gets
+  in the Value pane, a Quarto or R Markdown report and a Quarto project in
+  the pane, and how other file targets preview.
 * A new article, "Functions and globals" (#434): the Functions and globals
   switch, what the graph draws for them, a function's code and where the
   board looks for it, a global's pane and value, and opening either in
