@@ -136,4 +136,19 @@ test_that("the Workers tab hidden while it's open leaves the Board open, not a b
   app$wait_for_js(sprintf("%s === 'board'", active), timeout = 30000)
   pane <- "document.querySelector(\".tab-pane[data-value='board']\")"
   expect_true(app$get_js(sprintf("getComputedStyle(%s).display !== 'none'", pane)))
+
+test_that("the last run's time is the workers' summed time, in m:ss, and says so (#591)", {
+  manifest <- data.frame(name = "x", deployment = "worker", resources = NA)
+  progress <- data.frame(name = "x", type = "stem", parent = "x", progress = "completed")
+  shiny::testServer(workers_server, args = list(
+    progress = shiny::reactive(list(data = progress)), manifest = shiny::reactive(manifest),
+    controllers = shiny::reactive(c("local, 2 workers" = "9d3e0c1a")),
+    crew = shiny::reactive(data.frame(controller = "9d3e0c1a", seconds = 84.5, targets = 54L))
+  ), {
+    html <- output$table
+    expect_match(html, "Last run: worker time", fixed = TRUE)
+    expect_match(html, "summed over workers", fixed = TRUE)
+    expect_match(html, '"1:24"', fixed = TRUE)
+    expect_false(grepl("Last run: seconds", html, fixed = TRUE))
+  })
 })
