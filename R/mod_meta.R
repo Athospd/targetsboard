@@ -1,8 +1,8 @@
 #' The Metadata tab: tar_meta()'s table
 #'
 #' `tar_meta()` as a table. A click on a row asks to show its target on the
-#' board. When the graph draws functions and globals, their records too,
-#' with a filter on their type (#305).
+#' board. When the graph draws functions and globals, their records too
+#' (#305). Every column has a filter (#607).
 #'
 #' @param id The module's id.
 #' @noRd
@@ -46,49 +46,113 @@ meta_server <- function(id, tar_meta, script_targets = shiny::reactive(NULL), st
       read_meta() %||% tar_meta()
     })
 
-    output$table <- reactable::renderReactable({
+    table_data <- shiny::reactive({
       meta <- shown()
+      meta_table_data(meta, branch_display_names(meta$name, meta, branch_labels()))
+    })
+    # Drawn again only when its columns change: new metadata during a run
+    # goes in place (updateReactable()), so a typed filter, the sort and the
+    # page stay (#607), as the graph keeps its filters (#148).
+    columns_of <- shiny::reactiveVal(NULL)
+    shiny::observe({
+      key <- names(table_data())
+      if (!identical(key, shiny::isolate(columns_of()))) columns_of(key)
+    })
+    output$table <- reactable::renderReactable({
+      shiny::req(columns_of())
+      data <- shiny::isolate(table_data())
       board_table(
-        meta,
+        data,
         # Readable times and sizes, sorted as numbers: slowest first.
-        columns = meta_columns(meta, branch_display_names(meta$name, meta, branch_labels())),
-        defaultSorted = if ("seconds" %in% names(meta)) list(seconds = "desc"),
+        columns = meta_columns(data),
+        filterable = TRUE,
+        defaultSorted = if ("seconds" %in% names(data)) list(seconds = "desc"),
         on_row_click = session$ns("row_clicked")
       )
     })
+    # New data sends reactable back to page 1: keep the page it was on.
+    shiny::observeEvent(table_data(), {
+      page <- reactable::getReactableState("table", "page")
+      reactable::updateReactable("table", data = table_data(), page = page)
+    }, ignoreInit = TRUE)
 
     shiny::reactive(input_name(input$row_clicked))
   })
 }
 
-# The tar_meta() table's seconds and bytes, shown as "42 s" and "1.2 MB";
-# a branch by its input, its hash name in the tooltip (#479): `shown`,
-# branch_display_names() along the rows.
-meta_columns <- function(meta, shown = NULL) {
-  columns <- list()
-  if (any(!is.na(shown))) {
+# The tar_meta() table's rows, with what its cells show as hidden columns
+# (meta_columns()): seconds and bytes as "42 s" and "1.2 MB", and a branch
+# by its input (#479), `shown`: branch_display_names() along the rows.
+# Shown in the browser, so new rows can go in place of the old (#607).
+meta_table_data <- function(meta, shown = NULL) {
+  shown <- if (length(shown) == nrow(meta)) shown else rep(NA_character_, nrow(meta))
+  if (any(!is.na(shown))) meta$.label <- shown
+  if ("seconds" %in% names(meta)) {
+    meta$.seconds <- vapply(meta$seconds, function(s) if (is.na(s)) "" else format_seconds(s), "")
+  }
+  if ("bytes" %in% names(meta)) meta$.bytes <- vapply(meta$bytes, function(b) format_bytes(b) %||% "", "")
+  meta
+}
+
+# The tar_meta() table's columns (#607): every one filters as text, but a
+# branch's name by its label too, and seconds and bytes as "at least" (in
+# s, and MB). The hidden columns of meta_table_data() hold what cells show.
+meta_columns <- function(meta) {
+  hidden <- reactable::colDef(show = FALSE)
+  columns <- list(name = reactable::colDef(
+    filterMethod = reactable::JS(paste(
+      "function(rows, columnId, filterValue) {",
+      "  var q = String(filterValue).toLowerCase();",
+      "  return rows.filter(function(row) {",
+      "    return [row.values.name, row.values['.label']].some(function(v) {",
+      "      return v != null && String(v).toLowerCase().indexOf(q) !== -1;",
+      "    });",
+      "  });",
+      "}"
+    ))
+  ))
+  if (".label" %in% names(meta)) {
     # Wide enough for "pattern, middle dot, label", which the default width cuts off.
-    columns$name <- reactable::colDef(minWidth = 220, cell = function(value, index) {
-      if (is.na(shown[[index]])) value else shiny::tags$span(title = value, shown[[index]])
-    })
+    columns$name$minWidth <- 220
+    columns$name$cell <- reactable::JS(paste(
+      "function(cell) {",
+      "  var label = cell.row['.label'];",
+      "  return label ? React.createElement('span', {title: cell.value}, label) : cell.value;",
+      "}"
+    ))
+    columns$.label <- hidden
+  }
+  at_least <- function(id, unit, scale) {
+    reactable::colDef(
+      cell = reactable::JS(sprintf("function(cell) { return cell.row['.%s']; }", id)),
+      align = "right", defaultSortOrder = "desc",
+      filterMethod = reactable::JS(sprintf(paste(
+        "function(rows, columnId, filterValue) {",
+        "  var n = parseFloat(filterValue);",
+        "  if (isNaN(n)) return rows;",
+        "  return rows.filter(function(row) { var v = row.values[columnId]; return v != null && v >= n * %s; });",
+        "}"
+      ), scale)),
+      filterInput = reactable::JS(sprintf(paste(
+        "function(column) {",
+        "  return React.createElement('input', {",
+        "    type: 'text', inputMode: 'decimal', className: 'rt-filter', placeholder: '\u2265 %s',",
+        "    'aria-label': 'Filter %s, at least', value: column.filterValue || '', style: {width: '100%%'},",
+        "    onChange: function(event) { column.setFilter(event.target.value || undefined); }",
+        "  });",
+        "}"
+      ), unit, id))
+    )
   }
   if ("seconds" %in% names(meta)) {
-    columns$seconds <- reactable::colDef(
-      cell = function(value) if (is.na(value)) "" else format_seconds(value),
-      align = "right", defaultSortOrder = "desc"
-    )
+    columns$seconds <- at_least("seconds", "s", "1")
+    columns$.seconds <- hidden
   }
   if ("bytes" %in% names(meta)) {
-    columns$bytes <- reactable::colDef(
-      cell = function(value) format_bytes(value) %||% "",
-      align = "right", defaultSortOrder = "desc"
-    )
+    columns$bytes <- at_least("bytes", "MB", "1e6")
+    columns$.bytes <- hidden
   }
-  # Functions and globals among the targets: their type, to filter on.
-  if (any(meta$type %in% c("function", "object"))) {
-    columns$type <- reactable::colDef(filterable = TRUE)
-  }
-  if (length(columns)) columns else NULL
+  columns
 }
 
 #' Stored targets the script no longer has

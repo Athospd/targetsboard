@@ -124,10 +124,17 @@ poller_step <- function(state, script, tar_vis_path, refresh_path, settle, filte
     files = files,
     mtimes = file.mtime(files),
     data = if (length(data) && is.null(active_run())) file.mtime(data) else state$computed_code$data,
+    # The store changed outside a run (#608): set below, once the progress
+    # says whether a run is writing it.
+    meta = state$computed_code$meta,
     refresh = if (file.exists(refresh_path)) readLines(refresh_path, warn = FALSE)
   )
 
   progress_mtime <- file.mtime(progress_file)
+  # tar_invalidate(), tar_delete(), tar_prune() in the console write the
+  # metadata, not the progress (#608). A run writes both, the console's too
+  # (#621): then its end draws the graph, not each target's record.
+  if (is.null(active_run()) && identical(progress_mtime, state$computed_progress)) code$meta <- meta_mtime
   if (!identical(progress_mtime, state$seen_progress)) {
     state$seen_progress <- progress_mtime
     state$seen_since <- Sys.time()
@@ -163,6 +170,7 @@ poller_step <- function(state, script, tar_vis_path, refresh_path, settle, filte
   # A broken script is retried once it changes again, not every check.
   if (written) {
     state$computed_code <- code
+    state$computed_code$meta <- meta_mtime # what this graph reflects: a run's end draws it once
     state$computed_progress <- progress_mtime
   }
   if (is.null(widget) || !written) return(state)

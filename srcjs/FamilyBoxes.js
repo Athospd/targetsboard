@@ -4,7 +4,9 @@
 // they move, drawn over the canvas, so the layout and the saved positions
 // never know about it.
 import { useMemo } from 'react';
-import { ViewportPortal } from '@xyflow/react';
+import { ViewportPortal, useStore } from '@xyflow/react';
+
+const zoomOf = (s) => s.transform[2];
 
 const PAD = 10; // between the box and its targets
 // A folded family's node takes the status its targets would worry most about.
@@ -78,8 +80,15 @@ export const standIns = (members) => {
 // Ids as the commands take them: a folded node is all its targets, once.
 export const expandFolded = (ids, members) => [...new Set(ids.flatMap((id) => members.get(id) ?? [id]))];
 
+// React Flow's NodeToolbar: this far above its targets, in screen pixels.
+const TOOLBAR_OFFSET = 10;
+
 // Each family's box, around its shown targets, in the canvas' coordinates.
-export const familyBoxes = (nodes) => {
+// A toolbar shown over targets of one family is part of them (#610): their
+// box takes it in, so its header sits above the toolbar, not under it.
+// `toolbar`: `{ids, width, height, zoom}`, its targets and its size on
+// screen, or null.
+export const familyBoxes = (nodes, toolbar = null) => {
   const boxes = new Map();
   nodes.forEach((n) => {
     const family = familyOf(n);
@@ -93,11 +102,26 @@ export const familyBoxes = (nodes) => {
     box.folded = Math.max(box.folded, n.data?.folded ?? 0);
     boxes.set(family, box);
   });
+  const owners = toolbar?.ids?.length ? nodes.filter((n) => toolbar.ids.includes(n.id) && !n.hidden && n.position && n.measured) : [];
+  const families = new Set(owners.map(familyOf));
+  const box = owners.length && families.size === 1 ? boxes.get(familyOf(owners[0])) : null;
+  if (box && toolbar.zoom > 0) {
+    // Centred over its targets, as NodeToolbar places it; sized on screen.
+    const left = Math.min(...owners.map((n) => n.position.x));
+    const right = Math.max(...owners.map((n) => n.position.x + n.measured.width));
+    const top = Math.min(...owners.map((n) => n.position.y));
+    const width = toolbar.width / toolbar.zoom;
+    box.x0 = Math.min(box.x0, (left + right) / 2 - width / 2);
+    box.x1 = Math.max(box.x1, (left + right) / 2 + width / 2);
+    box.y0 = Math.min(box.y0, top - (toolbar.height + TOOLBAR_OFFSET) / toolbar.zoom);
+  }
   return [...boxes.values()];
 };
 
-export default function FamilyBoxes({ nodes, onToggle }) {
-  const boxes = useMemo(() => familyBoxes(nodes), [nodes]);
+export default function FamilyBoxes({ nodes, onToggle, toolbar = null }) {
+  // The boxes alone follow the zoom, for a toolbar's size on screen.
+  const zoom = useStore(zoomOf);
+  const boxes = useMemo(() => familyBoxes(nodes, toolbar && { ...toolbar, zoom }), [nodes, toolbar, zoom]);
   if (!boxes.length) return null;
   return (
     <ViewportPortal>

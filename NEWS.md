@@ -5,6 +5,45 @@
   `targetsboard.theme` overrides, the themes, and that the board takes no
   theme of its own, `bs_theme()` or `_brand.yml` (#614 asks whether it
   should).
+* A focused target's toolbar no longer covers its family box's name and
+  fold button (#610): the box takes the toolbar in as part of its target,
+  so the header sits above it, at any zoom. A folded family's node does
+  the same.
+* During a `tar_make()` from the console, the board draws the graph again
+  once, when the run ends, as before #608: it had started to after each
+  target's record (#621). Console changes to the store that aren't a run
+  (`tar_invalidate()`, `tar_delete()`, `tar_prune()`) still show at once.
+
+* A new article, "Pipelines with cloud storage" (#434): values in an AWS or
+  Google Cloud bucket and their Download and preview, cloud file targets,
+  metadata in the cloud and the download button, and what an exported page
+  leaves out.
+
+* A new article, "A board on another machine" (#434): the board next to a
+  pipeline on a server, opened through an SSH tunnel or an editor's port
+  forwarding, `tar_board_app()` in the foreground, what changes there, and
+  why not to serve it on a shared network.
+
+* A new article, "Reports and kinds of target" (#434): what a node's icon
+  and subtitle say, the kinds the board tells apart and the line each gets
+  in the Value pane, a Quarto or R Markdown report and a Quarto project in
+  the pane, and how other file targets preview.
+
+* A new article, "Functions and globals" (#434): the Functions and globals
+  switch, what the graph draws for them, a function's code and where the
+  board looks for it, a global's pane and value, and opening either in
+  your editor.
+
+* The Metadata table shows 50 rows, with a choice of 25 to 200, as the
+  Problems and Workers tables now do too, and has a filter on every column
+  (#607). A branch is found by its label or its hash name; seconds and
+  bytes keep rows of at least the number typed, in s and MB. A filter, the
+  sort and the page stay while a run updates the table.
+
+* The board follows changes to the store made outside it (#608):
+  `tar_invalidate()`, `tar_delete()` or `tar_prune()` in the console draw
+  the graph again, as `tar_visnetwork()` shows it. Before, the board kept
+  its old statuses until the script changed or a run ended.
 
 * A folded family's node acts on all its targets (#606): its toolbar and
   menu are theirs ("Run 3", "Copy 3 names"), and in a selection it counts
@@ -18,20 +57,25 @@
   it reads on its own, what it runs only when asked, the files it writes
   (in the store's `user/` folder and the session's temporary folder), and
   who can reach it.
+
 * A new article, "Watching a run" (#434): the run summary, the legend and
   Times and Sizes, the Log tab's timeline and output, the Console tab, and
   the Workers tab for crew.
+
 * A Stan summary's Convergence tab says it assumes 4 chains, since a
   summary doesn't say, and that the fit's own Value pane counts its chains
   (#588). It pointed to "Stan's checks above", which aren't on that pane.
+
 * The Log's timeline draws a run without crew workers on one lane (#563):
   a plain `tar_make()` builds one target at a time, so two bars whose
   clocks overlap by more than a few milliseconds no longer open a second
   lane. With crew, bars still pack into lanes.
+
 * The Workers tab no longer leaves the board blank (#597). It starts
   hidden, until the board finds crew, so it can't be opened in the page's
   first moment; and if it hides while open (Refresh on a pipeline without
   crew), Board opens.
+
 * A new article, "Set up _targetsboard.R" (#434): what the file holds,
   where it goes (the folder the board runs in), when the board reads it,
   and what to keep out of it. Looking at values and the databases article
