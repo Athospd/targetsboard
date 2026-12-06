@@ -42,7 +42,7 @@ code to copy, which you run yourself: a target's Reproduce and Debug run
 code, profiling a whole run, and pruning or destroying the store
 (`tar_prune()`, `tar_destroy()`).
 
-## What it writes
+## What it writes and removes
 
 - **In the store's `user/` folder**, which targets keeps for its users and
   never reads: `targetsboard_layout.json` (where you moved the targets),
@@ -57,6 +57,10 @@ code, profiling a whole run, and pruning or destroying the store
 - **Where you say:** `tar_board_export()` and the Export button write the
   page you name; `tar_board_example()` copies an example into the folder
   you give it, never over a file that's there.
+- **One file it removes:** `mark_run_ended()`, which the Debug run code
+  calls when your console's run ends, removes the store's lock,
+  `meta/process`, if your own R session holds it, so the next run isn't
+  refused while that session lives.
 
 It never edits your script, `_targets.yaml` or `_targetsboard.R`.
 
