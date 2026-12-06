@@ -1,5 +1,8 @@
 # targetsboard (development version)
 
+* A new article, "Keyboard and mouse shortcuts" (#434): every key and
+  gesture the board answers to, in two tables.
+
 * The Workers tab's last-run time is "worker time", in minutes and
   seconds, with a tooltip (#591): it's `tar_crew()`'s seconds, summed over
   a controller's workers, so it reads apart from the run's own length in
