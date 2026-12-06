@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* A new article, "Watching a run" (#434): the run summary, the legend and
+  Times and Sizes, the Log tab's timeline and output, the Console tab, and
+  the Workers tab for crew.
+
 * The Workers tab's last-run time is "worker time", in minutes and
   seconds, with a tooltip (#591): it's `tar_crew()`'s seconds, summed over
   a controller's workers, so it reads apart from the run's own length in

@@ -71,6 +71,10 @@ articles:
   navbar: Data and models
   contents:
   - articles/databases
+- title: Monitoring
+  navbar: Monitoring
+  contents:
+  - articles/watching-a-run
 - title: Debugging
   navbar: Debugging
   contents:
