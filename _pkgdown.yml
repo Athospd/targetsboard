@@ -68,6 +68,7 @@ articles:
   - articles/scripts-and-projects
   - articles/functions-and-globals
   - articles/sharing
+  - articles/remote-board
   - articles/example-pipelines
 - title: Data and models
   navbar: Data and models
