@@ -1,18 +1,16 @@
 ## Submission
 
-This is a new submission: targetsboard 0.4.0, a board for a 'targets'
-pipeline, meant to replace targets::tar_watch() for the pipeline's author.
-Earlier versions were released on GitHub only.
+This is an update: targetsboard 0.5.0, following 0.4.0. Its news are in
+NEWS.md: databases and Stan in the board, a search box, example pipelines
+copied with tar_board_example(), and fixes.
 
 ## R CMD check results
 
-0 errors | 0 warnings | 1 note
-
-* This is a new submission.
+0 errors | 0 warnings | 0 notes
 
 ## Test environments
 
-* local: Windows 11, R 4.5.1, with TinyTeX and pandoc
+* local: Windows 11, R 4.5.3
 * GitHub Actions (R CMD check --as-cran): ubuntu-latest (R-devel, R-release,
   R-oldrel-1), windows-latest (R-release), macos-latest (R-release), and
   ubuntu-latest (R-release) with the lowest versions DESCRIPTION allows
