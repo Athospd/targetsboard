@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* The Options article has a Themes section (#434): the theme picker and
+  the light/dark button, what the browser remembers and what
+  `targetsboard.theme` overrides, the themes, and that the board takes no
+  theme of its own, `bs_theme()` or `_brand.yml` (#614 asks whether it
+  should).
 * A focused target's toolbar no longer covers its family box's name and
   fold button (#610): the box takes the toolbar in as part of its target,
   so the header sits above it, at any zoom. A folded family's node does
