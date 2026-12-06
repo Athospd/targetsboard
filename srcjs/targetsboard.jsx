@@ -29,7 +29,7 @@ import {
 import { NodeActionsContext, GroupToolbar, actionLabel, actionsOn, targetIds } from './NodeActions';
 
 import BaseNode from './BaseNode';
-import FamilyBoxes, { foldFamilies, foldGroup } from './FamilyBoxes';
+import FamilyBoxes, { foldFamilies, foldGroup, familyOf, foldedMembers, standIns, expandFolded } from './FamilyBoxes';
 
 // One node component per status the board shows. Defined at module scope: a
 // new object on every render makes React Flow re-mount all nodes (and warn
@@ -243,6 +243,10 @@ function Flow({ configuration }) {
   focusRef.current = focusId;
   const unfoldRef = useRef(unfold);
   unfoldRef.current = unfold;
+  // tar_map() families folded into one node each (#113): open by default.
+  const [folded, setFolded] = useState(() => new Set());
+  // What each folded node stands for (#606): set once the view is drawn.
+  const membersRef = useRef(new Map());
   const [options, setOptions] = useState({ ...DEFAULT_OPTIONS, ...configuration.options });
   // Which parts of the targets' time and size badges show: the legend's
   // switches, off at first, as the browser remembers them.
@@ -360,8 +364,10 @@ function Flow({ configuration }) {
     (event, node) => {
       event.preventDefault();
       const selected = nodesRef.current.filter((n) => n.selected).map((n) => n.id);
-      const nodes = selected.length > 1 && selected.includes(node.id) ? selected.sort() : [node.id];
-      if (nodes.length === 1) selectOnly(nodes);
+      const picked = selected.length > 1 && selected.includes(node.id) ? selected.sort() : [node.id];
+      if (picked.length === 1) selectOnly(picked);
+      // A folded node's menu is its targets' (#606).
+      const nodes = expandFolded(picked, membersRef.current);
       setFocusId(node.id);
       sendEvent(`${inputId}_context_node`, node.id);
       const box = wrapperRef.current?.getBoundingClientRect() ?? { left: 0, top: 0 };
@@ -381,8 +387,9 @@ function Flow({ configuration }) {
   );
   // An action of a menu or a toolbar, on `node` or, for a group, on `nodes`.
   const onMenuAction = useCallback(
-    (action, node, nodes = [node]) => {
+    (action, node, ids = [node]) => {
       setMenu(null);
+      const nodes = expandFolded(ids, membersRef.current);
       if (action === 'copy_name') {
         copyText(rNames(nodes)).catch(() => {});
         return;
@@ -569,6 +576,11 @@ function Flow({ configuration }) {
       const message = event.detail;
       if (message?.id !== configuration.id) return;
       if (message.command === 'focus') {
+        // A target folded out of sight unfolds its family first (#606).
+        const stand = standIns(membersRef.current).get(message.node);
+        const hidden = stand && stand !== message.node && nodesRef.current.find((n) => n.id === message.node);
+        const family = hidden ? familyOf(hidden) : null;
+        if (family) setFolded((current) => new Set([...current].filter((f) => f !== family)));
         // As a click does: the target alone is selected, so a group selected
         // before doesn't keep the highlighting and the toolbar from it.
         setFocusId(message.node ?? null);
@@ -754,10 +766,6 @@ function Flow({ configuration }) {
     }));
   }, [inputId, runningKey, edgesKey]);
 
-  // A selected group: two targets or more. It takes over from the focused
-  // target for the toolbar and the highlighting.
-  const group = useMemo(() => (selectedKey.includes('|') ? selectedKey.split('|') : null), [selectedKey]);
-  const toolbarFocus = group ? null : focusId;
   const onBranch = useCallback(
     (pattern, position) => sendEvent(`${inputId}_branch_click`, { pattern, position }),
     [inputId],
@@ -765,19 +773,51 @@ function Flow({ configuration }) {
   // The targets in the run queue (#106): their Run reads Unqueue.
   const queuedKey = sortedKey(nodes.filter((n) => n.data?.queued).map((n) => n.id));
   const queued = useMemo(() => new Set(queuedKey ? queuedKey.split('|') : []), [queuedKey]);
-  const nodeActions = useMemo(
-    () => ({ focusId: toolbarFocus, actions: options.toolbar_actions, onAction: onMenuAction, unfold, onBranch, queued }),
-    [toolbarFocus, options.toolbar_actions, onMenuAction, unfold, onBranch, queued],
-  );
 
-  // tar_map() families folded into one node each (#113): open by default.
-  const [folded, setFolded] = useState(() => new Set());
   const toggleFamily = useCallback((family) => setFolded((current) => {
     const next = new Set(current);
     if (next.has(family)) next.delete(family); else next.add(family);
     return next;
   }), []);
   const view = useMemo(() => foldFamilies(nodes, edges, folded), [nodes, edges, folded]);
+  // Keyed on the folded nodes' ids, so drag frames keep the same objects.
+  const membersKey = view.nodes
+    .filter((n) => !n.hidden && n.data?.members)
+    .map((n) => `${n.id}:${n.data.members.join(',')}`)
+    .join('|');
+  const members = useMemo(() => foldedMembers(view.nodes), [membersKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  membersRef.current = members;
+  const standIn = useMemo(() => standIns(members), [members]);
+  // Folding a family moves the focus from a target it hides to its node, and
+  // folds a pattern's branches open in it (#606).
+  useEffect(() => {
+    const stand = standIn.get(focusId);
+    if (stand && stand !== focusId) setFocusId(stand);
+    if (standIn.has(unfoldRef.current?.pattern)) foldRef.current();
+  }, [standIn, focusId]);
+  // What each folded node stands for, for its Value pane (#606).
+  useEffect(() => {
+    if (!window.Shiny || !inputId) return;
+    const out = {};
+    view.nodes.forEach((n) => {
+      if (!n.hidden && n.data?.members) out[n.id] = { name: n.data.foldedAs, members: n.data.members };
+    });
+    window.Shiny.setInputValue(`${inputId}_folded_nodes`, Object.keys(out).length ? out : null);
+  }, [inputId, membersKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A selected group: two targets or more, a folded node counting as all its
+  // targets (#606). It takes over from the focused target for the toolbar
+  // and the highlighting, which go to the nodes drawn for it.
+  const group = useMemo(() => {
+    const ids = expandFolded(selectedKey ? selectedKey.split('|') : [], members);
+    return ids.length > 1 ? ids : null;
+  }, [selectedKey, members]);
+  const shownGroup = useMemo(() => group && [...new Set(group.map((id) => standIn.get(id) ?? id))], [group, standIn]);
+  const toolbarFocus = group ? null : focusId;
+  const nodeActions = useMemo(
+    () => ({ focusId: toolbarFocus, actions: options.toolbar_actions, onAction: onMenuAction, unfold, onBranch, queued }),
+    [toolbarFocus, options.toolbar_actions, onMenuAction, unfold, onBranch, queued],
+  );
 
   // Highlighting is derived, never stored: the selected group, or else the
   // focused target, with its direct inputs and outputs and the edges to them,
@@ -788,7 +828,7 @@ function Flow({ configuration }) {
   // A search's matches come first, alone, without their neighbours (#381);
   // a match in a folded family lights the family's node.
   const searchKey = searchIds ? JSON.stringify(searchIds) : null;
-  const markedKey = searchKey !== null ? `search:${searchKey}` : group ? selectedKey : focusId;
+  const markedKey = searchKey !== null ? `search:${searchKey}` : group ? `group:${shownGroup.join('|')}` : focusId;
   const { markedIds, near } = useMemo(() => {
     if (searchIds) {
       const shownOf = new Map(view.nodes.filter((n) => !n.hidden).map((n) => [foldGroup(n) ?? n.id, n.id]));
@@ -801,7 +841,7 @@ function Flow({ configuration }) {
       );
       return { markedIds: lit, near: lit };
     }
-    const marked = group ?? (focusId ? [focusId] : null);
+    const marked = shownGroup ?? (focusId ? [focusId] : null);
     return { markedIds: new Set(marked ?? []), near: marked ? neighboursOf(marked, view.edges) : null };
   }, [markedKey, view.edges, view.nodes]); // eslint-disable-line react-hooks/exhaustive-deps
   const shownCache = useRef(new Map());
@@ -901,6 +941,7 @@ function Flow({ configuration }) {
         <FamilyBoxes nodes={view.nodes} onToggle={toggleFamily} />
         <GroupToolbar
           ids={group}
+          at={shownGroup}
           targets={targetIds(byId(group))}
           node={group?.includes(focusId) ? focusId : group?.[0]}
           actions={actionsOn(options.toolbar_group_actions, byId(group))}

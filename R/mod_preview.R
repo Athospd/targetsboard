@@ -14,6 +14,7 @@ preview_ui <- function(id) {
     open = FALSE,
     position = "right",
     # Apart from the value's output: new reasons don't rebuild the value.
+    shiny::uiOutput(ns("folded")),
     shiny::uiOutput(ns("description")),
     shiny::uiOutput(ns("rule")),
     shiny::uiOutput(ns("kind")),
@@ -62,6 +63,8 @@ preview_ui <- function(id) {
 #'   (#479).
 #' @param hints Reactive: performance_hints(), for the Settings tab (#475),
 #'   with a `hidden` column (#489).
+#' @param folded Reactive: what each folded family's node stands for, by
+#'   its id (the widget's `folded_nodes`, #606), or NULL.
 #' @param hint_input The input a hint's "Don't show this hint" and "Show"
 #'   send to (hints_ui()), or NULL.
 #' @return A list of reactives: `target_link`, the target a link in the
@@ -75,14 +78,16 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
                            branch_request = shiny::reactive(NULL),
                            db_unchecked = shiny::reactive(character()), db_writes = shiny::reactive(list()),
                            log = function(code) NULL, branch_labels = shiny::reactive(function(name) NULL),
-                           hints = shiny::reactive(NULL), hint_input = NULL) {
+                           hints = shiny::reactive(NULL), hint_input = NULL,
+                           folded = shiny::reactive(NULL)) {
   stopifnot(
     !shiny::is.reactive(backend), shiny::is.reactive(focused), shiny::is.reactive(open_request),
     shiny::is.reactive(board), shiny::is.reactive(running), shiny::is.reactive(tar_meta),
     shiny::is.reactive(methods), shiny::is.reactive(outdated), shiny::is.reactive(commands),
     shiny::is.reactive(rules), shiny::is.reactive(skipped), shiny::is.reactive(settings),
     shiny::is.reactive(kinds), shiny::is.reactive(globals), shiny::is.reactive(function_code), shiny::is.reactive(branch_request),
-    shiny::is.reactive(db_unchecked), shiny::is.reactive(db_writes), shiny::is.reactive(branch_labels), shiny::is.reactive(hints)
+    shiny::is.reactive(db_unchecked), shiny::is.reactive(db_writes), shiny::is.reactive(branch_labels), shiny::is.reactive(hints),
+    shiny::is.reactive(folded)
   )
   shiny::moduleServer(id, function(input, output, session) {
     previews <- backend$previews
@@ -179,6 +184,12 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       "type" %in% names(nodes) && name %in% nodes$id[nodes$type %in% type]
     }
     is_function <- function(name) is_type(name, "function")
+
+    # A folded family's node is its first target: the pane says so (#606).
+    output$folded <- shiny::renderUI({
+      shiny::req(is_open(), focused())
+      folded_ui(focused(), folded(), session$ns)
+    })
 
     # tar_target(description = ), or tar_map(descriptions = )'s.
     output$description <- shiny::renderUI({
@@ -487,7 +498,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     # The pane hides an empty block (index.css), and Shiny doesn't render a
     # hidden output: these render anyway, or a block once empty stays so.
     # Each waits for the pane to be open (is_open()).
-    for (id in c("description", "rule", "kind", "stan_health", "db_change", "db_writes", "why", "branch_inputs", "problem", "debug", "debug_run")) {
+    for (id in c("folded", "description", "rule", "kind", "stan_health", "db_change", "db_writes", "why", "branch_inputs", "problem", "debug", "debug_run")) {
       shiny::outputOptions(output, id, suspendWhenHidden = FALSE)
     }
 
@@ -881,4 +892,28 @@ build_times <- function(meta, name) {
   times <- times[!is.na(times)]
   if (length(times)) out$latest <- max(times)
   out
+}
+
+# The note on a folded family's node (#606): the node is its first target,
+# `name`, 1 of the family's; links show the others, which unfolds it.
+# `folded`: the widget's folded_nodes, `list(<id> = list(name, members))`.
+#' @noRd
+folded_ui <- function(name, folded, ns = identity) {
+  entry <- folded[[name]]
+  if (is.null(entry)) return(NULL)
+  members <- as.character(unlist(entry$members))
+  others <- setdiff(members, name)
+  shiny::tags$p(
+    class = "tb-rule tb-folded-note",
+    sprintf(
+      "%s is 1 of %s's %d targets, folded into one node on the graph%s",
+      name, as.character(unlist(entry$name)), length(members), if (length(others)) ". The others: " else "."
+    ),
+    lapply(others, function(id) {
+      shiny::tags$button(
+        type = "button", class = "tb-input-link btn btn-link btn-sm p-0 me-2", `data-target` = id, id
+      ) |>
+        send_on_click(ns("target_link"), id)
+    })
+  )
 }

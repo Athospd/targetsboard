@@ -49,7 +49,8 @@ export const foldFamilies = (nodes, edges, folded) => {
     const type = WORST.find((status) => list.some((m) => m.type === status)) ?? n.type;
     // A Stan model's node says its model: its call's box says the rest.
     const name = n.data?.call && !n.data?.family ? n.data.model : foldGroup(n);
-    return { ...n, type, data: { ...n.data, label: `${name} (${list.length})`, folded: list.length } };
+    const ids = list.map((m) => m.id);
+    return { ...n, type, data: { ...n.data, label: `${name} (${list.length})`, folded: list.length, foldedAs: name, members: ids } };
   });
 
   const seen = new Set();
@@ -63,6 +64,19 @@ export const foldFamilies = (nodes, edges, folded) => {
   });
   return { nodes: shown, edges: shownEdges };
 };
+
+// A folded node stands for its targets (#606): its id (its first target's)
+// to all of theirs.
+export const foldedMembers = (nodes) =>
+  new Map(nodes.filter((n) => !n.hidden && n.data?.members).map((n) => [n.id, n.data.members]));
+// Each folded target to the node it is folded into.
+export const standIns = (members) => {
+  const out = new Map();
+  members.forEach((ids, stand) => ids.forEach((id) => out.set(id, stand)));
+  return out;
+};
+// Ids as the commands take them: a folded node is all its targets, once.
+export const expandFolded = (ids, members) => [...new Set(ids.flatMap((id) => members.get(id) ?? [id]))];
 
 // Each family's box, around its shown targets, in the canvas' coordinates.
 export const familyBoxes = (nodes) => {

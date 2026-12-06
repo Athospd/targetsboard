@@ -298,6 +298,13 @@
 
 ## The graph
 
+* A folded family's node acts on all its targets (#606): its toolbar and
+  menu are theirs ("Run 3", "Copy 3 names"), and in a selection it counts
+  as all of them, so two folded families of 3 and 2 run 5. Its Value pane
+  is its first target's and says so, with links to the others. Showing a
+  target folded out of sight unfolds its family; folding one moves the
+  focus from a target it hides to its node.
+
 * Nodes are redrawn (#384): each shows its kind as an icon on a tinted
   tile at its left (every node has one now, a plain target, a function and
   a global included), its name over a subtitle that names how it is stored
