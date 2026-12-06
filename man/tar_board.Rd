@@ -176,6 +176,14 @@ replace it: pick one in the top bar, and the browser remembers it. A dark
 theme, such as Darkly, keeps the page in dark mode and hides the switch.
 To start the board with a theme, whatever the browser remembers, set
 \code{options(targetsboard.theme = )} to its name, e.g. \code{"Cosmo"}.
+
+A theme of your own: set the option to a Bootstrap 5
+\code{\link[bslib:bs_theme]{bslib::bs_theme()}}, e.g. \code{bslib::bs_theme(version = 5, primary = "#7b2cbf")}, or your project's brand,
+\code{bslib::bs_theme(version = 5, brand = "_brand.yml")} (with the \code{brand.yml}
+package). It comes first in
+the picker as "Your theme", and the board takes its colours from it. The
+board's own themes are checked for readable text everywhere; yours only
+warns when its page text reads under 4.5:1 on its background.
 }
 
 \section{Files it writes}{

@@ -1,14 +1,24 @@
 # targetsboard (development version)
 
+* A theme of your own (#614): `options(targetsboard.theme = )` takes a
+  Bootstrap 5 `bslib::bs_theme()`, your project's `_brand.yml` included
+  (`bs_theme(brand = "_brand.yml")`, with the `brand.yml` package). It comes
+  first in the picker as "Your theme", and the canvas, statuses, edges and
+  controls take their colours from it, as for a Bootswatch theme. The board
+  warns when its page text reads under 4.5:1 on its background, in either
+  mode, and stops on a Bootstrap 4 theme.
+
 * The Options article has a Themes section (#434): the theme picker and
   the light/dark button, what the browser remembers and what
   `targetsboard.theme` overrides, the themes, and that the board takes no
   theme of its own, `bs_theme()` or `_brand.yml` (#614 asks whether it
   should).
+
 * A focused target's toolbar no longer covers its family box's name and
   fold button (#610): the box takes the toolbar in as part of its target,
   so the header sits above it, at any zoom. A folded family's node does
   the same.
+
 * During a `tar_make()` from the console, the board draws the graph again
   once, when the run ends, as before #608: it had started to after each
   target's record (#621). Console changes to the store that aren't a run
