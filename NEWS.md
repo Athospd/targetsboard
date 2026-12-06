@@ -2,6 +2,12 @@
 
 ## Running and watching
 
+* The Metadata table shows 50 rows, with a choice of 25 to 200, as the
+  Problems and Workers tables now do too, and has a filter on every column
+  (#607). A branch is found by its label or its hash name; seconds and
+  bytes keep rows of at least the number typed, in s and MB. A filter, the
+  sort and the page stay while a run updates the table.
+
 * A console run that builds into another store of the folder, such as
   `tar_make(script = )` on a project, which goes into `_targets/`, no
   longer leaves the board still without a word (#580). The Control Panel
@@ -507,6 +513,16 @@
   `.gitignore`.
 
 ## Documentation
+
+* A new article, "Functions and globals" (#434): the Functions and globals
+  switch, what the graph draws for them, a function's code and where the
+  board looks for it, a global's pane and value, and opening either in
+  your editor.
+
+* A new article, "Reports and kinds of target" (#434): what a node's icon
+  and subtitle say, the kinds the board tells apart and the line each gets
+  in the Value pane, a Quarto or R Markdown report and a Quarto project in
+  the pane, and how other file targets preview.
 
 * A new article, "Watching a run" (#434): the run summary, the legend and
   Times and Sizes, the Log tab's timeline and output, the Console tab, and
