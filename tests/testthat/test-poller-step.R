@@ -157,3 +157,21 @@ test_that("the store changed in the console draws the graph again, as tar_visnet
   touch(file.path("_targets", "meta", "meta"), Sys.time() + 10)
   expect_false(attr(s$step(state, running = TRUE), "recomputed"))
 })
+
+test_that("a console run's records don't draw the graph before it ends, its end once (#621)", {
+  skip_on_cran()
+  local_pipeline(make = TRUE)
+  s <- local_step()
+  state <- suppressMessages(s$step())
+  expect_false(attr(s$step(state, settle = 60), "recomputed"))
+  # A tar_make() in the console, not the board's: it writes the progress and
+  # the metadata as it goes. Not settled yet: no redraw.
+  touch(file.path("_targets", "meta", "progress"))
+  touch(file.path("_targets", "meta", "meta"))
+  state <- s$step(state, settle = 60)
+  expect_false(attr(state, "recomputed"))
+  # Settled: its end draws the graph, once, the metadata included.
+  state <- suppressMessages(s$step(state, settle = 0))
+  expect_true(attr(state, "recomputed"))
+  expect_false(attr(s$step(state, settle = 0), "recomputed"))
+})

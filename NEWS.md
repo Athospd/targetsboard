@@ -551,6 +551,11 @@
 
 ## Bug fixes
 
+* During a `tar_make()` from the console, the board draws the graph again
+  once, when the run ends, as before #608: it had started to after each
+  target's record (#621). Console changes to the store that aren't a run
+  (`tar_invalidate()`, `tar_delete()`, `tar_prune()`) still show at once.
+
 * The board follows changes to the store made outside it (#608):
   `tar_invalidate()`, `tar_delete()` or `tar_prune()` in the console draw
   the graph again, as `tar_visnetwork()` shows it. Before, the board kept
