@@ -1,5 +1,11 @@
 # targetsboard (development version)
 
+* The Options article has a Themes section (#434): the theme picker and
+  the light/dark button, what the browser remembers and what
+  `targetsboard.theme` overrides, the themes, and that the board takes no
+  theme of its own, `bs_theme()` or `_brand.yml` (#614 asks whether it
+  should).
+
 * A folded family's node acts on all its targets (#606): its toolbar and
   menu are theirs ("Run 3", "Copy 3 names"), and in a selection it counts
   as all of them, so two folded families of 3 and 2 run 5. Its Value pane
