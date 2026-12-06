@@ -1,8 +1,9 @@
 # targetsboard (development version)
 
-* A click on the Workers tab in the page's first moment, or Refresh while
-  it's open on a pipeline without crew, no longer leaves the board blank
-  (#597): when the tab hides while open, Board opens.
+* The Workers tab no longer leaves the board blank (#597). It starts
+  hidden, until the board finds crew, so it can't be opened in the page's
+  first moment; and if it hides while open (Refresh on a pipeline without
+  crew), Board opens.
 
 * The board notices a file target's file changing (#559): edit a data
   file, a `.sql` file or a `.stan` model read with `format = "file"`, and
