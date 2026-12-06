@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* The board follows changes to the store made outside it (#608):
+  `tar_invalidate()`, `tar_delete()` or `tar_prune()` in the console draw
+  the graph again, as `tar_visnetwork()` shows it. Before, the board kept
+  its old statuses until the script changed or a run ended.
+
 * Two new articles (#434): "Keyboard and mouse shortcuts", every key and
   gesture the board answers to; and "What the board runs and writes", what
   it reads on its own, what it runs only when asked, the files it writes
