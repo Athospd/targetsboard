@@ -4,6 +4,10 @@
   fold button (#610): the box takes the toolbar in as part of its target,
   so the header sits above it, at any zoom. A folded family's node does
   the same.
+* During a `tar_make()` from the console, the board draws the graph again
+  once, when the run ends, as before #608: it had started to after each
+  target's record (#621). Console changes to the store that aren't a run
+  (`tar_invalidate()`, `tar_delete()`, `tar_prune()`) still show at once.
 
 * A new article, "Pipelines with cloud storage" (#434): values in an AWS or
   Google Cloud bucket and their Download and preview, cloud file targets,

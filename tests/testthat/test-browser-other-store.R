@@ -5,7 +5,7 @@ test_that("a run in targets' default store shows a notice, and Follow this run f
   dir <- local_pipeline()
   writeLines(c(
     "library(targets)",
-    "list(tar_target(a, {Sys.sleep(2); 1}), tar_target(b, {Sys.sleep(2); a}), tar_target(c, {Sys.sleep(4); b}))"
+    "list(tar_target(a, {Sys.sleep(2); 1}), tar_target(b, {Sys.sleep(2); a}), tar_target(c, {Sys.sleep(20); b}))"
   ), file.path(dir, "_targets.R"))
   # No main: TAR_PROJECT unset gives targets' defaults, store _targets.
   writeLines(c("stan:", "  script: _targets.R", "  store: _targets_stan"), file.path(dir, "_targets.yaml"))
@@ -25,6 +25,9 @@ test_that("a run in targets' default store shows a notice, and Follow this run f
   app$wait_for_js(paste0(notice, "?.innerText.includes('A run is going in _targets, not in this project') === true"),
                   timeout = 30000)
   expect_match(app$get_js(paste0(notice, ".innerText")), 'Sys.setenv(TAR_PROJECT = "stan"); targets::tar_make()', fixed = TRUE)
+  # The notice goes when the run ends: the run is long enough for a slow
+  # runner to see it and click (#623).
+  app$wait_for_js("document.querySelector('.tb-follow-run') !== null", timeout = 10000)
   app$click(selector = ".tb-follow-run")
   # Followed: the notice goes, and the run's results show on the board.
   app$wait_for_js(paste0(notice, " === null"), timeout = 20000)
