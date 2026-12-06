@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* The Metadata table shows 50 rows, with a choice of 25 to 200, as the
+  Problems and Workers tables now do too, and has a filter on every column
+  (#607). A branch is found by its label or its hash name; seconds and
+  bytes keep rows of at least the number typed, in s and MB. A filter, the
+  sort and the page stay while a run updates the table.
 * The board follows changes to the store made outside it (#608):
   `tar_invalidate()`, `tar_delete()` or `tar_prune()` in the console draw
   the graph again, as `tar_visnetwork()` shows it. Before, the board kept

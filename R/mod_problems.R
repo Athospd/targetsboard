@@ -55,7 +55,6 @@ problems_server <- function(id, board, tar_meta, dead = NULL, stan = NULL) {
           message = reactable::colDef(name = "Message", minWidth = 300),
           branches = reactable::colDef(name = "Branches", width = 140)
         ),
-        defaultPageSize = 50,
         language = reactable::reactableLang(noData = "No problems: no target errored or warned in its latest build, stored a dead connection, or failed Stan's checks."),
         on_row_click = session$ns("row_clicked")
       )
