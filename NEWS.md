@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* A new article, "Functions and globals" (#434): the Functions and globals
+  switch, what the graph draws for them, a function's code and where the
+  board looks for it, a global's pane and value, and opening either in
+  your editor.
 * The Metadata table shows 50 rows, with a choice of 25 to 200, as the
   Problems and Workers tables now do too, and has a filter on every column
   (#607). A branch is found by its label or its hash name; seconds and
