@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* The Log's timeline draws a run without crew workers on one lane (#563):
+  a plain `tar_make()` builds one target at a time, so two bars whose
+  clocks overlap by more than a few milliseconds no longer open a second
+  lane. With crew, bars still pack into lanes.
 * The Workers tab no longer leaves the board blank (#597). It starts
   hidden, until the board finds crew, so it can't be opened in the page's
   first moment; and if it hides while open (Refresh on a pipeline without

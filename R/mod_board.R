@@ -210,7 +210,11 @@ board_server <- function(id, backend, metadata, script, scripts = NULL, color_mo
     stan <- shiny::reactive(stan_fits_health(data$commands(), data$tar_meta()))
     problem_clicked <- problems_server("problems", board, data$tar_meta, data$dead, stan = stan)
     log_server("log", backend)
-    timeline_clicked <- timeline_server("timeline", data$tar_meta, data$progress, data$running, data$branch_labels)
+    timeline_clicked <- timeline_server(
+      "timeline", data$tar_meta, data$progress, data$running, data$branch_labels,
+      # Unknown until the script is read (no manifest yet): pack, as with crew.
+      crew = shiny::reactive(is.null(data$manifest()) || length(data$controllers()) > 0)
+    )
     console_server("console", console$entries)
     script_view_server("script_view", backend$loaded_script, settings = data$pipeline_settings)
     no_script_server("no_script", backend$loaded_script)

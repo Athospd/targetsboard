@@ -14,13 +14,16 @@
 #'   it (UTC text), or NULL.
 #' @param labels A function of a pattern's name: its branches' labels
 #'   (branch_labeller()), or NULL.
+#' @param crew Whether the pipeline runs on crew workers. Without, a run
+#'   builds one target at a time: every bar goes on one lane, whatever the
+#'   two clocks say (#563).
 #' @return NULL when the run built nothing; else a list: `bars`, a data
 #'   frame of `name`, `label`, `start` and `end` (seconds from the run's
 #'   start), `lane` and `status` ("built", "warned" or "errored");
 #'   `wall`, the run's length in seconds; `outside`, the seconds no bar
 #'   covers; and `lanes`.
 #' @noRd
-run_timeline <- function(meta, progress, created = NULL, labels = NULL) {
+run_timeline <- function(meta, progress, created = NULL, labels = NULL, crew = TRUE) {
   needed <- c("name", "time", "seconds")
   if (is.null(meta) || is.null(progress) || !all(needed %in% names(meta)) || !NROW(progress)) return(NULL)
   ran <- progress$name[progress$progress %in% c("completed", "errored")]
@@ -37,7 +40,7 @@ run_timeline <- function(meta, progress, created = NULL, labels = NULL) {
   rows <- rows[order, , drop = FALSE]
   start <- start[order] - began
   end <- end[order] - began
-  lane <- pack_lanes(start, end)
+  lane <- if (isTRUE(crew)) pack_lanes(start, end) else rep(1L, length(start))
   errored <- rows$name %in% progress$name[progress$progress %in% "errored"]
   warned <- if ("warnings" %in% names(rows)) !is.na(rows$warnings) else rep(FALSE, nrow(rows))
   list(
@@ -107,13 +110,14 @@ timeline_labels <- function(rows, meta, labels = NULL) {
 }
 
 #' The last run's timeline from the store, for tar_board_state()
+#' @param crew run_timeline()'s.
 #' @return run_timeline()'s bars, with `wall` and `outside` as attributes,
 #'   or NULL.
 #' @noRd
-last_run_timeline <- function(store = config_get("store")) {
+last_run_timeline <- function(store = config_get("store"), crew = TRUE) {
   created <- tryCatch(targets::tar_process(names = "created", store = store)$value[[1]], error = function(e) NULL)
   progress <- tryCatch(targets::tar_progress(store = store), error = function(e) NULL)
-  timeline <- run_timeline(read_meta(targets_only = TRUE, store = store), progress, created)
+  timeline <- run_timeline(read_meta(targets_only = TRUE, store = store), progress, created, crew = crew)
   if (is.null(timeline)) return(NULL)
   structure(timeline$bars, wall = timeline$wall, outside = timeline$outside)
 }

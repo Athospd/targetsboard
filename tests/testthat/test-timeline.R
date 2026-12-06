@@ -69,6 +69,16 @@ test_that("the tab draws a lane per row and a bar per target, each showing its t
   expect_match(as.character(timeline_tags(NULL)), "No run to show yet", fixed = TRUE)
 })
 
+test_that("without crew, every bar is on one lane, whatever the clocks say (#563)", {
+  # 200 ms of overlap: beyond the slack, but a plain tar_make() runs one
+  # target at a time.
+  meta <- timeline_meta(c("a", "b"), end = c(1, 2), seconds = c(1, 1.2))
+  expect_equal(run_timeline(meta, done(meta$name), created = "2026-01-01 10:00:00")$lanes, 2)
+  tl <- run_timeline(meta, done(meta$name), created = "2026-01-01 10:00:00", crew = FALSE)
+  expect_equal(tl$lanes, 1)
+  expect_equal(tl$bars$lane, c(1L, 1L))
+})
+
 test_that("a real run: its targets in order, its start from tar_process()", {
   skip_on_cran()
   local_pipeline()
@@ -78,7 +88,7 @@ test_that("a real run: its targets in order, its start from tar_process()", {
   ), "_targets.R")
   targets::tar_make(reporter = "silent")
   tl <- run_timeline(targets::tar_meta(targets_only = TRUE), targets::tar_progress(),
-                     targets::tar_process(names = "created")$value[[1]])
+                     targets::tar_process(names = "created")$value[[1]], crew = FALSE)
   expect_setequal(tl$bars$name[!grepl("^y_", tl$bars$name)], c("a", "b", "x"))
   expect_equal(sum(grepl("^y_", tl$bars$name)), 2)
   expect_equal(tl$lanes, 1) # no crew: one after another
@@ -86,7 +96,7 @@ test_that("a real run: its targets in order, its start from tar_process()", {
   expect_true(tl$outside > 0)
   expect_true(tl$bars$end[tl$bars$name == "a"] <= tl$bars$start[tl$bars$name == "b"] + 0.05)
   # The same rows for agents.
-  bars <- last_run_timeline()
+  bars <- last_run_timeline(crew = FALSE)
   expect_equal(bars$name, tl$bars$name)
   expect_equal(attr(bars, "outside"), tl$outside)
 })
