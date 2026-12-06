@@ -2,6 +2,13 @@
 
 ## targetsboard (development version)
 
+- A new article, “Set up \_targetsboard.R”
+  ([\#434](https://github.com/Athospd/targetsboard/issues/434)): what
+  the file holds, where it goes (the folder the board runs in), when the
+  board reads it, and what to keep out of it. Looking at values and the
+  databases article now say it’s read again whenever it changes, not
+  only on Refresh.
+
 - The Workers tab’s last-run time is “worker time”, in minutes and
   seconds, with a tooltip
   ([\#591](https://github.com/Athospd/targetsboard/issues/591)): it’s

@@ -63,6 +63,7 @@
     <li><a class="dropdown-item" href="../articles/faq.html">FAQ and troubleshooting</a></li>
     <li><a class="dropdown-item" href="../articles/claude-code.html">Working with Claude Code</a></li>
     <li><a class="dropdown-item" href="../articles/options.html">Options reference</a></li>
+    <li><a class="dropdown-item" href="../articles/board-file.html">Set up _targetsboard.R</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../GLOSSARY.html">Glossary</a></li>
@@ -163,8 +164,9 @@ rows. Its pane shows, offline:</p>
 <h3 id="glimpse-in-the-database">Glimpse in the database<a class="anchor" aria-label="anchor" href="#glimpse-in-the-database"></a>
 </h3>
 <p>To see rows, give the board a connection in
-<code>_targetsboard.R</code>, beside the script (or in the folder the
-board runs in):</p>
+<code>_targetsboard.R</code>, in the folder the board runs in (beside
+the script, as usual; see <a href="board-file.html">Set up
+_targetsboard.R</a>):</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># _targetsboard.R</span></span>
 <span><span class="va">tar_board_connect</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">target</span>, <span class="va">backend</span><span class="op">)</span> <span class="op">{</span></span>

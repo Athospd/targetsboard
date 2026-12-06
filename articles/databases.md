@@ -62,8 +62,9 @@ The board never connects to show this.
 
 ### Glimpse in the database
 
-To see rows, give the board a connection in `_targetsboard.R`, beside
-the script (or in the folder the board runs in):
+To see rows, give the board a connection in `_targetsboard.R`, in the
+folder the board runs in (beside the script, as usual; see [Set up
+\_targetsboard.R](https://athospd.github.io/targetsboard/articles/board-file.md)):
 
 ``` r
 

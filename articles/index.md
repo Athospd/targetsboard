@@ -45,3 +45,5 @@
   Code](https://athospd.github.io/targetsboard/articles/claude-code.md):
 - [Options
   reference](https://athospd.github.io/targetsboard/articles/options.md):
+- [Set up
+  \_targetsboard.R](https://athospd.github.io/targetsboard/articles/board-file.md):

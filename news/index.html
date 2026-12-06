@@ -43,6 +43,7 @@
     <li><a class="dropdown-item" href="../articles/faq.html">FAQ and troubleshooting</a></li>
     <li><a class="dropdown-item" href="../articles/claude-code.html">Working with Claude Code</a></li>
     <li><a class="dropdown-item" href="../articles/options.html">Options reference</a></li>
+    <li><a class="dropdown-item" href="../articles/board-file.html">Set up _targetsboard.R</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../GLOSSARY.html">Glossary</a></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -68,7 +69,8 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="targetsboard-development-version">targetsboard (development version)<a class="anchor" aria-label="anchor" href="#targetsboard-development-version"></a></h2>
-<ul><li><p>The Workers tab’s last-run time is “worker time”, in minutes and seconds, with a tooltip (<a href="https://github.com/Athospd/targetsboard/issues/591" class="external-link">#591</a>): it’s <code>tar_crew()</code>’s seconds, summed over a controller’s workers, so it reads apart from the run’s own length in the run summary.</p></li>
+<ul><li><p>A new article, “Set up _targetsboard.R” (<a href="https://github.com/Athospd/targetsboard/issues/434" class="external-link">#434</a>): what the file holds, where it goes (the folder the board runs in), when the board reads it, and what to keep out of it. Looking at values and the databases article now say it’s read again whenever it changes, not only on Refresh.</p></li>
+<li><p>The Workers tab’s last-run time is “worker time”, in minutes and seconds, with a tooltip (<a href="https://github.com/Athospd/targetsboard/issues/591" class="external-link">#591</a>): it’s <code>tar_crew()</code>’s seconds, summed over a controller’s workers, so it reads apart from the run’s own length in the run summary.</p></li>
 <li><p>A stored arrow Dataset’s Value pane shows its stored-value card, not “Error: Invalid <filesystemdataset>, external pointer to null” (<a href="https://github.com/Athospd/targetsboard/issues/592" class="external-link">#592</a>): a value whose shape can’t be read gets its class without one.</filesystemdataset></p></li>
 <li><p>The board notices a file target’s file changing (<a href="https://github.com/Athospd/targetsboard/issues/559" class="external-link">#559</a>): edit a data file, a <code>.sql</code> file or a <code>.stan</code> model read with <code>format = "file"</code>, and its target and what follows go outdated within seconds, as <code>tar_outdated()</code> says, without <strong>Refresh</strong>. Not during a run, whose end redraws anyway, and not a file inside a folder target.</p></li>
 <li><p>The README and the articles get an example with <code>tar_board_example("airquality")</code>, a copy you can change, and say what to try: change <code>fit_ozone()</code>, and only the model and what follows rerun (<a href="https://github.com/Athospd/targetsboard/issues/587" class="external-link">#587</a>). Running an example from the package follows, for a look without copying.</p></li>

@@ -62,9 +62,11 @@ bytes, before
 
 For a class of your own, write a
 [`tar_board_preview()`](https://athospd.github.io/targetsboard/reference/tar_board_preview.md)
-method in a file `_targetsboard.R`, next to `_targets.R`. The board
-sources that file when it starts and on Refresh; the pipeline itself
-never runs in the board.
+method in a file `_targetsboard.R`, in the folder the board runs in
+(beside `_targets.R`, as usual). The board sources that file when it
+starts, whenever it changes, and on Refresh; the pipeline itself never
+runs in the board. See [Set up
+\_targetsboard.R](https://athospd.github.io/targetsboard/articles/board-file.md).
 
 A method returns one view, or a named list of views, shown as tabs in
 that order. A view is HTML (a tag, a tag list or an htmlwidget) or a
