@@ -78,6 +78,25 @@ export const standIns = (members) => {
 // Ids as the commands take them: a folded node is all its targets, once.
 export const expandFolded = (ids, members) => [...new Set(ids.flatMap((id) => members.get(id) ?? [id]))];
 
+// The shown targets in each family box's top row, right under its header
+// (#610): their toolbar goes above the header, not over it. The box is PAD
+// above them and the header (its CSS) about 18px more, in the canvas's
+// units; a toolbar's offset is in the screen's, so it follows the zoom.
+export const headerClearance = (zoom) => Math.round((PAD + 18) * zoom) + 6;
+export const topOfFamilies = (nodes) => {
+  const top = new Map();
+  nodes.forEach((n) => {
+    const family = familyOf(n);
+    if (!family || n.hidden || !n.position) return;
+    top.set(family, Math.min(top.get(family) ?? Infinity, n.position.y));
+  });
+  return new Set(
+    nodes
+      .filter((n) => !n.hidden && n.position && Math.abs(n.position.y - (top.get(familyOf(n)) ?? NaN)) < 1)
+      .map((n) => n.id),
+  );
+};
+
 // Each family's box, around its shown targets, in the canvas' coordinates.
 export const familyBoxes = (nodes) => {
   const boxes = new Map();

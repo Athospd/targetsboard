@@ -29,7 +29,7 @@ import {
 import { NodeActionsContext, GroupToolbar, actionLabel, actionsOn, targetIds } from './NodeActions';
 
 import BaseNode from './BaseNode';
-import FamilyBoxes, { foldFamilies, foldGroup, familyOf, foldedMembers, standIns, expandFolded } from './FamilyBoxes';
+import FamilyBoxes, { foldFamilies, foldGroup, familyOf, foldedMembers, standIns, expandFolded, topOfFamilies } from './FamilyBoxes';
 
 // One node component per status the board shows. Defined at module scope: a
 // new object on every render makes React Flow re-mount all nodes (and warn
@@ -814,9 +814,13 @@ function Flow({ configuration }) {
   }, [selectedKey, members]);
   const shownGroup = useMemo(() => group && [...new Set(group.map((id) => standIn.get(id) ?? id))], [group, standIn]);
   const toolbarFocus = group ? null : focusId;
+  // The targets right under a family box's header: their toolbar clears it
+  // (#610). Keyed on the ids, so drag frames keep the same set.
+  const underHeaderKey = sortedKey(topOfFamilies(view.nodes));
+  const underHeader = useMemo(() => new Set(underHeaderKey ? underHeaderKey.split('|') : []), [underHeaderKey]);
   const nodeActions = useMemo(
-    () => ({ focusId: toolbarFocus, actions: options.toolbar_actions, onAction: onMenuAction, unfold, onBranch, queued }),
-    [toolbarFocus, options.toolbar_actions, onMenuAction, unfold, onBranch, queued],
+    () => ({ focusId: toolbarFocus, actions: options.toolbar_actions, onAction: onMenuAction, unfold, onBranch, queued, underHeader }),
+    [toolbarFocus, options.toolbar_actions, onMenuAction, unfold, onBranch, queued, underHeader],
   );
 
   // Highlighting is derived, never stored: the selected group, or else the
@@ -942,6 +946,7 @@ function Flow({ configuration }) {
         <GroupToolbar
           ids={group}
           at={shownGroup}
+          underHeader={!!shownGroup?.some((id) => underHeader.has(id))}
           targets={targetIds(byId(group))}
           node={group?.includes(focusId) ? focusId : group?.[0]}
           actions={actionsOn(options.toolbar_group_actions, byId(group))}

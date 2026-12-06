@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* A focused target's toolbar no longer covers its family box's name and
+  fold button (#610): for a target in the box's top row, or a folded
+  family's node, the toolbar sits above the header, at any zoom.
+
 * A new article, "A board on another machine" (#434): the board next to a
   pipeline on a server, opened through an SSH tunnel or an editor's port
   forwarding, `tar_board_app()` in the foreground, what changes there, and
