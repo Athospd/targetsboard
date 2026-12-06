@@ -125,8 +125,8 @@ test_that("the Workers tab hidden while it's open leaves the Board open, not a b
   app <- local_board_app(dir, "workers-hidden-open")
   app$wait_for_js("document.querySelector('.react-flow__node') !== null", timeout = 30000)
   wait_script_read(app)
-  # As a click on Workers before the poller's first read: the tab is shown
-  # in the page's first moment, then hidden (no crew here).
+  # Workers open while the board hides it: shown and clicked here by hand,
+  # as it would be after Load of a crew script, then Load of one without.
   link <- "document.querySelector(\".nav-link[data-value='workers']\")"
   app$run_js(sprintf("%s.parentElement.style.display = ''; %s.click();", link, link))
   app$wait_for_js(sprintf("%s.classList.contains('active')", link))
@@ -136,6 +136,7 @@ test_that("the Workers tab hidden while it's open leaves the Board open, not a b
   app$wait_for_js(sprintf("%s === 'board'", active), timeout = 30000)
   pane <- "document.querySelector(\".tab-pane[data-value='board']\")"
   expect_true(app$get_js(sprintf("getComputedStyle(%s).display !== 'none'", pane)))
+})
 
 test_that("the last run's time is the workers' summed time, in m:ss, and says so (#591)", {
   manifest <- data.frame(name = "x", deployment = "worker", resources = NA)
