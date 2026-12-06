@@ -39,8 +39,9 @@ graph_ui <- function(id, metadata, layout = NULL) {
 #' @return A list of reactives, the widget's events: `focused`, the focused
 #'   target; `selected`, the selected targets; `double_clicked`, a target
 #'   double-clicked; `node_action`, an
-#'   action chosen in a menu or toolbar; and `branch_clicked`,
-#'   `list(pattern, position)`, a branch of the unfolded pattern clicked.
+#'   action chosen in a menu or toolbar; `branch_clicked`,
+#'   `list(pattern, position)`, a branch of the unfolded pattern clicked;
+#'   and `folded`, what each folded family's node stands for (#606).
 #' @noRd
 graph_server <- function(id, board, progress, running, warned_targets, show, color_mode,
                          outdated = shiny::reactive(list()),
@@ -183,7 +184,8 @@ graph_server <- function(id, board, progress, running, warned_targets, show, col
       selected = shiny::reactive(input$flow_selected_nodes),
       double_clicked = shiny::reactive(input_name(input$flow_double_clicked_node)),
       node_action = shiny::reactive(input_list(input$flow_node_action)),
-      branch_clicked = shiny::reactive(input_list(input$flow_branch_click))
+      branch_clicked = shiny::reactive(input_list(input$flow_branch_click)),
+      folded = shiny::reactive(input$flow_folded_nodes)
     )
   })
 }

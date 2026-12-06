@@ -1,6 +1,6 @@
 // Small pure helpers: families, action labels, target kinds.
 import { describe, expect, it } from 'vitest';
-import { familyOf, foldFamilies, familyBoxes } from './FamilyBoxes';
+import { familyOf, foldFamilies, familyBoxes, foldedMembers, standIns, expandFolded } from './FamilyBoxes';
 import { groupLabel, actionLabel, targetIds } from './NodeActions';
 import { nodeFormat, targetKind } from './TypeIcon';
 
@@ -53,6 +53,24 @@ describe('families', () => {
     expect(shown[1].type).toBe('errored');
     expect(shown[2].data.label).toBe('y (1)');
     expect(familyOf(shown[0])).toBe(call); // still in the call's box
+  });
+
+  it("acts on a folded node's targets, two folded families adding up (#606)", () => {
+    const more = [...nodes, { id: 'map_x', data: { family: 'map' } }, { id: 'map_y', data: { family: 'map' } }, { id: 'map_z', data: { family: 'map' } }];
+    const out = foldFamilies(more, edges, new Set(['fit', 'map']));
+    const members = foldedMembers(out.nodes);
+    expect(members.get('fit_a')).toEqual(['fit_a', 'fit_b']);
+    expect(out.nodes.find((n) => n.id === 'map_x').data.foldedAs).toBe('map');
+    expect(expandFolded(['fit_a'], members)).toEqual(['fit_a', 'fit_b']);
+    expect(expandFolded(['fit_a', 'map_x'], members)).toHaveLength(5);
+    expect(expandFolded(['fit_a', 'map_x', 'report'], members)).toHaveLength(6);
+    // Already expanded: the same list, once.
+    expect(expandFolded(expandFolded(['fit_a', 'map_x'], members), members)).toHaveLength(5);
+    expect(expandFolded(['report'], members)).toEqual(['report']);
+    const stand = standIns(members);
+    expect(stand.get('fit_b')).toBe('fit_a');
+    expect(stand.get('map_z')).toBe('map_x');
+    expect(stand.has('report')).toBe(false);
   });
 
   it("draws a family's box around its shown, measured targets", () => {

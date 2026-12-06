@@ -195,7 +195,10 @@ also focuses it;
 action of a right-click menu or of a toolbar is chosen (see
 \code{node_actions}, \code{toolbar_actions} and their group versions in
 \code{\link[=targetsboard_options]{targetsboard_options()}}): \code{node} is the target it was chosen on, \code{nodes}
-every target it covers, \code{node} alone or the selected group;
+every target it covers, \code{node} alone or the selected group, a folded
+family's node counting as all its targets;
+\item \verb{input$<inputId>_folded_nodes}: what each folded family's node stands
+for, by its id (its first target's): \code{list(name, members)}, or \code{NULL};
 \item \verb{input$<inputId>_viewport}: \code{list(x, y, zoom)}, after each pan or zoom;
 \item \verb{input$<inputId>_image}: \code{list(format, data_url)}, the image asked for by
 \code{\link[=targetsboard_export_image]{targetsboard_export_image()}}, or \code{list(format, error)};
