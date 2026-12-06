@@ -169,11 +169,6 @@ preview_too_large <- function(target, limit = preview_bytes_limit()) {
   !is_file_target(target) && !is.null(target$bytes) && isTRUE(target$bytes > limit)
 }
 
-format_bytes <- function(bytes) {
-  if (is.null(bytes) || is.na(bytes)) return(NULL)
-  format(structure(bytes, class = "object_size"), units = "auto", standard = "SI")
-}
-
 # Class and shape, for the frame's header: "data.frame, 200,000 x 2".
 value_facts <- function(x) {
   # A dead object, such as a stored arrow Dataset, can't say its shape: its

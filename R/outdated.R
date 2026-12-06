@@ -63,7 +63,7 @@ outdated_reasons <- function(reasons, rules = NULL, remembered = list()) {
       always = if (cue("always") && is.null(rule)) "Its cue is \"always\": it runs every time.",
       age = if (identical(rule$rule, "age") && cue("always")) {
         age <- rule_age(rule$arg)
-        sprintf("Its last build is older than %s.", if (is.null(age)) sprintf("`%s`", rule$arg) else format_age(age))
+        sprintf("Its last build is older than %s.", if (is.null(age)) sprintf("`%s`", rule$arg) else format_span(age, exact = TRUE))
       },
       force = if (identical(rule$rule, "force") && (cue("always") || by_helper)) {
         sprintf("Forced: `%s` is true.", rule$arg)

@@ -80,31 +80,6 @@ rule_age <- function(arg) {
   if (inherits(value, "difftime") && length(value) == 1 && !is.na(value)) value
 }
 
-# "1 day", "3 hours", "90 secs": a difftime in its own units, singular for 1.
-format_age <- function(age) {
-  n <- as.numeric(age)
-  unit <- units(age)
-  if (unit == "secs") unit <- "seconds"
-  if (unit == "mins") unit <- "minutes"
-  if (n == 1) unit <- sub("s$", "", unit)
-  paste(format(n, trim = TRUE), unit)
-}
-
-# "3 days", "5 hours", "12 minutes", "40 seconds": a span, rounded.
-format_span <- function(seconds) {
-  seconds <- abs(as.numeric(seconds))
-  span <- if (seconds >= 86400) {
-    c(round(seconds / 86400), "day")
-  } else if (seconds >= 3600) {
-    c(round(seconds / 3600), "hour")
-  } else if (seconds >= 60) {
-    c(round(seconds / 60), "minute")
-  } else {
-    c(round(seconds), "second")
-  }
-  paste(span[[1]], if (span[[1]] == "1") span[[2]] else paste0(span[[2]], "s"))
-}
-
 #' A target's rerun rule, in a sentence
 #'
 #' @param rule One row of cue_rules().
@@ -117,7 +92,7 @@ rule_sentence <- function(rule, built = NA, now = Sys.time()) {
     age = {
       age <- rule_age(rule$arg)
       if (is.null(age)) return(sprintf("Runs again once its last build is older than %s.", arg))
-      text <- sprintf("Runs again once its last build is older than %s.", format_age(age))
+      text <- sprintf("Runs again once its last build is older than %s.", format_span(age, exact = TRUE))
       if (length(built) == 1 && !is.na(built)) {
         stale <- built + age
         text <- paste(text, if (stale <= now) {
