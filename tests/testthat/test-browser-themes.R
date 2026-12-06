@@ -79,3 +79,24 @@ test_that("every board theme keeps the board readable, in both modes", {
     app$stop()
   }
 })
+
+test_that("a theme of your own colours the board, first in the picker as Your theme (#614)", {
+  dir <- local_pipeline(make = TRUE)
+  app <- local_board_app(dir, "theme-custom", c(
+    "options(targetsboard.theme = bslib::bs_theme(version = 5, primary = '#7b2cbf'))",
+    "targetsboard::tar_board_app()"
+  ))
+  app$wait_for_js("document.querySelectorAll('.react-flow__node').length === 3")
+  picker <- "document.querySelector('#theme-pick')"
+  expect_equal(app$get_js(paste0(picker, ".value")), "Your theme")
+  expect_equal(app$get_js(paste0(picker, ".options[0].value")), "Your theme")
+  root <- "getComputedStyle(document.documentElement)"
+  expect_equal(tolower(app$get_js(paste0(root, ".getPropertyValue('--bs-primary').trim()"))), "#7b2cbf")
+  # The board's colours come from it, as a Bootswatch preset's.
+  expect_true(nzchar(app$get_js(paste0(root, ".getPropertyValue('--tb-theme-canvas-bg').trim()"))))
+  # Another theme, and back to yours.
+  app$set_inputs(`theme-pick` = "Cosmo")
+  app$wait_for_js(paste0(root, ".getPropertyValue('--bs-primary').trim().toLowerCase() !== '#7b2cbf'"))
+  app$set_inputs(`theme-pick` = "Your theme")
+  app$wait_for_js(paste0(root, ".getPropertyValue('--bs-primary').trim().toLowerCase() === '#7b2cbf'"))
+})

@@ -1,5 +1,13 @@
 # targetsboard (development version)
 
+* A theme of your own (#614): `options(targetsboard.theme = )` takes a
+  Bootstrap 5 `bslib::bs_theme()`, your project's `_brand.yml` included
+  (`bs_theme(brand = "_brand.yml")`, with the brand.yml package). It comes
+  first in the picker as "Your theme", and the canvas, statuses, edges and
+  controls take their colours from it, as for a Bootswatch theme. The board
+  warns when its page text reads under 4.5:1 on its background, in either
+  mode, and stops on a Bootstrap 4 theme.
+
 * A new article, "A board on another machine" (#434): the board next to a
   pipeline on a server, opened through an SSH tunnel or an editor's port
   forwarding, `tar_board_app()` in the foreground, what changes there, and

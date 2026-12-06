@@ -77,6 +77,15 @@
 #' To start the board with a theme, whatever the browser remembers, set
 #' `options(targetsboard.theme = )` to its name, e.g. `"Cosmo"`.
 #'
+#' A theme of your own: set the option to a Bootstrap 5
+#' [bslib::bs_theme()], e.g. `bslib::bs_theme(version = 5, primary =
+#' "#7b2cbf")`, or your project's brand,
+#' `bslib::bs_theme(version = 5, brand = "_brand.yml")` (with the brand.yml
+#' package). It comes first in
+#' the picker as "Your theme", and the board takes its colours from it. The
+#' board's own themes are checked for readable text everywhere; yours only
+#' warns when its page text reads under 4.5:1 on its background.
+#'
 #' @section Files it writes:
 #' Outside your session's temporary folder, the board writes only in the
 #' store's `user/` folder (`_targets/user/`), which targets leaves to its
