@@ -24,6 +24,14 @@ targetsboard::tar_board()
 | `targetsboard.profile` | `FALSE` | `TRUE` turns on profiling from the start: the Value pane’s Debug section re-runs a target once under profvis and opens its flame graph. Otherwise a switch there turns it on for the session. |
 | `targetsboard.hints` | `TRUE` | `FALSE` turns off the performance hints: the run summary’s Hints button and the Hints section of a target’s Settings. One hint at a time hides with its “Don’t show this hint”. |
 
+## Themes
+
+The theme picker in the top bar changes the board’s look while it runs,
+and the sun and moon button beside it switches between light and dark
+mode. The browser remembers both for the next start.
+`targetsboard.theme` starts the board on a theme instead, whatever the
+browser remembers; the mode is still the browser’s.
+
 The themes:
 
 - the board’s: `"Targets board"` and `"Flow"`;
@@ -33,10 +41,17 @@ The themes:
 - from Bootswatch: `"Cosmo"`, `"Minty"`, `"Pulse"`, and the dark-only
   `"Darkly"` and `"Vapor"`.
 
-A dark-only theme keeps the page dark and hides the light/dark switch.
-An unknown name is an error when
+A theme colours the whole board: the page, the graph’s canvas, the
+tables and the Value pane. A dark-only theme keeps the page dark and
+hides the light/dark button. An unknown name is an error when
 [`tar_board()`](https://athospd.github.io/targetsboard/reference/tar_board.md)
 starts.
+
+There is no theme of your own: the board doesn’t take a
+[`bslib::bs_theme()`](https://rstudio.github.io/bslib/reference/bs_theme.html)
+or a `_brand.yml`. Each of its themes is checked for readable text on
+every part of the board, in light and dark mode, which a custom theme
+couldn’t be. Pick the closest one from the list.
 
 ## Where the board listens
 

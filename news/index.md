@@ -2,6 +2,20 @@
 
 ## targetsboard (development version)
 
+- The Options article has a Themes section
+  ([\#434](https://github.com/Athospd/targetsboard/issues/434)): the
+  theme picker and the light/dark button, what the browser remembers and
+  what `targetsboard.theme` overrides, the themes, and that the board
+  takes no theme of its own, `bs_theme()` or `_brand.yml`
+  ([\#614](https://github.com/Athospd/targetsboard/issues/614) asks
+  whether it should).
+
+- A focused target’s toolbar no longer covers its family box’s name and
+  fold button
+  ([\#610](https://github.com/Athospd/targetsboard/issues/610)): the box
+  takes the toolbar in as part of its target, so the header sits above
+  it, at any zoom. A folded family’s node does the same.
+
 - During a `tar_make()` from the console, the board draws the graph
   again once, when the run ends, as before
   [\#608](https://github.com/Athospd/targetsboard/issues/608): it had

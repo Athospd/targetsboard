@@ -182,6 +182,15 @@ hint at a time hides with its “Don’t show this hint”.</td>
 </tr>
 </tbody>
 </table>
+</div>
+<div class="section level2">
+<h2 id="themes">Themes<a class="anchor" aria-label="anchor" href="#themes"></a>
+</h2>
+<p>The theme picker in the top bar changes the board’s look while it
+runs, and the sun and moon button beside it switches between light and
+dark mode. The browser remembers both for the next start.
+<code>targetsboard.theme</code> starts the board on a theme instead,
+whatever the browser remembers; the mode is still the browser’s.</p>
 <p>The themes:</p>
 <ul>
 <li>the board’s: <code>"Targets board"</code> and
@@ -194,9 +203,15 @@ hint at a time hides with its “Don’t show this hint”.</td>
 <code>"Pulse"</code>, and the dark-only <code>"Darkly"</code> and
 <code>"Vapor"</code>.</li>
 </ul>
-<p>A dark-only theme keeps the page dark and hides the light/dark
-switch. An unknown name is an error when <code><a href="../reference/tar_board.html">tar_board()</a></code>
-starts.</p>
+<p>A theme colours the whole board: the page, the graph’s canvas, the
+tables and the Value pane. A dark-only theme keeps the page dark and
+hides the light/dark button. An unknown name is an error when
+<code><a href="../reference/tar_board.html">tar_board()</a></code> starts.</p>
+<p>There is no theme of your own: the board doesn’t take a
+<code><a href="https://rstudio.github.io/bslib/reference/bs_theme.html" class="external-link">bslib::bs_theme()</a></code> or a <code>_brand.yml</code>. Each of its
+themes is checked for readable text on every part of the board, in light
+and dark mode, which a custom theme couldn’t be. Pick the closest one
+from the list.</p>
 </div>
 <div class="section level2">
 <h2 id="where-the-board-listens">Where the board listens<a class="anchor" aria-label="anchor" href="#where-the-board-listens"></a>
