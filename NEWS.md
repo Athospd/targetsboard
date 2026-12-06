@@ -1,7 +1,10 @@
 # targetsboard (development version)
 
-* A new article, "Keyboard and mouse shortcuts" (#434): every key and
-  gesture the board answers to, in two tables.
+* Two new articles (#434): "Keyboard and mouse shortcuts", every key and
+  gesture the board answers to; and "What the board runs and writes", what
+  it reads on its own, what it runs only when asked, the files it writes
+  (in the store's `user/` folder and the session's temporary folder), and
+  who can reach it.
 
 * The Workers tab's last-run time is "worker time", in minutes and
   seconds, with a tooltip (#591): it's `tar_crew()`'s seconds, summed over
