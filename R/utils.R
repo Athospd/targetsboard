@@ -68,6 +68,58 @@ count_label <- function(n, what, plural = paste0(what, "s")) {
   paste(format(n, big.mark = ",", scientific = FALSE), if (n == 1) what else plural)
 }
 
+# Sizes and times as people read them, in one place (#400).
+
+# A size: "1.2 MB", NULL with none.
+format_bytes <- function(bytes) {
+  if (is.null(bytes) || is.na(bytes)) return(NULL)
+  format(structure(bytes, class = "object_size"), units = "auto", standard = "SI")
+}
+
+# A clock, ticking while a run goes: "0:42", "12:05", "1:02:09".
+format_elapsed <- function(seconds) {
+  if (is.na(seconds)) return(NA_character_)
+  s <- round(seconds)
+  h <- s %/% 3600
+  m <- (s %% 3600) %/% 60
+  if (h > 0) sprintf("%d:%02d:%02d", h, m, s %% 60) else sprintf("%d:%02d", m, s %% 60)
+}
+
+# A duration, a build's time in a table: "0.3 s", "42 s", "3m 05s", "1h 02m".
+format_seconds <- function(seconds) {
+  if (is.na(seconds)) return(NA_character_)
+  if (seconds < 0.05) return("<0.1 s")
+  if (seconds < 10) return(sprintf("%.1f s", seconds))
+  if (seconds < 60) return(sprintf("%d s", as.integer(round(seconds))))
+  s <- round(seconds)
+  if (s < 3600) return(sprintf("%dm %02ds", s %/% 60, s %% 60))
+  sprintf("%dh %02dm", s %/% 3600, (s %% 3600) %/% 60)
+}
+
+# An age, in a sentence: seconds rounded to their largest unit ("3 days",
+# "2 minutes"), or with `exact`, a difftime in its own units ("90 seconds",
+# "1 day"), as a tar_age() rule was written. Singular for 1.
+format_span <- function(x, exact = FALSE) {
+  if (exact) {
+    n <- as.numeric(x)
+    unit <- c(secs = "second", mins = "minute", hours = "hour", days = "day", weeks = "week")[[units(x)]]
+  } else {
+    s <- abs(as.numeric(x, units = "secs"))
+    at <- findInterval(s, c(0, 60, 3600, 86400))
+    n <- round(s / c(1, 60, 3600, 86400)[[at]])
+    unit <- c("second", "minute", "hour", "day")[[at]]
+  }
+  paste(format(n, trim = TRUE), if (n == 1) unit else paste0(unit, "s"))
+}
+
+# time_left() for the Control Panel: "About 3:05+ left", or NULL with nothing
+# to say.
+format_time_left <- function(left) {
+  if (is.null(left) || (left$seconds <= 0 && left$unknown <= 0)) return(NULL)
+  if (left$seconds <= 0) return("Time left unknown: no record of its last build")
+  paste0("About ", format_elapsed(left$seconds), if (left$unknown > 0) "+", " left")
+}
+
 # A file another process replaces (the poller's): on Windows, opening it at
 # the moment of the rename can fail. A few short tries, then NULL (#466).
 read_rds_retry <- function(path, tries = 5) {
