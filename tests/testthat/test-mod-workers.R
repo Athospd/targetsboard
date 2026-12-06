@@ -120,6 +120,24 @@ test_that("a manifest without resources sends every target to the default", {
   expect_equal(target_controllers(manifest, "a"), c(x = "a", z = "main"))
 })
 
+test_that("the Workers tab hidden while it's open leaves the Board open, not a blank page (#597)", {
+  dir <- local_pipeline()
+  app <- local_board_app(dir, "workers-hidden-open")
+  app$wait_for_js("document.querySelector('.react-flow__node') !== null", timeout = 30000)
+  wait_script_read(app)
+  # Workers open while the board hides it: shown and clicked here by hand,
+  # as it would be after Load of a crew script, then Load of one without.
+  link <- "document.querySelector(\".nav-link[data-value='workers']\")"
+  app$run_js(sprintf("%s.parentElement.style.display = ''; %s.click();", link, link))
+  app$wait_for_js(sprintf("%s.classList.contains('active')", link))
+  # The poller reads again: no crew, so the tab hides, and Board opens.
+  app$click(selector = "#board-script-refresh")
+  active <- "document.querySelector('.nav-link.active')?.dataset.value"
+  app$wait_for_js(sprintf("%s === 'board'", active), timeout = 30000)
+  pane <- "document.querySelector(\".tab-pane[data-value='board']\")"
+  expect_true(app$get_js(sprintf("getComputedStyle(%s).display !== 'none'", pane)))
+})
+
 test_that("the last run's time is the workers' summed time, in m:ss, and says so (#591)", {
   manifest <- data.frame(name = "x", deployment = "worker", resources = NA)
   progress <- data.frame(name = "x", type = "stem", parent = "x", progress = "completed")
