@@ -22,6 +22,8 @@
   globals](https://athospd.github.io/targetsboard/articles/functions-and-globals.md):
 - [Sharing a
   board](https://athospd.github.io/targetsboard/articles/sharing.md):
+- [A board on another
+  machine](https://athospd.github.io/targetsboard/articles/remote-board.md):
 - [Example
   pipelines](https://athospd.github.io/targetsboard/articles/example-pipelines.md):
 
