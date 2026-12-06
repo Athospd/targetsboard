@@ -1,6 +1,7 @@
 ADR
 airquality
 Anthropic's
+AWS
 BFMI
 BigQuery
 BigQuery's
@@ -48,6 +49,7 @@ golem
 gotchas
 Gruvbox
 gt
+HPC
 htmlwidget
 IDF
 iframe

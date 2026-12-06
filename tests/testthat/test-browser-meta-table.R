@@ -45,3 +45,29 @@ test_that("the Metadata table filters every column, and a filter stays while the
   expect_equal(app$get_js(rows), 1)
   expect_equal(app$get_js(sprintf("Reactable.getState('%s').filters[0].value", sub("#", "", table))), "t3")
 })
+
+test_that("the Metadata table keeps its sort and page while the metadata changes", {
+  dir <- local_chain_pipeline(60)
+  targets::tar_make(reporter = "silent")
+  app <- local_board_app(dir, "metapage")
+  app$click(selector = "a[data-value='tar_meta']")
+  id <- "board-meta-table"
+  app$wait_for_js(sprintf("(() => { try { return Reactable.getState('%s').data.length === 60; } catch (e) { return false; } })()", id),
+                  timeout = preview_timeout)
+  # Sorted by name, ascending, and on page 2 of 2 (50 rows a page), by
+  # clicking as a person does: reactable 0.4 has no JS API for either.
+  app$run_js(paste0(
+    "[...document.querySelectorAll('#", id, " .rt-thead .rt-th')]",
+    ".find((h) => h.innerText.trim() === 'name').querySelector('.rt-sort-header, .rt-th-content').click()"
+  ))
+  app$wait_for_js(sprintf("Reactable.getState('%s').sorted[0].id === 'name'", id))
+  app$run_js(sprintf("document.querySelector('#%s .rt-next-button').click()", id))
+  app$wait_for_js(sprintf("Reactable.getState('%s').pageIndex === 1", id))
+
+  targets::tar_invalidate(names = "t30")
+  app$wait_for_js(sprintf("Reactable.getState('%s').data.length === 59", id), timeout = preview_timeout)
+  state <- app$get_js(sprintf("(() => { const s = Reactable.getState('%s'); return {page: s.pageIndex, sorted: s.sorted}; })()", id))
+  expect_equal(state$page, 1)
+  expect_equal(state$sorted[[1]]$id, "name")
+  expect_false(isTRUE(state$sorted[[1]]$desc)) # ascending
+})

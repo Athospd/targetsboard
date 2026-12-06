@@ -514,6 +514,16 @@
 
 ## Documentation
 
+* A new article, "Pipelines with cloud storage" (#434): values in an AWS or
+  Google Cloud bucket and their Download and preview, cloud file targets,
+  metadata in the cloud and the download button, and what an exported page
+  leaves out.
+
+* A new article, "A board on another machine" (#434): the board next to a
+  pipeline on a server, opened through an SSH tunnel or an editor's port
+  forwarding, `tar_board_app()` in the foreground, what changes there, and
+  why not to serve it on a shared network.
+
 * A new article, "Functions and globals" (#434): the Functions and globals
   switch, what the graph draws for them, a function's code and where the
   board looks for it, a global's pane and value, and opening either in
