@@ -1,5 +1,11 @@
 # targetsboard (development version)
 
+* The Metadata table shows 50 rows, with a choice of 25 to 200, as the
+  Problems and Workers tables now do too, and has a filter on every column
+  (#607). A branch is found by its label or its hash name; seconds and
+  bytes keep rows of at least the number typed, in s and MB. A filter, the
+  sort and the page stay while a run updates the table.
+
 * Two new articles (#434): "Keyboard and mouse shortcuts", every key and
   gesture the board answers to; and "What the board runs and writes", what
   it reads on its own, what it runs only when asked, the files it writes
