@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* A new article, "A board on another machine" (#434): the board next to a
+  pipeline on a server, opened through an SSH tunnel or an editor's port
+  forwarding, `tar_board_app()` in the foreground, what changes there, and
+  why not to serve it on a shared network.
+
 * A folded family's node acts on all its targets (#606): its toolbar and
   menu are theirs ("Run 3", "Copy 3 names"), and in a selection it counts
   as all of them, so two folded families of 3 and 2 run 5. Its Value pane

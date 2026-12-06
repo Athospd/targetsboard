@@ -66,6 +66,7 @@ articles:
   - articles/large-graph
   - articles/scripts-and-projects
   - articles/sharing
+  - articles/remote-board
   - articles/example-pipelines
 - title: Data and models
   navbar: Data and models
