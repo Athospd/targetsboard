@@ -73,6 +73,26 @@ describe('families', () => {
     expect(stand.has('report')).toBe(false);
   });
 
+  it("takes a shown toolbar into its targets' family box, at the zoom's scale (#610)", () => {
+    const placed = [
+      { id: 'a', data: { family: 'f' }, position: { x: 0, y: 100 }, measured: { width: 100, height: 40 } },
+      { id: 'b', data: { family: 'f' }, position: { x: 0, y: 160 }, measured: { width: 100, height: 40 } },
+      { id: 'g', data: { family: 'g' }, position: { x: 0, y: 400 }, measured: { width: 100, height: 40 } },
+    ];
+    // A 200 x 22 toolbar (screen px), 10 px above 'a', at zoom 2: 100 x 16 in the canvas.
+    const [f, g] = familyBoxes(placed, { ids: ['a'], width: 200, height: 22, zoom: 2 });
+    expect(f).toMatchObject({ family: 'f', x0: 0, x1: 100, y0: 84, y1: 200 });
+    expect(g).toMatchObject({ family: 'g', y0: 400 }); // not its target
+    // Wider than the box: the box widens, the toolbar centred over 'a'.
+    const [wide] = familyBoxes(placed, { ids: ['a'], width: 300, height: 22, zoom: 1 });
+    expect(wide).toMatchObject({ x0: -100, x1: 200, y0: 68 });
+    // A group's toolbar over targets of two families: no box takes it.
+    const [f2, g2] = familyBoxes(placed, { ids: ['a', 'g'], width: 200, height: 22, zoom: 1 });
+    expect(f2.y0).toBe(100);
+    expect(g2.y0).toBe(400);
+    expect(familyBoxes(placed, null)[0].y0).toBe(100);
+  });
+
   it("draws a family's box around its shown, measured targets", () => {
     const placed = [
       { id: 'a', data: { family: 'f' }, position: { x: 0, y: 0 }, measured: { width: 100, height: 40 } },
