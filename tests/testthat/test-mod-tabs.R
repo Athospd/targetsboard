@@ -65,11 +65,11 @@ test_that("meta_server() adds functions' and globals' records when the graph dra
   shiny::testServer(meta_server, args = list(tar_meta = meta, board = board), {
     session$flushReact()
     expect_equal(shown()$name, "a")
-    expect_no_match(output$table, '"filterable":true', fixed = TRUE)
+    expect_match(output$table, '"filterable":true', fixed = TRUE) # every column, always (#607)
     board(list(x = list(nodes = data.frame(id = c("a", "half"), type = c("stem", "function")))))
     session$flushReact()
     expect_setequal(shown()$name, c("a", "half"))
-    expect_match(output$table, '"filterable":true', fixed = TRUE) # the type column's filter
+    expect_setequal(table_data()$name, c("a", "half")) # sent in place (updateReactable())
   })
 })
 

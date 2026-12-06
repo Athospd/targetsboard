@@ -113,13 +113,17 @@ test_that("the Metadata table and search know a branch by its input (part 2)", {
   expect_equal(shown, c(NA, paste("p", intToUtf8(183L), "404.rmd"), NA, NA))
   expect_equal(branch_display_names(meta$name, meta, NULL), rep(NA_character_, 4))
 
-  # A labelled branch's cell: its label, its hash name in the tooltip.
-  columns <- meta_columns(meta, shown)
-  cell <- as.character(columns$name$cell("p_a", 2))
-  expect_match(cell, 'title="p_a"', fixed = TRUE)
-  expect_match(cell, "404.rmd", fixed = TRUE)
-  expect_equal(columns$name$cell("p_b", 3), "p_b")
-  expect_null(meta_columns(meta[4, ], NA)) # nothing labelled: no column of its own
+  # A labelled branch's cell: its label, its hash name in the tooltip; the
+  # filter finds it by either (#607).
+  data <- meta_table_data(meta, shown)
+  expect_equal(data$.label, shown)
+  columns <- meta_columns(data)
+  expect_match(columns$name$cell, "React.createElement('span', {title: cell.value}, label)", fixed = TRUE)
+  expect_match(columns$name$filterMethod, "[row.values.name, row.values['.label']]", fixed = TRUE)
+  expect_false(columns$.label$show)
+  plain <- meta_table_data(meta[4, ], NA) # nothing labelled: no column of its own
+  expect_false(".label" %in% names(plain))
+  expect_null(meta_columns(plain)$name$cell)
 
   # The table follows the manifest, which comes after the graph: a labeller
   # made in a reactive reads its arguments then, not on its first label.
@@ -129,10 +133,12 @@ test_that("the Metadata table and search know a branch by its input (part 2)", {
   meta$bytes <- 10
   labeller <- shiny::reactive(branch_labeller(manifest(), meta, new.env(), read))
   shiny::testServer(meta_server, args = list(tar_meta = shiny::reactive(meta), branch_labels = labeller), {
-    expect_false(grepl('"title"', output$table, fixed = TRUE))
+    # The label is a column the browser shows (#607): there once it's known.
+    expect_false(grepl("404.rmd", output$table, fixed = TRUE))
     manifest(full)
     session$flushReact()
-    expect_true(grepl('"title":"p_a"', output$table, fixed = TRUE))
+    expect_true(grepl("404.rmd", output$table, fixed = TRUE))
+    expect_true(grepl('".label"', output$table, fixed = TRUE))
   })
 
   # Search: "404" finds the pattern, by its branches' labels.
