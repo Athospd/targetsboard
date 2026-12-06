@@ -1,5 +1,8 @@
 # targetsboard (development version)
 
+* A new article, "Watching a run" (#434): the run summary, the legend and
+  Times and Sizes, the Log tab's timeline and output, the Console tab, and
+  the Workers tab for crew.
 * A Stan summary's Convergence tab says it assumes 4 chains, since a
   summary doesn't say, and that the fit's own Value pane counts its chains
   (#588). It pointed to "Stan's checks above", which aren't on that pane.
