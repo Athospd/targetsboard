@@ -514,6 +514,12 @@
 
 ## Documentation
 
+* The Options article has a Themes section (#434): the theme picker and
+  the light/dark button, what the browser remembers and what
+  `targetsboard.theme` overrides, the themes, and that the board takes no
+  theme of its own, `bs_theme()` or `_brand.yml` (#614 asks whether it
+  should).
+
 * A new article, "Pipelines with cloud storage" (#434): values in an AWS or
   Google Cloud bucket and their Download and preview, cloud file targets,
   metadata in the cloud and the download button, and what an exported page
