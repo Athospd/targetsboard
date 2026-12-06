@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* A new article, "Functions and globals" (#434): the Functions and globals
+  switch, what the graph draws for them, a function's code and where the
+  board looks for it, a global's pane and value, and opening either in
+  your editor.
+
 * A folded family's node acts on all its targets (#606): its toolbar and
   menu are theirs ("Run 3", "Copy 3 names"), and in a selection it counts
   as all of them, so two folded families of 3 and 2 run 5. Its Value pane

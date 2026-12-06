@@ -65,6 +65,7 @@ articles:
   - articles/when-a-target-fails
   - articles/large-graph
   - articles/scripts-and-projects
+  - articles/functions-and-globals
   - articles/sharing
   - articles/example-pipelines
 - title: Data and models
