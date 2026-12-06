@@ -24,30 +24,42 @@
 # slate, solar, superhero, united, yeti and zephyr (#437).
 # `preset`: a Bootswatch preset's name. `dark_only`: the theme is dark in
 # light mode too (a palette with no light variant).
+# A theme of your own (#614), when the option is a bs_theme(), comes first:
+# "Your theme", of kind "custom".
 board_themes <- function() {
   presets <- c("cosmo", "darkly", "minty", "pulse", "vapor")
   own <- names(board_own_palettes())
   editors <- names(board_palettes())
   palettes <- c(board_own_palettes(), board_palettes())
+  custom <- !is.null(custom_theme())
   data.frame(
-    name = c("Targets board", own, editors, tools::toTitleCase(presets)),
+    name = c(if (custom) custom_theme_name, "Targets board", own, editors, tools::toTitleCase(presets)),
     kind = rep(
-      c("board", "own", "editor", "bootswatch"),
-      c(1, length(own), length(editors), length(presets))
+      c("custom", "board", "own", "editor", "bootswatch"),
+      c(custom, 1, length(own), length(editors), length(presets))
     ),
-    preset = c(NA, rep(NA, length(palettes)), presets),
+    preset = c(rep(NA, custom), NA, rep(NA, length(palettes)), presets),
     dark_only = c(
-      FALSE, vapply(palettes, function(p) is.null(p$light), logical(1)),
+      rep(FALSE, custom), FALSE, vapply(palettes, function(p) is.null(p$light), logical(1)),
       presets %in% c("darkly", "vapor")
     ),
     row.names = NULL
   )
 }
 
+# A theme of your own (#614): `options(targetsboard.theme = )` set to a
+# Bootstrap 5 bslib::bs_theme(), a _brand.yml's through bs_theme(brand = ).
+# NULL when the option names one of the board's.
+custom_theme_name <- "Your theme"
+custom_theme <- function() {
+  theme <- getOption("targetsboard.theme")
+  if (bslib::is_bs_theme(theme)) theme
+}
+
 # The picker's choices: the themes in groups. "Targets board" and the
 # board's own themes first, not in a group.
 board_theme_choices <- function(themes = board_themes()) {
-  own <- themes$name[themes$kind %in% c("board", "own")]
+  own <- themes$name[themes$kind %in% c("custom", "board", "own")]
   c(
     as.list(stats::setNames(own, own)),
     list(
@@ -79,6 +91,12 @@ app_theme <- function(name = board_theme_option()) {
   check_board_theme(name)
   theme <- themes[themes$name == name, ]
   if (theme$kind == "board") return(bslib::bs_theme(version = 5))
+  # Your own: its board colours from its own, as a Bootswatch preset's.
+  if (theme$kind == "custom") {
+    return(custom_theme() |>
+      bslib::bs_add_variables("min-contrast-ratio" = 4.5) |>
+      bslib::bs_add_rules(preset_rules))
+  }
   if (theme$kind %in% c("own", "editor")) return(palette_theme(theme_palette(name)))
   preset <- theme$preset
   bslib::bs_theme(
@@ -370,7 +388,51 @@ palette_theme <- function(palette) {
 
 # The theme the board starts with: the `targetsboard.theme` option, checked.
 board_theme_option <- function() {
-  check_board_theme(getOption("targetsboard.theme", "Targets board"))
+  option <- getOption("targetsboard.theme", "Targets board")
+  if (bslib::is_bs_theme(option)) {
+    check_custom_theme(option)
+    return(custom_theme_name)
+  }
+  check_board_theme(option)
+}
+
+# A theme of your own must be Bootstrap 5's, as the board is. Its page text
+# should read on its background, 4.5:1 as WCAG asks, in both modes: the
+# board's own themes are checked for it, a custom one only warns.
+check_custom_theme <- function(theme) {
+  version <- bslib::theme_version(theme)
+  if (!identical(as.character(version), "5")) {
+    rlang::abort(sprintf("Your board theme is Bootstrap %s's: the board needs `bslib::bs_theme(version = 5)`.", version), call = NULL)
+  }
+  colors <- tryCatch(
+    bslib::bs_get_variables(theme, c("body-bg", "body-color", "body-bg-dark", "body-color-dark")),
+    error = function(e) NULL
+  )
+  if (is.null(colors)) return(invisible(theme))
+  for (mode in c("light", "dark")) {
+    suffix <- if (mode == "dark") "-dark" else ""
+    ratio <- contrast_ratio(colors[[paste0("body-color", suffix)]], colors[[paste0("body-bg", suffix)]])
+    if (!is.na(ratio) && ratio < 4.5) {
+      rlang::warn(sprintf(
+        "Your board theme's text reads %.1f:1 on its background in %s mode, under the 4.5:1 that keeps it readable.",
+        ratio, mode
+      ))
+    }
+  }
+  invisible(theme)
+}
+
+# WCAG's contrast ratio of two colours, or NA for one R can't read (a CSS
+# expression).
+contrast_ratio <- function(a, b) {
+  luminance <- function(color) {
+    rgb <- tryCatch(grDevices::col2rgb(color)[, 1] / 255, error = function(e) NULL)
+    if (is.null(rgb)) return(NA_real_)
+    rgb <- ifelse(rgb <= 0.03928, rgb / 12.92, ((rgb + 0.055) / 1.055)^2.4)
+    sum(c(0.2126, 0.7152, 0.0722) * rgb)
+  }
+  l <- c(luminance(a), luminance(b))
+  (max(l) + 0.05) / (min(l) + 0.05)
 }
 
 check_board_theme <- function(name) {
@@ -378,7 +440,8 @@ check_board_theme <- function(name) {
   if (!rlang::is_string(name) || !name %in% themes) {
     rlang::abort(c(
       sprintf("Unknown board theme: %s.", format(name)),
-      i = paste("Themes:", paste(themes, collapse = ", "))
+      i = paste("Themes:", paste(themes, collapse = ", ")),
+      i = "Or a theme of your own: `bslib::bs_theme(version = 5, ...)`."
     ), call = NULL)
   }
   name

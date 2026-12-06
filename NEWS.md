@@ -474,6 +474,14 @@
 
 ## Themes
 
+* A theme of your own (#614): `options(targetsboard.theme = )` takes a
+  Bootstrap 5 `bslib::bs_theme()`, your project's `_brand.yml` included
+  (`bs_theme(brand = "_brand.yml")`, with the `brand.yml` package). It comes
+  first in the picker as "Your theme", and the canvas, statuses, edges and
+  controls take their colours from it, as for a Bootswatch theme. The board
+  warns when its page text reads under 4.5:1 on its background, in either
+  mode, and stops on a Bootstrap 4 theme.
+
 * A 2077 theme, dark only, in the picker's editor themes: the neon-on-navy
   colours of VS Code's 2077 theme, with cyan for the focused target and the
   theme's pink-red for errors (#440).
@@ -516,9 +524,8 @@
 
 * The Options article has a Themes section (#434): the theme picker and
   the light/dark button, what the browser remembers and what
-  `targetsboard.theme` overrides, the themes, and that the board takes no
-  theme of its own, `bs_theme()` or `_brand.yml` (#614 asks whether it
-  should).
+  `targetsboard.theme` overrides, the themes, and a theme of your own
+  (#614).
 
 * A new article, "Pipelines with cloud storage" (#434): values in an AWS or
   Google Cloud bucket and their Download and preview, cloud file targets,

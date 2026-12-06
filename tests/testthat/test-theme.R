@@ -102,3 +102,34 @@ test_that("2077 is dark only: cyan primary, the theme's pink-red for errors, hot
   expect_equal(board_palettes()[["2077"]]$dark[c("primary", "danger", "muted")],
                c(primary = "#0ef3ff", danger = "#ee1682", muted = "#a6aab2"))
 })
+
+test_that("a theme of your own: a bs_theme() comes first as Your theme, its colours the board's (#614)", {
+  mine <- bslib::bs_theme(version = 5, primary = "#7b2cbf")
+  withr::local_options(targetsboard.theme = mine)
+  expect_equal(board_theme_option(), "Your theme")
+  expect_equal(board_themes()$name[[1]], "Your theme")
+  expect_equal(board_themes()$kind[[1]], "custom")
+  expect_equal(board_theme_choices()[[1]], "Your theme")
+  expect_false(theme_is_dark_only("Your theme"))
+  theme <- app_theme("Your theme")
+  expect_true(bslib::is_bs_theme(theme))
+  expect_equal(tolower(bslib::bs_get_variables(theme, "primary")[["primary"]]), "#7b2cbf")
+  # The board's colours come from it, as a Bootswatch preset's.
+  dep <- Filter(function(d) d$name == "bootstrap", bslib::bs_theme_dependencies(theme))[[1]]
+  css <- paste(readLines(file.path(dep$src$file, dep$stylesheet), warn = FALSE), collapse = "
+")
+  expect_match(css, "--tb-theme-canvas-bg", fixed = TRUE)
+  expect_match(css, "#7b2cbf", ignore.case = TRUE)
+})
+
+test_that("a theme of your own must be Bootstrap 5's, and warns when its text won't read (#614)", {
+  withr::local_options(targetsboard.theme = bslib::bs_theme(version = 4))
+  expect_error(board_theme_option(), "Bootstrap 4's", fixed = TRUE)
+  withr::local_options(targetsboard.theme = bslib::bs_theme(version = 5, bg = "#ffffff", fg = "#dddddd"))
+  warned <- testthat::capture_warnings(board_theme_option())
+  expect_match(warned, "in light mode, under the 4.5:1", fixed = TRUE, all = FALSE)
+  expect_equal(round(contrast_ratio("#000000", "#ffffff"), 1), 21)
+  expect_true(is.na(contrast_ratio("var(--x)", "#ffffff")))
+  withr::local_options(targetsboard.theme = "Nope")
+  expect_error(board_theme_option(), "bs_theme(version = 5", fixed = TRUE)
+})
