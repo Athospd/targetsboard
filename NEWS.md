@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* The colours of R and Stan code (the Script tab, the Value pane) are tokens
+  now, `--tb-code-keyword`, `-builtin`, `-string`, `-number`, `-comment` and
+  `-variable`, as the statuses' are: a theme reaches them by setting
+  `--tb-theme-code-*` (#400). They look as before, light and dark.
+
 * A theme of your own (#614): `options(targetsboard.theme = )` takes a
   Bootstrap 5 `bslib::bs_theme()`, your project's `_brand.yml` included
   (`bs_theme(brand = "_brand.yml")`, with the `brand.yml` package). It comes
