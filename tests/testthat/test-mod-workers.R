@@ -119,3 +119,37 @@ test_that("a manifest without resources sends every target to the default", {
   manifest <- data.frame(name = c("x", "z"), deployment = c("worker", "main"))
   expect_equal(target_controllers(manifest, "a"), c(x = "a", z = "main"))
 })
+
+test_that("the Workers tab hidden while it's open leaves the Board open, not a blank page (#597)", {
+  dir <- local_pipeline()
+  app <- local_board_app(dir, "workers-hidden-open")
+  app$wait_for_js("document.querySelector('.react-flow__node') !== null", timeout = 30000)
+  wait_script_read(app)
+  # Workers open while the board hides it: shown and clicked here by hand,
+  # as it would be after Load of a crew script, then Load of one without.
+  link <- "document.querySelector(\".nav-link[data-value='workers']\")"
+  app$run_js(sprintf("%s.parentElement.style.display = ''; %s.click();", link, link))
+  app$wait_for_js(sprintf("%s.classList.contains('active')", link))
+  # The poller reads again: no crew, so the tab hides, and Board opens.
+  app$click(selector = "#board-script-refresh")
+  active <- "document.querySelector('.nav-link.active')?.dataset.value"
+  app$wait_for_js(sprintf("%s === 'board'", active), timeout = 30000)
+  pane <- "document.querySelector(\".tab-pane[data-value='board']\")"
+  expect_true(app$get_js(sprintf("getComputedStyle(%s).display !== 'none'", pane)))
+})
+
+test_that("the last run's time is the workers' summed time, in m:ss, and says so (#591)", {
+  manifest <- data.frame(name = "x", deployment = "worker", resources = NA)
+  progress <- data.frame(name = "x", type = "stem", parent = "x", progress = "completed")
+  shiny::testServer(workers_server, args = list(
+    progress = shiny::reactive(list(data = progress)), manifest = shiny::reactive(manifest),
+    controllers = shiny::reactive(c("local, 2 workers" = "9d3e0c1a")),
+    crew = shiny::reactive(data.frame(controller = "9d3e0c1a", seconds = 84.5, targets = 54L))
+  ), {
+    html <- output$table
+    expect_match(html, "Last run: worker time", fixed = TRUE)
+    expect_match(html, "summed over workers", fixed = TRUE)
+    expect_match(html, '"1:24"', fixed = TRUE)
+    expect_false(grepl("Last run: seconds", html, fixed = TRUE))
+  })
+})

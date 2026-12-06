@@ -4,6 +4,23 @@
   a plain `tar_make()` builds one target at a time, so two bars whose
   clocks overlap by more than a few milliseconds no longer open a second
   lane. With crew, bars still pack into lanes.
+* The Workers tab no longer leaves the board blank (#597). It starts
+  hidden, until the board finds crew, so it can't be opened in the page's
+  first moment; and if it hides while open (Refresh on a pipeline without
+  crew), Board opens.
+* A new article, "Set up _targetsboard.R" (#434): what the file holds,
+  where it goes (the folder the board runs in), when the board reads it,
+  and what to keep out of it. Looking at values and the databases article
+  now say it's read again whenever it changes, not only on Refresh.
+
+* The Workers tab's last-run time is "worker time", in minutes and
+  seconds, with a tooltip (#591): it's `tar_crew()`'s seconds, summed over
+  a controller's workers, so it reads apart from the run's own length in
+  the run summary.
+
+* A stored arrow Dataset's Value pane shows its stored-value card, not
+  "Error: Invalid <FileSystemDataset>, external pointer to null" (#592):
+  a value whose shape can't be read gets its class without one.
 
 * The board notices a file target's file changing (#559): edit a data
   file, a `.sql` file or a `.stan` model read with `format = "file"`, and
