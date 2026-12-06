@@ -2,6 +2,12 @@
 
 ## targetsboard (development version)
 
+- The board follows changes to the store made outside it
+  ([\#608](https://github.com/Athospd/targetsboard/issues/608)):
+  `tar_invalidate()`, `tar_delete()` or `tar_prune()` in the console
+  draw the graph again, as `tar_visnetwork()` shows it. Before, the
+  board kept its old statuses until the script changed or a run ended.
+
 - A folded family’s node acts on all its targets
   ([\#606](https://github.com/Athospd/targetsboard/issues/606)): its
   toolbar and menu are theirs (“Run 3”, “Copy 3 names”), and in a
