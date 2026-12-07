@@ -31,16 +31,16 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/Athospd/targetsboard/blob/v0.5.0/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/Athospd/targetsboard/blob/main/DESCRIPTION)
 
 Damiani A (2026). *targetsboard: Watch and Run 'targets' Pipelines with
-More Control*. R package version 0.5.0,
+More Control*. R package version 0.5.0.9000,
 <https://athospd.github.io/targetsboard/>.
 
     @Manual{,
       title = {targetsboard: Watch and Run 'targets' Pipelines with More Control},
       author = {Athos Damiani},
       year = {2026},
-      note = {R package version 0.5.0},
+      note = {R package version 0.5.0.9000},
       url = {https://athospd.github.io/targetsboard/},
     }
