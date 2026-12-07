@@ -309,6 +309,13 @@
 
 ## The graph
 
+* Nudge (#550): under the Tidy buttons, **Nudge x**, **Nudge y** and **Nudge**
+  move targets a little at random, as `ggplot2::geom_jitter()` does, to pull
+  apart edges a tidy layout lines up. The selected targets move, or every
+  target with none selected; at most 15% of a target's spacing, and never
+  onto another target. The layout is saved as after a drag, and Tidy brings
+  back the strict one. `targetsboard_nudge()` does it from the server.
+
 * A folded family's node acts on all its targets (#606): its toolbar and
   menu are theirs ("Run 3", "Copy 3 names"), and in a selection it counts
   as all of them, so two folded families of 3 and 2 run 5. Its Value pane

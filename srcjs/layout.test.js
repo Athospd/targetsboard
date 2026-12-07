@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layoutGraph, SIBLING_GAP } from './layout';
+import { layoutGraph, nudgeNodes, NUDGE_SHARE, SIBLING_GAP } from './layout';
 
 const size = { width: 100, height: 40 };
 const node = (id, data = {}) => ({ id, data, measured: size });
@@ -117,5 +117,53 @@ describe('bands only where family boxes would meet (#507)', () => {
     expect(height(out)).toBe(height(plain));
     // The columns no box crosses are centred as before.
     ['raw', 'clean', 'end'].forEach((id) => expect(at(out, id).y).toBe(-size.height / 2));
+  });
+});
+
+describe('nudgeNodes (#550)', () => {
+  // Three targets, tidy top to bottom: a row of two over one.
+  const tidy = layoutGraph([node('a'), node('b'), node('c')], [{ source: 'a', target: 'c' }, { source: 'b', target: 'c' }], { direction: 'TB' }).nodes;
+  const ids = tidy.map((n) => n.id);
+  const reach = (n) => NUDGE_SHARE * (n + SIBLING_GAP);
+  const overlap = (out) => out.some((p, i) => out.some((q, j) => i < j &&
+    p.position.x < q.position.x + size.width && q.position.x < p.position.x + size.width &&
+    p.position.y < q.position.y + size.height && q.position.y < p.position.y + size.height));
+  let seed = 1;
+  const random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+  it('on x, moves every x by at most a and leaves every y', () => {
+    for (let i = 0; i < 50; i++) {
+      const out = nudgeNodes(tidy, ids, 'x', random);
+      out.forEach((n, k) => {
+        expect(Math.abs(n.position.x - tidy[k].position.x)).toBeLessThanOrEqual(reach(size.width));
+        expect(n.position.y).toBe(tidy[k].position.y);
+      });
+      expect(overlap(out)).toBe(false);
+    }
+  });
+
+  it('on y, the same the other way', () => {
+    const out = nudgeNodes(tidy, ids, 'y', random);
+    out.forEach((n, k) => {
+      expect(n.position.x).toBe(tidy[k].position.x);
+      expect(Math.abs(n.position.y - tidy[k].position.y)).toBeLessThanOrEqual(reach(size.height));
+    });
+  });
+
+  it('moves only the targets named', () => {
+    const out = nudgeNodes(tidy, ['a'], 'both', () => 0.99);
+    expect(out.find((n) => n.id === 'a').position).not.toEqual(tidy[0].position);
+    expect(out.filter((n) => n.id !== 'a').map((n) => n.position)).toEqual(tidy.slice(1).map((n) => n.position));
+  });
+
+  it('shrinks a move that would overlap a neighbour, to none at worst', () => {
+    // Two targets touching side by side: any move of a to the right overlaps b.
+    const pair = [
+      { id: 'a', position: { x: 0, y: 0 }, measured: size },
+      { id: 'b', position: { x: size.width, y: 0 }, measured: size },
+    ];
+    const out = nudgeNodes(pair, ['a'], 'x', () => 1);
+    expect(out[0].position.x).toBe(0);
+    expect(overlap(out)).toBe(false);
   });
 });

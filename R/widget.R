@@ -74,7 +74,11 @@
 #' `update_targetsboard_focus()` focuses a target from the server, and
 #' `targetsboard_fit_view()` brings targets into view: together, they can show
 #' a target picked elsewhere in the app. `update_targetsboard_selection()`
-#' selects targets from the server.
+#' selects targets from the server. `targetsboard_nudge()` moves the selected
+#' targets, or every target when none is selected, a little at random on x, y
+#' or both, as the Nudge buttons do: at most 15% of a target's spacing, never
+#' onto another target. The new positions come back in
+#' `input$<inputId>_layout`.
 #'
 #' @return `targetsboard()` returns a Shiny UI element.
 #'   The update functions and `targetsboard_fit_view()` are called for their
@@ -245,6 +249,13 @@ targetsboard_fit_view <- function(session, inputId, nodes = NULL, padding = 0.2,
     nodes = if (!is.null(nodes)) I(nodes), # always an array
     padding = padding, duration = duration, max_zoom = max_zoom
   )
+}
+
+#' @rdname targetsboard
+#' @param axis For `targetsboard_nudge()`: `"both"`, `"x"` or `"y"`.
+#' @export
+targetsboard_nudge <- function(session, inputId, axis = c("both", "x", "y")) {
+  send_command(session, inputId, "nudge", axis = rlang::arg_match(axis))
 }
 
 #' @rdname targetsboard

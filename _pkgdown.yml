@@ -49,6 +49,7 @@ reference:
   - targetsboard_options
   - starts_with("update_targetsboard")
   - targetsboard_fit_view
+  - targetsboard_nudge
   - targetsboard_export_image
   - save_targetsboard_image
 

@@ -22,7 +22,7 @@ import '@xyflow/react/dist/style.css';
 import './targetsboardCustomCSS.css';
 import LayoutButtons from './LayoutButtons';
 import StatusLegend, { readCostsShown, writeCostsShown } from './StatusLegend';
-import { layoutGraph } from './layout';
+import { layoutGraph, nudgeNodes } from './layout';
 import {
   rNames, handlePositions, placeNewNodes, anyOutsideView, upstreamOf, downstreamOf, lineageOf, neighboursOf,
 } from './graph';
@@ -443,6 +443,22 @@ function Flow({ configuration }) {
     setLayoutPending('all');
   }, []);
 
+  // A nudge (#550): the selection, a folded family's targets included, or
+  // every target, moved a little at random; saved as a drag is, once drawn.
+  const [nudged, setNudged] = useState(0);
+  const onNudge = useCallback((axis) => {
+    const picked = nodesRef.current.filter((n) => n.selected).map((n) => n.id);
+    setNodes((current) => {
+      const ids = picked.length ? expandFolded(picked, membersRef.current) : current.map((n) => n.id);
+      return nudgeNodes(current, ids, axis);
+    });
+    autoLaidOutRef.current = false;
+    setNudged((k) => k + 1);
+  }, []);
+  useEffect(() => {
+    if (nudged) reportLayout();
+  }, [nudged, reportLayout]);
+
   // Our own nodes carry `measured` once React Flow has sized them (it comes
   // back through onNodesChange). useNodesInitialized() turned true one
   // render too early for nodes added later, so check the nodes directly.
@@ -602,6 +618,8 @@ function Flow({ configuration }) {
         imageOf(format)
           .then((data_url) => sendEvent(`${configuration.id}_image`, { format, data_url }))
           .catch((e) => sendEvent(`${configuration.id}_image`, { format, error: String(e?.message ?? e) }));
+      } else if (message.command === 'nudge') {
+        onNudge(['x', 'y'].includes(message.axis) ? message.axis : 'both');
       } else if (message.command === 'fit_view') {
         const known = new Set(nodesRef.current.map((n) => n.id));
         const ids = (message.nodes ?? []).filter((id) => known.has(id));
@@ -619,7 +637,7 @@ function Flow({ configuration }) {
     };
     window.addEventListener(COMMAND_EVENT, onCommand);
     return () => window.removeEventListener(COMMAND_EVENT, onCommand);
-  }, [configuration.id, fitView, imageOf, selectOnly]);
+  }, [configuration.id, fitView, imageOf, selectOnly, onNudge]);
 
   // Escape closes the menu, if one is open (the menu does it); else it
   // clears the focus and the selection. Not while typing elsewhere on the
@@ -955,7 +973,7 @@ function Flow({ configuration }) {
           </Controls>
         )}
         <Panel position="top-right" className="tb-top-right">
-          <LayoutButtons onLayout={onLayout} />
+          <LayoutButtons onLayout={onLayout} onNudge={onNudge} selected={selectedKey ? selectedKey.split('|').length : 0} />
           {options.legend && (
             <StatusLegend
               nodes={nodes} statuses={STATUSES} statusColor={statusColor} onSelect={onLegendSelect}
