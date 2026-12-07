@@ -69,7 +69,10 @@ test_that("an renv project's library reaches the board, its poller, tar_board_st
     "saveRDS(list(library = .libPaths()[1], from_board = from_board,",
     "             libs = lapply(files(), readLines), version = targets::tar_read(version)), 'seen.rds')"
   ), file.path(project, "author.R"))
-  output <- withr::with_envvar(env[c("RENV_PATHS_ROOT", "RENV_CONFIG_SANDBOX_ENABLED", "RENV_CONFIG_SYNCHRONIZED_CHECK")], {
+  # An author's session has no R_CMD and no R_PROFILE_USER. R CMD check
+  # leaves them to its children, and renv's activate.R then stays off.
+  renv_env <- env[c("RENV_PATHS_ROOT", "RENV_CONFIG_SANDBOX_ENABLED", "RENV_CONFIG_SYNCHRONIZED_CHECK")]
+  output <- withr::with_envvar(c(renv_env, R_CMD = NA, R_PROFILE_USER = NA), {
     withr::with_dir(project, suppressWarnings(system2(file.path(R.home("bin"), "Rscript"), "author.R", stdout = TRUE, stderr = TRUE)))
   })
   seen_file <- file.path(project, "seen.rds")
