@@ -22,6 +22,12 @@ test_that("a .stan model previews as Stan code, and its change is named", {
   expect_true(all(c("parameters", "model") %in% unlist(blocks)))
   expect_equal(colour("pre.language-stan .hljs-type"), "rgb(130, 80, 223)")
   expect_false(identical(colour("pre.language-stan .hljs-title"), colour("pre.language-stan")))
+  # Tokens (#400): dark mode's default, and a theme's own colour.
+  app$run_js("document.documentElement.setAttribute('data-bs-theme', 'dark')")
+  expect_equal(colour("pre.language-stan .hljs-type"), "rgb(210, 168, 255)")
+  app$run_js("document.documentElement.style.setProperty('--tb-theme-code-builtin', 'rgb(1, 2, 3)')")
+  expect_equal(colour("pre.language-stan .hljs-type"), "rgb(1, 2, 3)")
+  app$run_js("document.documentElement.style.removeProperty('--tb-theme-code-builtin'); document.documentElement.setAttribute('data-bs-theme', 'light')")
 
   # Changed: the board says it's the Stan model, on its own, without
   # Refresh: a file target's file is watched (#559).
