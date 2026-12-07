@@ -1,6 +1,7 @@
 ADR
 Bootswatch
 Brite
+brms
 CMD
 Catppuccin
 Cheatsheet
@@ -14,6 +15,8 @@ HPC
 Lifecycle
 Litera
 Nord
+rstan
+rstanarm
 RStudio
 RStudio's
 Solarized

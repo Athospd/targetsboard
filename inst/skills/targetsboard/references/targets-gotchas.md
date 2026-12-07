@@ -106,6 +106,15 @@ colour codes: `cli::ansi_strip()` before showing them outside a terminal.
 - Secrets go in the keyring or `.Renviron` (git-ignored), never in
   `_targets.R`, `R/`, the store or the chat.
 
+## stantargets (#443)
+
+- A stored fit has its CmdStan CSVs removed: read the draws, summary and diagnostics targets, not the fit's `$output_files()`.
+- Stan's warnings don't reach targets: check the board's Problems pane or `tar_board_state()$stan` for fit health.
+- Add `rhat = posterior::rhat` to a rep study's `summaries` to get convergence per rep.
+- List every package a target uses (dplyr, SBC) in `tar_option_set(packages = )`: workers don't load them otherwise.
+- A `.stan` file in a temp dir reruns forever.
+- The compiled `.exe` sits next to the model, untracked by targets.
+
 ## Windows and consoles
 
 - `R.exe` and `Rterm.exe` don't take `--interactive`: use `Rterm --ess` for an

@@ -75,6 +75,7 @@ articles:
   contents:
   - articles/databases
   - articles/cloud-storage
+  - articles/stantargets
 - title: Monitoring
   navbar: Monitoring
   contents:
