@@ -52,6 +52,7 @@ test_that("each type of file has its view", {
   # The section adds the file's path, size and time; a lost file says so.
   section <- as.character(file_section_view(path("code.R"), target))
   expect_match(section, '<div class="tb-file-facts">', fixed = TRUE)
+  expect_match(section, sprintf('data-copy="%s" aria-label="Copy path"', path("code.R")), fixed = TRUE) # #401
   expect_match(section, "modified ", fixed = TRUE)
   expect_match(as.character(file_section_view(path("gone.csv"), target)), "any more.", fixed = TRUE)
 })

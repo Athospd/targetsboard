@@ -51,6 +51,7 @@ test_that("a tar_sql() target's Command tab adds its query: file, params and SQL
 
   html <- as.character(command_and_query_ui(c(q = command)))
   expect_match(html, "Its query, from[[:space:]]*<code>query.sql</code>")
+  expect_match(html, 'data-copy="query.sql" aria-label="Copy path"', fixed = TRUE) # #401
   expect_no_match(html, "hunter2", fixed = TRUE)
   expect_match(html, "list(min = cutoff)", fixed = TRUE)
   expect_match(html, "select * from table1", fixed = TRUE)

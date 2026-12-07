@@ -233,6 +233,11 @@
 
 ## The Value pane
 
+* Copy path (#401): a copy button beside a file target's path in the Value
+  pane, an SQL target's query file, and the script the board waits for when
+  there is none yet. The Script tab's paths copy on a click already. It works
+  on a board on another machine too.
+
 * A target that errored or warned gets the Value pane's Debug section, open
   (#387), below its problem. The problem keeps the messages, the traceback
   and its inputs, and leaves Reproduce and Debug run to the section, which
