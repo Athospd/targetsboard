@@ -1041,6 +1041,16 @@ html .Reactable .rt-page-size-select {
   border-top: 1px dashed var(--bs-border-color);
 }
 
+/* An exported page's last run (#634): folds away; scrolls inside when long. */
+.tb-export-run-body {
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.tb-export-problems {
+  padding-left: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
 /* The Control Panel collapsed: an icon rail, not gone (#403). bslib
    collapses the page sidebar's column to 0, marks it hidden and hides its
    children. From a tablet's width up, the rail keeps a slim column and the

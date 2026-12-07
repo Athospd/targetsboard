@@ -1,5 +1,15 @@
 # targetsboard (development version)
 
+## Sharing
+
+* `tar_board_export()` reports the last run, for a pipeline run in CI
+  (#634): when the store has a run, the page opens with how it ended, its
+  start, end and counts, its errored and warned targets, each a link to
+  its target, and its timeline, as the Log tab draws it.
+  `values = FALSE` leaves every value and file out, for a page safe to
+  publish. The new `tar_board_summary()` writes the run as Markdown, to
+  `GITHUB_STEP_SUMMARY` for a GitHub Actions run's page. The sharing
+  article has an "In CI" section with the workflow.
 ## Documentation
 
 * The FAQ says how the board works with renv (#642): every process it

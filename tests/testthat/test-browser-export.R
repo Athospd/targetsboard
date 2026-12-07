@@ -54,3 +54,30 @@ test_that("an exported page opened from disk logs no errors (#351)", {
   expect_equal(jsonlite::fromJSON(errors), list())
   expect_gt(b$Runtime$evaluate("document.querySelectorAll('[data-tb-export-target]').length")$result$value, 0)
 })
+
+test_that("a problem in the page's run header shows its target (#634)", {
+  skip_on_cran()
+  skip_if_not_installed("chromote")
+  skip_if(is.null(chromote::find_chrome()), "Chrome not found")
+  dir <- withr::local_tempdir()
+  writeLines(c(
+    "library(targets)",
+    "tar_option_set(error = 'continue')",
+    "list(tar_target(data, 1), tar_target(boom, stop('kaboom')), tar_target(total, data + 1))"
+  ), file.path(dir, "_targets.R"))
+  withr::local_dir(dir)
+  try(targets::tar_make(reporter = "silent"), silent = TRUE)
+  suppressMessages(tar_board_export("board.html", callr_function = NULL))
+  b <- chromote::ChromoteSession$new()
+  withr::defer(b$close())
+  loaded <- b$Page$loadEventFired(wait_ = FALSE)
+  b$Page$navigate(paste0("file:///", normalizePath("board.html", winslash = "/")), wait_ = FALSE)
+  b$wait_for(loaded)
+  js <- function(code) b$Runtime$evaluate(code)$result$value
+  shown <- "(() => { const p = document.querySelector('[data-tb-export-target=\"boom\"]'); return !!p && !p.hidden; })()"
+  for (i in 1:50) if (isTRUE(js("!!document.querySelector('.react-flow__node')"))) break else Sys.sleep(0.1)
+  expect_false(js(shown))
+  js("document.querySelector('.tb-export-problem').click()")
+  for (i in 1:30) if (isTRUE(js(shown))) break else Sys.sleep(0.1)
+  expect_true(js(shown))
+})

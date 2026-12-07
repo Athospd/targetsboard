@@ -206,8 +206,8 @@ read_pipeline <- function(script) {
 # The store's problems, a branch by its own name, for the script's targets
 # only: as the Problems pane reads them (meta_problems(), #400). `targets`
 # NULL (the script didn't read) keeps all.
-store_problems <- function(targets = NULL) {
-  meta <- read_meta(c("type", "parent", "error", "warnings"))
+store_problems <- function(targets = NULL, store = config_get("store")) {
+  meta <- read_meta(c("type", "parent", "error", "warnings"), store = store)
   meta <- meta_problems(meta, targets)
   meta <- meta[!is.na(meta$error) | !is.na(meta$warnings), c("name", "error", "warnings"), drop = FALSE]
   rownames(meta) <- NULL
