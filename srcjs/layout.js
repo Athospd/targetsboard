@@ -186,3 +186,38 @@ export const layoutGraph = (nodes, edges, { direction = 'LR' } = {}) => {
     edges,
   };
 };
+
+// A nudge, like ggplot2's geom_jitter() (#550): each of `ids` moves by a
+// random amount in [-a, a] on `axis` ('x', 'y' or 'both'), where `a` is
+// NUDGE_SHARE of a target's spacing on that axis (its size plus the sibling
+// gap). A move that would make it overlap another target shrinks, by halves,
+// to none at worst. `random` returns [0, 1): Math.random, or a test's.
+export const NUDGE_SHARE = 0.15;
+export const nudgeNodes = (nodes, ids, axis = 'both', random = Math.random) => {
+  const moving = new Set(ids);
+  const size = (n) => ({ w: n.measured?.width ?? 0, h: n.measured?.height ?? 0 });
+  const reach = {
+    x: axis === 'y' ? 0 : NUDGE_SHARE * (Math.max(0, ...nodes.map((n) => size(n).w)) + SIBLING_GAP),
+    y: axis === 'x' ? 0 : NUDGE_SHARE * (Math.max(0, ...nodes.map((n) => size(n).h)) + SIBLING_GAP),
+  };
+  const boxes = new Map(nodes.map((n) => [n.id, { ...n.position, ...size(n) }]));
+  const overlaps = (id, box) =>
+    [...boxes].some(([other, t]) =>
+      other !== id && box.x < t.x + t.w && t.x < box.x + box.w && box.y < t.y + t.h && t.y < box.y + box.h);
+  const moved = new Map();
+  nodes.forEach((n) => {
+    if (!moving.has(n.id)) return;
+    const box = boxes.get(n.id);
+    const dx = (2 * random() - 1) * reach.x;
+    const dy = (2 * random() - 1) * reach.y;
+    for (const scale of [1, 0.5, 0.25, 0.125]) {
+      const to = { ...box, x: box.x + scale * dx, y: box.y + scale * dy };
+      if (!overlaps(n.id, to)) {
+        boxes.set(n.id, to);
+        moved.set(n.id, { x: to.x, y: to.y });
+        return;
+      }
+    }
+  });
+  return nodes.map((n) => (moved.has(n.id) ? { ...n, position: moved.get(n.id) } : n));
+};
