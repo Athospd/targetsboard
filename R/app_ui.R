@@ -17,7 +17,11 @@ app_ui <- function(metadata, script = config_get("script"), layout = NULL,
     add_external_resources(),
     # Which process serves the page: tar_board() waits for its own board,
     # not an older one still answering on the port (#465).
-    tags$head(tags$meta(name = "targetsboard-pid", content = Sys.getpid())),
+    tags$head(
+      tags$meta(name = "targetsboard-pid", content = Sys.getpid()),
+      # The switches' start values from options, before the page's scripts (#636).
+      switch_start_script()
+    ),
     page_sidebar(
       title = chrome_ui("chrome", theme_ui("theme")),
       theme = app_theme(),
@@ -32,10 +36,13 @@ app_ui <- function(metadata, script = config_get("script"), layout = NULL,
 }
 
 # How the board's runs differ from tar_make(): off on every start, so a mode
-# left on doesn't surprise the next session. They apply to every run the
+# left on doesn't surprise the next session, unless an option turns one on
+# (`values`: board_switches(), #636), a choice made on purpose, often in
+# .Rprofile. They apply to every run the
 # board starts. Without the internals they rely on (run_modes_supported()),
 # they are disabled, and say what to add to the script instead.
-run_mode_switches <- function(supported = run_modes_supported(), ns = identity) {
+run_mode_switches <- function(supported = run_modes_supported(), ns = identity,
+                              values = board_switches()) {
   switches <- list(
     keep_going = list(
       label = "Keep going after errors", icon = "forward",
@@ -59,7 +66,7 @@ run_mode_switches <- function(supported = run_modes_supported(), ns = identity) 
       } else {
         "Not available with this version of targets."
       }
-      input <- bslib::input_switch(ns(id), rail_label(mode$label, mode$icon), value = FALSE)
+      input <- bslib::input_switch(ns(id), rail_label(mode$label, mode$icon), value = supported && isTRUE(values[[id]]))
       if (!supported) {
         input <- htmltools::tagQuery(input)$find("input")$addAttrs(disabled = NA)$allTags()
       }

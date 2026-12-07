@@ -9,8 +9,11 @@ const LABELS = {
   running: 'Running',
 };
 
-// Open or closed, as the author left it: the browser remembers.
+// Open or closed, as the author left it: the browser remembers. An option
+// set in R (targetsboard.legend, targetsboard.costs) starts the board its
+// way instead, whatever the browser remembers (window.tbStart, #636).
 const KEY = 'targetsboard.legend';
+const start = (key) => window.tbStart?.[key];
 const storage = (use) => {
   try {
     return use(window.localStorage);
@@ -22,6 +25,7 @@ const storage = (use) => {
 // The time and size badges' switches, as the author left them.
 const COSTS_KEY = 'targetsboard.costs';
 export const readCostsShown = () => {
+  if (start('costs')) return start('costs');
   const saved = storage((s) => s.getItem(COSTS_KEY));
   try {
     const parsed = saved ? JSON.parse(saved) : {};
@@ -38,7 +42,7 @@ export const writeCostsShown = (shown) => storage((s) => s.setItem(COSTS_KEY, JS
 // size badges. The colours are the nodes' own (statusColor()), so
 // the legend follows the theme and the mode by itself.
 const StatusLegend = ({ nodes, statuses, statusColor, onSelect, costsShown, onToggleCost }) => {
-  const [open, setOpen] = useState(() => storage((s) => s.getItem(KEY)) !== 'closed');
+  const [open, setOpen] = useState(() => start('legend') ?? storage((s) => s.getItem(KEY)) !== 'closed');
   const toggle = useCallback(() => {
     setOpen((was) => {
       storage((s) => s.setItem(KEY, was ? 'closed' : 'open'));

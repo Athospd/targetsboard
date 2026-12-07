@@ -44,7 +44,7 @@ theme_ui <- function(id, theme = board_theme_option()) {
       )
     ),
     htmltools::tagAppendAttributes(
-      bslib::input_dark_mode(id = ns("dark_mode"), mode = if (theme %in% dark_only) "dark" else "light"),
+      bslib::input_dark_mode(id = ns("dark_mode"), mode = if (theme %in% dark_only) "dark" else board_switches()$mode %||% "light"),
       hidden = NA
     )
   )
@@ -62,7 +62,9 @@ theme_server <- function(id) {
     # The user's own mode: their last click, or the one the browser
     # remembers. A dark-only theme's dark isn't theirs: leaving the theme
     # gives theirs back.
-    user_mode <- shiny::reactiveVal("light")
+    # `targetsboard.mode` (#636) starts it, whatever the browser remembers.
+    mode_option <- board_switches()$mode
+    user_mode <- shiny::reactiveVal(mode_option %||% "light")
 
     # What the page remembers: `list(theme, mode)`, as `saved` (actions.js).
     # The mode first, so a remembered dark-only theme that follows doesn't
@@ -74,7 +76,7 @@ theme_server <- function(id) {
       # The page's theme: the picker's value, or before it comes, the one
       # the page started with.
       theme <- if (remember && isTRUE(theme %in% themes)) theme else input$pick %||% board_theme_option()
-      mode <- input$saved$mode
+      mode <- mode_option %||% input$saved$mode
       if (isTRUE(mode %in% c("light", "dark"))) {
         user_mode(mode)
         if (!theme_is_dark_only(theme)) set_page_mode(session, mode)
