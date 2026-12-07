@@ -221,15 +221,6 @@ run_summary <- function(progress, targets = character(), started = NA, ended = N
   )
 }
 
-# "0:42", "12:05", "1:02:09".
-format_elapsed <- function(seconds) {
-  if (is.na(seconds)) return(NA_character_)
-  s <- round(seconds)
-  h <- s %/% 3600
-  m <- (s %% 3600) %/% 60
-  if (h > 0) sprintf("%d:%02d:%02d", h, m, s %% 60) else sprintf("%d:%02d", m, s %% 60)
-}
-
 #' The summary as the Control Panel shows it
 #' @param summary run_summary(), or NULL.
 #' @noRd
@@ -362,13 +353,7 @@ run_summary_values <- function(summary) {
     done = sum(parts[c("built", "skipped", "errored", "canceled")]),
     total = total,
     elapsed = if (is.numeric(summary$elapsed) && !is.na(summary$elapsed)) format_elapsed(summary$elapsed),
-    left = if (!is.null(left) && (left$seconds > 0 || left$unknown > 0)) {
-      if (left$seconds > 0) {
-        paste0("About ", format_elapsed(left$seconds), if (left$unknown > 0) "+", " left")
-      } else {
-        "Time left unknown: no record of its last build"
-      }
-    }
+    left = format_time_left(left)
   )
 }
 

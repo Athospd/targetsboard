@@ -41,17 +41,6 @@ top_tenth <- function(x) {
   x > 0 & rank(-x, ties.method = "first") <= n
 }
 
-# "0.3 s", "4.2 s", "42 s", "3m 05s", "1h 02m".
-format_seconds <- function(seconds) {
-  if (is.na(seconds)) return(NA_character_)
-  if (seconds < 0.05) return("<0.1 s")
-  if (seconds < 10) return(sprintf("%.1f s", seconds))
-  if (seconds < 60) return(sprintf("%d s", as.integer(round(seconds))))
-  s <- round(seconds)
-  if (s < 3600) return(sprintf("%dm %02ds", s %/% 60, s %% 60))
-  sprintf("%dh %02dm", s %/% 3600, (s %% 3600) %/% 60)
-}
-
 #' The run's time left, from the targets' last builds
 #'
 #' The last build times of the outdated targets the run hasn't reached and

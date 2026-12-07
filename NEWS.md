@@ -482,6 +482,11 @@
   warns when its page text reads under 4.5:1 on its background, in either
   mode, and stops on a Bootstrap 4 theme.
 
+* The colours of R and Stan code (the Script tab, the Value pane) are tokens
+  now, `--tb-code-keyword`, `-builtin`, `-string`, `-number`, `-comment` and
+  `-variable`, as the statuses' are: a theme reaches them by setting
+  `--tb-theme-code-*` (#400). They look as before, light and dark.
+
 * A 2077 theme, dark only, in the picker's editor themes: the neon-on-navy
   colours of VS Code's 2077 theme, with cyan for the focused target and the
   theme's pink-red for errors (#440).

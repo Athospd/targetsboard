@@ -1,10 +1,10 @@
 # Branches no other test reached (#283, part 6): one test each.
 
 test_that("ages and spans read in their own units: seconds, minutes, and one of each", {
-  expect_equal(format_age(as.difftime(90, units = "secs")), "90 seconds")
-  expect_equal(format_age(as.difftime(1, units = "mins")), "1 minute")
-  expect_equal(format_age(as.difftime(5, units = "mins")), "5 minutes")
-  expect_equal(format_age(as.difftime(1, units = "days")), "1 day")
+  expect_equal(format_span(as.difftime(90, units = "secs"), exact = TRUE), "90 seconds")
+  expect_equal(format_span(as.difftime(1, units = "mins"), exact = TRUE), "1 minute")
+  expect_equal(format_span(as.difftime(5, units = "mins"), exact = TRUE), "5 minutes")
+  expect_equal(format_span(as.difftime(1, units = "days"), exact = TRUE), "1 day")
   expect_equal(format_span(40), "40 seconds")
   expect_equal(format_span(1), "1 second")
   expect_equal(format_span(-120), "2 minutes")
@@ -137,4 +137,21 @@ test_that("Stop tells when the board stopped a run, for the run summary; a new r
     session$setInputs(all = 1)
     expect_null(session$returned$stopped())
   })
+})
+
+test_that("format_span() rounds seconds, or keeps a rule's own units with exact (#400)", {
+  # One number, two readers: the age due now, and the age a rule was written in.
+  expect_equal(format_span(as.difftime(90, units = "secs")), "2 minutes")
+  expect_equal(format_span(as.difftime(90, units = "secs"), exact = TRUE), "90 seconds")
+  expect_equal(format_span(as.difftime(2, units = "weeks"), exact = TRUE), "2 weeks")
+  expect_equal(format_span(as.difftime(36, units = "hours")), "2 days")
+  expect_equal(format_span(0), "0 seconds")
+})
+
+test_that("format_time_left() says the time left, a lower bound, or nothing (#400)", {
+  expect_null(format_time_left(NULL))
+  expect_null(format_time_left(list(seconds = 0, unknown = 0)))
+  expect_equal(format_time_left(list(seconds = 185, unknown = 0)), "About 3:05 left")
+  expect_equal(format_time_left(list(seconds = 185, unknown = 2)), "About 3:05+ left")
+  expect_equal(format_time_left(list(seconds = 0, unknown = 1)), "Time left unknown: no record of its last build")
 })
