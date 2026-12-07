@@ -1,7 +1,7 @@
 # An renv project's library reaches every process the board starts (#642):
 # the board, its poller, tar_board_state()'s read of the script and a run.
-# callr's defaults carry it: `libpath = .libPaths()`, and `user_profile =
-# "project"` sources the project's .Rprofile, where renv activates.
+# callr's default carries it: `libpath = .libPaths()`, set in each child
+# after its profile, so the calling session's libraries win.
 
 test_that("an renv project's library reaches the board, its poller, tar_board_state() and a run (#642)", {
   skip_on_cran()
