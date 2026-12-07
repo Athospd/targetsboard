@@ -34,6 +34,10 @@ test_that("the legend's switches show each target's time and size; the slowest i
   app$click(selector = ".tb-legend-switch input[data-part='sizes']")
   app$wait_for_js(sprintf("getComputedStyle(%s.querySelector('.tb-cost-size')).display !== 'none'", badge("big")))
   expect_true(app$get_js(paste0(badge("big"), ".querySelector('.tb-cost-size').classList.contains('tb-cost-hot')")))
+  # The format, time and size on one line, in a node as wide as ever (#639).
+  expect_true(app$get_js("[...document.querySelectorAll('.base-node .tb-node-sub')].every((s) =>
+    s.getBoundingClientRect().height < 1.5 * s.querySelector('.tb-node-format').getBoundingClientRect().height)"))
+  expect_equal(unlist(app$get_js("[...new Set([...document.querySelectorAll('.base-node')].map((n) => n.offsetWidth))]")), 184)
 
   # The browser remembers the switches.
   reload_board(app)
