@@ -25,7 +25,7 @@ The Markdown, invisibly, or \code{NULL} when the store has no run.
 \description{
 A few lines of Markdown about the store's last run: how it ended, when
 and how long it took, its counts, the targets that errored or warned with
-the first line of their message, and the slowest targets. In GitHub
+their messages, and the slowest targets. In GitHub
 Actions, write it to \code{Sys.getenv("GITHUB_STEP_SUMMARY")} to show it on
 the run's page. It reads only the store's metadata and progress files:
 never a value.

@@ -56,7 +56,7 @@ run_report_tags <- function(run) {
         type = "button", class = "btn btn-link btn-sm p-0 tb-export-problem",
         problems$name[[i]]
       ) |> send_on_click("tb_export_focus", problems$node[[i]]),
-      sprintf(" %s: %s", if (errored) "errored" else "warned", first_line(text))
+      sprintf(" %s: %s", if (errored) "errored" else "warned", cli::ansi_strip(text))
     )
   }
   timeline <- run$timeline
@@ -81,16 +81,11 @@ run_report_tags <- function(run) {
   )
 }
 
-first_line <- function(text) {
-  line <- strsplit(cli::ansi_strip(text %||% ""), "\n", fixed = TRUE)[[1]]
-  if (length(line)) line[[1]] else ""
-}
-
 #' A Markdown summary of the last run
 #'
 #' A few lines of Markdown about the store's last run: how it ended, when
 #' and how long it took, its counts, the targets that errored or warned with
-#' the first line of their message, and the slowest targets. In GitHub
+#' their messages, and the slowest targets. In GitHub
 #' Actions, write it to `Sys.getenv("GITHUB_STEP_SUMMARY")` to show it on
 #' the run's page. It reads only the store's metadata and progress files:
 #' never a value.
@@ -143,7 +138,7 @@ run_markdown <- function(run, slowest = 5) {
       c("", "**Problems**", "", vapply(seq_len(nrow(problems)), function(i) {
         errored <- !is.na(problems$error[[i]])
         sprintf("- `%s` %s: %s", problems$name[[i]], if (errored) "errored" else "warned",
-                first_line(if (errored) problems$error[[i]] else problems$warnings[[i]]))
+                cli::ansi_strip(if (errored) problems$error[[i]] else problems$warnings[[i]]))
       }, character(1)))
     },
     if (NROW(bars)) {

@@ -11,7 +11,8 @@ local_run_pipeline <- function(.env = parent.frame()) {
     "  tar_target(careful, {warning('mind the gap'); nchar(data)}),",
     "  tar_target(boom, stop('kaboom\\nsecond line')),",
     "  tar_target(sq, seq_len(3), pattern = map(careful)),",
-    "  tar_target(after, data)",
+    "  tar_target(after, data),",
+    "  tar_target(report, {writeLines(paste0('file', '-sentinel-', 7), 'out.txt'); 'out.txt'}, format = 'file')",
     ")"
   ), file.path(dir, "_targets.R"))
   withr::with_dir(dir, try(targets::tar_make(reporter = "silent"), silent = TRUE))
@@ -27,15 +28,21 @@ test_that("the exported page opens with the run: outcome, counts, problems as li
   expect_match(html, "tb-run-summary-errored", fixed = TRUE)
   expect_match(html, "<b>1</b>[[:space:]]*errored")
   expect_match(html, "Started [0-9]{4}-[0-9]{2}-[0-9]{2} ")
-  # Each problem a link to its target, with its first line.
+  # Each problem a link to its target, with its message (targets keeps it
+  # on one line).
   expect_match(html, 'class="btn btn-link btn-sm p-0 tb-export-problem" data-tb-input="tb_export_focus" data-tb-value="&quot;boom&quot;"', fixed = TRUE)
-  expect_match(html, "errored: kaboom<", fixed = TRUE)
+  expect_match(html, "errored: kaboom second line", fixed = TRUE)
   expect_match(html, "warned: mind the gap", fixed = TRUE)
   # The Log tab's timeline, a branch's bar showing its pattern.
   expect_match(html, "tb-timeline-lane", fixed = TRUE)
   expect_match(html, 'data-tb-value="&quot;sq&quot;"', fixed = TRUE)
   expect_match(html, "<!DOCTYPE html>", fixed = TRUE)
   expect_match(html, "secret-value-42", fixed = TRUE)
+  expect_match(html, "file-sentinel-7", fixed = TRUE)
+  # As a CI script calls it: written in its own R process.
+  suppressMessages(utils::capture.output(tar_board_export("default.html")))
+  expect_match(paste(readLines("default.html", warn = FALSE), collapse = "
+"), '<details class="tb-export-run"', fixed = TRUE)
 })
 
 test_that("values = FALSE writes no value, and keeps facts, commands, errors and the run", {
@@ -44,9 +51,10 @@ test_that("values = FALSE writes no value, and keeps facts, commands, errors and
   expect_message(tar_board_export("safe.html", values = FALSE, callr_function = NULL), "holds no values")
   html <- paste(readLines("safe.html", warn = FALSE), collapse = "\n")
   expect_no_match(html, "secret-value-42", fixed = TRUE)
+  expect_no_match(html, "file-sentinel-7", fixed = TRUE)
   expect_match(html, "Values aren&#39;t included|Values aren't included")
   expect_match(html, "It errored: kaboom", fixed = TRUE)
-  expect_match(html, "paste0(&quot;secret&quot;|paste0\\(\"secret\"")
+  expect_match(html, 'paste0[(](&quot;|")secret')
   expect_match(html, "The last run: errored", fixed = TRUE)
 })
 
@@ -60,7 +68,7 @@ test_that("tar_board_summary() writes the run as Markdown, appending to a file",
   expect_identical(md[1], "### targets run errored")
   expect_match(md[3], "^Ended [0-9-]+ [0-9:]+ .*, after ")
   expect_match(md[4], "^[0-9]+ built, [0-9]+ skipped, 1 errored")
-  expect_true("- `boom` errored: kaboom" %in% md)
+  expect_true("- `boom` errored: kaboom second line" %in% md)
   expect_true("- `careful` warned: mind the gap" %in% md)
   expect_true("**Slowest**" %in% md)
   expect_false(any(grepl("secret-value", md)))
@@ -73,6 +81,6 @@ test_that("with no run in the store, no header and no summary, without an error"
   withr::local_dir(dir)
   targets::tar_destroy(ask = FALSE)
   suppressMessages(tar_board_export("fresh.html", callr_function = NULL))
-  expect_no_match(paste(readLines("fresh.html", warn = FALSE), collapse = "\n"), "tb-export-run", fixed = TRUE)
+  expect_no_match(paste(readLines("fresh.html", warn = FALSE), collapse = "\n"), '<details class="tb-export-run"', fixed = TRUE)
   expect_message(expect_null(tar_board_summary()), "No run")
 })
