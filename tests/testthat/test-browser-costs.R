@@ -34,6 +34,10 @@ test_that("the legend's switches show each target's time and size; the slowest i
   app$click(selector = ".tb-legend-switch input[data-part='sizes']")
   app$wait_for_js(sprintf("getComputedStyle(%s.querySelector('.tb-cost-size')).display !== 'none'", badge("big")))
   expect_true(app$get_js(paste0(badge("big"), ".querySelector('.tb-cost-size').classList.contains('tb-cost-hot')")))
+  # Wide enough for the format, time and size on one line at a common
+  # font (#639), and as wide with the badges on: layout.js relies on it.
+  # Whether they fit depends on the machine's fonts, so it isn't tested.
+  expect_equal(unlist(app$get_js("[...new Set([...document.querySelectorAll('.base-node')].map((n) => n.offsetWidth))]")), 184)
 
   # The browser remembers the switches.
   reload_board(app)

@@ -12,6 +12,7 @@ tar_board_export(
   max_bytes = 1e+07,
   max_total = 5e+07,
   self_contained = TRUE,
+  values = TRUE,
   callr_function = callr::r
 )
 }
@@ -33,6 +34,10 @@ targets, branches and files left are listed with their facts only.}
 \item{self_contained}{\code{TRUE}: one file. \code{FALSE}: the page and a folder
 of its scripts and styles beside it, \verb{<file>_files}.}
 
+\item{values}{\code{FALSE} leaves every value and file out: the page keeps
+the graph, the run, and each target's facts, command and error, and is
+safe to publish where the data couldn't be.}
+
 \item{callr_function}{How to read the values: \code{callr::r}, the default,
 in a new R process, as \code{\link[targets:tar_make]{targets::tar_make()}} does; \code{NULL} in this
 session. The board must be installed for \code{callr::r}.}
@@ -50,6 +55,11 @@ someone who doesn't run R, attaching to a pull request or a CI run, or
 keeping what a run produced.
 }
 \details{
+When the store has a run, the page opens with it: how it ended, when,
+its counts, its problems (each a link to its target) and its timeline,
+as the Log tab draws it. \code{\link[=tar_board_summary]{tar_board_summary()}} writes the same run as
+Markdown, for a CI job's own page.
+
 The page holds \emph{data}: the values of the targets it includes. It says
 which when it writes them; \code{names} picks the ones to share. Values stored
 in the cloud (\code{repository = "aws"} or \code{"gcp"}) aren't included: reading
