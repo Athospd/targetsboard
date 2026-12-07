@@ -1,5 +1,18 @@
 # targetsboard (development version)
 
+## Running and watching
+
+* The "Last run" panel counts targets, as the canvas shows them, not
+  branches (#638): a pattern counts once, errored when any branch errored.
+  A run with branches adds a short line of them ("26/27 branches"), with
+  the details and the figure `tar_make()` reports in its tooltip. When a
+  pattern's branch errored and the run carried on (`error = "null"`), an
+  icon on that line says, in its tooltip, why the targets after it built
+  but stay outdated.
+
+* A run that stopped at an error no longer reads as if it built everything
+  (#637): the panel counts the targets it never ran ("4 not run"), and its
+  bar ends short of them.
 ## The graph
 
 * Targets are a little wider, 184px for 150px, the same with the Times and
