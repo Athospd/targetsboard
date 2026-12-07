@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* Copy path (#401): a copy button beside a file target's path in the Value
+  pane, an SQL target's query file, and the script the board waits for when
+  there is none yet. The Script tab's paths copy on a click already. It works
+  on a board on another machine too.
+
 * A theme of your own (#614): `options(targetsboard.theme = )` takes a
   Bootstrap 5 `bslib::bs_theme()`, your project's `_brand.yml` included
   (`bs_theme(brand = "_brand.yml")`, with the `brand.yml` package). It comes
