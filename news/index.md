@@ -2,6 +2,13 @@
 
 ## targetsboard (development version)
 
+- An article, “Bayesian pipelines with stantargets”
+  ([\#443](https://github.com/Athospd/targetsboard/issues/443), phase
+  5): what the board does for stantargets’ targets (family boxes, kinds,
+  compiling, fit health, previews), a healthy and an unhealthy fit side
+  by side, what it doesn’t do, and the gotchas. The skill lists the
+  gotchas too.
+
 - Nudge ([\#550](https://github.com/Athospd/targetsboard/issues/550)):
   under the Tidy buttons, **Nudge x**, **Nudge y** and **Nudge** move
   targets a little at random, as

@@ -39,9 +39,9 @@ a line that does:
   custom format (`tar_format()`) runs the pipeline’s own code to read
   it.
 
-Stan targets, from stantargets, have kinds of their own: see the Stan
-example in [Example
-pipelines](https://athospd.github.io/targetsboard/articles/example-pipelines.md).
+Stan targets, from stantargets, have kinds of their own: see [Bayesian
+pipelines with
+stantargets](https://athospd.github.io/targetsboard/articles/stantargets.md).
 
 ## A report
 

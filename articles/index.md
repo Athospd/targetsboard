@@ -33,6 +33,8 @@
   database](https://athospd.github.io/targetsboard/articles/databases.md):
 - [Pipelines with cloud
   storage](https://athospd.github.io/targetsboard/articles/cloud-storage.md):
+- [Bayesian pipelines with
+  stantargets](https://athospd.github.io/targetsboard/articles/stantargets.md):
 
 ### Monitoring
 
