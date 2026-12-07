@@ -13,3 +13,7 @@
   gap: 0.5rem;
   margin-top: 28px; /* clear of the value preview's toggle, at the top right */
 }
+.tb-nudge-buttons {
+  margin-top: 0; /* under Tidy: the panel's gap is room enough */
+  justify-content: flex-end;
+}

@@ -6,6 +6,7 @@
 \alias{update_targetsboard_status}
 \alias{update_targetsboard_focus}
 \alias{targetsboard_fit_view}
+\alias{targetsboard_nudge}
 \alias{update_targetsboard_selection}
 \alias{update_targetsboard_options}
 \title{DAG widget for Shiny}
@@ -57,6 +58,8 @@ targetsboard_fit_view(
   max_zoom = 1.5
 )
 
+targetsboard_nudge(session, inputId, axis = c("both", "x", "y"))
+
 update_targetsboard_selection(session, inputId, nodes = NULL)
 
 update_targetsboard_options(session, inputId, ...)
@@ -90,7 +93,11 @@ options it names, e.g. \code{color_mode} to follow \code{bslib::input_dark_mode(
 \code{update_targetsboard_focus()} focuses a target from the server, and
 \code{targetsboard_fit_view()} brings targets into view: together, they can show
 a target picked elsewhere in the app. \code{update_targetsboard_selection()}
-selects targets from the server.}
+selects targets from the server. \code{targetsboard_nudge()} moves the selected
+targets, or every target when none is selected, a little at random on x, y
+or both, as the Nudge buttons do: at most 15\% of a target's spacing, never
+onto another target. The new positions come back in
+\verb{input$<inputId>_layout}.}
 
 \item{layout}{Optional: a layout the widget reported as
 \verb{input$<inputId>_layout}. The targets in it are drawn where they were, in
@@ -153,6 +160,8 @@ milliseconds.}
 
 \item{max_zoom}{For \code{targetsboard_fit_view()}: the most it zooms in, so a
 single target doesn't fill the view.}
+
+\item{axis}{For \code{targetsboard_nudge()}: \code{"both"}, \code{"x"} or \code{"y"}.}
 
 \item{...}{For \code{update_targetsboard_options()}: the options to change, as
 arguments of \code{\link[=targetsboard_options]{targetsboard_options()}}.}
