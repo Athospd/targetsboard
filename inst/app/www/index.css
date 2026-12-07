@@ -616,32 +616,39 @@ body {
 }
 
 /* R code in colour (highlight.js's classes), from a GitHub-like palette,
-   light and dark. */
+   light and dark. Tokens, as --tb-status-* are: a theme sets
+   --tb-theme-code-* to give its own (#400). */
+:root {
+  --tb-code-keyword: var(--tb-theme-code-keyword, #cf222e);
+  --tb-code-builtin: var(--tb-theme-code-builtin, #8250df);
+  --tb-code-string: var(--tb-theme-code-string, #0a3069);
+  --tb-code-number: var(--tb-theme-code-number, #0550ae);
+  --tb-code-comment: var(--tb-theme-code-comment, #6e7781);
+  --tb-code-variable: var(--tb-theme-code-variable, #953800);
+}
+[data-bs-theme="dark"] {
+  --tb-code-keyword: var(--tb-theme-code-keyword, #ff7b72);
+  --tb-code-builtin: var(--tb-theme-code-builtin, #d2a8ff);
+  --tb-code-string: var(--tb-theme-code-string, #a5d6ff);
+  --tb-code-number: var(--tb-theme-code-number, #79c0ff);
+  --tb-code-comment: var(--tb-theme-code-comment, #8b949e);
+  --tb-code-variable: var(--tb-theme-code-variable, #ffa657);
+}
 pre.hljs {
   color: var(--bs-body-color);
 }
 .hljs-keyword,
 .hljs-title,
-.hljs-literal { color: #cf222e; }
+.hljs-literal { color: var(--tb-code-keyword); }
 .hljs-built_in,
-.hljs-type { color: #8250df; }
-.hljs-string { color: #0a3069; }
-.hljs-number { color: #0550ae; }
-.hljs-comment { color: #6e7781; font-style: italic; }
+.hljs-type { color: var(--tb-code-builtin); }
+.hljs-string { color: var(--tb-code-string); }
+.hljs-number { color: var(--tb-code-number); }
+.hljs-comment { color: var(--tb-code-comment); font-style: italic; }
 .hljs-operator,
 .hljs-punctuation { color: var(--bs-body-color); }
 .hljs-params,
-.hljs-variable { color: #953800; }
-[data-bs-theme="dark"] .hljs-keyword,
-[data-bs-theme="dark"] .hljs-title,
-[data-bs-theme="dark"] .hljs-literal { color: #ff7b72; }
-[data-bs-theme="dark"] .hljs-built_in,
-[data-bs-theme="dark"] .hljs-type { color: #d2a8ff; }
-[data-bs-theme="dark"] .hljs-string { color: #a5d6ff; }
-[data-bs-theme="dark"] .hljs-number { color: #79c0ff; }
-[data-bs-theme="dark"] .hljs-comment { color: #8b949e; }
-[data-bs-theme="dark"] .hljs-params,
-[data-bs-theme="dark"] .hljs-variable { color: #ffa657; }
+.hljs-variable { color: var(--tb-code-variable); }
 
 /* A list in the value preview: its items as a tree, each on one line with
    its name, type and first values. */
