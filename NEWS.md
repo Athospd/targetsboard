@@ -13,6 +13,25 @@
   one on, `tar_board()` says so, and it applies to the board's runs only.
   The Options article lists every switch in one table.
 
+* The "Last run" panel counts targets, as the canvas shows them, not
+  branches (#638): a pattern counts once, errored when any branch errored.
+  A run with branches adds a short line of them ("26/27 branches"), with
+  the details and the figure `tar_make()` reports in its tooltip. When a
+  pattern's branch errored and the run carried on (`error = "null"`), an
+  icon on that line says, in its tooltip, why the targets after it built
+  but stay outdated.
+
+* A run that stopped at an error no longer reads as if it built everything
+  (#637): the panel counts the targets it never ran ("4 not run"), and its
+  bar ends short of them.
+## The graph
+
+* Targets are a little wider, 184px for 150px, the same with the Times and
+  Sizes badges on or off (#639). A target's format, time and size now fit
+  on one line ("QS 12m 34s · 123.5 MB"), so nodes stay one size and
+  fewer names break in two. A long format name such as PARQUET may still
+  push the numbers to a second line.
+
 # targetsboard 0.5.0
 
 ## Running and watching

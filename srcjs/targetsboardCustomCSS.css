@@ -171,7 +171,9 @@
   gap: 0.5rem;
   padding: 0.5rem 0.625rem;
   border-radius: var(--tb-node-radius);
-  width: 150px; /* the same for every target: layout.js relies on it */
+  /* The same for every target, badges on or off: layout.js relies on it.
+     Wide enough for "QS 12m 34s, 123.5 MB" on one line (#639). */
+  width: 184px;
   font-family: var(--tb-node-font-family);
   font-size: var(--tb-font-size-xxs);
   color: var(--xy-node-color, var(--xy-node-color-default));
@@ -194,7 +196,7 @@
   overflow-wrap: anywhere;
 }
 /* The format, then the time and size: on one line when they fit, else the
-   numbers on a line of their own (the node's width is fixed). */
+   numbers on a line of their own, as after a long format name (#639). */
 .tb-node-sub {
   display: flex;
   flex-wrap: wrap;
