@@ -2,6 +2,16 @@
 
 ## targetsboard (development version)
 
+### The graph
+
+- Targets are a little wider, 184px for 150px, the same with the Times
+  and Sizes badges on or off
+  ([\#639](https://github.com/Athospd/targetsboard/issues/639)). A
+  target’s format, time and size now fit on one line (“QS 12m 34s ·
+  123.5 MB”), so nodes stay one size and fewer names break in two. A
+  long format name such as PARQUET may still push the numbers to a
+  second line.
+
 ## targetsboard 0.5.0
 
 ### Running and watching
