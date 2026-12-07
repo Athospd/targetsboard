@@ -539,6 +539,11 @@
 
 ## Documentation
 
+* An article, "Bayesian pipelines with stantargets" (#443, phase 5): what the
+  board does for stantargets' targets (family boxes, kinds, compiling, fit
+  health, previews), a healthy and an unhealthy fit side by side, what it
+  doesn't do, and the gotchas. The skill lists the gotchas too.
+
 * The Options article has a Themes section (#434): the theme picker and
   the light/dark button, what the browser remembers and what
   `targetsboard.theme` overrides, the themes, and a theme of your own

@@ -9,6 +9,7 @@ bigrquery
 bools
 Bootswatch
 Brite
+brms
 bslib
 bslib's
 build's
@@ -84,6 +85,8 @@ revealjs
 rmd
 roxygen
 RSQLite
+rstan
+rstanarm
 RStudio
 RStudio's
 rstudioapi
