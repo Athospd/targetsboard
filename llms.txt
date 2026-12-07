@@ -117,8 +117,8 @@ started](https://athospd.github.io/targetsboard/articles/get-started.html)
 article uses: about 20 targets in about 20 s, a pattern over months and
 a `tar_map()` over the weather variables. It needs tarchetypes, ggplot2
 and broom. `clean` warns, on purpose: it drops the days with no ozone
-reading. Then change `fit_ozone()`’s formula in `_targets.R`, and watch
-`model` and what follows go outdated and rerun.
+reading. Then change the formula in `fit_ozone()`, in `_targets.R`, and
+watch `model` and what follows go outdated and rerun.
 [`tar_board_example()`](https://athospd.github.io/targetsboard/reference/tar_board_example.md)
 lists the other examples, and the [Example
 pipelines](https://athospd.github.io/targetsboard/articles/example-pipelines.html)
@@ -127,9 +127,9 @@ article says what each one shows and needs.
 ### The DAG widget in your own Shiny app
 
 [`targetsboard()`](https://athospd.github.io/targetsboard/reference/targetsboard.md)
-draws the board’s graph from
-[`targets::tar_visnetwork()`](https://docs.ropensci.org/targets/reference/tar_visnetwork.html)’s
-nodes and edges; see
+draws the board’s graph from the nodes and edges of
+[`targets::tar_visnetwork()`](https://docs.ropensci.org/targets/reference/tar_visnetwork.html);
+see
 [`?targetsboard`](https://athospd.github.io/targetsboard/reference/targetsboard.md)
 for updating it and following a run.
 
