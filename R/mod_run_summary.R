@@ -378,8 +378,8 @@ current_run <- function(progress, mtime, started, recorded) {
 }
 
 # When the run's process started, from tar_process(), or NA.
-run_started <- function() {
-  process <- tryCatch(targets::tar_process(), error = function(e) NULL)
+run_started <- function(store = config_get("store")) {
+  process <- tryCatch(targets::tar_process(store = store), error = function(e) NULL)
   created <- if (!is.null(process)) process$value[process$name == "created"]
   if (length(created) != 1) return(NA)
   # targets writes it in UTC.

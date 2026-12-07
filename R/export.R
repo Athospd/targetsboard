@@ -7,6 +7,11 @@
 #' someone who doesn't run R, attaching to a pull request or a CI run, or
 #' keeping what a run produced.
 #'
+#' When the store has a run, the page opens with it: how it ended, when,
+#' its counts, its problems (each a link to its target) and its timeline,
+#' as the Log tab draws it. [tar_board_summary()] writes the same run as
+#' Markdown, for a CI job's own page.
+#'
 #' The page holds *data*: the values of the targets it includes. It says
 #' which when it writes them; `names` picks the ones to share. Values stored
 #' in the cloud (`repository = "aws"` or `"gcp"`) aren't included: reading
@@ -27,6 +32,9 @@
 #'   targets, branches and files left are listed with their facts only.
 #' @param self_contained `TRUE`: one file. `FALSE`: the page and a folder
 #'   of its scripts and styles beside it, `<file>_files`.
+#' @param values `FALSE` leaves every value and file out: the page keeps
+#'   the graph, the run, and each target's facts, command and error, and is
+#'   safe to publish where the data couldn't be.
 #' @param callr_function How to read the values: `callr::r`, the default,
 #'   in a new R process, as [targets::tar_make()] does; `NULL` in this
 #'   session. The board must be installed for `callr::r`.
@@ -49,15 +57,18 @@ tar_board_export <- function(file = "board.html", names = NULL,
                              script = targets::tar_config_get("script"),
                              store = targets::tar_config_get("store"),
                              max_bytes = 10e6, max_total = 50e6, self_contained = TRUE,
-                             callr_function = callr::r) {
+                             values = TRUE, callr_function = callr::r) {
   manifest <- targets::tar_manifest(names = !!rlang::enquo(names), script = script, fields = "name")
   included <- manifest$name
-  message(
+  if (!isTRUE(values)) {
+    message(file, " holds no values: the graph, the last run, and each target's facts, command and error.")
+  } else message(
     file, " holds the values of ", length(included), " target", if (length(included) != 1) "s",
     if (length(included)) paste0(": ", and_list(included)), ". Share it as you would that data."
   )
   args <- list(file = file, included = included, script = script, store = store,
-               max_bytes = max_bytes, max_total = max_total, self_contained = self_contained)
+               max_bytes = max_bytes, max_total = max_total, self_contained = self_contained,
+               values = isTRUE(values))
   if (is.null(callr_function)) {
     do.call(write_export, args)
   } else {
@@ -69,7 +80,8 @@ tar_board_export <- function(file = "board.html", names = NULL,
 
 #' Builds and writes the page, in the process that reads the values
 #' @noRd
-write_export <- function(file, included, script, store, max_bytes, max_total = 50e6, self_contained = TRUE) {
+write_export <- function(file, included, script, store, max_bytes, max_total = 50e6, self_contained = TRUE,
+                         values = TRUE) {
   graph <- initial_metadata(script)
   commands <- target_commands(targets::tar_manifest(script = script, fields = c("name", "command")))
   # While the page is built, file views put their files in it (exporting_page()).
@@ -77,8 +89,8 @@ write_export <- function(file, included, script, store, max_bytes, max_total = 5
   exporting$bytes <- 0
   exporting$max_total <- max_total
   on.exit(exporting$on <- FALSE)
-  panels <- lapply(included, function(name) export_panel(name, store, max_bytes, command = commands[name]))
-  page <- export_page(graph, panels, store)
+  panels <- lapply(included, function(name) export_panel(name, store, max_bytes, command = commands[name], values = values))
+  page <- export_page(graph, panels, store, run = last_run(store, board_targets(graph$nodes)))
   libdir <- paste0(tools::file_path_sans_ext(basename(file)), "_files")
   if (!self_contained) return(htmltools::save_html(page, file, libdir = libdir))
   # Its scripts and styles inline: one file.
@@ -128,7 +140,7 @@ inline_urls <- function(css, dir) {
 
 #' The page: a header, the graph, and the panels, one shown at a time
 #' @noRd
-export_page <- function(graph, panels, store) {
+export_page <- function(graph, panels, store, run = NULL) {
   bslib::page_fillable(
     theme = app_theme("Targets board"),
     title = "targetsboard snapshot",
@@ -137,6 +149,7 @@ export_page <- function(graph, panels, store) {
       class = "text-muted small mb-0",
       sprintf("Snapshot of %s, %s. Click a target to see its value.", store, format(Sys.time(), "%Y-%m-%d %H:%M"))
     ),
+    run_report_tags(run),
     bslib::layout_columns(
       col_widths = c(7, 5), fill = TRUE,
       # No actions: nothing runs from the page.
@@ -165,6 +178,12 @@ export_page <- function(graph, panels, store) {
       "    b.hidden = b.getAttribute('data-tb-branch') !== e.target.value;",
       "  });",
       "  window.dispatchEvent(new Event('resize'));",
+      "});",
+      # The run's problems and timeline bars show their target (run_report_tags()).
+      "document.addEventListener('click', function (e) {",
+      "  var b = e.target.closest('[data-tb-input=\"tb_export_focus\"]');",
+      "  if (!b) return;",
+      "  window.dispatchEvent(new CustomEvent('targetsboard:command', { detail: { id: 'export', command: 'focus', node: JSON.parse(b.getAttribute('data-tb-value')) } }));",
       "});"
     ))
   )
@@ -194,10 +213,10 @@ export_files <- 20
 #' isn't included. A pattern's first branches, each its own pane, and a
 #' menu to pick one.
 #' @noRd
-export_panel <- function(name, store, max_bytes, command = NULL) {
+export_panel <- function(name, store, max_bytes, command = NULL, values = TRUE) {
   panel <- function(...) shiny::tags$div(`data-tb-export-target` = name, hidden = NA, ...)
   target <- preview_target(name, store)
-  if (is.null(target$pattern)) return(panel(export_value(target, name, store, max_bytes, command)))
+  if (is.null(target$pattern)) return(panel(export_value(target, name, store, max_bytes, command, values = values)))
   n <- target$pattern$branches
   shown <- seq_len(min(n, export_branches))
   branches <- lapply(shown, function(i) preview_target(name, store, branch = i))
@@ -217,7 +236,7 @@ export_panel <- function(name, store, max_bytes, command = NULL) {
     lapply(shown, function(i) {
       shiny::tags$div(
         class = "tb-export-branch", `data-tb-branch` = i, hidden = if (i > 1) NA,
-        export_value(branches[[i]], name, store, max_bytes, command, ns_suffix = paste0("-", i))
+        export_value(branches[[i]], name, store, max_bytes, command, ns_suffix = paste0("-", i), values = values)
       )
     })
   )
@@ -226,15 +245,18 @@ export_panel <- function(name, store, max_bytes, command = NULL) {
 #' One target's or branch's Value pane in the page, or its facts and why
 #' its value isn't included
 #' @noRd
-export_value <- function(target, name, store, max_bytes, command = NULL, ns_suffix = "") {
+export_value <- function(target, name, store, max_bytes, command = NULL, ns_suffix = "", values = TRUE) {
   panel <- function(...) shiny::tagList(...)
   note <- function(text) shiny::tags$p(class = "tb-preview-note", text)
   if (is.null(target)) return(panel(shiny::tags$h5(name), note("Not built.")))
-  facts_only <- function(text) panel(bslib::card(class = "tb-preview", preview_header(target, store = store), bslib::card_body(note(text))))
+  command <- unname(command)
+  command_block <- if (length(command) && !is.na(command)) code_block("Its command", "command", command) else note("Its command isn't known.")
+  facts_only <- function(text, ...) panel(bslib::card(class = "tb-preview", preview_header(target, store = store), bslib::card_body(note(text), ...)))
   meta <- read_meta("error", store = store)
   recorded <- target$pattern$branch_name %||% name # a branch has its own record
   error <- if (!is.null(meta) && "error" %in% names(meta)) meta$error[meta$name == recorded] else NA
-  if (length(error) && !is.na(error[1])) return(facts_only(paste("It errored:", cli::ansi_strip(error[1]))))
+  if (length(error) && !is.na(error[1])) return(facts_only(paste("It errored:", cli::ansi_strip(error[1])), if (!values) command_block))
+  if (!values) return(facts_only("Values aren't included (values = FALSE).", command_block))
   if (preview_in_cloud(target)) return(facts_only("Stored in the cloud: not included."))
   if (isTRUE(target$custom_code)) return(facts_only("Its store runs custom code to read it: not included."))
   # A file target's value is its paths: the cap is on each file (static_files()).
@@ -248,11 +270,7 @@ export_value <- function(target, name, store, max_bytes, command = NULL, ns_suff
   built$views <- static_views(built$views, target, max_bytes)
   # Its own ids in the page; Command filled here, not by a session.
   ns <- shiny::NS(paste0("export-", gsub("[^A-Za-z0-9_]", "_", name), ns_suffix))
-  command <- unname(command)
-  own_tabs <- list(bslib::nav_panel("Command", shiny::tags$div(
-    class = "tb-preview-view",
-    if (length(command) && !is.na(command)) code_block("Its command", "command", command) else note("Its command isn't known.")
-  )))
+  own_tabs <- list(bslib::nav_panel("Command", shiny::tags$div(class = "tb-preview-view", command_block)))
   panel(page_add(bs5_tabs(preview_frame(target, built, store = store, ns = ns, own_tabs = own_tabs, full_screen = FALSE))))
 }
 
