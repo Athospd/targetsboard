@@ -13,6 +13,9 @@ test_that("board_switches() reads each switch's option and checks it", {
                list(mode = "dark", costs = c("time", "size"), legend = FALSE, sidebar = "collapsed", targets_only = FALSE))
   # As options for the board's process: only those set.
   expect_setequal(names(switch_options(s)), paste0("targetsboard.", c("keep_going", "mode", "costs", "legend", "sidebar", "targets_only")))
+  # None set: no options, and tar_board()'s options(switch_options()) is a no-op.
+  expect_identical(switch_options(board_switches()[0]), list())
+  expect_identical(switch_options(lapply(board_switches(), function(x) NULL)), list())
 
   withr::local_options(targetsboard.mode = "blue")
   expect_error(board_switches(), "targetsboard.mode", fixed = TRUE)

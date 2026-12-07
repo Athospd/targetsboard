@@ -34,6 +34,8 @@ board_switches <- function() {
 # The switches set, as options for the board's own process (tar_board()).
 switch_options <- function(switches = board_switches()) {
   set <- Filter(Negate(is.null), switches)
+  # None set: list(), not one name for nothing (paste0() of NULL).
+  if (!length(set)) return(list())
   stats::setNames(set, paste0("targetsboard.", names(set)))
 }
 
