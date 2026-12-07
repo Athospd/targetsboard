@@ -48,11 +48,14 @@ test_that("an renv project's library reaches the board, its poller, tar_board_st
     "list(tar_target(version, as.character(packageVersion('tbprobe'))))"
   ), file.path(project, "_targets.R"))
 
-  # As an author would: Rscript in the project folder, so its .Rprofile
-  # activates renv. (Not callr: it sets the child's libraries after the
-  # profile, which is also how every process the board starts keeps the
-  # author's session's libraries, renv's.)
+  # As an author would: Rscript in the project folder, with renv active.
+  # (Not callr: it sets the child's libraries after the profile, which is
+  # also how every process the board starts keeps the author's session's
+  # libraries, renv's.)
   writeLines(c(
+    # The project's .Rprofile does this for an author. Its autoloader stays
+    # off under R CMD check and on some CI runners, so say it outright.
+    "renv::load(quiet = TRUE)",
     "files <- function() list.files('libs', full.names = TRUE)",
     "board <- targetsboard::tar_board(port = targets::tar_random_port(), browse = FALSE, verbose = FALSE)",
     "before <- length(files())",
@@ -72,16 +75,12 @@ test_that("an renv project's library reaches the board, its poller, tar_board_st
     "saveRDS(list(library = .libPaths()[1], from_board = from_board,",
     "             libs = lapply(files(), readLines), version = targets::tar_read(version)), 'seen.rds')"
   ), file.path(project, "author.R"))
-  # An author's session has no R_CMD and no R_PROFILE_USER. R CMD check
-  # leaves them to its children, and renv's activate.R then stays off.
-  renv_env <- env[c("RENV_PATHS_ROOT", "RENV_CONFIG_SANDBOX_ENABLED", "RENV_CONFIG_SYNCHRONIZED_CHECK")]
-  output <- withr::with_envvar(c(renv_env, R_CMD = NA, R_PROFILE_USER = NA), {
+  output <- withr::with_envvar(env[c("RENV_PATHS_ROOT", "RENV_CONFIG_SANDBOX_ENABLED", "RENV_CONFIG_SYNCHRONIZED_CHECK")], {
     withr::with_dir(project, suppressWarnings(system2(file.path(R.home("bin"), "Rscript"), "author.R", stdout = TRUE, stderr = TRUE)))
   })
   seen_file <- file.path(project, "seen.rds")
   # The script's own output says why, when it didn't get to the end.
-  if (!file.exists(seen_file)) fail(paste(c("author.R failed:", utils::tail(output, 40)), collapse = "
-"))
+  if (!file.exists(seen_file)) fail(paste(c("author.R failed:", utils::tail(output, 40)), collapse = "\n"))
   seen <- readRDS(seen_file)
 
   expect_equal(normalizePath(seen$library), normalizePath(library))
