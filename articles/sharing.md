@@ -41,8 +41,44 @@ It reads the values in a new R process, as `tar_make()` does; `names`
 picks the targets whose values go in, with tidyselect, and the graph
 still shows every target.
 
+## In CI
+
+A pipeline that runs in CI has no board open. After `tar_make()`, the
+page is a report of that run: it opens with how the run ended, when, its
+counts, its errored and warned targets (a click shows one on the graph),
+and its timeline, as the Log tab draws it.
+[`tar_board_summary()`](https://athospd.github.io/targetsboard/reference/tar_board_summary.md)
+writes the same run as a few lines of Markdown; in GitHub Actions, on
+the run’s own page:
+
+``` yaml
+- name: Run the pipeline
+  run: Rscript -e 'targets::tar_make()'
+- name: Board report
+  if: always()
+  run: Rscript -e 'targetsboard::tar_board_export("report.html"); targetsboard::tar_board_summary(Sys.getenv("GITHUB_STEP_SUMMARY"))'
+- uses: actions/upload-artifact@v6
+  if: always()
+  with:
+    name: board-report
+    path: report.html
+```
+
+- **The report is a step of its own, with `if: always()`.** In the same
+  `Rscript` call as `tar_make()`, a failed run would skip it: the runs
+  you most want a report of.
+- **Publish it as an artifact or with Pages; don’t commit it.** It holds
+  your values unless you pass `values = FALSE`, and a page per run
+  bloats the history. `values = FALSE` keeps the graph, the run, and
+  each target’s facts, command and error, with no value or file: safe
+  where the data couldn’t go.
+  [`tar_board_summary()`](https://athospd.github.io/targetsboard/reference/tar_board_summary.md)
+  never holds a value.
+
 ## What the page holds
 
+- **The last run**, when the store has one: how it ended, its times,
+  counts, problems and timeline.
 - **The graph**, with its statuses as they were when you exported it. A
   click on a target shows its pane.
 - **Each target’s pane**: its facts, its views (tables, widgets, plots

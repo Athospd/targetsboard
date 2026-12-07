@@ -18,6 +18,7 @@ tar_board_export(
   max_bytes = 1e+07,
   max_total = 5e+07,
   self_contained = TRUE,
+  values = TRUE,
   callr_function = callr::r
 )
 ```
@@ -54,6 +55,12 @@ tar_board_export(
   `TRUE`: one file. `FALSE`: the page and a folder of its scripts and
   styles beside it, `<file>_files`.
 
+- values:
+
+  `FALSE` leaves every value and file out: the page keeps the graph, the
+  run, and each target's facts, command and error, and is safe to
+  publish where the data couldn't be.
+
 - callr_function:
 
   How to read the values:
@@ -69,6 +76,12 @@ tar_board_export(
 `self_contained = FALSE` the folder `<file>_files` beside it.
 
 ## Details
+
+When the store has a run, the page opens with it: how it ended, when,
+its counts, its problems (each a link to its target) and its timeline,
+as the Log tab draws it.
+[`tar_board_summary()`](https://athospd.github.io/targetsboard/reference/tar_board_summary.md)
+writes the same run as Markdown, for a CI job's own page.
 
 The page holds *data*: the values of the targets it includes. It says
 which when it writes them; `names` picks the ones to share. Values
@@ -92,6 +105,6 @@ targets::tar_dir({
   targets::tar_make(reporter = "silent")
   tar_board_export(tempfile(fileext = ".html"))
 })
-#> /tmp/RtmpnxFNSd/file1ff2383d8983.html holds the values of 2 targets: x and y. Share it as you would that data.
+#> /tmp/RtmpM2xIyk/file1fd7132b9774.html holds the values of 2 targets: x and y. Share it as you would that data.
 # }
 ```

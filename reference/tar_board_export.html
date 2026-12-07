@@ -107,6 +107,7 @@ keeping what a run produced.</p>
 <span>  max_bytes <span class="op">=</span> <span class="fl">1e+07</span>,</span>
 <span>  max_total <span class="op">=</span> <span class="fl">5e+07</span>,</span>
 <span>  self_contained <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  values <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  callr_function <span class="op">=</span> <span class="fu">callr</span><span class="fu">::</span><span class="va"><a href="https://callr.r-lib.org/reference/r.html" class="external-link">r</a></span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -144,6 +145,12 @@ targets, branches and files left are listed with their facts only.</p></dd>
 of its scripts and styles beside it, <code>&lt;file&gt;_files</code>.</p></dd>
 
 
+<dt id="arg-values">values<a class="anchor" aria-label="anchor" href="#arg-values"></a></dt>
+<dd><p><code>FALSE</code> leaves every value and file out: the page keeps
+the graph, the run, and each target's facts, command and error, and is
+safe to publish where the data couldn't be.</p></dd>
+
+
 <dt id="arg-callr-function">callr_function<a class="anchor" aria-label="anchor" href="#arg-callr-function"></a></dt>
 <dd><p>How to read the values: <code><a href="https://callr.r-lib.org/reference/r.html" class="external-link">callr::r</a></code>, the default,
 in a new R process, as <code><a href="https://docs.ropensci.org/targets/reference/tar_make.html" class="external-link">targets::tar_make()</a></code> does; <code>NULL</code> in this
@@ -157,7 +164,11 @@ session. The board must be installed for <code><a href="https://callr.r-lib.org/
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The page holds <em>data</em>: the values of the targets it includes. It says
+    <p>When the store has a run, the page opens with it: how it ended, when,
+its counts, its problems (each a link to its target) and its timeline,
+as the Log tab draws it. <code><a href="tar_board_summary.html">tar_board_summary()</a></code> writes the same run as
+Markdown, for a CI job's own page.</p>
+<p>The page holds <em>data</em>: the values of the targets it includes. It says
 which when it writes them; <code>names</code> picks the ones to share. Values stored
 in the cloud (<code>repository = "aws"</code> or <code>"gcp"</code>) aren't included: reading
 them costs, and needs credentials. Neither are values over <code>max_bytes</code>,
@@ -179,7 +190,7 @@ tables and text, in the page.</p>
 <span class="r-in"><span>  <span class="fu">targets</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/targets/reference/tar_make.html" class="external-link">tar_make</a></span><span class="op">(</span>reporter <span class="op">=</span> <span class="st">"silent"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu">tar_board_export</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".html"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> /tmp/RtmpnxFNSd/file1ff2383d8983.html holds the values of 2 targets: x and y. Share it as you would that data.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> /tmp/RtmpM2xIyk/file1fd7132b9774.html holds the values of 2 targets: x and y. Share it as you would that data.</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
