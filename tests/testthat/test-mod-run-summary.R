@@ -270,7 +270,10 @@ test_that("the counts are per target, branches go in a sub-line, and an errored 
   s <- run_summary(progress, c("x", "p", "q", "after"), started = now - 5, ended = now, edges = edges)
   expect_equal(s[c("built", "skipped", "errored", "to_go")], list(built = 3L, skipped = 0L, errored = 1L, to_go = 0L))
   html <- as.character(run_summary_tags(s))
+  # Briefly, with the details in tooltips.
+  expect_match(html, ">[[:space:]]*4/5 branches")
   expect_match(html, "3 of 5 branches built, 1 skipped, 1 errored", fixed = TRUE)
+  expect_match(html, "tb-run-why", fixed = TRUE)
   expect_match(html, "5 completed, 1 skipped, as tar_make() reports", fixed = TRUE)
   expect_match(html, "p: 1 of 3 branches errored; the targets after it built but stay outdated until it builds.", fixed = TRUE)
   expect_equal(run_summary_values(s)$total, 4)

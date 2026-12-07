@@ -4,10 +4,11 @@
 
 * The "Last run" panel counts targets, as the canvas shows them, not
   branches (#638): a pattern counts once, errored when any branch errored.
-  A run with branches adds a line of them ("26 of 27 branches built, 1
-  errored"), with the figure `tar_make()` reports in its tooltip. When a
-  pattern's branch errored and the run carried on (`error = "null"`), a
-  line names it and says why the targets after it built but stay outdated.
+  A run with branches adds a short line of them ("26/27 branches"), with
+  the details and the figure `tar_make()` reports in its tooltip. When a
+  pattern's branch errored and the run carried on (`error = "null"`), an
+  icon on that line says, in its tooltip, why the targets after it built
+  but stay outdated.
 
 * A run that stopped at an error no longer reads as if it built everything
   (#637): the panel counts the targets it never ran ("4 not run"), and its

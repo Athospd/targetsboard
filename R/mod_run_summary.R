@@ -353,16 +353,22 @@ run_summary_tags <- function(summary, elapsed = NULL, profile_id = NULL) {
     ),
     bar,
     shiny::tags$div(class = "tb-run-counts", counts),
-    # In branches too, with targets' own figure, so the board agrees with
-    # tar_make()'s last line (ADR 0005).
+    # The branches, briefly: the details and targets' own figure in the
+    # tooltip, so the board agrees with tar_make()'s last line (ADR 0005).
+    # Why built targets stay outdated: an icon's tooltip (#638).
     if (!is.null(branches <- branch_line(summary))) {
       b <- summary$branches
+      carried <- carried_on_line(summary)
       shiny::tags$div(
-        class = "tb-run-how", branches,
-        title = sprintf("%d completed, %d skipped, as tar_make() reports", b$completed, b$targets_skipped)
+        class = "tb-run-how tb-run-branches",
+        title = sprintf("%s. %d completed, %d skipped, as tar_make() reports.", branches, b$completed, b$targets_skipped),
+        sprintf("%d/%d branches", b$built + b$skipped, b$total),
+        if (!is.null(carried)) {
+          shiny::tags$span(class = "tb-run-why ms-1", role = "img", `aria-label` = carried, title = carried,
+                           shiny::icon("circle-info"))
+        }
       )
     },
-    if (!is.null(carried <- carried_on_line(summary))) shiny::tags$div(class = "tb-run-how", carried),
     if (!is.null(values$left)) {
       shiny::tags$div(class = "tb-run-left", title = "From the targets' last builds", values$left)
     },
