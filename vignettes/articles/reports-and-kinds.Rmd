@@ -43,8 +43,8 @@ line that does:
 - **Another storage format:** reading it needs that format's package. A
   custom format (`tar_format()`) runs the pipeline's own code to read it.
 
-Stan targets, from stantargets, have kinds of their own: see the Stan
-example in [Example pipelines](example-pipelines.html).
+Stan targets, from stantargets, have kinds of their own: see
+[Bayesian pipelines with stantargets](stantargets.html).
 
 ## A report
 
