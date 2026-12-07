@@ -262,8 +262,10 @@ document.addEventListener('click', (event) => {
   }
 });
 
+// targetsboard.sidebar, set in R, starts it its way instead (#636).
 function restoreSidebar() {
-  if (!railWide() || storage((s) => s.getItem(SIDEBAR_KEY)) !== 'collapsed') return;
+  const wanted = window.tbStart?.sidebar ?? storage((s) => s.getItem(SIDEBAR_KEY));
+  if (!railWide() || wanted !== 'collapsed') return;
   const layout = document.querySelector(PANEL);
   if (layout && !layout.classList.contains('sidebar-collapsed')) {
     layout.querySelector(':scope > .collapse-toggle')?.click();

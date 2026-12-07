@@ -184,7 +184,9 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
   }
   # Computed here, so that a broken script errors in your session at once.
   filters <- visnetwork_filters(...)
-  targets_only <- targets_only %||% with_config(config, saved_targets_only(script, project))
+  # A bad switch option errors here, in your session, not in the board (#636).
+  switches <- board_switches()
+  targets_only <- targets_only %||% switches$targets_only %||% with_config(config, saved_targets_only(script, project))
   if (is.null(metadata)) metadata <- with_config(config, with_project(project, initial_metadata(script, targets_only, filters)))
   board_theme_option() # an unknown theme errors here, not in the board
 
@@ -196,7 +198,8 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
   }
   start_board <- function(port) callr::r_bg(
     \(metadata, script, scripts, project, store, host, port, targets_only, dev, confirm_nodes, preview_bytes, theme,
-      profile, workers, hints, filters, editor, url) {
+      profile, workers, hints, filters, editor, url, switches) {
+      options(switches)
       options(
         targetsboard.url = url,
         targetsboard.dev = dev, targetsboard.confirm_nodes = confirm_nodes,
@@ -233,7 +236,8 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
       hints = hints_on(),
       filters = filters,
       editor = editor,
-      url = board_url(host, port)
+      url = board_url(host, port),
+      switches = switch_options(switches)
     ),
     supervise = TRUE,
     poll_connection = TRUE,
@@ -264,6 +268,9 @@ tar_board <- function(script = targets::tar_config_get("script", project = proje
     cli::cli_ul()
     cli::cli_li("url: {.url {url}}")
     cli::cli_li("log: {.path {log_file}}")
+    # A run mode on from an option: said once, as it changes the board's runs.
+    modes <- switch_run_modes(switches)
+    if (length(modes)) cli::cli_li("runs from the board {modes}, from {.code options()}")
     cli::cli_end()
   }
   invisible(bg_process)
@@ -450,7 +457,7 @@ tar_board_app <- function(script = targets::tar_config_get("script", project = p
   config <- board_config(store, project)
   script_choices(script, scripts)
   filters <- visnetwork_filters(...)
-  targets_only <- targets_only %||% with_config(config, saved_targets_only(script, project))
+  targets_only <- targets_only %||% board_switches()$targets_only %||% with_config(config, saved_targets_only(script, project))
   if (is.null(metadata)) metadata <- with_config(config, with_project(project, initial_metadata(script, targets_only, filters)))
 
   shiny::shinyApp(

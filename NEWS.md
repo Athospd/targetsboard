@@ -1,5 +1,18 @@
 # targetsboard (development version)
 
+## Running and watching
+
+* Every switch of the board can start as an option says (#636):
+  `targetsboard.keep_going`, `targetsboard.stop_at_warnings`,
+  `targetsboard.mode`, `targetsboard.costs`, `targetsboard.legend`,
+  `targetsboard.sidebar` and `targetsboard.targets_only`, beside the
+  theme, Profile and hints options. An option wins over what the browser
+  or the store remembers, and `tar_board(targets_only = )` wins over its
+  option. A bad value errors in your session before the board starts. The
+  run modes still start off without their option. When an option turns
+  one on, `tar_board()` says so, and it applies to the board's runs only.
+  The Options article lists every switch in one table.
+
 # targetsboard 0.5.0
 
 ## Running and watching
