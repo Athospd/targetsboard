@@ -7,7 +7,7 @@ popping onto the canvas. Claude runs it, and the board shows the model
 comparison table, the ROC curves and the variable importance chart
 full-screen. About 27 s, 960 px, Nord dark, no sound.
 
-`pitch.mp4` is the same take for LinkedIn and other sites that show GIFs
+`pitch.mp4` is the same take, without the lens, for LinkedIn and other sites that show GIFs
 as stills: 1220 x 720, H.264 (yuv420p, 30 fps) with a silent AAC track.
 Made from `assemble.py`'s `take.mp4` with ffmpeg:
 `-crf 20 -pix_fmt yuv420p -movflags +faststart`, plus `anullsrc` for the track.
@@ -27,6 +27,9 @@ shows Claude writing it after `_targets.R`.
   logs the events. It writes `_targets.R` target by target.
 - `assemble.py`: the terminal, the board framed, the whooshes and pops,
   the end card. Then the GIF, with `demo/gif.py`'s ffmpeg settings at 10 fps.
+- `lens.py`: after `assemble.py`, a lens in the middle that magnifies the
+  prompt while it is typed, fading out when it is submitted. Only those
+  first 3.6 s change: `python lens.py <in.gif> <out.gif> <ffmpeg>`.
 
 ## Rebuilding
 Needs main's `demo/` (for `driver.R` and `v3/assemble.py`), targetsboard
@@ -36,5 +39,6 @@ shinytest2. From a checkout of main:
 ```sh
 export DEMO_DIR=demo DEMO_OUT=<build> PITCH_SRC=<this folder>/src NOT_CRAN=true
 Rscript <this folder>/record.R
-python <this folder>/assemble.py <build> demo <build>/pitch.gif
+python <this folder>/assemble.py <build> demo <build>/pitch-raw.gif
+python <this folder>/lens.py <build>/pitch-raw.gif <build>/pitch.gif <ffmpeg>
 ```
