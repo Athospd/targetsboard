@@ -76,7 +76,7 @@ run_summary_server <- function(id, board, running, progress, tar_meta = shiny::r
         this$progress, run_targets(board_targets(nodes), graph$edges, scope()),
         started = this$started, ended = current$mtime, running = is_running,
         meta = tar_meta(), outdated = outdated_targets(nodes), how = run_maker_label(maker()),
-        stopped = stopped(),
+        stopped = stopped(), edges = graph$edges,
         # After a run, once its metadata is in: during one, it lags.
         compiled = if (!is_running && !is.null(this$progress)) {
           stan_compiled(this$progress$name[this$progress$progress %in% "completed"], commands(), tar_meta())
@@ -165,7 +165,11 @@ run_targets <- function(targets, edges, names = NULL) {
 
 #' The run as a whole: its counts and how long it took
 #'
-#' As `tar_progress_summary()` counts: stems and branches, not patterns.
+#' Counted in targets, the canvas's unit: a stem or a pattern is one (#638).
+#' A pattern errored when any branch errored, canceled when any was
+#' canceled, running while any runs, skipped when all were skipped, else
+#' built. The branches, and targets' own figures (stems and branches, as
+#' `tar_make()` reports them), are in `branches`.
 #'
 #' @param progress `targets::tar_progress(fields = c("type", "parent",
 #'   "progress"))`, or NULL.
@@ -177,14 +181,19 @@ run_targets <- function(targets, edges, names = NULL) {
 #' @param meta `tar_meta(targets_only = TRUE)`, for the time left, or NULL.
 #' @param outdated The graph's targets that aren't up to date: of those the
 #'   run hasn't reached, only these count for the time left.
+#' @param edges The graph's edges (`from`, `to`), to tell whether a target
+#'   after a pattern with an errored branch built, or NULL.
 #' @return NULL when there is no run to tell of, or a list of `running`,
 #'   `elapsed` (seconds, NA when unknown), the counts `built`, `skipped`,
-#'   `running_targets`, `errored`, `canceled` and `to_go`, and while running
-#'   `left`, time_left()'s estimate (or NULL).
+#'   `running_targets`, `errored`, `canceled` and `to_go`, `branches` (the
+#'   branches' counts and targets' own `completed` and `skipped`),
+#'   `carried_on` (patterns with an errored branch whose next targets built:
+#'   `name`, `errored`, `branches`), and while running `left`, time_left()'s
+#'   estimate (or NULL).
 #' @noRd
 run_summary <- function(progress, targets = character(), started = NA, ended = NA,
                         running = FALSE, now = Sys.time(), meta = NULL, outdated = character(),
-                        how = NULL, stopped = NULL, compiled = character()) {
+                        how = NULL, stopped = NULL, compiled = character(), edges = NULL) {
   if (is.null(progress) || nrow(progress) == 0) {
     if (!running) return(NULL)
     # A run starting: nothing done yet, all to go.
@@ -197,8 +206,10 @@ run_summary <- function(progress, targets = character(), started = NA, ended = N
     progress$progress[progress$progress %in% c("dispatched", "started")] <- "canceled"
     ended <- stopped
   }
-  built <- progress[!progress$type %in% "pattern", , drop = FALSE]
-  count <- function(status) sum(built$progress %in% status)
+  nodes <- node_progress(progress)
+  count <- function(status) sum(nodes %in% status)
+  rows <- progress[!progress$type %in% "pattern", , drop = FALSE]
+  branch <- progress$progress[progress$type %in% "branch"]
   end <- if (running) now else ended
   elapsed <- as.numeric(difftime(end, started, units = "secs"))
   if (length(elapsed) != 1 || is.na(elapsed) || elapsed < 0) elapsed <- NA_real_
@@ -216,9 +227,77 @@ run_summary <- function(progress, targets = character(), started = NA, ended = N
       to_go <- intersect(targets[!targets %in% c(progress$name, progress$parent)], outdated)
       time_left(progress, to_go, meta)
     },
+    branches = list(
+      total = length(branch), built = sum(branch %in% "completed"), skipped = sum(branch %in% "skipped"),
+      running = sum(branch %in% "dispatched"), errored = sum(branch %in% "errored"),
+      canceled = sum(branch %in% "canceled"),
+      completed = sum(rows$progress %in% "completed"), targets_skipped = sum(rows$progress %in% "skipped")
+    ),
+    carried_on = carried_on(progress, nodes, edges),
     how = how, # "tar_make_future(), 2 workers", or NULL for tar_make()
     compiled = compiled # Stan fits that compiled their model (stan_compiled())
   )
+}
+
+# Each target's progress in the run, a pattern's from its branches' (#638):
+# a named character vector.
+node_progress <- function(progress) {
+  is_branch <- progress$type %in% "branch"
+  stems <- progress[!is_branch & !progress$type %in% "pattern", , drop = FALSE]
+  patterns <- unique(c(progress$name[progress$type %in% "pattern"], progress$parent[is_branch]))
+  of_pattern <- vapply(patterns, function(p) {
+    # The pattern's own row too: dispatched while branches are still to come.
+    seen <- progress$progress[(is_branch & progress$parent == p) | (progress$type %in% "pattern" & progress$name == p)]
+    if ("errored" %in% seen) "errored"
+    else if ("canceled" %in% seen) "canceled"
+    else if (any(seen %in% c("dispatched", "started"))) "dispatched"
+    else if (all(seen %in% "skipped")) "skipped"
+    else "completed"
+  }, "")
+  c(stats::setNames(stems$progress, stems$name), of_pattern)
+}
+
+# Patterns with an errored branch the run carried on past (error = "null"
+# or "continue"): a target right after them built, and stays outdated
+# anyway, since targets keeps an errored branch outdated (#638).
+carried_on <- function(progress, nodes, edges) {
+  is_branch <- progress$type %in% "branch"
+  errored <- unique(progress$parent[is_branch & progress$progress %in% "errored"])
+  if (is.null(edges) || !length(errored)) return(NULL)
+  built <- names(nodes)[nodes %in% "completed"]
+  past <- errored[vapply(errored, function(p) any(edges$to[edges$from %in% p] %in% built), TRUE)]
+  if (!length(past)) return(NULL)
+  data.frame(
+    name = past,
+    errored = vapply(past, function(p) sum(is_branch & progress$parent == p & progress$progress %in% "errored"), 1L),
+    branches = vapply(past, function(p) sum(is_branch & progress$parent == p), 1L),
+    row.names = NULL
+  )
+}
+
+# The branches' line under the counts, after a run that had any (#638).
+branch_line <- function(summary) {
+  b <- summary$branches
+  if (isTRUE(summary$running) || is.null(b) || !b$total) return(NULL)
+  more <- c(skipped = b$skipped, errored = b$errored, canceled = b$canceled)
+  more <- more[more > 0]
+  paste(c(sprintf("%d of %d branches built", b$built, b$total), paste(more, names(more))), collapse = ", ")
+}
+
+# Why targets that built stay outdated: an errored branch before them (#638).
+carried_on_line <- function(summary) {
+  past <- summary$carried_on
+  if (isTRUE(summary$running) || is.null(past) || !nrow(past)) return(NULL)
+  each <- sprintf("%s: %d of %d branches errored", past$name, past$errored, past$branches)
+  if (length(each) > 2) each <- c(each[1:2], sprintf("%d more", length(each) - 2))
+  one <- nrow(past) == 1
+  sprintf("%s; the targets after %s built but stay outdated until %s.",
+          and_list(each), if (one) "it" else "them", if (one) "it builds" else "they build")
+}
+
+# Ended at an error or a stop, with targets it never reached (#637).
+ended_early <- function(summary) {
+  !isTRUE(summary$running) && (summary$errored > 0 || summary$canceled > 0) && summary$to_go > 0
 }
 
 #' The summary as the Control Panel shows it
@@ -247,7 +326,8 @@ run_summary_tags <- function(summary, elapsed = NULL, profile_id = NULL) {
       running = item(summary$running_targets, "running", key, "tb-run-count-running"),
       errored = item(summary$errored, "errored", key, "tb-run-count-errored"),
       canceled = item(summary$canceled, "canceled", key),
-      to_go = item(summary$to_go, "to go", key)
+      to_go = item(summary$to_go, "to go", key),
+      not_run = item(summary$to_go, "not run", key)
     )
   })
   # Where the run is: each part's share of the targets, in a thin bar. Every
@@ -273,6 +353,16 @@ run_summary_tags <- function(summary, elapsed = NULL, profile_id = NULL) {
     ),
     bar,
     shiny::tags$div(class = "tb-run-counts", counts),
+    # In branches too, with targets' own figure, so the board agrees with
+    # tar_make()'s last line (ADR 0005).
+    if (!is.null(branches <- branch_line(summary))) {
+      b <- summary$branches
+      shiny::tags$div(
+        class = "tb-run-how", branches,
+        title = sprintf("%d completed, %d skipped, as tar_make() reports", b$completed, b$targets_skipped)
+      )
+    },
+    if (!is.null(carried <- carried_on_line(summary))) shiny::tags$div(class = "tb-run-how", carried),
     if (!is.null(values$left)) {
       shiny::tags$div(class = "tb-run-left", title = "From the targets' last builds", values$left)
     },
@@ -310,13 +400,16 @@ run_summary_shape <- function(summary) {
       # Errored: during a run, once there is one.
       if (!running || summary$errored > 0) "errored",
       if (summary$canceled > 0) "canceled",
-      if (running) "to_go"
+      if (running) "to_go",
+      if (ended_early(summary)) "not_run"
     ),
     bar = values$total > 0,
     clock = !is.null(values$elapsed),
     left = !is.null(values$left),
     how = summary$how,
     compiled = summary$compiled,
+    branches = branch_line(summary),
+    carried_on = carried_on_line(summary),
     profile = !running
   )
 }
@@ -342,12 +435,14 @@ run_summary_values <- function(summary) {
     built = summary$built, skipped = summary$skipped, errored = summary$errored, canceled = summary$canceled,
     running = if (running) summary$running_targets else 0
   )
-  total <- sum(parts) + if (running) summary$to_go else 0
+  # The targets still to go, or never reached: the bar's empty track (#637).
+  total <- sum(parts) + if (running || ended_early(summary)) summary$to_go else 0
   left <- summary$left
   list(
     counts = list(
       built = summary$built, skipped = summary$skipped, running = summary$running_targets,
-      errored = summary$errored, canceled = summary$canceled, to_go = summary$to_go
+      errored = summary$errored, canceled = summary$canceled, to_go = summary$to_go,
+      not_run = summary$to_go
     ),
     bar = as.list(if (total > 0) round(100 * parts / total, 2) else parts),
     done = sum(parts[c("built", "skipped", "errored", "canceled")]),

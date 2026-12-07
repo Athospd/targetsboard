@@ -10,7 +10,7 @@ progress_of <- function(...) {
   )
 }
 
-test_that("run_summary() counts stems and branches, not patterns, as tar_progress_summary()", {
+test_that("run_summary() counts targets, a pattern once, as the canvas (#638)", {
   progress <- progress_of(
     c("a", "stem", "completed"),
     c("b", "stem", "skipped"),
@@ -23,7 +23,8 @@ test_that("run_summary() counts stems and branches, not patterns, as tar_progres
   s <- run_summary(progress, c("a", "b", "p", "e", "later", "last"), started = started,
                    running = TRUE, now = started + 42)
   expect_equal(s[c("built", "skipped", "running_targets", "errored", "canceled", "to_go")],
-               list(built = 2L, skipped = 1L, running_targets = 1L, errored = 1L, canceled = 0L, to_go = 2L))
+               list(built = 1L, skipped = 1L, running_targets = 1L, errored = 1L, canceled = 0L, to_go = 2L))
+  expect_equal(s$branches[c("total", "built", "running")], list(total = 2L, built = 1L, running = 1L))
   expect_equal(s$elapsed, 42)
   expect_true(s$running)
 })
@@ -234,4 +235,50 @@ test_that("the summary offers the whole run's profile after a run, not during on
   going <- run_summary(data.frame(name = "a", progress = "dispatched"), targets = "a", started = 1, running = TRUE)
   expect_no_match(as.character(run_summary_tags(going, profile_id = "rs-profile")), "rs-profile", fixed = TRUE)
   expect_no_match(as.character(run_summary_tags(done)), "Profile the whole run", fixed = TRUE) # no id, no link
+})
+
+test_that("a run stopped at an error counts what it never ran, and its bar ends short (#637)", {
+  progress <- progress_of(c("a", "stem", "completed"), c("boom", "stem", "errored"))
+  now <- as.POSIXct("2026-12-07 10:00:00")
+  s <- run_summary(progress, c("a", "boom", "b", "c", "d", "e"), started = now - 5, ended = now)
+  values <- run_summary_values(s)
+  expect_equal(values$total, 6)
+  expect_equal(values$bar$built, 16.67)
+  expect_equal(values$counts$not_run, 4L)
+  expect_true("not_run" %in% run_summary_shape(s)$counts)
+  expect_match(as.character(run_summary_tags(s)), "<b>4</b>[[:space:]]*not run")
+  # A run that completed: nothing not run, the bar full.
+  done <- run_summary(progress_of(c("a", "stem", "completed")), "a", started = now - 5, ended = now)
+  expect_false("not_run" %in% run_summary_shape(done)$counts)
+  expect_equal(run_summary_values(done)$total, 1)
+})
+
+test_that("the counts are per target, branches go in a sub-line, and an errored branch explains outdated targets (#638)", {
+  progress <- progress_of(
+    c("x", "stem", "completed"),
+    c("p_1", "branch", "completed", "p"),
+    c("p", "pattern", "errored"),
+    c("p_2", "branch", "errored", "p"),
+    c("p_3", "branch", "completed", "p"),
+    c("q", "pattern", "completed"),
+    c("q_1", "branch", "completed", "q"),
+    c("q_2", "branch", "skipped", "q"),
+    c("after", "stem", "completed")
+  )
+  edges <- data.frame(from = c("x", "p", "x"), to = c("p", "after", "q"))
+  now <- as.POSIXct("2026-12-07 10:00:00")
+  s <- run_summary(progress, c("x", "p", "q", "after"), started = now - 5, ended = now, edges = edges)
+  expect_equal(s[c("built", "skipped", "errored", "to_go")], list(built = 3L, skipped = 0L, errored = 1L, to_go = 0L))
+  html <- as.character(run_summary_tags(s))
+  expect_match(html, "3 of 5 branches built, 1 skipped, 1 errored", fixed = TRUE)
+  expect_match(html, "5 completed, 1 skipped, as tar_make() reports", fixed = TRUE)
+  expect_match(html, "p: 1 of 3 branches errored; the targets after it built but stay outdated until it builds.", fixed = TRUE)
+  expect_equal(run_summary_values(s)$total, 4)
+  # The run stopped at the branch: nothing after it built, so no such line.
+  stopped <- progress[!progress$name %in% "after", ]
+  expect_no_match(as.character(run_summary_tags(run_summary(stopped, c("x", "p", "q", "after"), ended = now, edges = edges))),
+                  "stay outdated")
+  # No branching: no sub-line.
+  plain <- run_summary(progress_of(c("a", "stem", "completed")), "a", ended = now)
+  expect_no_match(as.character(run_summary_tags(plain)), "branches")
 })
