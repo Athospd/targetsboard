@@ -80,6 +80,10 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="targetsboard-development-version">targetsboard (development version)<a class="anchor" aria-label="anchor" href="#targetsboard-development-version"></a></h2>
 <div class="section level3">
+<h3 id="documentation-development-version">Documentation<a class="anchor" aria-label="anchor" href="#documentation-development-version"></a></h3>
+<ul><li>The FAQ says how the board works with renv (<a href="https://github.com/Athospd/targetsboard/issues/642" class="external-link">#642</a>): every process it starts gets the library paths of the session that called <code><a href="../reference/tar_board.html">tar_board()</a></code>, the project’s library in an renv project. Install targetsboard into the project library and start R in the project folder. A test runs a board, <code><a href="../reference/tar_board_state.html">tar_board_state()</a></code> and a run in a scratch renv project, a package pinned to another version than outside it.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="running-and-watching-development-version">Running and watching<a class="anchor" aria-label="anchor" href="#running-and-watching-development-version"></a></h3>
 <ul><li><p>The “Last run” panel counts targets, as the canvas shows them, not branches (<a href="https://github.com/Athospd/targetsboard/issues/638" class="external-link">#638</a>): a pattern counts once, errored when any branch errored. A run with branches adds a short line of them (“26/27 branches”), with the details and the figure <code>tar_make()</code> reports in its tooltip. When a pattern’s branch errored and the run carried on (<code>error = "null"</code>), an icon on that line says, in its tooltip, why the targets after it built but stay outdated.</p></li>
 <li><p>A run that stopped at an error no longer reads as if it built everything (<a href="https://github.com/Athospd/targetsboard/issues/637" class="external-link">#637</a>): the panel counts the targets it never ran (“4 not run”), and its bar ends short of them. ## The graph</p></li>

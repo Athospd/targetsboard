@@ -83,6 +83,24 @@ its header, or `$kill()` on what
 [`tar_board()`](https://athospd.github.io/targetsboard/reference/tar_board.md)
 returned), or pass another `port`.
 
+## Does it work with renv?
+
+Yes. Every process the board starts (the board itself, the one that
+watches the store, the runs, the previews) gets the library paths of the
+R session that called
+[`tar_board()`](https://athospd.github.io/targetsboard/reference/tar_board.md).
+In an renv project, those are the project’s library. Two things to keep
+in mind:
+
+- **Install targetsboard into the project’s library,**
+  `renv::install("targetsboard")`, or the board’s process can’t load it.
+  The board isn’t a dependency of the pipeline, so
+  [`renv::snapshot()`](https://rstudio.github.io/renv/reference/snapshot.html)
+  leaves it out of the lockfile unless your code uses it.
+- **Start R in the project folder**, where its `.Rprofile` activates
+  renv. A session started elsewhere has that session’s libraries, and so
+  does the board, even with `script =` pointing into the project.
+
 ## Nothing previews
 
 - **It isn’t built**: double-click a target that has run; its pane says
