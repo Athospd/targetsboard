@@ -4,3 +4,7 @@
 *.png binary
 *.woff binary
 *.rds binary
+
+# Each branch adds NEWS entries at the top: a local merge keeps both.
+# GitHub's web merge ignores this.
+NEWS.md merge=union
