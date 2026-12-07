@@ -55,6 +55,8 @@ targetsboard_fit_view(
   max_zoom = 1.5
 )
 
+targetsboard_nudge(session, inputId, axis = c("both", "x", "y"))
+
 update_targetsboard_selection(session, inputId, nodes = NULL)
 
 update_targetsboard_options(session, inputId, ...)
@@ -106,6 +108,11 @@ update_targetsboard_options(session, inputId, ...)
   `targetsboard_fit_view()` brings targets into view: together, they can
   show a target picked elsewhere in the app.
   `update_targetsboard_selection()` selects targets from the server.
+  `targetsboard_nudge()` moves the selected targets, or every target
+  when none is selected, a little at random on x, y or both, as the
+  Nudge buttons do: at most 15% of a target's spacing, never onto
+  another target. The new positions come back in
+  `input$<inputId>_layout`.
 
 - layout:
 
@@ -197,6 +204,10 @@ update_targetsboard_options(session, inputId, ...)
 
   For `targetsboard_fit_view()`: the most it zooms in, so a single
   target doesn't fill the view.
+
+- axis:
+
+  For `targetsboard_nudge()`: `"both"`, `"x"` or `"y"`.
 
 - ...:
 

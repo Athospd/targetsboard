@@ -46,6 +46,7 @@ The board’s graph as an htmlwidget, for your own Shiny app.
   [`update_targetsboard_status()`](https://athospd.github.io/targetsboard/reference/targetsboard.md)
   [`update_targetsboard_focus()`](https://athospd.github.io/targetsboard/reference/targetsboard.md)
   [`targetsboard_fit_view()`](https://athospd.github.io/targetsboard/reference/targetsboard.md)
+  [`targetsboard_nudge()`](https://athospd.github.io/targetsboard/reference/targetsboard.md)
   [`update_targetsboard_selection()`](https://athospd.github.io/targetsboard/reference/targetsboard.md)
   [`update_targetsboard_options()`](https://athospd.github.io/targetsboard/reference/targetsboard.md)
   : DAG widget for Shiny

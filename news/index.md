@@ -2,6 +2,17 @@
 
 ## targetsboard (development version)
 
+- Nudge ([\#550](https://github.com/Athospd/targetsboard/issues/550)):
+  under the Tidy buttons, **Nudge x**, **Nudge y** and **Nudge** move
+  targets a little at random, as
+  [`ggplot2::geom_jitter()`](https://ggplot2.tidyverse.org/reference/geom_jitter.html)
+  does, to pull apart edges a tidy layout lines up. The selected targets
+  move, or every target with none selected; at most 15% of a target’s
+  spacing, and never onto another target. The layout is saved as after a
+  drag, and Tidy brings back the strict one.
+  [`targetsboard_nudge()`](https://athospd.github.io/targetsboard/reference/targetsboard.md)
+  does it from the server.
+
 - Copy path
   ([\#401](https://github.com/Athospd/targetsboard/issues/401)): a copy
   button beside a file target’s path in the Value pane, an SQL target’s
