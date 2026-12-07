@@ -1,0 +1,54 @@
+---
+title: "Churn model report"
+subtitle: "Three models, scored on held-out customers"
+format:
+  html:
+    theme: darkly
+    embed-resources: true
+    include-in-header:
+      text: |
+        <style>
+          body { background: #2e3440; color: #d8dee9; }
+          h1, h2, .title { color: #eceff4; }
+          .subtitle { color: #88c0d0; }
+          strong { color: #a3be8c; }
+        </style>
+execute:
+  echo: false
+  warning: false
+---
+
+```{r}
+library(targets)
+library(gt)
+library(ggplot2)
+metrics <- tar_read(metrics)
+best <- metrics[1, ]
+model_names <- c(boost = "Gradient boosting", forest = "Random forest", logistic = "Logistic regression")
+```
+
+## Summary
+
+**`r model_names[[best$model]]`** predicts churn best: an AUC of
+`r sprintf("%.3f", best$auc)` and `r sprintf("%.1f%%", 100 * best$accuracy)`
+accuracy on the customers the models never saw.
+
+```{r}
+tar_read(metrics_table)
+```
+
+## ROC curves
+
+```{r}
+#| fig-width: 7
+#| fig-height: 4.5
+tar_read(roc_plot)
+```
+
+## What drives churn
+
+```{r}
+#| fig-width: 7
+#| fig-height: 4.5
+tar_read(importance_plot)
+```

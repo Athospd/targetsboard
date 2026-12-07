@@ -1,4 +1,5 @@
 library(targets)
+library(tarchetypes)
 tar_option_set(packages = c("dplyr", "tidymodels", "ggplot2", "gt"))
 tar_source()
 
@@ -16,5 +17,6 @@ list(
   tar_target(metrics, score(predictions)),
   tar_target(metrics_table, metrics_gt(metrics)),
   tar_target(roc_plot, plot_roc(predictions)),
-  tar_target(importance_plot, plot_importance(fit_forest))
+  tar_target(importance_plot, plot_importance(fit_forest)),
+  tar_quarto(report, "report.qmd")
 )

@@ -39,20 +39,20 @@ zoom_home <- function() ev("zoom", x = 0, y = 0, w = PAGE[1], h = PAGE[2])
 node_ids <- function() unlist(js("[...document.querySelectorAll('.react-flow__node')].map(n => n.dataset.id)"))
 node_rect <- function(id) unlist(js(sprintf(
   "(() => { const r = document.querySelector(\".react-flow__node[data-id='%s']\").getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })()", id)))
-all_built <- "document.querySelectorAll('.react-flow__node .tb-status-uptodate').length >= 12"
+all_built <- "document.querySelectorAll('.react-flow__node .tb-status-uptodate').length >= 13"
 
 # ---- The script, target by target ------------------------------------------------------
 script <- readLines(file.path(SRC, "_targets.R"))
 head_end <- grep("^list[(]$", script)
 # Each target's lines: from its "tar_target(" to the next one.
-starts <- grep("^  tar_target[(]", script)
+starts <- grep("^  tar_(target|quarto)[(]", script)
 ends <- c(starts[-1] - 1, length(script) - 1)
 version <- function(k) {
   body <- unlist(lapply(seq_len(k), function(i) script[starts[i]:ends[i]]))
   body[length(body)] <- sub(",$", "", body[length(body)])
   c(script[1:head_end], body, ")")
 }
-STAGES <- c(2, 4, 7, 8, 12) # what each write adds: data, prep, the three models, predictions, results
+STAGES <- c(2, 4, 7, 8, 12, 13) # what each write adds: data, prep, the three models, predictions, results, the report
 
 start_run <- function() {
   run <<- callr::r_bg(function(dir) { setwd(dir); targets::tar_make(reporter = "silent") },
@@ -66,14 +66,24 @@ close_preview <- function() {
   click(at = c(300, 760), dur = 0.3)
   hold(0.3)
 }
-look_at <- function(id, what, sec, zoom = NULL) {
+look_at <- function(id, what, sec, zoom = NULL, then = NULL) {
   zoom_home()
   click(node(id), double = TRUE, dur = 0.35)
   preview_cut(what)
   # Full-screen: the card's expand button, and the value redrawn to fill it.
-  click(".tb-preview .bslib-full-screen-enter", dur = 0.35)
+  # The pane settles first (its status block can still move the button),
+  # and the click is tried again until the card is full-screen.
+  skip(TRUE); hold(0.8); skip(FALSE)
+  for (try in 1:4) {
+    # A tall value (the report's frame) puts the button below the pane: press it in JS.
+    if (try == 1) click(".tb-preview .bslib-full-screen-enter", dur = 0.35)
+    else js("document.querySelector('.tb-preview .bslib-full-screen-enter').click()")
+    skip(TRUE); hold(0.5); full <- isTRUE(js("document.querySelector('[data-full-screen=\"true\"]') !== null")); skip(FALSE)
+    if (full) break
+  }
   skip(TRUE); hold(1.2); preview_shows(what); hold(0.4); skip(FALSE)
   if (!is.null(zoom)) zoom_on(zoom, pad = 30)
+  if (!is.null(then)) js(then)
   hold(sec)
   skip(TRUE); zoom_home(); escape(); hold(0.6); close_preview(); skip(FALSE)
 }
@@ -98,6 +108,14 @@ hold(0.4)
 ev("tool", label = "Write(_targets.R)")
 seen <- character()
 for (k in STAGES) {
+  if (k == 13) {
+    ev("result", text = "12 targets, from the database to the model comparison")
+    hold(0.4)
+    ev("tool", label = "Write(report.qmd)")
+    file.copy(file.path(SRC, "report.qmd"), dir, overwrite = TRUE)
+    hold(0.4)
+    ev("tool", label = "Edit(_targets.R)")
+  }
   writeLines(version(k), file.path(dir, "_targets.R"))
   skip(TRUE)
   until(sprintf("document.querySelectorAll('.react-flow__node').length >= %d", k), 30)
@@ -112,27 +130,36 @@ for (k in STAGES) {
   zoom_on(NODES, pad = 60)
   hold(0.6)
 }
-ev("result", text = "12 targets, from the database to the model comparison")
+ev("result", text = "13 targets: the models, their comparison and a Quarto report")
 hold(0.4)
 ev("tool", label = "Write(_targetsboard.R)")
 hold(0.3)
 ev("result", text = "gt tables preview as tables on the board")
 hold(0.6)
 ev("tool", label = "Bash(Rscript -e \"targets::tar_make()\")")
+t0 <- Sys.time()
 start_run()
 speed(5)
 while (run$is_alive()) hold(0.2)
 until(all_built, 30)
 hold(0.4)
 speed(1)
-ev("result", text = "12 targets built in 16 s")
+skip(TRUE); hold(2.5); skip(FALSE) # the store settles before the previews
+ev("result", text = sprintf("13 targets built in %d s", round(as.numeric(difftime(Sys.time(), t0, units = "secs")))))
 hold(0.3)
-ev("answer", text = "Gradient boosting wins: AUC 0.926 on held-out customers, ahead of the random forest (0.915) and logistic regression (0.833).")
+ev("answer", text = "Gradient boosting wins: AUC 0.926 on held-out customers, ahead of the random forest (0.915) and logistic regression (0.833). The write-up is in report.html.")
 hold(1.2)
 
 look_at("metrics_table", "p.innerText.includes('Which model')", 2.4, zoom = ".tb-preview .gt_table")
 look_at("roc_plot", "!!p.querySelector('img')", 2.0)
 look_at("importance_plot", "!!p.querySelector('img')", 2.0)
+# The report, read top to bottom: its frame scrolls smoothly to the end.
+REPORT <- "p.querySelector('iframe')"
+look_at("report", sprintf("!!%s && %s.contentDocument && %s.contentDocument.readyState === 'complete' && %s.contentDocument.body.innerText.length > 100", REPORT, REPORT, REPORT, REPORT), 4.6,
+        then = "(() => { const f = document.querySelector('.tb-preview-pane iframe'); const w = f.contentWindow;
+          const end = w.document.documentElement.scrollHeight - w.innerHeight; const t0 = performance.now();
+          const step = (now) => { const x = Math.min(1, (now - t0 - 500) / 3200); if (x > 0) w.scrollTo(0, end * (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2));
+            if (x < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); })()")
 zoom_home()
 hold(0.8)
 
