@@ -37,7 +37,7 @@ run_outcome <- function(summary) {
   c(done = "completed", errored = "errored", stopped = "stopped")[[run_state(summary)]]
 }
 
-run_time_text <- function(x) if (is.na(x)) "an unknown time" else format(x, "%Y-%m-%d %H:%M:%S %Z")
+run_time_text <- function(x) if (is.na(x)) "an unknown time" else format(x, "%Y-%m-%d %H:%M:%S %Z", tz = "")
 
 #' The run's header for the exported page: the Control Panel's run summary,
 #' its times, its problems (each a link to its target) and the Log tab's

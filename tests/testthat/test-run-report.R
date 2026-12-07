@@ -84,3 +84,10 @@ test_that("with no run in the store, no header and no summary, without an error"
   expect_no_match(paste(readLines("fresh.html", warn = FALSE), collapse = "\n"), '<details class="tb-fold tb-export-run', fixed = TRUE)
   expect_message(expect_null(tar_board_summary()), "No run")
 })
+
+
+test_that("the run's start and end read in one time zone, the reader's", {
+  # targets records the start in UTC, the progress file's time is local.
+  withr::local_timezone("Etc/GMT+3")
+  expect_identical(run_time_text(as.POSIXct("2026-12-07 19:37:08", tz = "UTC")), "2026-12-07 16:37:08 -03")
+})
