@@ -72,6 +72,7 @@ Suggests:
     profvis,
     plotly,
     ragg,
+    renv,
     RSQLite,
     rstudioapi,
     shinytest2,

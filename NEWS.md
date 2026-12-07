@@ -1,5 +1,14 @@
 # targetsboard (development version)
 
+## Documentation
+
+* The FAQ says how the board works with renv (#642): every process it
+  starts gets the library paths of the session that called `tar_board()`,
+  the project's library in an renv project. Install targetsboard into the
+  project library and start R in the project folder. A test runs a board,
+  `tar_board_state()` and a run in a scratch renv project, a package
+  pinned to another version than outside it.
+
 ## Running and watching
 
 * The "Last run" panel counts targets, as the canvas shows them, not
