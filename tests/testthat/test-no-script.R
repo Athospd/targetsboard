@@ -9,6 +9,7 @@ test_that("no_script_ui() is a quiet empty state: the path, use_targets() to cop
   # The path breaks only after a slash, never mid-name.
   expect_match(html, '<span class="text-nowrap">C:</span>/<wbr><span class="text-nowrap">project</span>/<wbr><span class="text-nowrap">_targets.R</span>', fixed = TRUE)
   expect_match(html, 'data-copy="targets::use_targets()"', fixed = TRUE)
+  expect_match(html, 'data-copy="C:/project/_targets.R" aria-label="Copy path"', fixed = TRUE) # #401
   expect_match(html, "href=\"https://books.ropensci.org/targets/walkthrough.html\"", fixed = TRUE)
   expect_match(html, "target=\"_blank\"", fixed = TRUE)
   expect_match(html, 'aria-hidden="true"', fixed = TRUE) # the icon

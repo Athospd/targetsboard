@@ -419,6 +419,12 @@ copy_icon_button <- function(code, label = "Copy code", class = NULL) {
   )
 }
 
+# Copy path (#401), beside a file path the board shows: it works on any
+# machine, remote boards too.
+copy_path_button <- function(path) {
+  copy_icon_button(path, label = "Copy path", class = "tb-copy-path p-0 ms-1 align-baseline")
+}
+
 #' Write a script for a debug run of one target
 #'
 #' For a debug run in your own console: the run stops inside `name`, in the

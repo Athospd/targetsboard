@@ -151,7 +151,7 @@ file_facts <- function(path) {
       shiny::tags$span(paste("modified", format(info$mtime, "%Y-%m-%d %H:%M")))
     )
   }
-  shiny::tags$div(class = "tb-file-facts", shiny::tags$code(path), facts)
+  shiny::tags$div(class = "tb-file-facts", shiny::tags$span(shiny::tags$code(path), copy_path_button(path)), facts)
 }
 
 #' A CSV or TSV file's rows and columns, as "1,500 rows x 3 columns"

@@ -22,7 +22,7 @@ no_script_ui <- function(script) {
     shiny::tags$div(class = "fs-2 lh-1 text-body-secondary", `aria-hidden` = "true", shiny::icon("diagram-project")),
     shiny::tags$h2(class = "fs-5 fw-semibold text-body-emphasis m-0", "No pipeline here yet"),
     shiny::tags$p(class = "small text-body-secondary m-0", "The board draws it as soon as this file exists:"),
-    shiny::tags$p(class = "m-0", shiny::tags$code(class = "small font-monospace text-body-secondary text-break p-0 bg-transparent", path)),
+    shiny::tags$p(class = "m-0", shiny::tags$code(class = "small font-monospace text-body-secondary text-break p-0 bg-transparent", path), copy_path_button(script)),
     shiny::tags$p(class = "small text-body-secondary m-0", "To start one, run this in the project's folder:"),
     htmltools::tagAppendAttributes(
       copy_code_button("targets::use_targets()"),

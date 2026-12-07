@@ -88,7 +88,7 @@ command_and_query_ui <- function(command) {
     if (!is.null(query)) {
       shiny::tags$div(
         class = "tb-sql-query",
-        shiny::tags$p(class = "text-muted tb-code-title", "Its query, from ", shiny::tags$code(query$path)),
+        shiny::tags$p(class = "text-muted tb-code-title", "Its query, from ", shiny::tags$code(query$path), copy_path_button(query$path)),
         if (!is.null(query$params)) code_block("Its params, filled in when it runs", "params", query$params),
         if (file.exists(query$path)) {
           sql_file_view(query$path)

@@ -1,5 +1,10 @@
 # targetsboard (development version)
 
+* Copy path (#401): a copy button beside a file target's path in the Value
+  pane, an SQL target's query file, and the script the board waits for when
+  there is none yet. The Script tab's paths copy on a click already. It works
+  on a board on another machine too.
+
 * The colours of R and Stan code (the Script tab, the Value pane) are tokens
   now, `--tb-code-keyword`, `-builtin`, `-string`, `-number`, `-comment` and
   `-variable`, as the statuses' are: a theme reaches them by setting
