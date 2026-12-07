@@ -187,13 +187,133 @@ hint at a time hides with its “Don’t show this hint”.</td>
 </table>
 </div>
 <div class="section level2">
+<h2 id="the-switches-start-values">The switches’ start values<a class="anchor" aria-label="anchor" href="#the-switches-start-values"></a>
+</h2>
+<p>Every switch of the board starts as an option says, when you set one:
+<code>options(targetsboard.&lt;switch&gt; = )</code>. The switch still
+works while the board runs, and a change isn’t written back to the
+option. Without the option, the board starts as the table’s last column
+says.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>targetsboard.keep_going <span class="op">=</span> <span class="cn">TRUE</span>, targetsboard.mode <span class="op">=</span> <span class="st">"dark"</span>, targetsboard.costs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"size"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">targetsboard</span><span class="fu">::</span><span class="fu"><a href="../reference/tar_board.html">tar_board</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+</colgroup>
+<thead><tr class="header">
+<th>Switch</th>
+<th>Option</th>
+<th>Values</th>
+<th>Without the option</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Keep going after errors</td>
+<td><code>targetsboard.keep_going</code></td>
+<td>
+<code>TRUE</code>, <code>FALSE</code>
+</td>
+<td>off on every start</td>
+</tr>
+<tr class="even">
+<td>Stop at warnings</td>
+<td><code>targetsboard.stop_at_warnings</code></td>
+<td>
+<code>TRUE</code>, <code>FALSE</code>
+</td>
+<td>off on every start</td>
+</tr>
+<tr class="odd">
+<td>Light or dark mode</td>
+<td><code>targetsboard.mode</code></td>
+<td>
+<code>"light"</code>, <code>"dark"</code>
+</td>
+<td>the browser’s last mode, else light</td>
+</tr>
+<tr class="even">
+<td>Times and Sizes badges</td>
+<td><code>targetsboard.costs</code></td>
+<td>
+<code><a href="https://rdrr.io/r/base/character.html" class="external-link">character()</a></code>, <code>"time"</code>, <code>"size"</code>,
+or both</td>
+<td>the browser’s last, else none</td>
+</tr>
+<tr class="odd">
+<td>The status legend, open</td>
+<td><code>targetsboard.legend</code></td>
+<td>
+<code>TRUE</code>, <code>FALSE</code>
+</td>
+<td>the browser’s last, else open</td>
+</tr>
+<tr class="even">
+<td>The Control Panel</td>
+<td><code>targetsboard.sidebar</code></td>
+<td>
+<code>"open"</code>, <code>"collapsed"</code>
+</td>
+<td>the browser’s last, else open</td>
+</tr>
+<tr class="odd">
+<td>Functions and globals</td>
+<td><code>targetsboard.targets_only</code></td>
+<td>
+<code>TRUE</code> hides them, <code>FALSE</code> shows them</td>
+<td>
+<code>tar_board(targets_only = )</code> first, else the script’s
+last, saved in the store</td>
+</tr>
+<tr class="even">
+<td>The theme</td>
+<td><code>targetsboard.theme</code></td>
+<td>see <a href="#themes">Themes</a>
+</td>
+<td>the browser’s last pick, else <code>"Targets board"</code>
+</td>
+</tr>
+<tr class="odd">
+<td>Profile</td>
+<td><code>targetsboard.profile</code></td>
+<td>
+<code>TRUE</code>, <code>FALSE</code>
+</td>
+<td>off</td>
+</tr>
+<tr class="even">
+<td>Hints</td>
+<td><code>targetsboard.hints</code></td>
+<td>
+<code>TRUE</code>, <code>FALSE</code>
+</td>
+<td>on</td>
+</tr>
+</tbody>
+</table>
+<p>A value the board doesn’t know is an error when
+<code><a href="../reference/tar_board.html">tar_board()</a></code> starts.</p>
+<p>The run modes stay off unless you turn them on, so one left on in a
+session doesn’t surprise the next. An option is a choice you make on
+purpose: <code><a href="../reference/tar_board.html">tar_board()</a></code> says which run modes it turned on, and
+each run’s Log header names them. They apply to the runs the board
+starts, not to <code>tar_make()</code> in your console. To keep going
+after errors there too, set
+<code>tar_option_set(error = "continue")</code> in the script: that’s
+targets’ way, and the board follows it.</p>
+</div>
+<div class="section level2">
 <h2 id="themes">Themes<a class="anchor" aria-label="anchor" href="#themes"></a>
 </h2>
 <p>The theme picker in the top bar changes the board’s look while it
 runs, and the sun and moon button beside it switches between light and
 dark mode. The browser remembers both for the next start.
 <code>targetsboard.theme</code> starts the board on a theme instead,
-whatever the browser remembers; the mode is still the browser’s.</p>
+whatever the browser remembers, and <code>targetsboard.mode</code> on a
+mode.</p>
 <p>The themes:</p>
 <ul>
 <li>the board’s: <code>"Targets board"</code> and
@@ -215,7 +335,7 @@ hides the light/dark button. An unknown name is an error when
 </h3>
 <p><code>targetsboard.theme</code> also takes a Bootstrap 5
 <code><a href="https://rstudio.github.io/bslib/reference/bs_theme.html" class="external-link">bslib::bs_theme()</a></code>:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>targetsboard.theme <span class="op">=</span> <span class="fu">bslib</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/bslib/reference/bs_theme.html" class="external-link">bs_theme</a></span><span class="op">(</span>version <span class="op">=</span> <span class="fl">5</span>, primary <span class="op">=</span> <span class="st">"#7b2cbf"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">targetsboard</span><span class="fu">::</span><span class="fu"><a href="../reference/tar_board.html">tar_board</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>Your project’s brand works the same way, with the

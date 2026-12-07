@@ -24,13 +24,53 @@ targetsboard::tar_board()
 | `targetsboard.profile` | `FALSE` | `TRUE` turns on profiling from the start: the Value pane’s Debug section re-runs a target once under profvis and opens its flame graph. Otherwise a switch there turns it on for the session. |
 | `targetsboard.hints` | `TRUE` | `FALSE` turns off the performance hints: the run summary’s Hints button and the Hints section of a target’s Settings. One hint at a time hides with its “Don’t show this hint”. |
 
+## The switches’ start values
+
+Every switch of the board starts as an option says, when you set one:
+`options(targetsboard.<switch> = )`. The switch still works while the
+board runs, and a change isn’t written back to the option. Without the
+option, the board starts as the table’s last column says.
+
+``` r
+
+options(targetsboard.keep_going = TRUE, targetsboard.mode = "dark", targetsboard.costs = c("time", "size"))
+targetsboard::tar_board()
+```
+
+| Switch | Option | Values | Without the option |
+|----|----|----|----|
+| Keep going after errors | `targetsboard.keep_going` | `TRUE`, `FALSE` | off on every start |
+| Stop at warnings | `targetsboard.stop_at_warnings` | `TRUE`, `FALSE` | off on every start |
+| Light or dark mode | `targetsboard.mode` | `"light"`, `"dark"` | the browser’s last mode, else light |
+| Times and Sizes badges | `targetsboard.costs` | [`character()`](https://rdrr.io/r/base/character.html), `"time"`, `"size"`, or both | the browser’s last, else none |
+| The status legend, open | `targetsboard.legend` | `TRUE`, `FALSE` | the browser’s last, else open |
+| The Control Panel | `targetsboard.sidebar` | `"open"`, `"collapsed"` | the browser’s last, else open |
+| Functions and globals | `targetsboard.targets_only` | `TRUE` hides them, `FALSE` shows them | `tar_board(targets_only = )` first, else the script’s last, saved in the store |
+| The theme | `targetsboard.theme` | see [Themes](#themes) | the browser’s last pick, else `"Targets board"` |
+| Profile | `targetsboard.profile` | `TRUE`, `FALSE` | off |
+| Hints | `targetsboard.hints` | `TRUE`, `FALSE` | on |
+
+A value the board doesn’t know is an error when
+[`tar_board()`](https://athospd.github.io/targetsboard/reference/tar_board.md)
+starts.
+
+The run modes stay off unless you turn them on, so one left on in a
+session doesn’t surprise the next. An option is a choice you make on
+purpose:
+[`tar_board()`](https://athospd.github.io/targetsboard/reference/tar_board.md)
+says which run modes it turned on, and each run’s Log header names them.
+They apply to the runs the board starts, not to `tar_make()` in your
+console. To keep going after errors there too, set
+`tar_option_set(error = "continue")` in the script: that’s targets’ way,
+and the board follows it.
+
 ## Themes
 
 The theme picker in the top bar changes the board’s look while it runs,
 and the sun and moon button beside it switches between light and dark
 mode. The browser remembers both for the next start.
 `targetsboard.theme` starts the board on a theme instead, whatever the
-browser remembers; the mode is still the browser’s.
+browser remembers, and `targetsboard.mode` on a mode.
 
 The themes:
 
