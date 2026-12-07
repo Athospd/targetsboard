@@ -6,7 +6,7 @@ pipeline as the script grows, new targets flying in from the terminal and
 popping onto the canvas, and Claude adds a Quarto report. Claude runs it,
 and the board shows the model comparison table, the ROC curves, the
 variable importance chart and the rendered report, scrolled top to bottom,
-full-screen. A lens magnifies the prompt while it is typed. About 36 s,
+full-screen. A lens magnifies the prompt while it is typed. About 33 s,
 960 px, Nord dark, no sound. Recorded on targetsboard 0.5.0.
 
 `pitch.mp4` is the same take, lens included, for LinkedIn and other sites

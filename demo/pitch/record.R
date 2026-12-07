@@ -139,16 +139,28 @@ hold(0.6)
 ev("tool", label = "Bash(Rscript -e \"targets::tar_make()\")")
 t0 <- Sys.time()
 start_run()
-speed(5)
-while (run$is_alive()) hold(0.2)
+# The pace follows the run: fast while targets starts up and nothing
+# changes on the canvas, 5x while targets build, 12x while only the report
+# renders, fast again once all are built.
+pace <- 0
+progress <- file.path(dir, "_targets", "meta", "progress")
+while (run$is_alive()) {
+  p <- tryCatch(utils::read.table(progress, sep = "|", header = TRUE, stringsAsFactors = FALSE), error = function(e) NULL)
+  last <- if (is.null(p)) NULL else p[!duplicated(p$name, fromLast = TRUE), ]
+  going <- last$name[last$progress %in% c("dispatched", "started")]
+  want <- if (!length(last$name)) 20 else if (identical(going, "report")) 12 else if (!length(going) && length(last$name) >= 13) 20 else 5
+  if (want != pace) { speed(want); pace <- want }
+  hold(0.1)
+}
+took <- round(as.numeric(difftime(Sys.time(), t0, units = "secs")))
 until(all_built, 30)
 hold(0.4)
 speed(1)
 skip(TRUE); hold(2.5); skip(FALSE) # the store settles before the previews
-ev("result", text = sprintf("13 targets built in %d s", round(as.numeric(difftime(Sys.time(), t0, units = "secs")))))
+ev("result", text = sprintf("13 targets built in %d s", took))
 hold(0.3)
 ev("answer", text = "Gradient boosting wins: AUC 0.926 on held-out customers, ahead of the random forest (0.915) and logistic regression (0.833). The write-up is in report.html.")
-hold(1.2)
+hold(0.8)
 
 look_at("metrics_table", "p.innerText.includes('Which model')", 2.4, zoom = ".tb-preview .gt_table")
 look_at("roc_plot", "!!p.querySelector('img')", 2.0)
