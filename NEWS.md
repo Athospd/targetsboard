@@ -10,6 +10,14 @@
   publish. The new `tar_board_summary()` writes the run as Markdown, to
   `GITHUB_STEP_SUMMARY` for a GitHub Actions run's page. The sharing
   article has an "In CI" section with the workflow.
+## Documentation
+
+* The FAQ says how the board works with renv (#642): every process it
+  starts gets the library paths of the session that called `tar_board()`,
+  the project's library in an renv project. Install targetsboard into the
+  project library and start R in the project folder. A test runs a board,
+  `tar_board_state()` and a run in a scratch renv project, a package
+  pinned to another version than outside it.
 
 ## Running and watching
 
