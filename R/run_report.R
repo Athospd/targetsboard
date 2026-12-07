@@ -61,9 +61,9 @@ run_report_tags <- function(run) {
   }
   timeline <- run$timeline
   if (!is.null(timeline)) timeline$bars$name <- timeline$bars$node
-  shiny::tags$details(
-    class = "tb-export-run", open = NA,
-    shiny::tags$summary(sprintf("The last run: %s", run_outcome(run$summary))),
+  fold(
+    sprintf("The last run: %s", run_outcome(run$summary)),
+    open = TRUE, class = c("tb-export-run", "tb-fold-heading"),
     shiny::tags$div(
       class = "tb-export-run-body",
       run_summary_tags(run$summary),

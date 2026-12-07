@@ -42,7 +42,7 @@ test_that("the exported page opens with the run: outcome, counts, problems as li
   # As a CI script calls it: written in its own R process.
   suppressMessages(utils::capture.output(tar_board_export("default.html")))
   expect_match(paste(readLines("default.html", warn = FALSE), collapse = "
-"), '<details class="tb-export-run"', fixed = TRUE)
+"), '<details class="tb-fold tb-export-run', fixed = TRUE)
 })
 
 test_that("values = FALSE writes no value, and keeps facts, commands, errors and the run", {
@@ -81,6 +81,6 @@ test_that("with no run in the store, no header and no summary, without an error"
   withr::local_dir(dir)
   targets::tar_destroy(ask = FALSE)
   suppressMessages(tar_board_export("fresh.html", callr_function = NULL))
-  expect_no_match(paste(readLines("fresh.html", warn = FALSE), collapse = "\n"), '<details class="tb-export-run"', fixed = TRUE)
+  expect_no_match(paste(readLines("fresh.html", warn = FALSE), collapse = "\n"), '<details class="tb-fold tb-export-run', fixed = TRUE)
   expect_message(expect_null(tar_board_summary()), "No run")
 })

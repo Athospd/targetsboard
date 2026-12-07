@@ -1042,10 +1042,6 @@ html .Reactable .rt-page-size-select {
 }
 
 /* An exported page's last run (#634): folds away; scrolls inside when long. */
-.tb-export-run > summary {
-  font-weight: 600;
-  cursor: pointer;
-}
 .tb-export-run-body {
   max-height: 40vh;
   overflow-y: auto;
