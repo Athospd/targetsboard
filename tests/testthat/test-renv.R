@@ -66,6 +66,9 @@ test_that("an renv project's library reaches the board, its poller, tar_board_st
     "invisible(targetsboard::tar_board_state())",
     "run <- targetsboard:::start_run('_targets.R')",
     "run$wait(120 * 1000)",
+    # Printed for the failure message: which libraries, and what the run said.
+    "print(.libPaths()); print(Sys.getenv('RENV_PROJECT'))",
+    "try(print(as.data.frame(targets::tar_meta(fields = c('error', 'warnings')))))",
     "saveRDS(list(library = .libPaths()[1], from_board = from_board,",
     "             libs = lapply(files(), readLines), version = targets::tar_read(version)), 'seen.rds')"
   ), file.path(project, "author.R"))
