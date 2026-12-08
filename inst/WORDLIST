@@ -1,6 +1,7 @@
 ADR
 airquality
 Anthropic's
+artifact
 AWS
 BFMI
 BigQuery
@@ -60,6 +61,7 @@ kmeans
 Lifecycle
 Litera
 lm
+lockfile
 mcmc
 minimap
 Nord
@@ -74,12 +76,14 @@ profvis
 profvis's
 PRs
 purrr
+px
 qs
 R's
 ragg
 rds
 reactable's
 Refresh's
+renv
 Reproduce's
 revealjs
 rmd

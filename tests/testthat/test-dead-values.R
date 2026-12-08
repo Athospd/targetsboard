@@ -56,6 +56,8 @@ test_that("Problems has a row for each target whose stored value is dead, branch
 })
 
 test_that("the poller finds a stored connection, reads small values only, and each once", {
+  # win-builder once failed to find the stored value right after writing it.
+  skip_on_cran()
   skip_if_not_installed("duckdb")
   local_pipeline()
   writeLines(c(

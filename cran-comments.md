@@ -1,12 +1,14 @@
 ## Submission
 
-This is an update: targetsboard 0.5.0, following 0.4.0. Its news are in
-NEWS.md: databases and Stan in the board, a search box, example pipelines
-copied with tar_board_example(), and fixes.
+This is a new submission. It replaces targetsboard 0.4.0, submitted on
+2026-11-30 and still waiting in the newbies queue: please review this
+version instead. Its news are in NEWS.md.
 
 ## R CMD check results
 
-0 errors | 0 warnings | 0 notes
+0 errors | 0 warnings | 1 note
+
+* This is a new submission.
 
 ## Test environments
 
@@ -16,7 +18,7 @@ copied with tar_board_example(), and fixes.
   ubuntu-latest (R-release) with the lowest versions DESCRIPTION allows
   (bslib 0.7.0, targets 1.11.1)
 * win-builder: R-release, R-devel
-* R-hub (GitHub Actions): linux, windows, macos and macos-arm64, all R-devel
+* R-hub (GitHub Actions): linux, windows and macos-arm64, all R-devel
 
 ## Notes for the reviewer
 
@@ -29,15 +31,16 @@ copied with tar_board_example(), and fixes.
   small JSON files in the targets store's user/ folder (_targets/user/,
   which targets leaves to its users), and only once that store exists:
   its documentation's "Files it writes" section lists them.
-  tar_board_export() writes the file it is given. mark_run_ended() removes
+  tar_board_export() writes the file it is given; tar_board_summary() prints,
+  or writes to the file it is given. mark_run_ended() removes
   the store's lock file, meta/process, when the user's own session holds it.
   The examples and tests write only in tempdir().
 * The examples that start Shiny apps run only in interactive sessions
   (`if (interactive())`). tar_board_export()'s example builds a small
   pipeline in a temporary folder, which takes over 5 seconds, so it is in
-  \donttest{}.
-* Tests that start a Shiny app in a browser, or a pipeline in a background
-  R process, are skipped on CRAN.
+  \donttest{}, as is tar_board_summary()'s, which does the same.
+* Tests that start a Shiny app in a browser are skipped on CRAN. Others run
+  small pipelines, in tempdir().
 * inst/skills/ holds a plain-text guide for AI coding assistants (a
   Claude Code skill) on using the package's functions: documentation only,
   never run by the package.

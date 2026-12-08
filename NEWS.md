@@ -1,23 +1,4 @@
-# targetsboard (development version)
-
-## Sharing
-
-* `tar_board_export()` reports the last run, for a pipeline run in CI
-  (#634): when the store has a run, the page opens with how it ended, its
-  start, end and counts, its errored and warned targets, each a link to
-  its target, and its timeline, as the Log tab draws it.
-  `values = FALSE` leaves every value and file out, for a page safe to
-  publish. The new `tar_board_summary()` writes the run as Markdown, to
-  `GITHUB_STEP_SUMMARY` for a GitHub Actions run's page. The sharing
-  article has an "In CI" section with the workflow.
-## Documentation
-
-* The FAQ says how the board works with renv (#642): every process it
-  starts gets the library paths of the session that called `tar_board()`,
-  the project's library in an renv project. Install targetsboard into the
-  project library and start R in the project folder. A test runs a board,
-  `tar_board_state()` and a run in a scratch renv project, a package
-  pinned to another version than outside it.
+# targetsboard 0.5.1
 
 ## Running and watching
 
@@ -43,6 +24,7 @@
 * A run that stopped at an error no longer reads as if it built everything
   (#637): the panel counts the targets it never ran ("4 not run"), and its
   bar ends short of them.
+
 ## The graph
 
 * Targets are a little wider, 184px for 150px, the same with the Times and
@@ -50,6 +32,26 @@
   on one line ("QS 12m 34s · 123.5 MB"), so nodes stay one size and
   fewer names break in two. A long format name such as PARQUET may still
   push the numbers to a second line.
+
+## Sharing
+
+* `tar_board_export()` reports the last run, for a pipeline run in CI
+  (#634): when the store has a run, the page opens with how it ended, its
+  start, end and counts, its errored and warned targets, each a link to
+  its target, and its timeline, as the Log tab draws it.
+  `values = FALSE` leaves every value and file out, for a page safe to
+  publish. The new `tar_board_summary()` writes the run as Markdown, to
+  `GITHUB_STEP_SUMMARY` for a GitHub Actions run's page. The sharing
+  article has an "In CI" section with the workflow.
+
+## Documentation
+
+* The FAQ says how the board works with renv (#642): every process it
+  starts gets the library paths of the session that called `tar_board()`,
+  the project's library in an renv project. Install targetsboard into the
+  project library and start R in the project folder. A test runs a board,
+  `tar_board_state()` and a run in a scratch renv project, a package
+  pinned to another version than outside it.
 
 # targetsboard 0.5.0
 
