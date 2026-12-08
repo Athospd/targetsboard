@@ -31,7 +31,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/Athospd/targetsboard/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/Athospd/targetsboard/blob/v0.5.1/DESCRIPTION)
 
 Damiani A (2026). *targetsboard: Watch and Run 'targets' Pipelines with
 More Control*. R package version 0.5.1,
