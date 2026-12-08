@@ -89,9 +89,12 @@ test_that("a running board is found from its session file, and a stale one isn't
   jsonlite::write_json(session, board_session_path(), auto_unbox = TRUE)
   expect_null(open_board())
 
+  # A board that has ended: recorded while alive, then killed and waited
+  # for (a sleep can be too short on a busy runner, #648).
+  write_board_session(process$get_pid(), "http://x", "_targets.R", "main", "_targets")
+  expect_equal(open_board()$url, "http://x")
   process$kill()
-  write_board_session(callr::r_bg(function() NULL)$get_pid(), "http://x", "_targets.R", "main", "_targets") # dies at once
-  Sys.sleep(1)
+  process$wait(30 * 1000)
   expect_null(open_board())
 })
 
