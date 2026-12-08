@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">targetsboard</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,18 +78,25 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="targetsboard-development-version">targetsboard (development version)<a class="anchor" aria-label="anchor" href="#targetsboard-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.5.1" id="targetsboard-051">targetsboard 0.5.1<a class="anchor" aria-label="anchor" href="#targetsboard-051"></a></h2>
 <div class="section level3">
-<h3 id="sharing-development-version">Sharing<a class="anchor" aria-label="anchor" href="#sharing-development-version"></a></h3>
-<ul><li><p><code><a href="../reference/tar_board_export.html">tar_board_export()</a></code> reports the last run, for a pipeline run in CI (<a href="https://github.com/Athospd/targetsboard/issues/634" class="external-link">#634</a>): when the store has a run, the page opens with how it ended, its start, end and counts, its errored and warned targets, each a link to its target, and its timeline, as the Log tab draws it. <code>values = FALSE</code> leaves every value and file out, for a page safe to publish. The new <code><a href="../reference/tar_board_summary.html">tar_board_summary()</a></code> writes the run as Markdown, to <code>GITHUB_STEP_SUMMARY</code> for a GitHub Actions run’s page. The sharing article has an “In CI” section with the workflow. ## Documentation</p></li>
-<li><p>The FAQ says how the board works with renv (<a href="https://github.com/Athospd/targetsboard/issues/642" class="external-link">#642</a>): every process it starts gets the library paths of the session that called <code><a href="../reference/tar_board.html">tar_board()</a></code>, the project’s library in an renv project. Install targetsboard into the project library and start R in the project folder. A test runs a board, <code><a href="../reference/tar_board_state.html">tar_board_state()</a></code> and a run in a scratch renv project, a package pinned to another version than outside it.</p></li>
-</ul></div>
-<div class="section level3">
-<h3 id="running-and-watching-development-version">Running and watching<a class="anchor" aria-label="anchor" href="#running-and-watching-development-version"></a></h3>
+<h3 id="running-and-watching-0-5-1">Running and watching<a class="anchor" aria-label="anchor" href="#running-and-watching-0-5-1"></a></h3>
 <ul><li><p>Every switch of the board can start as an option says (<a href="https://github.com/Athospd/targetsboard/issues/636" class="external-link">#636</a>): <code>targetsboard.keep_going</code>, <code>targetsboard.stop_at_warnings</code>, <code>targetsboard.mode</code>, <code>targetsboard.costs</code>, <code>targetsboard.legend</code>, <code>targetsboard.sidebar</code> and <code>targetsboard.targets_only</code>, beside the theme, Profile and hints options. An option wins over what the browser or the store remembers, and <code>tar_board(targets_only = )</code> wins over its option. A bad value errors in your session before the board starts. The run modes still start off without their option. When an option turns one on, <code><a href="../reference/tar_board.html">tar_board()</a></code> says so, and it applies to the board’s runs only. The Options article lists every switch in one table.</p></li>
 <li><p>The “Last run” panel counts targets, as the canvas shows them, not branches (<a href="https://github.com/Athospd/targetsboard/issues/638" class="external-link">#638</a>): a pattern counts once, errored when any branch errored. A run with branches adds a short line of them (“26/27 branches”), with the details and the figure <code>tar_make()</code> reports in its tooltip. When a pattern’s branch errored and the run carried on (<code>error = "null"</code>), an icon on that line says, in its tooltip, why the targets after it built but stay outdated.</p></li>
-<li><p>A run that stopped at an error no longer reads as if it built everything (<a href="https://github.com/Athospd/targetsboard/issues/637" class="external-link">#637</a>): the panel counts the targets it never ran (“4 not run”), and its bar ends short of them. ## The graph</p></li>
-<li><p>Targets are a little wider, 184px for 150px, the same with the Times and Sizes badges on or off (<a href="https://github.com/Athospd/targetsboard/issues/639" class="external-link">#639</a>). A target’s format, time and size now fit on one line (“QS 12m 34s · 123.5 MB”), so nodes stay one size and fewer names break in two. A long format name such as PARQUET may still push the numbers to a second line.</p></li>
+<li><p>A run that stopped at an error no longer reads as if it built everything (<a href="https://github.com/Athospd/targetsboard/issues/637" class="external-link">#637</a>): the panel counts the targets it never ran (“4 not run”), and its bar ends short of them.</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="the-graph-0-5-1">The graph<a class="anchor" aria-label="anchor" href="#the-graph-0-5-1"></a></h3>
+<ul><li>Targets are a little wider, 184px for 150px, the same with the Times and Sizes badges on or off (<a href="https://github.com/Athospd/targetsboard/issues/639" class="external-link">#639</a>). A target’s format, time and size now fit on one line (“QS 12m 34s · 123.5 MB”), so nodes stay one size and fewer names break in two. A long format name such as PARQUET may still push the numbers to a second line.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="sharing-0-5-1">Sharing<a class="anchor" aria-label="anchor" href="#sharing-0-5-1"></a></h3>
+<ul><li>
+<code><a href="../reference/tar_board_export.html">tar_board_export()</a></code> reports the last run, for a pipeline run in CI (<a href="https://github.com/Athospd/targetsboard/issues/634" class="external-link">#634</a>): when the store has a run, the page opens with how it ended, its start, end and counts, its errored and warned targets, each a link to its target, and its timeline, as the Log tab draws it. <code>values = FALSE</code> leaves every value and file out, for a page safe to publish. The new <code><a href="../reference/tar_board_summary.html">tar_board_summary()</a></code> writes the run as Markdown, to <code>GITHUB_STEP_SUMMARY</code> for a GitHub Actions run’s page. The sharing article has an “In CI” section with the workflow.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-0-5-1">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-5-1"></a></h3>
+<ul><li>The FAQ says how the board works with renv (<a href="https://github.com/Athospd/targetsboard/issues/642" class="external-link">#642</a>): every process it starts gets the library paths of the session that called <code><a href="../reference/tar_board.html">tar_board()</a></code>, the project’s library in an renv project. Install targetsboard into the project library and start R in the project folder. A test runs a board, <code><a href="../reference/tar_board_state.html">tar_board_state()</a></code> and a run in a scratch renv project, a package pinned to another version than outside it.</li>
 </ul></div>
 </div>
     <div class="section level2">

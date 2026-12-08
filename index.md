@@ -167,5 +167,5 @@ Code](https://athospd.github.io/targetsboard/articles/claude-code.html).
 ## Development
 
 See
-[CONTRIBUTING](https://athospd.github.io/targetsboard/CONTRIBUTING.md):
+[CONTRIBUTING](https://github.com/Athospd/targetsboard/blob/main/.github/CONTRIBUTING.md):
 building the front end in `srcjs/`, running the tests, reviews and PRs.
