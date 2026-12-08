@@ -39,8 +39,8 @@ version instead. Its news are in NEWS.md.
   (`if (interactive())`). tar_board_export()'s example builds a small
   pipeline in a temporary folder, which takes over 5 seconds, so it is in
   \donttest{}, as is tar_board_summary()'s, which does the same.
-* Tests that start a Shiny app in a browser, or a pipeline in a background
-  R process, are skipped on CRAN.
+* Tests that start a Shiny app in a browser are skipped on CRAN. Others run
+  small pipelines, in tempdir().
 * inst/skills/ holds a plain-text guide for AI coding assistants (a
   Claude Code skill) on using the package's functions: documentation only,
   never run by the package.
