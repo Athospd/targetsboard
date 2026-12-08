@@ -48,11 +48,14 @@ test_that("an renv project's library reaches the board, its poller, tar_board_st
     "list(tar_target(version, as.character(packageVersion('tbprobe'))))"
   ), file.path(project, "_targets.R"))
 
-  # As an author would: Rscript in the project folder, so its .Rprofile
-  # activates renv. (Not callr: it sets the child's libraries after the
-  # profile, which is also how every process the board starts keeps the
-  # author's session's libraries, renv's.)
+  # As an author would: Rscript in the project folder, with renv active.
+  # (Not callr: it sets the child's libraries after the profile, which is
+  # also how every process the board starts keeps the author's session's
+  # libraries, renv's.)
   writeLines(c(
+    # The project's .Rprofile does this for an author. Its autoloader stays
+    # off under R CMD check and on some CI runners, so say it outright.
+    "renv::load(quiet = TRUE)",
     "files <- function() list.files('libs', full.names = TRUE)",
     "board <- targetsboard::tar_board(port = targets::tar_random_port(), browse = FALSE, verbose = FALSE)",
     "before <- length(files())",
@@ -66,6 +69,9 @@ test_that("an renv project's library reaches the board, its poller, tar_board_st
     "invisible(targetsboard::tar_board_state())",
     "run <- targetsboard:::start_run('_targets.R')",
     "run$wait(120 * 1000)",
+    # Printed for the failure message: which libraries, and what the run said.
+    "print(.libPaths()); print(Sys.getenv('RENV_PROJECT'))",
+    "try(print(as.data.frame(targets::tar_meta(fields = c('error', 'warnings')))))",
     "saveRDS(list(library = .libPaths()[1], from_board = from_board,",
     "             libs = lapply(files(), readLines), version = targets::tar_read(version)), 'seen.rds')"
   ), file.path(project, "author.R"))
@@ -74,8 +80,7 @@ test_that("an renv project's library reaches the board, its poller, tar_board_st
   })
   seen_file <- file.path(project, "seen.rds")
   # The script's own output says why, when it didn't get to the end.
-  if (!file.exists(seen_file)) fail(paste(c("author.R failed:", utils::tail(output, 40)), collapse = "
-"))
+  if (!file.exists(seen_file)) fail(paste(c("author.R failed:", utils::tail(output, 40)), collapse = "\n"))
   seen <- readRDS(seen_file)
 
   expect_equal(normalizePath(seen$library), normalizePath(library))
