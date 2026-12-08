@@ -18,7 +18,7 @@ version instead. Its news are in NEWS.md.
   ubuntu-latest (R-release) with the lowest versions DESCRIPTION allows
   (bslib 0.7.0, targets 1.11.1)
 * win-builder: R-release, R-devel
-* R-hub (GitHub Actions): linux, windows, macos and macos-arm64, all R-devel
+* R-hub (GitHub Actions): linux, windows and macos-arm64, all R-devel
 
 ## Notes for the reviewer
 
