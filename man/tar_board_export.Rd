@@ -67,7 +67,9 @@ them costs, and needs credentials. Neither are values over \code{max_bytes},
 nor values whose store runs custom code to read them (\code{tar_format()}).
 A pattern shows its first branches, picked from a menu. A file target
 shows its files, each as the board does: images, PDFs, HTML reports,
-tables and text, in the page.
+tables and text, in the page. An HTML report keeps its own look: the
+stylesheets, scripts and images beside it (a Quarto report's
+\verb{<name>_files/} or \verb{site_libs/} folder) go into the page too.
 }
 \examples{
 \donttest{

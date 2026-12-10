@@ -40,8 +40,9 @@ html_root <- function(path) {
 # allowed: a revealjs deck goes fullscreen with F.
 html_view <- function(path) {
   # In an exported page, the file itself: no board serves it (#284).
+  # Its folder's assets are inlined, so the srcdoc is self-contained.
   if (exporting_page()) {
-    return(shiny::tags$iframe(class = "tb-preview-document", srcdoc = read_text(path), title = basename(path)))
+    return(shiny::tags$iframe(class = "tb-preview-document", srcdoc = inline_html_report(path), title = basename(path)))
   }
   shiny::tags$iframe(class = "tb-preview-document", src = serve_html_report(path), title = basename(path), allow = "fullscreen")
 }
