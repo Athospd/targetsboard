@@ -1,6 +1,6 @@
 ---
 name: targetsboard
-description: Work on a {targets} pipeline next to targetsboard, the board that shows it live. Read what the board shows (statuses, problems, why targets are outdated, the run going, the open board) with targetsboard::tar_board_state(), explain and reproduce a failed target with tar_board_code(), run and rerun safely around the store's lock, open or find the board, share it as one HTML page, and put a pipeline aside as a `_targets.yaml` project and start a fresh one. Use this whenever the user mentions targetsboard, tar_board(), "the board", or, in a folder with a _targets.R, asks why a target failed or is outdated, what will rerun, to debug, reproduce or look at a target, or to run or stop the pipeline, even if they don't name the package.
+description: Work on a {targets} pipeline next to targetsboard, the board that shows it live. Read what the board shows (statuses, problems, why targets are outdated, the run going, the open board) with targetsboard::tar_board_state(), explain and reproduce a failed target with tar_board_code(), run and rerun safely around the store's lock, open or find the board, share it as one HTML page, and put a pipeline aside as a `_targets.yaml` project and start a fresh one, and change targets options (tar_option_set()) when asked, without disturbing a run going. Use this whenever the user mentions targetsboard, tar_board(), "the board", or, in a folder with a _targets.R, asks why a target failed or is outdated, what will rerun, to debug, reproduce or look at a target, to run or stop the pipeline, or to change its options (errors, workers, storage format, packages), even if they don't name the package.
 ---
 
 # Working next to targetsboard
@@ -281,6 +281,40 @@ folder as `_targets.R` with its files, so a plain `tar_board()`, then
 `tar_make()`, run it: the board, opened first, follows the run live. It never overwrites a file: in a folder with a
 pipeline already, ask, and use `path =` for another folder. With no name it
 lists the examples.
+
+## 11. Change targets options
+
+"Keep going on errors", "use 4 workers", "store as qs", "load dplyr
+everywhere": these are targets options. Pipeline-wide ones live in
+`tar_option_set()` in the script (see `?targets::tar_option_set`); the
+same arguments of `tar_target()` override them for one target.
+`state$settings` lists the ones in effect and where each is set.
+
+1. **Check `state$run` first.** If a run is going, tell the user the
+   edit won't stop it, and that the run keeps the options it started with
+   until it ends. Ask whether to stop it and start it again so the change
+   takes effect. Without a yes, edit and leave the run alone; stopping it
+   (ending `state$run$pid`) is on the "ask first" list.
+2. **Edit the script in place:** change the argument in the existing
+   `tar_option_set()` call (add one after `library(targets)` if there is
+   none), or in that target's `tar_target()` when the user means one
+   target. Don't add a second `tar_option_set()` that overrides the first.
+   Common ones:
+   - `error`: `"stop"` (default), `"continue"` keeps building the others,
+     `"null"` stores `NULL` for an errored target so downstream runs;
+   - `packages`: what every target loads;
+   - `format`: storage, such as `"qs"`, `"parquet"`, `"file"`;
+   - `controller`: parallel workers, e.g.
+     `crew::crew_controller_local(workers = 4)`;
+   - `memory`, `garbage_collection`, `storage`, `retrieval`,
+     `deployment`: memory and where work happens;
+   - `repository`: `"local"` or a cloud store (with `resources`);
+   - `cue`, `seed`, `workspaces`, `trust_timestamps`.
+3. **Say what will rerun** (section 4): some options change a target's
+   hash (`format`, `repository`, `iteration`, `seed`), so a "small"
+   change can rebuild everything; `state$outdated` says which. Others
+   (`error`, `controller`, `memory`) change only how the next run goes.
+4. Run only if asked (section 5).
 
 ## Running the user's code
 
