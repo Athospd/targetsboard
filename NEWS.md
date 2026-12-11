@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* The Claude skill changes targets options (`tar_option_set()`) when asked,
+  says what will rerun, and asks before stopping a run going so a change
+  takes effect (#655).
+
 # targetsboard 0.5.1
 
 ## Running and watching
