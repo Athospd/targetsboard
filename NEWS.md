@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* Hints: "Don't show this kind" hides a rule for every target at once, and
+  in the pipeline's hints several hints of one rule fold under it, each by
+  its target (#663).
+
 * The Claude skill changes targets options (`tar_option_set()`) when asked,
   says what will rerun, and asks before stopping a run going so a change
   takes effect (#655).

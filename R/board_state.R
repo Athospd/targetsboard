@@ -37,7 +37,7 @@
 #'   * `hints`: the targets manual's performance advice that fits these
 #'     targets' last builds, a data frame of `name`, `rule`, `why` (in
 #'     numbers), `code` to apply it, the manual's `url`, and whether the
-#'     board's "Don't show this hint" `hidden` it;
+#'     board's "Don't show this hint" or "Don't show this kind" `hidden` it;
 #'   * `timeline`: the last run, a bar per target it built: a data frame of
 #'     `name`, `label`, `start` and `end` (seconds from the run's start),
 #'     `lane` and `status`, with attributes `wall` (the run's seconds) and
