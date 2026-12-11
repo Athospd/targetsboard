@@ -22,14 +22,16 @@ import '@xyflow/react/dist/style.css';
 import './targetsboardCustomCSS.css';
 import LayoutButtons from './LayoutButtons';
 import StatusLegend, { readCostsShown, writeCostsShown } from './StatusLegend';
-import { layoutGraph, nudgeNodes } from './layout';
+import { layoutFolded, nudgeNodes } from './layout';
 import {
   rNames, handlePositions, placeNewNodes, anyOutsideView, upstreamOf, downstreamOf, lineageOf, neighboursOf,
 } from './graph';
 import { NodeActionsContext, GroupToolbar, actionLabel, actionsOn, targetIds } from './NodeActions';
 
 import BaseNode from './BaseNode';
-import FamilyBoxes, { foldFamilies, foldGroup, familyOf, foldedMembers, standIns, expandFolded } from './FamilyBoxes';
+import FamilyBoxes, {
+  foldFamilies, foldGroup, familyOf, foldedMembers, standIns, expandFolded, FOLD_ACTIONS, foldActionsOn,
+} from './FamilyBoxes';
 
 // One node component per status the board shows. Defined at module scope: a
 // new object on every render makes React Flow re-mount all nodes (and warn
@@ -245,6 +247,8 @@ function Flow({ configuration }) {
   unfoldRef.current = unfold;
   // tar_map() families folded into one node each (#113): open by default.
   const [folded, setFolded] = useState(() => new Set());
+  const foldedRef = useRef(folded);
+  foldedRef.current = folded;
   // What each folded node stands for (#606): set once the view is drawn.
   const membersRef = useRef(new Map());
   const [options, setOptions] = useState({ ...DEFAULT_OPTIONS, ...configuration.options });
@@ -398,6 +402,12 @@ function Flow({ configuration }) {
         selectOnly([...SELECT_ACTIONS[action](nodes, edgesRef.current)]);
         return;
       }
+      // Fold or unfold the families of the selection, all at once (#661).
+      if (FOLD_ACTIONS[action]) {
+        const families = new Set(nodesRef.current.filter((n) => nodes.includes(n.id)).map(familyOf).filter(Boolean));
+        setFolded((current) => FOLD_ACTIONS[action](current, families));
+        return;
+      }
       sendEvent(`${inputId}_node_action`, { action, node, nodes });
     },
     [inputId, selectOnly],
@@ -476,7 +486,7 @@ function Flow({ configuration }) {
     if (autoLaidOutRef.current) {
       // From the nodes as they are now: a status patch (a Stan call) that
       // came with this layout's render must not be lost.
-      setNodes((current) => layoutGraph(current, edges, { direction }).nodes);
+      setNodes((current) => layoutFolded(current, edges, foldedRef.current, { direction }));
       setFitPending(true);
     } else if (saved) {
       // Saved targets where they were; targets the layout doesn't know (new
@@ -914,7 +924,10 @@ function Flow({ configuration }) {
 
   // Run and Invalidate only on targets, not on functions and globals (#305).
   const byId = (ids) => (ids ?? []).map((id) => nodes.find((n) => n.id === id)).filter(Boolean);
-  const menuActions = actionsOn(menu?.nodes.length > 1 ? options.node_group_actions : options.node_actions, byId(menu?.nodes));
+  const menuActions = foldActionsOn(
+    actionsOn(menu?.nodes.length > 1 ? options.node_group_actions : options.node_actions, byId(menu?.nodes)),
+    byId(menu?.nodes), folded,
+  );
 
   // The colours are tokens, in targetsboardCustomCSS.css; tb-dark switches
   // them to dark mode's.
@@ -987,7 +1000,7 @@ function Flow({ configuration }) {
           at={shownGroup}
           targets={targetIds(byId(group))}
           node={group?.includes(focusId) ? focusId : group?.[0]}
-          actions={actionsOn(options.toolbar_group_actions, byId(group))}
+          actions={foldActionsOn(actionsOn(options.toolbar_group_actions, byId(group)), byId(group), folded)}
           onAction={onMenuAction}
           queued={queued}
         />

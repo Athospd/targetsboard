@@ -1,5 +1,12 @@
 # targetsboard (development version)
 
+* A selection folds or unfolds its `tar_map()` families at once: "Fold" and
+  "Unfold" in its toolbar, "Fold their families" and "Unfold their families"
+  in its menu (#661). Shift + drag selects a box of targets, Ctrl/Cmd + click
+  adds one, and dragging one moves them all.
+* Tidy lays out the graph as shown: a folded family takes one target's room,
+  not the gaps its targets left, and its hidden targets move with it (#662).
+
 ## Sharing
 
 * An exported page (`tar_board_export()`) shows an HTML report as the board
