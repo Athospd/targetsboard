@@ -51,7 +51,7 @@ are set (\code{tar_option_set()} or \verb{_targets.yaml}), or \code{NULL};
 \item \code{hints}: the targets manual's performance advice that fits these
 targets' last builds, a data frame of \code{name}, \code{rule}, \code{why} (in
 numbers), \code{code} to apply it, the manual's \code{url}, and whether the
-board's "Don't show this hint" \code{hidden} it;
+board's "Don't show this hint" or "Don't show this kind" \code{hidden} it;
 \item \code{timeline}: the last run, a bar per target it built: a data frame of
 \code{name}, \code{label}, \code{start} and \code{end} (seconds from the run's start),
 \code{lane} and \code{status}, with attributes \code{wall} (the run's seconds) and

@@ -1,5 +1,9 @@
 # targetsboard (development version)
 
+* Hints: "Don't show this kind" hides a rule for every target at once, and
+  in the pipeline's hints several hints of one rule fold under it, each by
+  its target (#663).
+
 ## Sharing
 
 * An exported page (`tar_board_export()`) shows an HTML report as the board
