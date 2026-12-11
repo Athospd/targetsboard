@@ -105,7 +105,10 @@ timeline_labels <- function(rows, meta, labels = NULL) {
     if (is.na(pattern)) return(rows$name[[i]])
     at <- match(pattern, meta$name)
     kids <- if (!is.na(at) && "children" %in% names(meta)) meta$children[[at]]
-    sprintf("%s [%s]", pattern, match(rows$name[[i]], kids))
+    number <- match(rows$name[[i]], kids)
+    # targets writes a pattern's children when it finishes: until then, the branch's own name (#657)
+    if (is.na(number)) return(rows$name[[i]])
+    sprintf("%s [%s]", pattern, number)
   }, character(1))
 }
 

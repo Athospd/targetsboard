@@ -1,5 +1,8 @@
 # targetsboard (development version)
 
+* During a run, the Timeline labels a branch whose pattern hasn't finished
+  by its own name instead of `pattern [NA]` (#657).
+
 * The Claude skill changes targets options (`tar_option_set()`) when asked,
   says what will rerun, and asks before stopping a run going so a change
   takes effect (#655).
