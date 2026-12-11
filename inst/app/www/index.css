@@ -1214,9 +1214,17 @@ html .Reactable .rt-page-size-select {
 /* Performance hints (#475): under a target's settings, and the pipeline's
    in a dialog from the run summary; folds, closed, a target's under one
    "Hints (n)" (#489). */
-.tb-hint {
+.tb-hint,
+.tb-hint-group {
   border-top: var(--bs-border-width) solid var(--bs-border-color-translucent);
   padding: 0.375rem 0;
+}
+/* Several hints of one rule, under it, each by its target (#663). */
+.tb-hint-group > .tb-hint {
+  margin-left: 1rem;
+}
+.tb-hint-group > .tb-hint:first-of-type {
+  margin-top: 0.375rem;
 }
 details.tb-hints > .tb-hint:first-of-type {
   margin-top: 0.375rem;

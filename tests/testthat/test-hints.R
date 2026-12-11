@@ -165,3 +165,23 @@ test_that("the run summary lists the hints after a run, not during one", {
     expect_false(any(grepl("hint", as.character(output$hints$html)))) # hidden during a run
   })
 })
+
+test_that("a whole kind of hint hides at once; several of one kind fold together (#663)", {
+  hints <- performance_hints(hint_meta(
+    list(name = "big", bytes = 412e6),
+    list(name = "abs1", format = "file", path = "C:/me/a.rmd"),
+    list(name = "abs2", format = "file", path = "C:/me/b.rmd")
+  ))
+  html <- as.character(hints_ui(mark_hidden(hints), names = TRUE, input_id = "board-hint"))
+  # The two absolute-path hints under one header, each by its target; the lone one as before.
+  expect_match(html, '<details class="tb-fold tb-hint-group">\\s*<summary>Stores absolute paths \\(2\\)</summary>')
+  expect_match(html, '<summary>\\s*<code class="me-1">abs1</code>\\s*</summary>')
+  expect_match(html, '<code class="me-1">big</code>\\s*Could use qs or parquet')
+  expect_match(html, 'data-tb-value="{&quot;hide&quot;:&quot;*:relative&quot;}"', fixed = TRUE)
+
+  marked <- mark_hidden(hints, "*:relative")
+  expect_equal(marked$hidden[match(c("big", "abs1", "abs2"), marked$name)], c(FALSE, TRUE, TRUE))
+  html <- as.character(hints_ui(marked, names = TRUE, input_id = "board-hint"))
+  expect_no_match(html, "tb-hint-group", fixed = TRUE)
+  expect_match(html, paste("2 hidden", intToUtf8(183L)), fixed = TRUE)
+})
