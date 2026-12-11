@@ -50,14 +50,14 @@ targets::tar_dir({
 })
 #> ### targets run completed
 #> 
-#> Ended 2026-12-11 17:01:10 UTC, after 0.6 s.
+#> Ended 2026-12-11 18:49:59 UTC, after 0.7 s.
 #> 2 built, 0 skipped.
 #> 
 #> **Slowest**
 #> 
 #> | Target | Time |
 #> |---|---|
-#> | `y` | <0.1 s |
 #> | `x` | <0.1 s |
+#> | `y` | <0.1 s |
 # }
 ```
