@@ -19,7 +19,9 @@
 #' nor values whose store runs custom code to read them (`tar_format()`).
 #' A pattern shows its first branches, picked from a menu. A file target
 #' shows its files, each as the board does: images, PDFs, HTML reports,
-#' tables and text, in the page.
+#' tables and text, in the page. An HTML report keeps its own look: the
+#' stylesheets, scripts and images beside it (a Quarto report's
+#' `<name>_files/` or `site_libs/` folder) go into the page too.
 #'
 #' @param file The page to write.
 #' @param names The targets whose values to include, with tidyselect as in
@@ -342,4 +344,81 @@ read_text <- function(path) paste(readLines(path, warn = FALSE, encoding = "UTF-
 # Bytes as a data URI. base64_enc() wraps its lines: a URI has none.
 data_uri <- function(bytes, type) {
   paste0("data:", type, ";base64,", gsub("[[:space:]]", "", jsonlite::base64_enc(bytes)))
+}
+
+# The HTML of a report file, for an exported page: its own document,
+# with the folder's assets inlined, as data URIs. A <link href>,
+# a <script src> and an <img src> that load a file relative to the
+# report's folder (such as Quarto leaves in its output folder) are
+# replaced by data URIs, so the frame's srcdoc is self-contained.
+inline_html_report <- function(path) {
+  html <- read_text(path)
+  dir <- dirname(path)
+  for (url in unique(report_asset_urls(html))) {
+    uri <- report_url_data_uri(url, dir)
+    if (is.null(uri)) next
+    html <- gsub(paste0('"', url, '"'), paste0('"', uri, '"'), html, fixed = TRUE)
+    html <- gsub(paste0("'", url, "'"), paste0("'", uri, "'"), html, fixed = TRUE)
+  }
+  html
+}
+
+# The URLs a report's HTML loads relatively: in a <link href>,
+# a <script src> and an <img src>.
+report_asset_urls <- function(html) {
+  tags <- regmatches(html, gregexpr("<(link|script|img)\\b[^>]*>", html, perl = TRUE))[[1]]
+  urls <- character()
+  for (tag in tags) {
+    url <- if (grepl("^<link", tag)) tag_attr(tag, "href") else tag_attr(tag, "src")
+    if (!is.null(url)) urls <- c(urls, url)
+  }
+  urls
+}
+
+# The value of an attribute in a tag, such as href or src.
+tag_attr <- function(tag, name) {
+  match <- regmatches(tag, regexec(paste0(name, '="([^"]+)"'), tag))[[1]]
+  if (length(match) > 1) match[2] else NULL
+}
+
+# One URL the HTML loads, as a data URI of its file: relative to the
+# report's folder, with a stylesheet's and a module's url()s and
+# import specifiers inlined. NULL if it isn't a file there.
+report_url_data_uri <- function(url, dir, seen = character()) {
+  path <- file.path(dir, utils::URLdecode(sub("[?#].*$", "", url)))
+  if (!file.exists(path)) return(NULL)
+  if (grepl("\\.css$", url, ignore.case = TRUE)) {
+    css <- paste(readLines(path, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    css <- inline_urls(css, dirname(path))
+    return(data_uri(charToRaw(enc2utf8(css)), "text/css"))
+  }
+  if (grepl("\\.(js|mjs)$", url, ignore.case = TRUE)) {
+    js <- paste(readLines(path, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    js <- inline_js_imports(js, dirname(path), seen = c(seen, path))
+    return(data_uri(charToRaw(enc2utf8(js)), "application/javascript"))
+  }
+  type <- served_types[[tolower(tools::file_ext(url))]]
+  if (is.null(type)) return(NULL)
+  data_uri(readBin(path, "raw", file.size(path)), type)
+}
+
+# A module's import specifiers, replaced by data URIs of their files.
+inline_js_imports <- function(js, dir, seen = character()) {
+  for (spec in unique(js_import_specs(js))) {
+    path <- file.path(dir, utils::URLdecode(sub("[?#].*$", "", spec)))
+    if (!file.exists(path) || path %in% seen) next
+    uri <- report_url_data_uri(spec, dir, seen = seen)
+    if (is.null(uri)) next
+    js <- gsub(paste0('"', spec, '"'), paste0('"', uri, '"'), js, fixed = TRUE)
+    js <- gsub(paste0("'", spec, "'"), paste0("'", uri, "'"), js, fixed = TRUE)
+  }
+  js
+}
+
+# The specifiers a module's import and export statements load.
+js_import_specs <- function(js) {
+  pattern <- "(?:from|import)\\s*[\"']([^\"']+)[\"']"
+  matches <- regmatches(js, gregexpr(pattern, js, perl = TRUE))[[1]]
+  if (!length(matches)) return(character())
+  vapply(matches, function(match) regmatches(match, regexec(pattern, match, perl = TRUE))[[1]][2], character(1))
 }

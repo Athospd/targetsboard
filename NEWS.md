@@ -4,6 +4,13 @@
   in the pipeline's hints several hints of one rule fold under it, each by
   its target (#663).
 
+## Sharing
+
+* An exported page (`tar_board_export()`) shows an HTML report as the board
+  does, with its own styles: the stylesheets, scripts and images that Quarto
+  leaves beside the report, in its `*_files/` or `site_libs/` folder, are
+  inlined into the page. Before, only the report's HTML went in, so its
+  relative links led nowhere and the report read unstyled.
 * The Claude skill changes targets options (`tar_option_set()`) when asked,
   says what will rerun, and asks before stopping a run going so a change
   takes effect (#655).
