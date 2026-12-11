@@ -90,7 +90,9 @@ reading them costs, and needs credentials. Neither are values over
 `max_bytes`, nor values whose store runs custom code to read them
 (`tar_format()`). A pattern shows its first branches, picked from a
 menu. A file target shows its files, each as the board does: images,
-PDFs, HTML reports, tables and text, in the page.
+PDFs, HTML reports, tables and text, in the page. An HTML report keeps
+its own look: the stylesheets, scripts and images beside it (a Quarto
+report's `<name>_files/` or `site_libs/` folder) go into the page too.
 
 ## Examples
 
@@ -105,6 +107,6 @@ targets::tar_dir({
   targets::tar_make(reporter = "silent")
   tar_board_export(tempfile(fileext = ".html"))
 })
-#> /tmp/Rtmp1EPeoQ/file1f336e7d4235.html holds the values of 2 targets: x and y. Share it as you would that data.
+#> /tmp/RtmpQZ0Fhl/file1f2421d46502.html holds the values of 2 targets: x and y. Share it as you would that data.
 # }
 ```

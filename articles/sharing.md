@@ -85,7 +85,8 @@ the run’s own page:
   as images), its printed value, its command and its error.
 - **Patterns**: the first 20 branches, picked from a menu.
 - **File targets**: the first 20 files, as the board shows them: images,
-  PDFs, HTML reports, tables and text.
+  PDFs, HTML reports, tables and text. A report keeps its own look: the
+  stylesheets, scripts and images beside it go in too.
 
 Left out, with their facts only:
 
