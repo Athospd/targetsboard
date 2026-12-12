@@ -1,4 +1,4 @@
-import { familyOf } from './FamilyBoxes';
+import { familyOf, foldFamilies, foldedMembers, standIns } from './FamilyBoxes';
 
 // A layered layout for the pipeline graph, after the one tar_visnetwork()
 // gets from vis.js: each target sits in the column of its level, and each
@@ -185,6 +185,30 @@ export const layoutGraph = (nodes, edges, { direction = 'LR' } = {}) => {
     })),
     edges,
   };
+};
+
+// Tidy with families folded (#662): lay out what is shown, so a folded
+// family takes one target's room, not its old columns' and rows'. Its
+// hidden targets move with its node, keeping their shape for an unfold.
+export const layoutFolded = (nodes, edges, folded, options = {}) => {
+  if (!folded?.size) return layoutGraph(nodes, edges, options).nodes;
+  const view = foldFamilies(nodes, edges, folded);
+  const laid = new Map(layoutGraph(view.nodes.filter((n) => !n.hidden), view.edges, options).nodes.map((n) => [n.id, n]));
+  const standIn = standIns(foldedMembers(view.nodes));
+  const before = new Map(nodes.map((n) => [n.id, n.position]));
+  return nodes.map((n) => {
+    const own = laid.get(n.id);
+    if (own) return { ...n, position: own.position, sourcePosition: own.sourcePosition, targetPosition: own.targetPosition };
+    const stand = laid.get(standIn.get(n.id));
+    const from = before.get(standIn.get(n.id));
+    if (!stand || !from || !n.position) return n;
+    return {
+      ...n,
+      position: { x: n.position.x + stand.position.x - from.x, y: n.position.y + stand.position.y - from.y },
+      sourcePosition: stand.sourcePosition,
+      targetPosition: stand.targetPosition,
+    };
+  });
 };
 
 // A nudge, like ggplot2's geom_jitter() (#550): each of `ids` moves by a

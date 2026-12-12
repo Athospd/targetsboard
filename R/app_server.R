@@ -51,9 +51,11 @@ board_options <- function() {
       copy_name = "Copy {n} names",
       select_upstream = "Select what they depend on",
       select_downstream = "Select what depends on them",
-      select_lineage = "Select their lineage"
+      select_lineage = "Select their lineage",
+      fold_families = "Fold their families",
+      unfold_families = "Unfold their families"
     ),
-    toolbar_group_actions = c(run = "Run {n}", invalidate = "Invalidate {n}"),
+    toolbar_group_actions = c(run = "Run {n}", invalidate = "Invalidate {n}", fold_families = "Fold", unfold_families = "Unfold"),
     download_image = TRUE
   )
 }

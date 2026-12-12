@@ -80,6 +80,22 @@ export const standIns = (members) => {
 // Ids as the commands take them: a folded node is all its targets, once.
 export const expandFolded = (ids, members) => [...new Set(ids.flatMap((id) => members.get(id) ?? [id]))];
 
+// Fold or unfold the families of a selection at once (#661): the widget's
+// own actions, each from the folded families to the new ones.
+export const FOLD_ACTIONS = {
+  fold_families: (folded, families) => new Set([...folded, ...families]),
+  unfold_families: (folded, families) => new Set([...folded].filter((f) => !families.has(f))),
+};
+// Fold only when one of `nodes`' families is open, unfold when one is folded.
+export const foldActionsOn = (actions, nodes, folded) => {
+  const families = nodes.map(familyOf).filter(Boolean);
+  const can = {
+    fold_families: families.some((f) => !folded.has(f)),
+    unfold_families: families.some((f) => folded.has(f)),
+  };
+  return actions.filter((action) => can[action.id] ?? true);
+};
+
 // React Flow's NodeToolbar: this far above its targets, in screen pixels.
 const TOOLBAR_OFFSET = 10;
 
