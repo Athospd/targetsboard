@@ -2,6 +2,10 @@
 
 ## targetsboard (development version)
 
+- During a run, the Timeline labels a branch whose pattern hasn’t
+  finished by its own name instead of `pattern [NA]`
+  ([\#657](https://github.com/Athospd/targetsboard/issues/657)).
+
 - A selection folds or unfolds its `tar_map()` families at once: “Fold”
   and “Unfold” in its toolbar, “Fold their families” and “Unfold their
   families” in its menu
