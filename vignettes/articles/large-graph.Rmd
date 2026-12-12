@@ -46,6 +46,7 @@ them, and dims the rest, as `tar_visnetwork()` does. The right-click menu
 selects further: "Select what it depends on", "Select what depends on it"
 and "Select its lineage", at every level. Ctrl-click (Cmd-click on a Mac)
 adds a target to the selection, and Shift-drag selects those in a box.
+Dragging one of the selected targets moves them all.
 
 A click on a status in the legend selects every target with it, say all
 the outdated ones. A selection gets a toolbar of its own, to Run or
@@ -55,11 +56,20 @@ Invalidate the group.
 
 - **`tar_map()` families**: each gets a labelled box on the canvas, and its
   button folds the family into one node that takes the family's edges and
-  its worst status. The same button unfolds it.
+  its worst status. The same button unfolds it. To fold several at once,
+  select a target of each: the selection's toolbar has Fold and Unfold, and
+  its right-click menu "Fold their families" and "Unfold their families".
 - **Patterns** are one node; their toolbar's Branches button unfolds the
   branches under it, failing ones first, up to 50.
 - **Functions and globals** are off by default; the switch in the sidebar
   draws them.
+
+A folded family leaves its targets' room empty. Tidy vertically or Tidy
+horizontally then lays out the graph as shown: each folded family takes
+one node's room, and its hidden targets move with it. After an unfold,
+Tidy again to spread them out.
+
+<img src="https://raw.githubusercontent.com/Athospd/targetsboard/media/demo/articles/large-graph-fold.gif" alt="Three tar_map() families; a target of two of them is selected and Fold in their toolbar folds both, leaving gaps; Tidy horizontally closes the gaps. Then the right-click menu's Unfold their families brings their targets back, and Tidy spreads them out again" width="100%">
 
 ## Draw only part of the graph
 
