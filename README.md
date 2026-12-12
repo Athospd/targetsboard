@@ -41,6 +41,12 @@ function reference and the changelog.
 (PDF)](https://github.com/Athospd/targetsboard/blob/main/dev/cheatsheet/targetsboard-cheatsheet.pdf)**:
 the whole board on two pages.
 
+**[Reading](https://athospd.github.io/pipeline-driven-analysis/)**:
+*Pipeline-driven data analysis in the AI era*, by Athos Petri Damiani,
+the board’s author: why pipeline-driven analysis, not notebooks, keeps
+the work under human control when AI writes the code, with the examples
+in R and the board in the workflow.
+
 **Early stage.** Help, support and ideas are welcome!
 
 ## Installation
