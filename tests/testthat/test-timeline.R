@@ -100,3 +100,12 @@ test_that("a real run: its targets in order, its start from tar_process()", {
   expect_equal(bars$name, tl$bars$name)
   expect_equal(attr(bars, "outside"), tl$outside)
 })
+
+test_that("a branch whose pattern hasn't finished keeps its own name, not [NA] (#657)", {
+  meta <- timeline_meta(c("p_a", "p_b"), end = c(2, 3), seconds = c(1, 1), type = "branch", parent = "p")
+  rows <- data.frame(name = c("p_a", "p_b"), parent = "p")
+  expect_equal(timeline_labels(rows, meta), c("p_a", "p_b"))
+  meta <- rbind(meta, timeline_meta("p", end = 3, seconds = 0, type = "pattern"))
+  meta$children[[3]] <- c("p_a", "p_b")
+  expect_equal(timeline_labels(rows, meta), c("p [1]", "p [2]"))
+})

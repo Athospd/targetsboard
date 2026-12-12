@@ -1,5 +1,8 @@
 # targetsboard (development version)
 
+* During a run, the Timeline labels a branch whose pattern hasn't finished
+  by its own name instead of `pattern [NA]` (#657).
+
 * A selection folds or unfolds its `tar_map()` families at once: "Fold" and
   "Unfold" in its toolbar, "Fold their families" and "Unfold their families"
   in its menu (#661). Shift + drag selects a box of targets, Ctrl/Cmd + click
