@@ -125,14 +125,14 @@ test_that("a folded family's node acts on all its targets, two folded families a
   # One folded node, clicked: its toolbar is its 3 targets'.
   app$click(selector = ".react-flow__node[data-id='fit_a']")
   app$wait_for_js("document.querySelector('.tb-group-toolbar') !== null")
-  expect_equal(app$get_js(toolbar), "Run 3,Invalidate 3")
+  expect_equal(app$get_js(toolbar), "Run 3,Invalidate 3,Unfold")
   app$click(selector = ".tb-group-toolbar [data-action='run']")
   expect_equal(sort(unlist(app$get_js("window.tbSent[0].nodes"))), c("fit_a", "fit_b", "fit_c"))
 
   # Two folded nodes selected: 3 and 2, 5 targets, in the toolbar and the menu.
   send_widget_message(app, "targetsboard:command",
                       list(id = "board-graph-flow", command = "select", nodes = c("fit_a", "x_1")))
-  app$wait_for_js(sprintf("document.querySelector('.tb-group-toolbar') !== null && (%s) === 'Run 5,Invalidate 5'", toolbar))
+  app$wait_for_js(sprintf("document.querySelector('.tb-group-toolbar') !== null && (%s) === 'Run 5,Invalidate 5,Unfold'", toolbar))
   app$click(selector = ".tb-group-toolbar [data-action='invalidate']")
   expect_equal(sort(unlist(app$get_js("window.tbSent[1].nodes"))), c("fit_a", "fit_b", "fit_c", "x_1", "x_2"))
   mouse_event(app, "x_1", "contextmenu")
@@ -211,4 +211,58 @@ test_that("a family box takes in its target's toolbar, so the header and fold bu
   app$wait_for_js("document.querySelector('.tb-group-toolbar') !== null")
   app$wait_for_js(inside, timeout = 5000)
   expect_false(app$get_js(overlaps))
+})
+
+test_that("a selection folds and unfolds its families at once, and Tidy packs the folded graph (#661, #662)", {
+  skip_if_not_installed("tarchetypes")
+  dir <- local_pipeline()
+  writeLines(c(
+    "library(targets)",
+    "library(tarchetypes)",
+    "mapped <- tar_map(values = list(k = c('a', 'b', 'c', 'd')), tar_target(fit, paste(data, k)))",
+    "other <- tar_map(values = list(j = 1:3), tar_target(x, j))",
+    "list(tar_target(data, 1), mapped, other, tar_combine(all, mapped))"
+  ), file.path(dir, "_targets.R"))
+  app <- local_board_app(dir, "foldselection")
+  app$wait_for_js(sprintf("%s !== null && %s !== null", node_js("fit_d"), node_js("x_3")), timeout = 30000)
+  toolbar <- "Array.from(document.querySelectorAll('.tb-group-toolbar button')).map(b => b.innerText.trim()).join(',')"
+  # The height the shown targets take, from the reported layout.
+  span <- function(ids) {
+    y <- vapply(ids, function(id) app$get_value(input = "board-graph-flow_layout")$positions[[id]]$y, numeric(1))
+    max(y) - min(y)
+  }
+  # Tidy vertically, then horizontally, each waiting for its new layout.
+  tidy <- function() {
+    for (b in 1:2) {
+      before <- app$get_value(input = "board-graph-flow_layout")
+      app$click(selector = sprintf(".tb-layout-buttons:not(.tb-nudge-buttons) button:nth-child(%d)", b))
+      app$wait_for_value(input = "board-graph-flow_layout", ignore = list(before))
+    }
+  }
+
+  # One of each family selected: Fold, nothing to unfold yet.
+  send_widget_message(app, "targetsboard:command",
+                      list(id = "board-graph-flow", command = "select", nodes = c("fit_a", "x_1")))
+  app$wait_for_js(sprintf("(%s) === 'Run 2,Invalidate 2,Fold'", toolbar))
+  app$click(selector = ".tb-group-toolbar [data-action='fold_families']")
+  app$wait_for_js(sprintf("%s === null && %s === null", node_js("fit_b"), node_js("x_2")), timeout = 20000)
+  expect_equal(app$get_js("document.querySelectorAll('.tb-family-folded').length"), 2)
+
+  # Tidy now lays out what is shown: the folded nodes no longer keep their
+  # families' room.
+  tidy()
+  shown <- c("data", "fit_a", "x_1", "all")
+  folded_span <- span(shown)
+
+  # And back: the menu unfolds both, and a Tidy spreads them again.
+  send_widget_message(app, "targetsboard:command",
+                      list(id = "board-graph-flow", command = "select", nodes = c("fit_a", "x_1")))
+  mouse_event(app, "x_1", "contextmenu")
+  app$wait_for_js("document.querySelector('.tb-node-menu [data-action=unfold_families]') !== null")
+  expect_no_match(app$get_text(".tb-node-menu"), "Fold their families", fixed = TRUE)
+  app$click(selector = ".tb-node-menu [data-action='unfold_families']")
+  app$wait_for_js(sprintf("%s !== null && %s !== null", node_js("fit_b"), node_js("x_2")), timeout = 20000)
+  app$wait_for_js("document.querySelectorAll('.tb-family-folded').length === 0")
+  tidy()
+  expect_gt(span(shown), folded_span)
 })

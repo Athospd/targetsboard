@@ -15,6 +15,10 @@ app_ui <- function(metadata, script = config_get("script"), layout = NULL,
                    scripts = NULL) {
   shiny::tagList(
     add_external_resources(),
+    # Shiny 1.16 turns busy indicators on by default: the pollers keep the
+    # server busy, so the bar would pulse for good and spinners resize the
+    # page after the canvas is fitted. The board shows its own states.
+    shiny::useBusyIndicators(spinners = FALSE, pulse = FALSE),
     # Which process serves the page: tar_board() waits for its own board,
     # not an older one still answering on the port (#465).
     tags$head(

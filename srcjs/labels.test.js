@@ -1,6 +1,8 @@
 // Small pure helpers: families, action labels, target kinds.
 import { describe, expect, it } from 'vitest';
-import { familyOf, foldFamilies, familyBoxes, foldedMembers, standIns, expandFolded } from './FamilyBoxes';
+import {
+  familyOf, foldFamilies, familyBoxes, foldedMembers, standIns, expandFolded, FOLD_ACTIONS, foldActionsOn,
+} from './FamilyBoxes';
 import { groupLabel, actionLabel, targetIds } from './NodeActions';
 import { nodeFormat, targetKind } from './TypeIcon';
 
@@ -164,5 +166,24 @@ describe('nodeFormat', () => {
     expect(nodeFormat('stem', 'stan:draws:fst_tbl')).toBe('fst_tbl');
     expect(nodeFormat('stem', 'stan:model:file')).toBe('file');
     expect(nodeFormat('stem', 'stan:batch:rds')).toBe('rds');
+  });
+});
+
+describe('folding a selection (#661)', () => {
+  const n = (id, family) => ({ id, data: family ? { family } : {} });
+  const actions = [{ id: 'run' }, { id: 'fold_families' }, { id: 'unfold_families' }];
+  const ids = (list) => list.map((a) => a.id);
+
+  it('offers Fold for an open family, Unfold for a folded one, neither without families', () => {
+    const picked = [n('a1', 'a'), n('b1', 'b'), n('x')];
+    expect(ids(foldActionsOn(actions, picked, new Set()))).toEqual(['run', 'fold_families']);
+    expect(ids(foldActionsOn(actions, picked, new Set(['a'])))).toEqual(['run', 'fold_families', 'unfold_families']);
+    expect(ids(foldActionsOn(actions, picked, new Set(['a', 'b'])))).toEqual(['run', 'unfold_families']);
+    expect(ids(foldActionsOn(actions, [n('x')], new Set(['a'])))).toEqual(['run']);
+  });
+
+  it('folds or unfolds the families of a selection, leaving the others', () => {
+    expect([...FOLD_ACTIONS.fold_families(new Set(['c']), new Set(['a', 'b']))].sort()).toEqual(['a', 'b', 'c']);
+    expect([...FOLD_ACTIONS.unfold_families(new Set(['a', 'c']), new Set(['a', 'b']))]).toEqual(['c']);
   });
 });

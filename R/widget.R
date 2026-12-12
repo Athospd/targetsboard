@@ -384,8 +384,10 @@ update_targetsboard_options <- function(session, inputId, ...) {
 #'   a selected group of two or more targets, as `node_actions` and
 #'   `toolbar_actions`; `{n}` in a label is the number of targets. `copy_name`
 #'   copies their names as an R vector, `c("a", "b")`, and the selection
-#'   actions start from all of them. Empty, the default: no menu or toolbar for
-#'   a group.
+#'   actions start from all of them. `fold_families` and `unfold_families`,
+#'   also the widget's own, fold or unfold the `tar_map()` families of the
+#'   selected targets at once; each shows only when it would change one.
+#'   Empty, the default: no menu or toolbar for a group.
 #' @param download_image Add a button to the zoom controls (shown with
 #'   `controls`) that downloads an image of the whole graph, as PNG.
 #' @return A list of options for [targetsboard()].

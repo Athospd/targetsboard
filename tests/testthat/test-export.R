@@ -26,7 +26,9 @@ local_export_pipeline <- function(.env = parent.frame()) {
     "    dir.create('out', showWarnings = FALSE)",
     "    grDevices::png('out/chart.png', width = 100, height = 100); graphics::par(mar = c(0, 0, 0, 0)); graphics::plot(1:3, axes = FALSE); grDevices::dev.off()",
     "    utils::write.csv(data, 'out/table.csv', row.names = FALSE)",
-    "    writeLines('<html><body><h1>My report</h1></body></html>', 'out/report.html')",
+    "    dir.create('out/report_files', showWarnings = FALSE)",
+    "    writeLines('.tb-report-title { color: rgb(1, 2, 3); }', 'out/report_files/style.css')",
+    "    writeLines('<html><head><link rel=\"stylesheet\" href=\"report_files/style.css\"></head><body><h1 class=\"tb-report-title\">My report</h1></body></html>', 'out/report.html')",
     "    writeLines(c('line one', 'line two'), 'out/notes.txt')",
     "    writeBin(as.raw(rep(1, 5000)), 'out/big.bin')",
     "    c('out/chart.png', 'out/table.csv', 'out/report.html', 'out/notes.txt', 'out/big.bin')",
@@ -76,7 +78,9 @@ test_that("a file target's files are in the page, each as the board shows it, wi
   local_export_state(max_total = 1e7)
   html <- as.character(export_panel("outputs", "_targets", max_bytes = 4000))
   expect_match(html, '<img class="tb-preview-image" src="data:image/png;base64,', fixed = TRUE)
-  expect_match(html, 'srcdoc="&lt;html&gt;&lt;body&gt;&lt;h1&gt;My report', fixed = TRUE) # the report itself
+  expect_match(html, 'srcdoc="&lt;html&gt;&lt;head&gt;&lt;link', fixed = TRUE) # the report itself
+  expect_match(html, "data:text/css;base64,", fixed = TRUE) # its stylesheet, inlined
+  expect_no_match(html, "report_files/style.css", fixed = TRUE)
   expect_match(html, "line two", fixed = TRUE)
   expect_match(html, "out/table.csv", fixed = TRUE)
   expect_match(html, "Not included: 5 kB is over the export.s 4 kB") # big.bin
@@ -91,6 +95,57 @@ test_that("a file target's files are in the page, each as the board shows it, wi
   html <- as.character(export_panel("outputs", "_targets", max_bytes = 1e7))
   expect_match(html, "3 more files, not included", fixed = TRUE)
   expect_no_match(html, "line two", fixed = TRUE)
+})
+
+test_that("an HTML report's styles, scripts and images are inlined in the page", {
+  dir <- withr::local_tempdir()
+  withr::local_dir(dir)
+  dir.create("report_files")
+  writeLines(c(
+    "body { color: rgb(1, 2, 3); }",
+    "@font-face { src: url('icon.woff2'); }",
+    ".tb-report-note { border-left: 4px solid red; }"
+  ), "report_files/style.css")
+  writeBin(as.raw(1:16), "report_files/icon.woff2")
+  writeLines("window.reportRan = true;", "report_files/app.js")
+  writeLines(c(
+    'import * as tabsets from "./tabsets.js";',
+    "window.moduleRan = true;"
+  ), "report_files/mod.js")
+  writeLines("export function init() {}", "report_files/tabsets.js")
+  writeBin(as.raw(1:16), "report_files/pic.png")
+  writeLines(c(
+    "<html><head>",
+    '<link rel="stylesheet" href="report_files/style.css">',
+    '<script src="report_files/app.js"></script>',
+    '<script src="report_files/mod.js" type="module"></script>',
+    '<script src="https://cdn.example.com/x.js"></script>',
+    "</head><body>",
+    "<h1>Report</h1>",
+    '<img src="report_files/pic.png" alt="A chart">',
+    "</body></html>"
+  ), "report.html")
+  html <- inline_html_report("report.html")
+  expect_match(html, "data:text/css;base64,", fixed = TRUE)
+  expect_match(html, "data:application/javascript;base64,", fixed = TRUE)
+  expect_match(html, "data:image/png;base64,", fixed = TRUE)
+  expect_no_match(html, "report_files/", fixed = TRUE)
+  # A module's own import is a data URI too, inside the module's data URI.
+  uris <- regmatches(html, gregexpr('data:application/javascript;base64,[^"]+', html))[[1]]
+  js <- vapply(uris, function(uri) {
+    rawToChar(jsonlite::base64_dec(sub("^data:application/javascript;base64,", "", uri)))
+  }, character(1))
+  module <- js[grepl("window.moduleRan", js, fixed = TRUE)]
+  expect_length(module, 1)
+  expect_match(module, 'from "data:application/javascript;base64,', fixed = TRUE)
+  expect_no_match(module, "./tabsets.js", fixed = TRUE)
+  # A URL that isn't a file there stays as it is.
+  expect_match(html, 'src="https://cdn.example.com/x.js"', fixed = TRUE)
+  # The stylesheet's rule, and its font, are in its data URI.
+  css <- sub('^.*data:text/css;base64,([^"]+)".*$', "\\1", html)
+  css <- rawToChar(jsonlite::base64_dec(css))
+  expect_match(css, "border-left: 4px solid red", fixed = TRUE)
+  expect_match(css, "data:font/woff2;base64,", fixed = TRUE)
 })
 
 test_that("tar_board_export() writes one page: the graph, the panels, and says what went in", {

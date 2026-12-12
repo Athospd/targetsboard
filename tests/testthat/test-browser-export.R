@@ -81,3 +81,46 @@ test_that("a problem in the page's run header shows its target (#634)", {
   for (i in 1:30) if (isTRUE(js(shown))) break else Sys.sleep(0.1)
   expect_true(js(shown))
 })
+
+test_that("an exported page styles a file target's HTML report", {
+  skip_on_cran()
+  skip_if_not_installed("chromote")
+  skip_if(is.null(chromote::find_chrome()), "Chrome not found")
+  dir <- withr::local_tempdir()
+  writeLines(c(
+    "library(targets)",
+    "list(tar_target(report, {",
+    "  dir.create('report_files', showWarnings = FALSE)",
+    "  writeLines('body { background-color: rgb(1, 2, 3); }', 'report_files/style.css')",
+    "  writeLines('<html><head><link rel=\"stylesheet\" href=\"report_files/style.css\"></head><body><h1>A report</h1></body></html>', 'report.html')",
+    "  'report.html'",
+    "}, format = 'file'))"
+  ), file.path(dir, "_targets.R"))
+  withr::local_dir(dir)
+  targets::tar_make(reporter = "silent")
+  suppressMessages(tar_board_export("board.html", callr_function = NULL))
+  b <- chromote::ChromoteSession$new()
+  withr::defer(b$close())
+  loaded <- b$Page$loadEventFired(wait_ = FALSE)
+  b$Page$navigate(paste0("file:///", normalizePath("board.html", winslash = "/")), wait_ = FALSE)
+  b$wait_for(loaded)
+  js <- function(code) b$Runtime$evaluate(code)$result$value
+  js("window.dispatchEvent(new CustomEvent('targetsboard:focus', {detail: {node: 'report'}}))")
+  frame <- paste(
+    "(() => {",
+    "  const f = document.querySelector('iframe.tb-preview-document');",
+    "  if (!f || !f.contentDocument) return null;",
+    "  const d = f.contentDocument;",
+    "  return JSON.stringify({",
+    "    sheets: d.styleSheets.length,",
+    "    background: getComputedStyle(d.body).backgroundColor",
+    "  });",
+    "})()"
+  )
+  styles <- NULL
+  for (i in 1:50) if (!is.null(styles <- js(frame))) break else Sys.sleep(0.1)
+  expect_false(is.null(styles))
+  styles <- jsonlite::fromJSON(styles)
+  expect_gt(styles$sheets, 0)
+  expect_equal(styles$background, "rgb(1, 2, 3)") # its own stylesheet, inlined
+})

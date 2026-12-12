@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layoutGraph, nudgeNodes, NUDGE_SHARE, SIBLING_GAP } from './layout';
+import { layoutFolded, layoutGraph, nudgeNodes, NUDGE_SHARE, SIBLING_GAP } from './layout';
 
 const size = { width: 100, height: 40 };
 const node = (id, data = {}) => ({ id, data, measured: size });
@@ -165,5 +165,28 @@ describe('nudgeNodes (#550)', () => {
     const out = nudgeNodes(pair, ['a'], 'x', () => 1);
     expect(out[0].position.x).toBe(0);
     expect(overlap(out)).toBe(false);
+  });
+});
+
+describe('layoutFolded', () => {
+  // A family of three in a column, beside a lone target, all feeding c.
+  const fam = (id) => ({ ...node(id, { family: 'f' }), position: { x: 0, y: 0 } });
+  const nodes = [fam('f1'), fam('f2'), fam('f3'), node('a'), node('c')];
+  const edges = ['f1', 'f2', 'f3', 'a'].map((s) => ({ id: `${s}-c`, source: s, target: 'c' }));
+  const pos = (out, id) => out.find((n) => n.id === id).position;
+
+  it('lays out as layoutGraph with nothing folded', () => {
+    expect(layoutFolded(nodes, edges, new Set())).toEqual(layoutGraph(nodes, edges).nodes);
+  });
+
+  it('gives a folded family the room of one target, its hidden targets moving with it (#662)', () => {
+    const laid = layoutGraph(nodes, edges).nodes;
+    const out = layoutFolded(laid, edges, new Set(['f']));
+    // Two in the first column now, the folded node and a: one gap apart.
+    expect(Math.abs(pos(out, 'f1').y - pos(out, 'a').y)).toBe(size.height + SIBLING_GAP);
+    // f2 and f3 keep where they were from f1.
+    const shift = pos(out, 'f1').y - pos(laid, 'f1').y;
+    expect(pos(out, 'f2').y - pos(laid, 'f2').y).toBe(shift);
+    expect(pos(out, 'f3').y - pos(laid, 'f3').y).toBe(shift);
   });
 });
