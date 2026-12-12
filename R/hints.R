@@ -112,18 +112,22 @@ performance_hints <- function(meta, manifest = NULL, crew = FALSE) {
 #'   dialog lists the whole pipeline's); without, the hints fold under one
 #'   "Hints (n)" for a target's Settings tab.
 #' @param input_id The input a hint's "Don't show this hint" sends
-#'   `list(hide = "<name>:<rule>")` to, and "Show" `list(show = TRUE)`; NULL
-#'   for neither.
+#'   `list(hide = "<name>:<rule>")` to, "Don't show this kind"
+#'   `list(hide = "*:<rule>")` (#663), and "Show" `list(show = TRUE)`; NULL
+#'   for none. In the pipeline's list, a rule with several hints folds them
+#'   under one header, each named by its target.
 #' @noRd
 hints_ui <- function(hints, names = FALSE, input_id = NULL) {
   if (is.null(hints) || !nrow(hints)) return(NULL)
   hidden <- if ("hidden" %in% names(hints)) hints$hidden else rep(FALSE, nrow(hints))
   shown <- hints[!hidden, , drop = FALSE]
+  n_rule <- table(shown$rule)[shown$rule]
+  grouped <- names & n_rule > 1
   folds <- lapply(seq_len(nrow(shown)), function(i) {
     fold(
       shiny::tagList(
         if (names) shiny::tags$code(class = "me-1", shown$name[[i]]),
-        hint_titles[[shown$rule[[i]]]]
+        if (!grouped[[i]]) hint_titles[[shown$rule[[i]]]]
       ),
       class = "tb-hint",
       shiny::tags$p(shown$why[[i]]),
@@ -137,12 +141,25 @@ hints_ui <- function(hints, names = FALSE, input_id = NULL) {
           shiny::icon("book")
         ),
         if (!is.null(input_id)) {
-          shiny::tags$a(href = "#", class = "tb-hint-hide", "Don't show this hint") |>
-            send_on_click(input_id, list(hide = hint_key(shown[i, ])))
+          shiny::tagList(
+            shiny::tags$a(href = "#", class = "tb-hint-hide", "Don't show this hint") |>
+              send_on_click(input_id, list(hide = hint_key(shown[i, ]))),
+            shiny::tags$a(href = "#", class = "tb-hint-hide tb-hint-hide-kind", "Don't show this kind") |>
+              send_on_click(input_id, list(hide = paste0("*:", shown$rule[[i]])))
+          )
         }
       )
     )
   })
+  # One fold per rule with several hints, where its first hint was (#663).
+  for (rule in unique(shown$rule[grouped])) {
+    at <- which(shown$rule == rule)
+    folds[[at[[1]]]] <- fold(
+      sprintf("%s (%d)", hint_titles[[rule]], length(at)),
+      folds[at], class = "tb-hint-group"
+    )
+    folds[at[-1]] <- list(NULL)
+  }
   more <- if (sum(hidden) && !is.null(input_id)) {
     shiny::tags$p(
       class = "tb-hints-hidden small text-muted",
@@ -169,7 +186,8 @@ manual_section <- function(url) {
   paste0(toupper(substring(anchor, 1, 1)), substring(anchor, 2))
 }
 
-#' Hidden hints (#489): a target and rule, remembered in the board's
+#' Hidden hints (#489): a target and rule, or `*:rule` for every target
+#' (#663), remembered in the board's
 #' settings beside its layout, `{"hidden_hints": ["big:format"]}`
 #' @noRd
 hint_key <- function(hints) paste(hints$name, hints$rule, sep = ":")
@@ -186,7 +204,7 @@ write_hidden_hints <- function(keys, path = board_settings_path()) {
 
 mark_hidden <- function(hints, hidden = character()) {
   if (is.null(hints)) return(NULL)
-  hints$hidden <- hint_key(hints) %in% hidden
+  hints$hidden <- hint_key(hints) %in% hidden | paste0("*:", hints$rule) %in% hidden
   hints
 }
 

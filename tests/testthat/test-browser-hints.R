@@ -25,7 +25,7 @@ test_that("the hints open closed, and a hidden one stays hidden until shown", {
   expect_match(app$get_js("document.querySelector('.modal .tb-hint-manual').title"), "External files", fixed = TRUE)
 
   # Hidden: gone from the dialog and the button, remembered in the store.
-  app$click(selector = ".modal .tb-hint-hide")
+  app$click(selector = ".modal .tb-hint-hide:not(.tb-hint-hide-kind)")
   app$wait_for_js("document.querySelector('.modal .tb-hint') === null && document.querySelector('.modal .tb-hints-hidden') !== null", timeout = 10000)
   app$wait_for_js(paste0("/1 hidden hint/.test(", button, ".innerText)"), timeout = 10000)
   expect_equal(read_hidden_hints(file.path(dir, "_targets", "user", "targetsboard_settings.json")), "report:relative")
@@ -35,6 +35,12 @@ test_that("the hints open closed, and a hidden one stays hidden until shown", {
   app$wait_for_js("document.querySelector('.modal .tb-hint') !== null", timeout = 10000)
   app$wait_for_js(paste0("/^\\s*1 hint\\s*$/.test(", button, ".innerText)"), timeout = 10000)
   expect_equal(read_hidden_hints(file.path(dir, "_targets", "user", "targetsboard_settings.json")), character())
+
+  # The whole kind hidden at once (#663).
+  app$click(selector = ".modal .tb-hint > summary")
+  app$click(selector = ".modal .tb-hint-hide-kind")
+  app$wait_for_js("document.querySelector('.modal .tb-hint') === null", timeout = 10000)
+  expect_equal(read_hidden_hints(file.path(dir, "_targets", "user", "targetsboard_settings.json")), "*:relative")
 })
 
 test_that("options(targetsboard.hints = FALSE) turns the hints off", {

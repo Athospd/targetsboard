@@ -6,6 +6,13 @@
   adds one, and dragging one moves them all.
 * Tidy lays out the graph as shown: a folded family takes one target's room,
   not the gaps its targets left, and its hidden targets move with it (#662).
+* The board turns off Shiny 1.16's busy indicators, now on by default: its
+  pollers kept the busy bar pulsing, and output spinners resized the page
+  after the graph was fitted.
+
+* Hints: "Don't show this kind" hides a rule for every target at once, and
+  in the pipeline's hints several hints of one rule fold under it, each by
+  its target (#663).
 
 ## Sharing
 
