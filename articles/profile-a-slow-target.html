@@ -204,7 +204,12 @@ advice</a> applied to your targets’ last builds, each with why in
 numbers and the code to copy. A large value stored as rds, a pattern of
 many quick branches, or a quick target sent to a worker are some. They
 are under each target’s Settings too, and in
-<code>tar_board_state()$hints</code>. “Don’t show this hint” hides one;
+<code>tar_board_state()$hints</code>.</p>
+<p>When one piece of advice fits many targets, the run summary’s list
+folds them under it, as “Stores absolute paths (24)”, each named by its
+target. Open a hint to read it: “Don’t show this hint” hides it for that
+target, “Don’t show this kind” hides that advice for every target.
+“<em>n</em> hidden · Show” brings them back, and
 <code>options(targetsboard.hints = FALSE)</code> turns them all off.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

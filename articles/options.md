@@ -22,7 +22,7 @@ targetsboard::tar_board()
 | `targetsboard.confirm_nodes` | `500` | Load asks before drawing a script with more targets than this, which can use up the browser’s memory ([Finding your way in a large graph](https://athospd.github.io/targetsboard/articles/large-graph.md)). |
 | `targetsboard.workers` | the `plan()`’s literal `workers =`, else 1 | The workers of a run through `tar_make_future()` or `tar_make_clustermq()`, which the board uses when the script sets up future or clustermq. |
 | `targetsboard.profile` | `FALSE` | `TRUE` turns on profiling from the start: the Value pane’s Debug section re-runs a target once under profvis and opens its flame graph. Otherwise a switch there turns it on for the session. |
-| `targetsboard.hints` | `TRUE` | `FALSE` turns off the performance hints: the run summary’s Hints button and the Hints section of a target’s Settings. One hint at a time hides with its “Don’t show this hint”. |
+| `targetsboard.hints` | `TRUE` | `FALSE` turns off the performance hints: the run summary’s Hints button and the Hints section of a target’s Settings. A hint hides with its “Don’t show this hint”, or with every hint of its kind with “Don’t show this kind”. |
 
 ## The switches’ start values
 
