@@ -11,6 +11,8 @@ assets. Nothing here is built or installed.
   `inst/app/www/favicon.png`, `dev/logo/*.png`) with headless Chrome.
 - `dev/logo/concepts/`: the 25 concepts and the hex variants (#105).
 - `dev/logo/old-hex/`: the hex before the Pulse, and its scripts.
+- `dev/infographic/`: "The targets workflow", a one-page explainer of the
+  R script → {targets} → {targetsboard} stack, with its HTML source.
 
 To change the brand: check out main, copy `dev/logo/` from this branch into
 it (`git checkout logo-concepts -- dev/logo`), run both scripts from the
