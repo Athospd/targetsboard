@@ -385,6 +385,9 @@ tag_attr <- function(tag, name) {
 # report's folder, with a stylesheet's and a module's url()s and
 # import specifiers inlined. NULL if it isn't a file there.
 report_url_data_uri <- function(url, dir, seen = character()) {
+  # data:, https:, //host and #fragment are never a file there; a data URI can
+  # be a megabyte, and URLdecode() is slow on long strings (#672).
+  if (grepl("^([a-z][a-z0-9+.-]*:|//|#)", url, ignore.case = TRUE)) return(NULL)
   path <- file.path(dir, utils::URLdecode(sub("[?#].*$", "", url)))
   if (!file.exists(path)) return(NULL)
   if (grepl("\\.css$", url, ignore.case = TRUE)) {
