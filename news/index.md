@@ -28,6 +28,10 @@
 
 ### Sharing
 
+- Exporting a self-contained HTML report is fast again: its `data:`
+  URIs, some a megabyte long, are left as they are instead of being
+  decoded as paths. One Quarto report took minutes
+  ([\#672](https://github.com/Athospd/targetsboard/issues/672)).
 - An exported page
   ([`tar_board_export()`](https://athospd.github.io/targetsboard/reference/tar_board_export.md))
   shows an HTML report as the board does, with its own styles: the
