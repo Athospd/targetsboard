@@ -13,6 +13,7 @@ tar_board_export(
   max_total = 5e+07,
   self_contained = TRUE,
   values = TRUE,
+  targets_only = TRUE,
   callr_function = callr::r
 )
 }
@@ -37,6 +38,10 @@ of its scripts and styles beside it, \verb{<file>_files}.}
 \item{values}{\code{FALSE} leaves every value and file out: the page keeps
 the graph, the run, and each target's facts, command and error, and is
 safe to publish where the data couldn't be.}
+
+\item{targets_only}{\code{FALSE} draws the functions and globals the targets
+use too, each with its code, as \code{\link[targets:tar_visnetwork]{targets::tar_visnetwork()}} does. Code
+isn't data: it goes in with \code{values = FALSE} too.}
 
 \item{callr_function}{How to read the values: \code{callr::r}, the default,
 in a new R process, as \code{\link[targets:tar_make]{targets::tar_make()}} does; \code{NULL} in this
@@ -70,6 +75,12 @@ shows its files, each as the board does: images, PDFs, HTML reports,
 tables and text, in the page. An HTML report keeps its own look: the
 stylesheets, scripts and images beside it (a Quarto report's
 \verb{<name>_files/} or \verb{site_libs/} folder) go into the page too.
+
+With \code{targets_only = FALSE}, the graph also draws the functions and
+globals the targets use, as the board's "Functions and globals" switch
+does, and a click on one shows the board's pane: a function's code as
+written, with its file and line; a global's definition and the targets
+that use it. Not a global's value: the page never runs the script.
 }
 \examples{
 \donttest{
