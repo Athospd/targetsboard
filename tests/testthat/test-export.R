@@ -217,3 +217,22 @@ test_that("targets_only = FALSE draws functions and globals, each with its code 
   html <- paste(readLines("code.html", warn = FALSE), collapse = "\n")
   expect_match(html, "the logic a reader wants", fixed = TRUE)
 })
+                             
+test_that("a report's data: and remote URLs are left as they are, without decoding them (#672)", {
+  dir <- withr::local_tempdir()
+  # A self-contained Quarto report carries its assets as data URIs, some long.
+  long <- paste0("data:application/javascript;base64,", strrep("QUFB", 75000))
+  writeLines(c(
+    "<html><head>",
+    sprintf('<script src="%s"></script>', long),
+    '<link rel="stylesheet" href="https://example.com/a.css">',
+    '<img src="//example.com/b.png"><a href="#top"></a>',
+    "</head><body>report</body></html>"
+  ), file.path(dir, "report.html"))
+  took <- system.time(html <- inline_html_report(file.path(dir, "report.html")))[["elapsed"]]
+  expect_match(html, long, fixed = TRUE)
+  expect_match(html, "https://example.com/a.css", fixed = TRUE)
+  expect_match(html, "//example.com/b.png", fixed = TRUE)
+  # URLdecode() on a 300,000-character URI took ~40 s.
+  expect_lt(took, 5)
+})

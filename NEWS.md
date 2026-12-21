@@ -24,6 +24,9 @@
   on one shows the board's pane: a function's code as written, with its file
   and line; a global's definition and the targets that use it (#670). Code
   isn't data, so it goes in with `values = FALSE` too.
+* Exporting a self-contained HTML report is fast again: its `data:` URIs,
+  some a megabyte long, are left as they are instead of being decoded as
+  paths. One Quarto report took minutes (#672).
 * An exported page (`tar_board_export()`) shows an HTML report as the board
   does, with its own styles: the stylesheets, scripts and images that Quarto
   leaves beside the report, in its `*_files/` or `site_libs/` folder, are
