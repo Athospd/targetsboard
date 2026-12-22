@@ -19,6 +19,7 @@ tar_board_export(
   max_total = 5e+07,
   self_contained = TRUE,
   values = TRUE,
+  targets_only = TRUE,
   callr_function = callr::r
 )
 ```
@@ -61,6 +62,13 @@ tar_board_export(
   run, and each target's facts, command and error, and is safe to
   publish where the data couldn't be.
 
+- targets_only:
+
+  `FALSE` draws the functions and globals the targets use too, each with
+  its code, as
+  [`targets::tar_visnetwork()`](https://docs.ropensci.org/targets/reference/tar_visnetwork.html)
+  does. Code isn't data: it goes in with `values = FALSE` too.
+
 - callr_function:
 
   How to read the values:
@@ -94,6 +102,12 @@ PDFs, HTML reports, tables and text, in the page. An HTML report keeps
 its own look: the stylesheets, scripts and images beside it (a Quarto
 report's `<name>_files/` or `site_libs/` folder) go into the page too.
 
+With `targets_only = FALSE`, the graph also draws the functions and
+globals the targets use, as the board's "Functions and globals" switch
+does, and a click on one shows the board's pane: a function's code as
+written, with its file and line; a global's definition and the targets
+that use it. Not a global's value: the page never runs the script.
+
 ## Examples
 
 ``` r
@@ -107,6 +121,6 @@ targets::tar_dir({
   targets::tar_make(reporter = "silent")
   tar_board_export(tempfile(fileext = ".html"))
 })
-#> /tmp/RtmppDfgb7/file1b8a1ffe03c4.html holds the values of 2 targets: x and y. Share it as you would that data.
+#> /tmp/Rtmp4ytr1c/file1c6f406ab3e3.html holds the values of 2 targets: x and y. Share it as you would that data.
 # }
 ```
