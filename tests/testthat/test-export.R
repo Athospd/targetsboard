@@ -181,6 +181,43 @@ test_that("tar_board_export() writes one page: the graph, the panels, and says w
   expect_true(dir.exists("split_files"))
 })
 
+test_that("targets_only = FALSE draws functions and globals, each with its code as the board shows it (#670)", {
+  dir <- local_pipeline()
+  writeLines(c(
+    "library(targets)",
+    "scale_by <- 3",
+    "triple <- function(x) {",
+    "  x * scale_by # the logic a reader wants",
+    "}",
+    "list(tar_target(data, 1:3), tar_target(tripled, triple(data)))"
+  ), file.path(dir, "_targets.R"))
+  withr::local_dir(dir)
+  targets::tar_make(reporter = "silent")
+
+  # The default: targets only, as before.
+  suppressMessages(tar_board_export("targets.html", callr_function = NULL))
+  html <- paste(readLines("targets.html", warn = FALSE), collapse = "\n")
+  expect_no_match(html, 'data-tb-export-target="triple"', fixed = TRUE)
+
+  expect_message(
+    tar_board_export("all.html", targets_only = FALSE, callr_function = NULL),
+    "and the code of the functions and globals they use"
+  )
+  html <- paste(readLines("all.html", warn = FALSE), collapse = "\n")
+  expect_match(html, 'data-tb-export-target="triple"', fixed = TRUE)
+  expect_match(html, "the logic a reader wants", fixed = TRUE) # as written
+  expect_match(html, "_targets.R:3", fixed = TRUE) # where
+  expect_match(html, 'data-tb-export-target="scale_by"', fixed = TRUE)
+  expect_match(html, 'data-global="scale_by"', fixed = TRUE)
+  expect_match(html, "Used by", fixed = TRUE)
+  expect_match(html, 'data-tb-export-target="tripled"', fixed = TRUE) # targets keep their panes
+
+  # Code isn't data: it's there without the values too.
+  suppressMessages(tar_board_export("code.html", targets_only = FALSE, values = FALSE, callr_function = NULL))
+  html <- paste(readLines("code.html", warn = FALSE), collapse = "\n")
+  expect_match(html, "the logic a reader wants", fixed = TRUE)
+})
+                             
 test_that("a report's data: and remote URLs are left as they are, without decoding them (#672)", {
   dir <- withr::local_tempdir()
   # A self-contained Quarto report carries its assets as data URIs, some long.

@@ -23,6 +23,12 @@
 #' stylesheets, scripts and images beside it (a Quarto report's
 #' `<name>_files/` or `site_libs/` folder) go into the page too.
 #'
+#' With `targets_only = FALSE`, the graph also draws the functions and
+#' globals the targets use, as the board's "Functions and globals" switch
+#' does, and a click on one shows the board's pane: a function's code as
+#' written, with its file and line; a global's definition and the targets
+#' that use it. Not a global's value: the page never runs the script.
+#'
 #' @param file The page to write.
 #' @param names The targets whose values to include, with tidyselect as in
 #'   [targets::tar_make()]: e.g. `c(data, starts_with("model_"))`. `NULL`,
@@ -37,6 +43,9 @@
 #' @param values `FALSE` leaves every value and file out: the page keeps
 #'   the graph, the run, and each target's facts, command and error, and is
 #'   safe to publish where the data couldn't be.
+#' @param targets_only `FALSE` draws the functions and globals the targets
+#'   use too, each with its code, as [targets::tar_visnetwork()] does. Code
+#'   isn't data: it goes in with `values = FALSE` too.
 #' @param callr_function How to read the values: `callr::r`, the default,
 #'   in a new R process, as [targets::tar_make()] does; `NULL` in this
 #'   session. The board must be installed for `callr::r`.
@@ -59,18 +68,19 @@ tar_board_export <- function(file = "board.html", names = NULL,
                              script = targets::tar_config_get("script"),
                              store = targets::tar_config_get("store"),
                              max_bytes = 10e6, max_total = 50e6, self_contained = TRUE,
-                             values = TRUE, callr_function = callr::r) {
+                             values = TRUE, targets_only = TRUE, callr_function = callr::r) {
   manifest <- targets::tar_manifest(names = !!rlang::enquo(names), script = script, fields = "name")
   included <- manifest$name
+  code <- if (!isTRUE(targets_only)) ", and the code of the functions and globals they use"
   if (!isTRUE(values)) {
-    message(file, " holds no values: the graph, the last run, and each target's facts, command and error.")
+    message(file, " holds no values: the graph, the last run, and each target's facts, command and error", code, ".")
   } else message(
     file, " holds the values of ", length(included), " target", if (length(included) != 1) "s",
-    if (length(included)) paste0(": ", and_list(included)), ". Share it as you would that data."
+    if (length(included)) paste0(": ", and_list(included)), code, ". Share it as you would that data."
   )
   args <- list(file = file, included = included, script = script, store = store,
                max_bytes = max_bytes, max_total = max_total, self_contained = self_contained,
-               values = isTRUE(values))
+               values = isTRUE(values), targets_only = !isFALSE(targets_only))
   if (is.null(callr_function)) {
     do.call(write_export, args)
   } else {
@@ -83,8 +93,8 @@ tar_board_export <- function(file = "board.html", names = NULL,
 #' Builds and writes the page, in the process that reads the values
 #' @noRd
 write_export <- function(file, included, script, store, max_bytes, max_total = 50e6, self_contained = TRUE,
-                         values = TRUE) {
-  graph <- initial_metadata(script)
+                         values = TRUE, targets_only = TRUE) {
+  graph <- initial_metadata(script, targets_only = targets_only)
   commands <- target_commands(targets::tar_manifest(script = script, fields = c("name", "command")))
   # While the page is built, file views put their files in it (exporting_page()).
   exporting$on <- TRUE
@@ -92,6 +102,7 @@ write_export <- function(file, included, script, store, max_bytes, max_total = 5
   exporting$max_total <- max_total
   on.exit(exporting$on <- FALSE)
   panels <- lapply(included, function(name) export_panel(name, store, max_bytes, command = commands[name], values = values))
+  if (!targets_only) panels <- c(panels, code_panels(graph, script, store))
   page <- export_page(graph, panels, store, run = last_run(store, board_targets(graph$nodes)))
   libdir <- paste0(tools::file_path_sans_ext(basename(file)), "_files")
   if (!self_contained) return(htmltools::save_html(page, file, libdir = libdir))
@@ -188,6 +199,29 @@ export_page <- function(graph, panels, store, run = NULL) {
       "  window.dispatchEvent(new CustomEvent('targetsboard:command', { detail: { id: 'export', command: 'focus', node: JSON.parse(b.getAttribute('data-tb-value')) } }));",
       "});"
     ))
+  )
+}
+
+#' The functions' and globals' panels, each the board's pane (#670):
+#' a function's code as written, a global's definition and its users
+#' @noRd
+code_panels <- function(graph, script, store) {
+  nodes <- graph$nodes
+  if (!"type" %in% names(nodes)) return(list())
+  functions <- function_definitions(script)
+  globals <- function_definitions(script, functions = FALSE)
+  meta <- read_meta("data", store = store)
+  panel <- function(name, ...) shiny::tags$div(`data-tb-export-target` = name, hidden = NA, ...)
+  c(
+    lapply(nodes$id[nodes$type %in% "function"], function(name) {
+      found <- function_found(name, functions, others = globals)
+      panel(name, function_ui(found, open = TRUE) %||% shiny::p(code_missing_message(script)))
+    }),
+    lapply(nodes$id[nodes$type %in% "object"], function(name) {
+      def <- globals[globals$name == name, , drop = FALSE]
+      if (!nrow(def)) attr(def, "missing") <- code_missing_message(script, "Its definition")
+      panel(name, global_ui(def, name, users = graph$edges$to[graph$edges$from == name], hash = meta$data[meta$name == name]))
+    })
   )
 }
 
