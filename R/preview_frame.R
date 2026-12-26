@@ -122,8 +122,12 @@ read_name <- function(target) if (by_branch_name(target)) target$pattern$branch_
 #' `TAR_ASK` for the author.
 #' @param meta `tar_meta()` rows with `format` and `repository`.
 #' @noRd
-has_custom_code <- function(meta) {
-  any(grepl("^format_custom", meta$format)) || any(grepl("^repository_cas", meta$repository))
+has_custom_code <- function(meta) any(custom_code_rows(meta))
+
+# Which of those rows, each by its own record.
+custom_code_rows <- function(meta) {
+  starts <- function(x, prefix) grepl(prefix, x %||% rep(NA_character_, nrow(meta)))
+  starts(meta$format, "^format_custom") | starts(meta$repository, "^repository_cas")
 }
 
 # Whether reading custom code needs the author's word: as targets decides.

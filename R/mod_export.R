@@ -5,17 +5,25 @@
 
 # Each target's values by size, from the store's metadata: a stem's own
 # record, or the sum of a pattern's branches.
-# @return `list(bytes, branches, cloud)`: bytes and branch count by target,
-#   and the targets in a cloud bucket.
+# @return `list(bytes, branches, cloud, custom)`: bytes and branch count by
+#   target, and the targets the page never includes, as export_value() has
+#   it: those read by the store's custom code, and the others in a cloud
+#   bucket.
 export_sizes <- function(meta, names) {
-  if (is.null(meta) || !nrow(meta) || !length(names)) return(list(bytes = numeric(), branches = integer(), cloud = character()))
+  if (is.null(meta) || !nrow(meta) || !length(names)) {
+    return(list(bytes = numeric(), branches = integer(), cloud = character(), custom = character()))
+  }
   parent <- if ("parent" %in% names(meta)) meta$parent else NA
   rows <- meta[(meta$name %in% names & meta$type %in% "stem") | parent %in% names, , drop = FALSE]
   owner <- ifelse(rows$type %in% "branch", parent[match(rows$name, meta$name)], rows$name)
+  # One branch, or the pattern's own record, leaves the whole pattern out (#677).
+  runs_code <- custom_code_rows(meta)
+  custom <- intersect(owner, c(meta$name[runs_code], if (length(parent) == nrow(meta)) parent[runs_code]))
   list(
     bytes = c(tapply(as.numeric(rows$bytes %||% 0), owner, sum, na.rm = TRUE)),
     branches = c(tapply(rows$type %in% "branch", owner, sum)),
-    cloud = unique(owner[rows$repository %in% c("aws", "gcp")])
+    cloud = setdiff(owner[rows$repository %in% c("aws", "gcp")], custom),
+    custom = custom
   )
 }
 
@@ -23,16 +31,17 @@ export_sizes <- function(meta, names) {
 #' @param meta `tar_meta(targets_only = TRUE)`, or NULL.
 #' @param names The targets whose values to include.
 #' @param max_bytes The export's cap on one value.
-#' @return `list(n, bytes, cloud, over)`: the targets, the size of the
-#'   values that go in, and how many are left out for being in the cloud or
-#'   over the cap.
+#' @return `list(n, bytes, cloud, custom, over)`: the targets, the size of
+#'   the values that go in, and how many are left out for being in the cloud,
+#'   read by custom code or over the cap.
 #' @noRd
 export_estimate <- function(meta, names, max_bytes) {
   sizes <- export_sizes(meta, names)
   bytes <- sizes$bytes
-  over <- setdiff(names(bytes)[bytes > max_bytes], sizes$cloud)
-  kept <- setdiff(names(bytes), c(sizes$cloud, over))
-  list(n = length(names), bytes = sum(bytes[kept]), cloud = length(sizes$cloud), over = length(over))
+  never <- c(sizes$cloud, sizes$custom)
+  over <- setdiff(names(bytes)[bytes > max_bytes], never)
+  kept <- setdiff(names(bytes), c(never, over))
+  list(n = length(names), bytes = sum(bytes[kept]), cloud = length(sizes$cloud), custom = length(sizes$custom), over = length(over))
 }
 
 #' What the size cap leaves out, biggest first (#376)
@@ -44,16 +53,16 @@ export_estimate <- function(meta, names, max_bytes) {
 #' @param family Each target's `tar_map()` family by name, or NA
 #'   (map_families()).
 #' @param max_rows The rows to list; the rest are counted.
-#' @return `list(targets, rows, more, more_below, next_kept, cloud)`: how
+#' @return `list(targets, rows, more, more_below, next_kept, cloud, custom)`: how
 #'   many targets are left out; `rows` a data frame of `name`, `bytes`, `need`
 #'   (what the cap must reach), `n` (its branches or copies) and `copies`
 #'   (whether a `tar_map()` family); how many more rows, all at most `more_below` bytes;
 #'   `next_kept`, the biggest value kept as `list(name, bytes)`, or NULL; and
-#'   how many targets are in the cloud.
+#'   how many targets are in the cloud, and how many read by custom code.
 #' @noRd
 export_left_out <- function(meta, names, max_bytes, family = NULL, max_rows = 50) {
   sizes <- export_sizes(meta, names)
-  local <- sizes$bytes[!names(sizes$bytes) %in% sizes$cloud]
+  local <- sizes$bytes[!names(sizes$bytes) %in% c(sizes$cloud, sizes$custom)]
   over <- local[local > max_bytes]
   kept <- local[local <= max_bytes]
   fam <- unname(family[names(over)] %||% rep(NA_character_, length(over)))
@@ -76,7 +85,8 @@ export_left_out <- function(meta, names, max_bytes, family = NULL, max_rows = 50
     more = more,
     more_below = if (more) rows$need[[max_rows]],
     next_kept = if (length(kept)) list(name = names(kept)[which.max(kept)], bytes = max(kept)),
-    cloud = length(sizes$cloud)
+    cloud = length(sizes$cloud),
+    custom = length(sizes$custom)
   )
 }
 
@@ -110,7 +120,8 @@ export_left_out_list <- function(left, max_bytes, input_id) {
       row(class = "opacity-50", shiny::tags$span(left$next_kept$name, shiny::tags$span(class = "text-body-secondary ms-1", "(next kept)")),
           size(left$next_kept$bytes))
     },
-    if (left$cloud) row(class = "opacity-50", sprintf("%d in the cloud, never included", left$cloud))
+    if (left$cloud) row(class = "opacity-50", sprintf("%d in the cloud, never included", left$cloud)),
+    if (left$custom) row(class = "opacity-50", sprintf("%d read by custom code, never included", left$custom))
   )
 }
 
@@ -199,6 +210,7 @@ export_server <- function(id, board, selected, running, tar_meta, script, start 
       est <- export_estimate(tar_meta(), names, max_bytes())
       left_out <- c(
         if (est$cloud) sprintf("%d in the cloud", est$cloud),
+        if (est$custom) sprintf("%d read by custom code", est$custom),
         if (est$over) sprintf("%d over the cap", est$over)
       )
       shiny::tagList(
