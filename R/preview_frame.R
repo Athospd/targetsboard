@@ -148,7 +148,7 @@ trust_gate <- function(target, store = NULL, ns = identity) {
         "Read it only if you trust where the store came from."
       ),
       # One question, not two: its answer goes ahead with the download (#674).
-      if (cas_may_download(target)) {
+      if (trust_covers_download(target)) {
         shiny::tags$p(
           "This repository may be remote: reading it may download this value from wherever it keeps it, ",
           "which can cost money and needs your credentials. Trusting the store goes ahead with that for this value; ",
@@ -216,7 +216,7 @@ is_local_cas <- function(repository) {
     tryCatch(decode_cas_code(p[[2]]), error = function(e) NA_character_)
   }, character(1))
   code <- code[keys != "consistent"]
-  all(c("upload", "download", "exists") %in% keys) && !anyNA(code) && 
+  all(c("upload", "download", "exists") %in% keys) && !anyNA(code) &&
     all(grepl("^targets::tar_cas_[a-z]+[(]", code, useBytes = TRUE))
 }
 
@@ -241,8 +241,11 @@ preview_in_cloud <- function(target) {
     (isTRUE(is_cas_repository(target$repository)) && !is_local_cas(target$repository))
 }
 
-# Whether that is a CAS: its trust question also says it may download.
-cas_may_download <- function(target) preview_in_cloud(target) && isTRUE(is_cas_repository(target$repository))
+# Whether the trust question also asks about the download: of a CAS that may
+# be remote. One too large to read on its own still asks about its size.
+trust_covers_download <- function(target) {
+  isTRUE(is_cas_repository(target$repository)) && preview_in_cloud(target) && !preview_too_large(target)
+}
 
 #' Whether reading a file target would write its files into the project (#674)
 #'

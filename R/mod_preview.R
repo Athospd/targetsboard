@@ -151,7 +151,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       trusted(union(trusted(), normalizePath(store(), winslash = "/", mustWork = FALSE)))
       # The card said this value may download, too: its click goes ahead (#674).
       target <- labelled_target(focused(), branch())
-      if (!is.null(target) && cas_may_download(target)) read_anyway(union(read_anyway(), preview_key(target)))
+      if (!is.null(target) && trust_covers_download(target)) read_anyway(union(read_anyway(), preview_key(target)))
     })
     is_trusted <- function() normalizePath(store(), winslash = "/", mustWork = FALSE) %in% trusted()
 

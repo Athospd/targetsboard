@@ -360,3 +360,23 @@ test_that("a CAS value whose format's package is missing still says which to ins
     expect_no_match(html, "Couldn't download", fixed = TRUE)
   })
 })
+
+test_that("trusting a store doesn't skip the question of a value too large to read on its own", {
+  skip_on_cran()
+  local_failing_cas_store()
+  withr::local_envvar(TAR_ASK = NA)
+  local_mocked_bindings(preview_bytes_limit = function() 1)
+  server <- local_app_server()
+  shiny::testServer(server, {
+    backend_of(server)$stop_poller()
+    session$setInputs(`board-graph-flow_focused_node` = "v", `board-graph-flow_double_clicked_node` = "v")
+    html <- output[["board-preview-content"]]$html
+    expect_match(html, "Trust this store and read", fixed = TRUE)
+    expect_no_match(html, "goes ahead", fixed = TRUE)
+    session$setInputs(`board-preview-trust` = 1)
+    html <- output[["board-preview-content"]]$html
+    expect_match(html, "Download and preview", fixed = TRUE)
+    expect_match(html, "the preview reads on its own", fixed = TRUE)
+    expect_no_match(html, "token expired", fixed = TRUE)
+  })
+})
