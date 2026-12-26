@@ -97,4 +97,5 @@ made from what’s on your disk: the Export dialog counts them (“in the
 cloud, never included”), and each one’s pane in the page says “Stored in
 the cloud: not included.” ([Sharing the
 board](https://athospd.github.io/targetsboard/articles/sharing.md)).
-Values in a CAS are left out too, as reading them runs custom code.
+Values in a CAS are left out too, as reading them runs custom code: the
+dialog counts them as “read by custom code, never included”.

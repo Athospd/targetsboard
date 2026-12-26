@@ -44,6 +44,11 @@
 
 ### Sharing
 
+- The Export dialog counts values read by custom code (`tar_format()`,
+  `tar_repository_cas()`) apart, as the page leaves them out
+  ([\#677](https://github.com/Athospd/targetsboard/issues/677)). Before,
+  their size was in the estimate, and a large one was listed as over the
+  limit, though raising the limit never brought it in.
 - `tar_board_export(targets_only = FALSE)` draws the functions and
   globals the targets use, as the board’s “Functions and globals” switch
   does, and a click on one shows the board’s pane: a function’s code as
