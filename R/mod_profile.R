@@ -33,8 +33,10 @@ profile_start <- function(code, dir, out) {
 
 profile_ui <- function(id) shiny::uiOutput(shiny::NS(id, "block"))
 
-#' @param target A reactive: `list(name, code, seconds, dir)` for the focused
-#'   target, or NULL when it can't be profiled.
+#' @param target A reactive: `list(name, code, seconds, dir, overwrites)` for
+#'   the focused target, or NULL when it can't be profiled. `overwrites`: its
+#'   inputs whose loading would write files over the project's
+#'   (inputs_writing_files()): then it gives the code, and doesn't run it.
 #' @param start Starts a profile: `profile_start()`, replaced in tests.
 #' @return A reactive: the last profile's `list(name, url)` or
 #'   `list(name, error)`, NULL before one ends.
@@ -59,7 +61,12 @@ profile_server <- function(id, target, start = profile_start) {
         if (on()) {
           shiny::tagList(
             code_block("Profile", "profile", t$code),
-            if (!rlang::is_installed("profvis")) {
+            if (length(t$overwrites)) {
+              shiny::tags$p(class = "text-muted small", sprintf(
+                "Not run here: loading its input%s %s would write its files over the project's.",
+                if (length(t$overwrites) > 1) "s" else "", paste(t$overwrites, collapse = ", ")
+              ))
+            } else if (!rlang::is_installed("profvis")) {
               shiny::tags$p(class = "text-muted small", "Install the profvis package to profile it here.")
             } else {
               shiny::actionButton(session$ns("profile"), "Profile", class = "btn-sm btn-default",
@@ -71,6 +78,7 @@ profile_server <- function(id, target, start = profile_start) {
     })
 
     go <- function(t) {
+      if (length(t$overwrites)) return()
       out <- file.path(tempfile("targetsboard_profile_"), paste0(make.names(t$name), ".html"))
       dir.create(dirname(out), recursive = TRUE)
       job(list(name = t$name, out = out, process = start(t$code, t$dir, out)))

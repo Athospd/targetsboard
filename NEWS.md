@@ -13,6 +13,19 @@
   pollers kept the busy bar pulsing, and output spinners resized the page
   after the graph was fitted.
 
+* A `tar_repository_cas()` target gets the protections of a cloud value
+  (#674). The board never reads a file target of any repository but
+  `"local"`, whose `tar_read()` writes the stored file over the one in the
+  project: with a CAS, looking at one could replace your edits. That holds
+  for a pattern's branches, a branch's Inputs and Profile too, where it
+  could also happen with `"aws"` and `"gcp"`. A CAS value that may be remote
+  asks before it downloads, in the trust question where there is one, and a
+  read that fails says why instead of "No value stored". Settings and the
+  search call the repository "custom (CAS)", or "CAS (local)" for
+  `tar_repository_cas_local()`, not by its encoded code.
+* A branch's Inputs no longer download a small input from a bucket without
+  asking: they show the code that reads it (#674).
+
 * Hints: "Don't show this kind" hides a rule for every target at once, and
   in the pipeline's hints several hints of one rule fold under it, each by
   its target (#663).

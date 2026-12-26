@@ -69,7 +69,8 @@ The page holds \emph{data}: the values of the targets it includes. It says
 which when it writes them; \code{names} picks the ones to share. Values stored
 in the cloud (\code{repository = "aws"} or \code{"gcp"}) aren't included: reading
 them costs, and needs credentials. Neither are values over \code{max_bytes},
-nor values whose store runs custom code to read them (\code{tar_format()}).
+nor values whose store runs custom code to read them (\code{tar_format()},
+\code{tar_repository_cas()}).
 A pattern shows its first branches, picked from a menu. A file target
 shows its files, each as the board does: images, PDFs, HTML reports,
 tables and text, in the page. An HTML report keeps its own look: the

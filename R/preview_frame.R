@@ -45,6 +45,17 @@ preview_target <- function(name, store = config_get("store"), branch = 1L) {
     times <- rows$time[!is.na(rows$time)]
     target$time <- if (length(times)) max(times)
     if ("format" %in% names(rows)) target$pattern$stand_ins <- which(rows$format %in% "null")
+    if ("path" %in% names(rows)) target$paths <- Filter(Negate(is.na), unlist(rows$path))
+    # Each branch is read from its own record's repository, which isn't the
+    # pattern's after a run that changed it and failed or stopped midway: the
+    # one to be most careful with speaks for them all (#674).
+    if (all(c("format", "repository") %in% names(rows))) {
+      files <- which(writes_files(rows$format, rows$repository))
+      apart <- c(files, which(!rows$repository %in% c("local", NA)))
+      if (length(apart)) target$repository <- rows$repository[[apart[[1]]]]
+      # Any other branch's format can be a stand-in's, "null".
+      if (length(files)) target$format <- rows$format[[files[[1]]]]
+    }
     return(target)
   }
   child <- rows[branch, ]
@@ -53,6 +64,7 @@ preview_target <- function(name, store = config_get("store"), branch = 1L) {
   target$bytes <- field(child, "bytes")
   target$time <- field(child, "time")
   target$repository <- field(child, "repository") %||% target$repository
+  if ("path" %in% names(child)) target$paths <- Filter(Negate(is.na), child$path[[1]])
   target$stand_in <- stand_in(child)
   target
 }
@@ -135,6 +147,14 @@ trust_gate <- function(target, store = NULL, ns = identity) {
         shiny::tags$code("tar_repository_cas()"), ", and reading this value runs it. ",
         "Read it only if you trust where the store came from."
       ),
+      # One question, not two: its answer goes ahead with the download (#674).
+      if (trust_covers_download(target)) {
+        shiny::tags$p(
+          "This repository may be remote: reading it may download this value from wherever it keeps it, ",
+          "which can cost money and needs your credentials. Trusting the store goes ahead with that for this value; ",
+          "the next one asks again."
+        )
+      },
       shiny::tags$p(
         class = "text-muted small",
         "The board then reads this store for the rest of the session. Your R session still asks: ",
@@ -148,6 +168,13 @@ trust_gate <- function(target, store = NULL, ns = identity) {
 #' Reads the value the preview shows: a target's, or one branch of a pattern
 #' @noRd
 read_preview_value <- function(target, store = NULL) {
+  # Whatever the caller checked: tar_read() would write the files over the project's (#674).
+  if (preview_writes_files(target)) {
+    rlang::abort(
+      sprintf("Reading a file target stored in %s would write its files over the project's, so the board doesn't.", repository_name(target$repository)),
+      class = "tb_writes_files"
+    )
+  }
   branch <- target$pattern$branch
   if (by_branch_name(target)) return(targets::tar_read_raw(target$pattern$branch_name, store = store))
   if (is.null(branch) || branch == 0L) return(targets::tar_read_raw(target$name, store = store))
@@ -160,8 +187,95 @@ preview_key <- function(target) {
   paste(target$name, target$pattern$branch %||% "", format(target$time %||% NA), target$bytes %||% NA, sep = "|")
 }
 
-# Whether a value is in a cloud bucket: reading it downloads it (#131).
-preview_in_cloud <- function(target) isTRUE(target$repository %in% c("aws", "gcp"))
+# Whether a repository is a CAS, tar_repository_cas(): targets keeps it as
+# "repository_cas&upload=<base64 of R code>&download=...", 240 characters or more.
+is_cas_repository <- function(repository) {
+  if (!is.character(repository)) return(rep(FALSE, length(repository)))
+  !is.na(repository) & startsWith(repository, "repository_cas")
+}
+
+# What a CAS's R code says, from its URL-safe base64.
+decode_cas_code <- function(x) {
+  x <- chartr("-_", "+/", x)
+  rawToChar(jsonlite::base64_dec(paste0(x, strrep("=", (4 - nchar(x) %% 4) %% 4))))
+}
+
+#' Whether a CAS is tar_repository_cas_local(): a folder on this computer
+#'
+#' Its `upload`, `download` and `exists` (and `list`) are each one call to
+#' targets' own `tar_cas_*()`. Anything else, or an encoding this can't read,
+#' is not known to be local: it is asked about, as a remote one.
+#' @param repository One value of `tar_meta()`'s `repository`.
+#' @noRd
+is_local_cas <- function(repository) {
+  if (length(repository) != 1 || !isTRUE(is_cas_repository(repository))) return(FALSE)
+  parts <- strsplit(strsplit(repository, "&", fixed = TRUE)[[1]][-1], "=", fixed = TRUE)
+  keys <- vapply(parts, function(p) p[1], character(1))
+  code <- vapply(parts, function(p) {
+    if (length(p) != 2) return(NA_character_)
+    tryCatch(decode_cas_code(p[[2]]), error = function(e) NA_character_)
+  }, character(1))
+  code <- code[keys != "consistent"]
+  all(c("upload", "download", "exists") %in% keys) && !anyNA(code) && all(vapply(code, is_tar_cas_call, logical(1)))
+}
+
+# Whether code is one call, targets::tar_cas_*(), of names and constants.
+is_tar_cas_call <- function(code) {
+  code <- tryCatch(parse(text = code, keep.source = FALSE), error = function(e) NULL)
+  if (length(code) != 1 || !is.call(code[[1]])) return(FALSE)
+  call <- as.list(code[[1]])
+  fun <- as.list(call[[1]]) # `::`, targets, tar_cas_*
+  length(fun) == 3 && identical(fun[1:2], list(as.name("::"), as.name("targets"))) &&
+    grepl("^tar_cas_[a-z]+$", deparse(fun[[3]])[1]) && !any(vapply(call[-1], is.call, logical(1)))
+}
+
+#' A repository by a short name, for the board's own text (#674)
+#'
+#' A CAS is 240 characters or more of encoded code: "custom (CAS)", or "CAS
+#' (local)" for a folder. Any other repository is its own name.
+#' @param repository `tar_meta()`'s `repository`, one or more.
+#' @noRd
+repository_name <- function(repository) {
+  vapply(repository, function(r) {
+    if (!isTRUE(is_cas_repository(r))) return(as.character(r))
+    if (is_local_cas(r)) "CAS (local)" else "custom (CAS)"
+  }, character(1), USE.NAMES = FALSE)
+}
+
+# Whether reading a value may download it from somewhere remote, which the
+# provider may bill and which needs its package or credentials (#131): a
+# cloud bucket, or a CAS that isn't known to be a folder here (#674).
+preview_in_cloud <- function(target) {
+  isTRUE(target$repository %in% c("aws", "gcp")) ||
+    (isTRUE(is_cas_repository(target$repository)) && !is_local_cas(target$repository))
+}
+
+# Whether the trust question also asks about the download: of a CAS that may
+# be remote. One too large to read on its own still asks about its size.
+trust_covers_download <- function(target) {
+  isTRUE(is_cas_repository(target$repository)) && preview_in_cloud(target) && !preview_too_large(target)
+}
+
+#' Whether reading a file target would write its files into the project (#674)
+#'
+#' targets' `tar_read()` of a file target from any repository but "local"
+#' downloads its files over their own paths, replacing the author's edits:
+#' of a bucket, and of a CAS, folder or not. The board never reads one.
+#' @param target Any list with a record's `format` and `repository`.
+#' @noRd
+preview_writes_files <- function(target) isTRUE(writes_files(target$format, target$repository))
+writes_files <- function(format, repository) format %in% file_formats & !repository %in% c("local", NA)
+
+#' The inputs whose reading would write files into the project, a pattern's
+#' branches each by its own record: a profile of a target loads them (#674)
+#' @param meta `tar_meta()` with `name`, `parent`, `format` and `repository`.
+#' @noRd
+inputs_writing_files <- function(meta, inputs) {
+  rows <- focused_records(meta, inputs)
+  if (is.null(rows) || !all(c("format", "repository") %in% names(rows))) return(character())
+  rows <- rows[writes_files(rows$format, rows$repository), ]
+  intersect(inputs, c(rows$name, rows$parent))
+}
 
 # Whether a value is too large to read without asking.
 preview_too_large <- function(target, limit = preview_bytes_limit()) {
@@ -424,24 +538,32 @@ preview_frame <- function(target, built, plot_ids = character(), store = NULL, n
 
 #' The frame of a value the preview doesn't read without asking
 #'
-#' One too large, or one in a cloud bucket (#131): reading it downloads it,
-#' which the provider may bill and which needs its package and credentials.
-#' targets reads a cloud value through a temporary file; a cloud file target
-#' it would download over its own path, so the preview never does.
+#' One too large, or one in a cloud bucket (#131) or a CAS that may be remote
+#' (#674): reading it downloads it, which the provider may bill and which
+#' needs its package and credentials. targets reads a remote value through a
+#' temporary file; a file target of any repository it would download over
+#' its own path, so the preview never reads one: it says so, with the code.
 #' @noRd
 preview_gate <- function(target, limit = preview_bytes_limit(), store = NULL, ns = identity) {
   size <- format_bytes(target$bytes)
-  body <- if (preview_in_cloud(target) && is_file_target(target)) {
+  cas <- isTRUE(is_cas_repository(target$repository))
+  where <- if (cas) paste0("in a ", repository_name(target$repository), " repository") else paste0("in the cloud (", target$repository, ")")
+  body <- if (preview_writes_files(target)) {
     list(shiny::tags$p(
-      "This file is stored in the cloud (", target$repository, "): downloading it writes it over ",
+      paste0("This file is stored ", where, ": ", if (cas) "reading" else "downloading", " it writes it over "),
       shiny::tags$code(paste(utils::head(target$paths, 3), collapse = ", ")), " in the project, so the preview doesn't. ",
-      shiny::tags$code(read_code(target$name, store)), " in the console downloads it there."
+      shiny::tags$code(read_code(read_name(target), store, branch_arg(target))),
+      if (cas) " in the console writes it there." else " in the console downloads it there."
     ))
   } else if (preview_in_cloud(target)) {
     list(
       shiny::tags$p(paste0(
-        "This value is stored in the cloud (", target$repository, ")", if (!is.null(size)) paste0(", ", size),
-        ": reading it downloads it, which your provider may bill, and needs its R package and your credentials. ",
+        "This value is stored ", where, if (!is.null(size)) paste0(", ", size),
+        if (cas) {
+          ", which may be remote: reading it may download it, which your provider may bill, and needs your credentials. "
+        } else {
+          ": reading it downloads it, which your provider may bill, and needs its R package and your credentials. "
+        },
         "It goes to a temporary file, never into the project.",
         if (preview_too_large(target, limit)) paste0(" It is also more than the ", format_bytes(limit), " the preview reads on its own.")
       )),

@@ -142,14 +142,19 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
     }, priority = 10, ignoreNULL = FALSE)
     shiny::observeEvent(input$branch, branch(shiny::req(input_index(input$branch))))
 
-    # A store whose custom R code the author trusted, this session (#237).
-    trusted <- shiny::reactiveVal(character())
-    shiny::observeEvent(input$trust, trusted(union(trusted(), normalizePath(store(), winslash = "/", mustWork = FALSE))))
-    is_trusted <- function() normalizePath(store(), winslash = "/", mustWork = FALSE) %in% trusted()
-
     # A large value is read only when asked: it can take long and fill the
     # board's memory.
     read_anyway <- shiny::reactiveVal(character())
+    # A store whose custom R code the author trusted, this session (#237).
+    trusted <- shiny::reactiveVal(character())
+    shiny::observeEvent(input$trust, {
+      trusted(union(trusted(), normalizePath(store(), winslash = "/", mustWork = FALSE)))
+      # The card said this value may download, too: its click goes ahead (#674).
+      target <- labelled_target(focused(), branch())
+      if (!is.null(target) && trust_covers_download(target)) read_anyway(union(read_anyway(), preview_key(target)))
+    })
+    is_trusted <- function() normalizePath(store(), winslash = "/", mustWork = FALSE) %in% trusted()
+
     shiny::observeEvent(input$read, {
       target <- labelled_target(focused(), branch())
       if (!is.null(target)) read_anyway(union(read_anyway(), preview_key(target)))
@@ -333,6 +338,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
         # A pattern's own record has no error: its failed branch's has (#573).
         problem = has_problem(problem), error = !is.null(problem$error) || !is.null(field("error")),
         command = focused_command(), inputs = inputs, seconds = field("seconds"),
+        overwrites = inputs_writing_files(meta, inputs),
         # Unrecorded: the seed targets gives it, from its name and the
         # pipeline's global seed, which tar_load_globals() sets.
         seed = field("seed") %||% if (!debug$recorded) sprintf("targets::tar_seed_create(%s)", deparse(debug$own)),
@@ -381,7 +387,7 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
           (debug$branch && !debug$workspace && is.null(debug$slices))) return(NULL)
       dir <- normalizePath(getwd(), winslash = "/")
       list(
-        name = debug$own, seconds = debug$seconds, dir = dir,
+        name = debug$own, seconds = debug$seconds, dir = dir, overwrites = debug$overwrites,
         code = profile_code(debug$own, debug$command, debug$workspace, debug$inputs, debug$seed, slices = debug$slices,
                             script = backend$poller$script, store = store(), dir = dir)
       )
@@ -551,6 +557,11 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
       target <- labelled_target(name, branch())
       if (is.null(target)) return(no_value())
       key <- preview_key(target)
+      # Never read, so nothing to trust or to download first (#674).
+      if (preview_writes_files(target)) {
+        return(shiny::tagList(preview_gate(target, store = store(), ns = session$ns),
+                              target_tabs_card(tabs_for, session$ns)))
+      }
       if (store_needs_trust(target$custom_code) && !is_trusted()) {
         return(shiny::tagList(trust_gate(target, store = store(), ns = session$ns),
                               target_tabs_card(tabs_for, session$ns)))
@@ -567,16 +578,19 @@ preview_server <- function(id, backend, focused, open_request, board, running, t
           failed <<- conditionMessage(e)
           missing
         })
-        # A cloud value that doesn't download: why, a package or credentials (#131).
-        if (identical(value, missing) && preview_in_cloud(target)) {
+        # A format whose package isn't installed here: say which (#228).
+        needed <- if (identical(value, missing)) missing_format_package(target$format)
+        # A value from any repository but "local" that doesn't read: why, a
+        # package, credentials or the CAS's own code (#131, #674).
+        if (identical(value, missing) && !(target$repository %||% "local") %in% "local" &&
+            (is.null(needed) || !is_cas_repository(target$repository))) {
           return(shiny::tagList(shiny::tags$div(
             class = "tb-preview-download-error alert alert-warning",
-            paste0("Couldn't download the value from ", target$repository, ": ", cli::ansi_strip(failed))
+            paste0("Couldn't ", if (preview_in_cloud(target)) "download" else "read", " the value from ",
+                   repository_name(target$repository), ": ", cli::ansi_strip(failed))
           ), target_tabs_card(tabs_for, session$ns)))
         }
         if (identical(value, missing)) {
-          # A format whose package isn't installed here: say which (#228).
-          needed <- missing_format_package(target$format)
           if (!is.null(needed)) {
             return(shiny::tagList(missing_package_card(target, needed, store(), session$ns),
                                   target_tabs_card(tabs_for, session$ns)))
@@ -802,7 +816,8 @@ settings_ui <- function(row) {
   if (!length(shown)) return(unknown)
   changed <- function(f) is.na(setting_defaults[[f]]) || !identical(values[[f]], setting_defaults[[f]])
   rows <- lapply(shown, function(f) {
-    value <- shiny::tags$code(values[[f]])
+    # A CAS is 240 characters or more of encoded code (#674).
+    value <- shiny::tags$code(if (identical(f, "repository")) repository_name(values[[f]]) else values[[f]])
     shiny::tags$tr(shiny::tags$th(f), shiny::tags$td(if (changed(f)) shiny::tags$strong(value, .noWS = "inside") else value))
   })
   main <- intersect(c("storage", "retrieval"), shown[values[shown] %in% "main"])

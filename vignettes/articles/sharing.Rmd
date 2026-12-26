@@ -90,7 +90,8 @@ Left out, with their facts only:
 - values larger than `max_bytes` (10 MB), and files larger than it;
 - values stored in the cloud (`repository = "aws"` or `"gcp"`): reading
   them costs, and needs credentials;
-- values whose format runs code to read them (`tar_format()`);
+- values whose store runs code to read them (`tar_format()`,
+  `tar_repository_cas()`);
 - whatever is left once the page reaches `max_total` (50 MB).
 
 The page holds **your data's values**: share it as you would that data. It
