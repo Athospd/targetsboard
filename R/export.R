@@ -16,7 +16,8 @@
 #' which when it writes them; `names` picks the ones to share. Values stored
 #' in the cloud (`repository = "aws"` or `"gcp"`) aren't included: reading
 #' them costs, and needs credentials. Neither are values over `max_bytes`,
-#' nor values whose store runs custom code to read them (`tar_format()`).
+#' nor values whose store runs custom code to read them (`tar_format()`,
+#' `tar_repository_cas()`).
 #' A pattern shows its first branches, picked from a menu. A file target
 #' shows its files, each as the board does: images, PDFs, HTML reports,
 #' tables and text, in the page. An HTML report keeps its own look: the

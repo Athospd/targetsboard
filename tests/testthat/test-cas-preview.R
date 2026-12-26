@@ -380,3 +380,33 @@ test_that("trusting a store doesn't skip the question of a value too large to re
     expect_no_match(html, "token expired", fixed = TRUE)
   })
 })
+
+test_that("all branches combined keep the pattern's format when its first branch is a NULL stand-in", {
+  skip_on_cran()
+  skip_if_no_cas_local()
+  local_pipeline()
+  writeLines(c(
+    "library(targets)",
+    "tar_option_set(error = 'null', repository = tar_repository_cas_local('cas'))",
+    "list(tar_target(i, 1:3), tar_target(p, if (i == 1) stop('bad') else i, pattern = map(i)))"
+  ), "_targets.R")
+  suppressWarnings(targets::tar_make(reporter = "silent"))
+  all <- preview_target("p", "_targets", branch = 0L)
+  expect_equal(all$pattern$stand_ins, 1)
+  expect_equal(all$format, "rds")
+  expect_true(is_local_cas(all$repository))
+})
+
+test_that("a CAS is local only when each function is one call to targets' own", {
+  encode <- function(download) {
+    code <- c(upload = "targets::tar_cas_u('cas', key, path)", download = download, exists = "targets::tar_cas_e('cas', key)")
+    url_safe <- function(x) gsub("=+$", "", chartr("+/", "-_", gsub("\n", "", jsonlite::base64_enc(charToRaw(x)))))
+    paste0("repository_cas&", paste(names(code), vapply(code, url_safe, ""), sep = "=", collapse = "&"))
+  }
+  expect_true(is_local_cas(encode("targets::tar_cas_d('cas', key, path)")))
+  expect_false(is_local_cas(encode("targets::tar_cas_d('cas', key, path); remote::get(key)")))
+  expect_false(is_local_cas(encode("targets::tar_cas_d('cas', key, path) || remote::get(key)")))
+  expect_false(is_local_cas(encode("targets::tar_cas_d('cas', key, remote::get(key))")))
+  expect_false(is_local_cas(encode("remote::tar_cas_d('cas', key, path)")))
+  expect_false(is_local_cas(encode("targets::tar_cas_d('cas', key")))
+})

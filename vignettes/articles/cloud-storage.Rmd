@@ -9,8 +9,10 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 targets can keep values, and even its metadata, in an AWS or Google Cloud
 bucket ([the manual's chapter](https://books.ropensci.org/targets/cloud-storage.html)).
 The board works with such a pipeline, but reading from a bucket costs time
-and maybe money, and needs credentials. So the board never reads the
-bucket on its own: it says what is there, and reads only when you ask.
+and maybe money, and needs credentials. So the board never downloads a
+value on its own: it says what is there, and reads it only when you ask.
+To tell what is outdated, targets checks the bucket when the board
+refreshes, which needs your credentials.
 
 ## Values in the cloud
 
@@ -35,8 +37,9 @@ doesn't run a target with such a file among them: copy its code instead.
 A branch's **Inputs** section shows the code that reads an input in the
 bucket, and doesn't download it.
 
-The graph, the statuses and the Metadata tab come from the local metadata,
-as with any pipeline. Only the values live in the bucket.
+The graph and the Metadata tab come from your script and the local
+metadata, as with any pipeline. The statuses also need the bucket: targets
+checks that each value is still there, without downloading it.
 
 ## Your own storage: `tar_repository_cas()`
 
@@ -58,6 +61,9 @@ tell where that is, so it treats such a value as one that may be remote:
 
 `tar_repository_cas_local()` keeps values in a folder. The board recognises
 it, "CAS (local)", and asks only about trust: nothing is downloaded.
+
+targets runs the CAS's `exists` function when the board refreshes, to tell
+what is outdated, as it does in your console.
 
 A **file** target in any CAS, that one too, is never read by the board, as
 in the cloud: `tar_read()` writes the stored file over the one in your

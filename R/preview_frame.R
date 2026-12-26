@@ -50,11 +50,11 @@ preview_target <- function(name, store = config_get("store"), branch = 1L) {
     # pattern's after a run that changed it and failed or stopped midway: the
     # one to be most careful with speaks for them all (#674).
     if (all(c("format", "repository") %in% names(rows))) {
-      apart <- c(which(writes_files(rows$format, rows$repository)), which(!rows$repository %in% c("local", NA)))
-      if (length(apart)) {
-        target$format <- rows$format[[apart[[1]]]]
-        target$repository <- rows$repository[[apart[[1]]]]
-      }
+      files <- which(writes_files(rows$format, rows$repository))
+      apart <- c(files, which(!rows$repository %in% c("local", NA)))
+      if (length(apart)) target$repository <- rows$repository[[apart[[1]]]]
+      # Any other branch's format can be a stand-in's, "null".
+      if (length(files)) target$format <- rows$format[[files[[1]]]]
     }
     return(target)
   }
@@ -202,9 +202,9 @@ decode_cas_code <- function(x) {
 
 #' Whether a CAS is tar_repository_cas_local(): a folder on this computer
 #'
-#' Its `upload`, `download` and `exists` (and `list`) are targets' own
-#' `tar_cas_*()` calls. Anything else, or an encoding this can't read, is not
-#' known to be local: it is asked about, as a remote one.
+#' Its `upload`, `download` and `exists` (and `list`) are each one call to
+#' targets' own `tar_cas_*()`. Anything else, or an encoding this can't read,
+#' is not known to be local: it is asked about, as a remote one.
 #' @param repository One value of `tar_meta()`'s `repository`.
 #' @noRd
 is_local_cas <- function(repository) {
@@ -216,8 +216,16 @@ is_local_cas <- function(repository) {
     tryCatch(decode_cas_code(p[[2]]), error = function(e) NA_character_)
   }, character(1))
   code <- code[keys != "consistent"]
-  all(c("upload", "download", "exists") %in% keys) && !anyNA(code) &&
-    all(grepl("^targets::tar_cas_[a-z]+[(]", code, useBytes = TRUE))
+  all(c("upload", "download", "exists") %in% keys) && !anyNA(code) && all(vapply(code, is_tar_cas_call, logical(1)))
+}
+
+# Whether code is one call, targets::tar_cas_*(), of names and constants.
+is_tar_cas_call <- function(code) {
+  code <- tryCatch(parse(text = code, keep.source = FALSE), error = function(e) NULL)
+  if (length(code) != 1 || !is.call(code[[1]])) return(FALSE)
+  call <- as.list(code[[1]])
+  own <- is.call(call[[1]]) && identical(call[[1]][1:2], quote(targets::x)[1:2]) && grepl("^tar_cas_[a-z]+$", as.character(call[[1]][[3]]))
+  own && !any(vapply(call[-1], is.call, logical(1)))
 }
 
 #' A repository by a short name, for the board's own text (#674)

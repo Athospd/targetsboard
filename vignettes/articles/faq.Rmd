@@ -104,8 +104,14 @@ project's library. Two things to keep in mind:
   `options(targetsboard.preview_bytes = )`.
 - **It is in the cloud** (`repository = "aws"` or `"gcp"`): the pane says
   so, and downloads it only when you ask.
-- **Its format runs code to read it** (`tar_format()`): the board reads it
-  as `tar_read()` does, so the packages that code needs must be installed.
+- **Reading it runs the store's own code** (`tar_format()`,
+  `tar_repository_cas()`): the board asks once a session whether you trust
+  the store, unless the `TAR_ASK` environment variable is `"false"`. It then
+  reads as `tar_read()` does, so the packages that code needs must be
+  installed.
+- **It is a file target in the cloud or a CAS**: reading it would write the
+  stored file over the one in your project, so the pane gives the code
+  instead ([Pipelines with cloud storage](cloud-storage.html)).
 
 ## A value shows Printed only
 

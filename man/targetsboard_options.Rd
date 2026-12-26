@@ -56,8 +56,10 @@ way. Empty, the default: no toolbar.}
 a selected group of two or more targets, as \code{node_actions} and
 \code{toolbar_actions}; \code{{n}} in a label is the number of targets. \code{copy_name}
 copies their names as an R vector, \code{c("a", "b")}, and the selection
-actions start from all of them. Empty, the default: no menu or toolbar for
-a group.}
+actions start from all of them. \code{fold_families} and \code{unfold_families},
+also the widget's own, fold or unfold the \code{tar_map()} families of the
+selected targets at once; each shows only when it would change one.
+Empty, the default: no menu or toolbar for a group.}
 
 \item{download_image}{Add a button to the zoom controls (shown with
 \code{controls}) that downloads an image of the whole graph, as PNG.}
