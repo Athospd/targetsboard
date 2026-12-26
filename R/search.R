@@ -52,7 +52,7 @@ search_index <- function(nodes, network = NULL, commands = NULL, functions = NUL
   if (NROW(meta)) {
     meta <- meta[meta$name %in% ids, , drop = FALSE]
     add(meta$name, "format", "format", column(meta, "format"))
-    add(meta$name, "repository", "repository", column(meta, "repository"))
+    add(meta$name, "repository", "repository", repository_name(column(meta, "repository")))
     add(meta$name, "error", "error", column(meta, "error"))
     add(meta$name, "warnings", "error", column(meta, "warnings"))
     if (!is.null(branch_labels)) {

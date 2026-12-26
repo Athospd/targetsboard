@@ -293,8 +293,9 @@ export_value <- function(target, name, store, max_bytes, command = NULL, ns_suff
   error <- if (!is.null(meta) && "error" %in% names(meta)) meta$error[meta$name == recorded] else NA
   if (length(error) && !is.na(error[1])) return(facts_only(paste("It errored:", cli::ansi_strip(error[1])), if (!values) command_block))
   if (!values) return(facts_only("Values aren't included (values = FALSE).", command_block))
-  if (preview_in_cloud(target)) return(facts_only("Stored in the cloud: not included."))
+  # Custom code first: a CAS is both (#674).
   if (isTRUE(target$custom_code)) return(facts_only("Its store runs custom code to read it: not included."))
+  if (preview_in_cloud(target)) return(facts_only("Stored in the cloud: not included."))
   # A file target's value is its paths: the cap is on each file (static_files()).
   if (!is_file_target(target) && !is.null(target$bytes) && isTRUE(target$bytes > max_bytes)) {
     return(facts_only(sprintf("Not included: %s is over the export's %s.", format_bytes(target$bytes), format_bytes(max_bytes))))

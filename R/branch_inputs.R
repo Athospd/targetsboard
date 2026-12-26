@@ -31,7 +31,8 @@ pattern_grid <- function(name, pattern = NA, script = config_get("script"),
 #' @param meta `tar_meta(fields = c("type", "children", "bytes"))`.
 #' @return A list per upstream target: `input`, `type` (`"pattern"` or
 #'   `"stem"`), `index` and `n`, the slice's number and how many there are,
-#'   and `bytes`, what reading it takes (the branch, or the whole stem);
+#'   `bytes`, what reading it takes (the branch, or the whole stem), and its
+#'   `format` and `repository`, where `meta` has them;
 #'   `NULL` if the branch isn't in `branches`.
 #' @noRd
 branch_inputs <- function(branches, branch, meta) {
@@ -47,7 +48,9 @@ branch_inputs <- function(branches, branch, meta) {
       type = type,
       index = match(row[[input]], children),
       n = length(children[!is.na(children)]),
-      bytes = if (!is.na(read) && "bytes" %in% names(meta)) meta$bytes[[read]] else NA_real_
+      bytes = if (!is.na(read) && "bytes" %in% names(meta)) meta$bytes[[read]] else NA_real_,
+      format = if (!is.na(read) && "format" %in% names(meta)) meta$format[[read]] else NA_character_,
+      repository = if (!is.na(read) && "repository" %in% names(meta)) meta$repository[[read]] else NA_character_
     )
   })
 }
@@ -114,14 +117,22 @@ branch_inputs_ui <- function(inputs, iterations = character(), store = NULL, rea
       return(shiny::tags$p(shiny::tags$code(input$input, .noWS = "after"), sprintf(": its %s isn't stored any more.", what)))
     }
     code <- slice_code(input, unname(iterations[input$input]), store)
-    printed <- if (!is.null(read) && !is.na(input$bytes) && input$bytes <= limit) {
+    # As the preview: never a file target's files over the project's, and no
+    # download without being asked (#674). The code to read it shows either way.
+    unread <- if (preview_writes_files(input)) {
+      "Not read: reading it would write its files over the project's."
+    } else if (preview_in_cloud(input)) {
+      "Not read: it may download from its repository."
+    }
+    printed <- if (!is.null(read) && is.null(unread) && !is.na(input$bytes) && input$bytes <= limit) {
       tryCatch(printed_text(read(code), max_lines = 8), error = function(e) paste("Not read:", conditionMessage(e)))
     }
     shiny::tags$div(
       class = "tb-branch-input",
       shiny::tags$p(shiny::tags$code(input$input, .noWS = "after"), sprintf(", %s %d of %d", what, input$index, input$n)),
       code_block("Its value", "slice", code),
-      if (!is.null(printed)) shiny::tags$pre(class = "tb-branch-input-value", printed)
+      if (!is.null(printed)) shiny::tags$pre(class = "tb-branch-input-value", printed),
+      if (!is.null(unread)) shiny::tags$p(class = "tb-preview-note", unread)
     )
   }))
 }
