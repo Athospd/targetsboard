@@ -94,4 +94,5 @@ seconds; the Script tab lists that setting with the run's others.
 page, which is made from what's on your disk: the Export dialog counts them
 ("in the cloud, never included"), and each one's pane in the page says
 "Stored in the cloud: not included." ([Sharing the board](sharing.html)).
-Values in a CAS are left out too, as reading them runs custom code.
+Values in a CAS are left out too, as reading them runs custom code: the
+dialog counts them as "read by custom code, never included".

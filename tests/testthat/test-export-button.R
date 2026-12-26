@@ -14,7 +14,7 @@ meta_fixture <- function() {
 
 test_that("the estimate sums the values that go in, branches by their pattern, and counts the left out", {
   est <- export_estimate(meta_fixture(), c("data", "sq", "remote", "big"), max_bytes = 1e7)
-  expect_equal(est, list(n = 4L, bytes = 1700, cloud = 1L, over = 1L))
+  expect_equal(est, list(n = 4L, bytes = 1700, cloud = 1L, custom = 0L, over = 1L))
   expect_equal(export_estimate(NULL, "data", 1e7)$bytes, 0)
   expect_equal(export_estimate(meta_fixture(), character(), 1e7)$n, 0L)
   expect_equal(export_estimate(meta_fixture(), "model", 100)$over, 1L)
@@ -48,6 +48,68 @@ test_that("the size cap's left-out list: biggest first, branches and tar_map cop
   # Nothing over the cap: no rows.
   expect_equal(nrow(export_left_out(meta, names, 1e9)$rows), 0L)
   expect_equal(nrow(export_left_out(NULL, names, 1e7)$rows), 0L)
+})
+
+# The fixture with values the page leaves out for running custom code (#677):
+# a large one in a CAS, and a pattern with one branch in a tar_format().
+custom_fixture <- function() {
+  meta <- meta_fixture()
+  meta$format <- "rds"
+  meta$format[meta$name == "sq_b"] <- "format_custom&read=x"
+  rbind(meta, data.frame(name = "cas", type = "stem", parent = NA, bytes = 9e7,
+                         repository = "repository_cas&upload=x", format = "rds"))
+}
+
+test_that("values left out for running custom code are counted apart, neither going in nor over the cap (#677)", {
+  names <- c("data", "sq", "remote", "big", "cas")
+  est <- export_estimate(custom_fixture(), names, max_bytes = 1e7)
+  expect_equal(est, list(n = 5L, bytes = 1000, cloud = 1L, custom = 2L, over = 1L))
+  # Raising the cap brings none back: not in the list of what it leaves out.
+  left <- export_left_out(custom_fixture(), names, max_bytes = 1e7)
+  expect_equal(left$rows$name, "big")
+  expect_equal(left$targets, 1L)
+  expect_equal(left$next_kept$name, "data")
+  expect_equal(left$custom, 2L)
+  html <- as.character(export_left_out_list(left, 1e7, "raise"))
+  expect_match(html, "2 read by custom code, never included", fixed = TRUE)
+  expect_match(html, "1 in the cloud, never included", fixed = TRUE)
+  # In the cloud and with a tar_format(): once, as the page says.
+  both <- transform(meta_fixture(), format = "format_custom&read=x")
+  est <- export_estimate(both, "remote", 1e7)
+  expect_equal(c(est$cloud, est$custom), c(0L, 1L))
+})
+
+test_that("the dialog's summary says how many values custom code leaves out (#677)", {
+  board <- shiny::reactiveVal(list(x = list(nodes = data.frame(id = c("data", "cas"), type = "stem"))))
+  shiny::testServer(export_server, args = list(
+    board = board, selected = shiny::reactive(NULL), running = shiny::reactive(FALSE),
+    tar_meta = shiny::reactive(custom_fixture()), script = shiny::reactive("_targets.R")
+  ), {
+    session$setInputs(open = 1, which = "board", max_mb = 10)
+    expect_match(output$summary$html, "not included: 1 read by custom code.", fixed = TRUE)
+    expect_equal(output$left_n, "0")
+  })
+})
+
+test_that("the estimate leaves out what the page does, from targets' own records (#677)", {
+  skip_on_cran()
+  skip_if_not("tar_repository_cas_local" %in% getNamespaceExports("targets"), "targets has no tar_repository_cas_local()")
+  local_pipeline()
+  writeLines(c(
+    "library(targets)",
+    "fmt <- tar_format(read = function(path) readRDS(path), write = function(object, path) saveRDS(object, path))",
+    "list(tar_target(i, 1:2), tar_target(plain, 41), tar_target(cas, 42, repository = tar_repository_cas_local('cas')),",
+    "  tar_target(custom, i, pattern = map(i), format = fmt))"
+  ), "_targets.R")
+  targets::tar_make(reporter = "silent")
+  names <- c("i", "plain", "cas", "custom")
+  meta <- read_meta(targets_only = TRUE)
+  est <- export_estimate(meta, names, 1e7)
+  expect_equal(est$custom, 2L)
+  expect_equal(est$bytes, sum(meta$bytes[meta$name %in% c("i", "plain")]))
+  suppressMessages(tar_board_export("board.html", callr_function = NULL))
+  html <- paste(readLines("board.html", warn = FALSE), collapse = "\n")
+  expect_match(html, "Its store runs custom code to read it: not included.", fixed = TRUE)
 })
 
 test_that("clicking a left-out row sets the cap just above it, and it leaves the list (#376)", {
