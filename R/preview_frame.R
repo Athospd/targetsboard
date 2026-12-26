@@ -224,8 +224,9 @@ is_tar_cas_call <- function(code) {
   code <- tryCatch(parse(text = code, keep.source = FALSE), error = function(e) NULL)
   if (length(code) != 1 || !is.call(code[[1]])) return(FALSE)
   call <- as.list(code[[1]])
-  own <- is.call(call[[1]]) && identical(call[[1]][1:2], quote(targets::x)[1:2]) && grepl("^tar_cas_[a-z]+$", as.character(call[[1]][[3]]))
-  own && !any(vapply(call[-1], is.call, logical(1)))
+  fun <- as.list(call[[1]]) # `::`, targets, tar_cas_*
+  length(fun) == 3 && identical(fun[1:2], list(as.name("::"), as.name("targets"))) &&
+    grepl("^tar_cas_[a-z]+$", deparse(fun[[3]])[1]) && !any(vapply(call[-1], is.call, logical(1)))
 }
 
 #' A repository by a short name, for the board's own text (#674)
