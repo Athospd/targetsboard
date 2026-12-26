@@ -77,7 +77,10 @@ targetsboard_options(
   as `node_actions` and `toolbar_actions`; `{n}` in a label is the
   number of targets. `copy_name` copies their names as an R vector,
   `c("a", "b")`, and the selection actions start from all of them.
-  Empty, the default: no menu or toolbar for a group.
+  `fold_families` and `unfold_families`, also the widget's own, fold or
+  unfold the `tar_map()` families of the selected targets at once; each
+  shows only when it would change one. Empty, the default: no menu or
+  toolbar for a group.
 
 - download_image:
 

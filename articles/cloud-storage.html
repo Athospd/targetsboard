@@ -117,8 +117,9 @@
 Cloud bucket (<a href="https://books.ropensci.org/targets/cloud-storage.html" class="external-link">the
 manual’s chapter</a>). The board works with such a pipeline, but reading
 from a bucket costs time and maybe money, and needs credentials. So the
-board never reads the bucket on its own: it says what is there, and
-reads only when you ask.</p>
+board never downloads a value on its own: it says what is there, and
+reads it only when you ask. To tell what is outdated, targets checks the
+bucket when the board refreshes, which needs your credentials.</p>
 <div class="section level2">
 <h2 id="values-in-the-cloud">Values in the cloud<a class="anchor" aria-label="anchor" href="#values-in-the-cloud"></a>
 </h2>
@@ -139,8 +140,44 @@ with a cloud repository) is different: targets downloads it over its own
 path in the project, so the board doesn’t. Its pane gives the
 <code>tar_read()</code> to run in the console, which downloads it
 there.</p>
-<p>The graph, the statuses and the Metadata tab come from the local
-metadata, as with any pipeline. Only the values live in the bucket.</p>
+<p>Profile (in the Value pane’s Debug section) loads a target’s inputs,
+so it doesn’t run a target with such a file among them: copy its code
+instead. A branch’s <strong>Inputs</strong> section shows the code that
+reads an input in the bucket, and doesn’t download it.</p>
+<p>The graph and the Metadata tab come from your script and the local
+metadata, as with any pipeline. The statuses also need the bucket:
+targets checks that each value is still there, without downloading
+it.</p>
+</div>
+<div class="section level2">
+<h2 id="your-own-storage-tar_repository_cas">Your own storage: <code>tar_repository_cas()</code><a class="anchor" aria-label="anchor" href="#your-own-storage-tar_repository_cas"></a>
+</h2>
+<p><a href="https://docs.ropensci.org/targets/reference/tar_repository_cas.html" class="external-link"><code>tar_repository_cas()</code></a>
+keeps values wherever its R code puts them (a content-addressable
+storage system, CAS), such as a service targets has no backend for. The
+board can’t tell where that is, so it treats such a value as one that
+may be remote:</p>
+<ul>
+<li>its Value pane asks before reading it. Reading runs the CAS’s own R
+code, so the question is whether you trust the store, and it says that
+reading may download the value too. One answer covers both for that
+value; the store then stays trusted for the session, and the next value
+asks only about its download. With the <code>TAR_ASK</code> environment
+variable set to <code>"false"</code>, targets doesn’t ask about trust,
+and the board asks only about the download;</li>
+<li>if the read fails, the pane says why, with the CAS’s own error;</li>
+<li>Settings names the repository “custom (CAS)”: targets keeps it as
+its encoded code, hundreds of characters long.</li>
+</ul>
+<p><code>tar_repository_cas_local()</code> keeps values in a folder. The
+board recognises it, “CAS (local)”, and asks only about trust: nothing
+is downloaded.</p>
+<p>targets runs the CAS’s <code>exists</code> function when the board
+refreshes, to tell what is outdated, as it does in your console.</p>
+<p>A <strong>file</strong> target in any CAS, that one too, is never
+read by the board, as in the cloud: <code>tar_read()</code> writes the
+stored file over the one in your project, with any edits you made since.
+The pane gives the code to run.</p>
 </div>
 <div class="section level2">
 <h2 id="metadata-in-the-cloud">Metadata in the cloud<a class="anchor" aria-label="anchor" href="#metadata-in-the-cloud"></a>
@@ -171,7 +208,8 @@ setting with the run’s others.</p>
 button leave cloud values out of the page, which is made from what’s on
 your disk: the Export dialog counts them (“in the cloud, never
 included”), and each one’s pane in the page says “Stored in the cloud:
-not included.” (<a href="sharing.html">Sharing the board</a>).</p>
+not included.” (<a href="sharing.html">Sharing the board</a>). Values in
+a CAS are left out too, as reading them runs custom code.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

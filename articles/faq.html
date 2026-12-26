@@ -239,10 +239,17 @@ read only when you ask, from its pane. Change the limit with
 or <code>"gcp"</code>): the pane says so, and downloads it only when you
 ask.</li>
 <li>
-<strong>Its format runs code to read it</strong>
-(<code>tar_format()</code>): the board reads it as
-<code>tar_read()</code> does, so the packages that code needs must be
-installed.</li>
+<strong>Reading it runs the store’s own code</strong>
+(<code>tar_format()</code>, <code>tar_repository_cas()</code>): the
+board asks once a session whether you trust the store, unless the
+<code>TAR_ASK</code> environment variable is <code>"false"</code>. It
+then reads as <code>tar_read()</code> does, so the packages that code
+needs must be installed.</li>
+<li>
+<strong>It is a file target in the cloud or a CAS</strong>: reading
+it would write the stored file over the one in your project, so the pane
+gives the code instead (<a href="cloud-storage.html">Pipelines with
+cloud storage</a>).</li>
 </ul>
 </div>
 <div class="section level2">
